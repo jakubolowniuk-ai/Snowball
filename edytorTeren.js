@@ -290,7 +290,7 @@ function przygotujPaski() {
   document.getElementById("rozmiarMniej").addEventListener("click", () => zmienRozmiarPola(rozmiar() - 5));
   document.getElementById("rozmiarWiecej").addEventListener("click", () => zmienRozmiarPola(rozmiar() + 5));
   document.getElementById("rozmiarPola").addEventListener("click", () => {
-    const wpisane = window.prompt("Rozmiar pola terenu (od 10 do 200 jednostek; pole gry ma 1000 szerokości):", rozmiar());
+    const wpisane = window.prompt("Rozmiar kratki terenu (od 10 do 200 jednostek; pole gry ma 1000 szerokości). Zmienia tylko podłoże:", rozmiar());
     if (wpisane !== null) zmienRozmiarPola(Math.round(Number(wpisane)));
   });
   wybierzNarzedzie("raczka");
