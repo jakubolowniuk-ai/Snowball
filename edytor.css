@@ -141,7 +141,8 @@ html, body {
   gap: 6px;
 }
 
-#paletaDekoracje .kategoria {
+#paletaDekoracje .kategoria,
+#paletaStart .kategoria {
   width: 64px;
   text-align: center;
   color: #ffffff;
@@ -154,6 +155,48 @@ html, body {
   color: #ffffff;
   font: 11px "Helvetica Neue", Roboto, "Segoe UI", sans-serif;
   text-align: center;
+}
+
+#paletaStart {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 64px;
+}
+
+#paletaStart .liczba {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 0;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.9);
+  color: #2a4a66;
+  font: 600 12px "Helvetica Neue", Roboto, "Segoe UI", sans-serif;
+}
+
+#paletaStart .liczba b {
+  font-size: 16px;
+}
+
+#paletaStart .liczba button {
+  width: 44px;
+  min-height: 36px;
+  border: 2px solid #2a6fd6;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #2a6fd6;
+  font-size: 18px;
+}
+
+#paletaStart .pomoc {
+  font-weight: 400;
+}
+
+#info.uwaga {
+  background: #fff3c4;
+  color: #7a5a00;
 }
 
 #ostatnieDekoracje {

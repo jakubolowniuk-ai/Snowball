@@ -138,12 +138,14 @@ function pokazInfo() {
   const { w, h } = rozmiarSwiata(m);
   const r = m.teren.rozmiarPola;
   const bledy = bledyMapy(m);
+  const uwagi = ostrzezeniaMapy().map((o) => o.tekst); // edytorStart.js
   const el = document.getElementById("info");
   // Krótko, żeby zmieściło się w jednej linii na telefonie (nazwa mapy jest na liście)
   el.textContent =
-    `${m.tryb === "arena" ? "Arena" : "Wielka arena"} · ${Math.ceil(w / r)}×${Math.ceil(h / r)} pól · ${m.dekoracje.length} dekoracji` +
-    (bledy.length ? ` · BŁĘDY: ${bledy.join("; ")}` : "");
-  el.className = bledy.length ? "blad" : "";
+    `${m.tryb === "arena" ? "Arena" : "Wielka arena"} ${m.swiat.szerokoscPol}×${m.swiat.wysokoscPol} · ${Math.ceil(w / r)}×${Math.ceil(h / r)} kratek · ${m.dekoracje.length} dekoracji` +
+    (bledy.length ? ` · BŁĘDY: ${bledy.join("; ")}` : "") +
+    (uwagi.length ? ` · ⚠ ${uwagi.join("; ")}` : "");
+  el.className = bledy.length ? "blad" : uwagi.length ? "uwaga" : "";
 }
 
 // --- Widok: przesuwanie i powiększanie ---
@@ -209,20 +211,25 @@ function srodekIRozstaw() {
 }
 
 // Narzędzia zależą od trybu: Teren (edytorTeren.js) albo Dekoracje (edytorDekoracje.js)
+// (oraz Start: stanowiska, starty i rozmiar świata, edytorStart.js)
 function zacznijNarzedzie(p) {
   if (edytor.tryb === "dekoracje") zacznijDekoracje(p);
+  else if (edytor.tryb === "start") zacznijStart(p);
   else zacznijTeren(p);
 }
 function ruchNarzedzia(p) {
   if (edytor.tryb === "dekoracje") ruchDekoracji(p);
+  else if (edytor.tryb === "start") ruchStartu(p);
   else ruchTerenu(p);
 }
 function zakonczNarzedzie() {
   if (edytor.tryb === "dekoracje") zakonczDekoracje();
+  else if (edytor.tryb === "start") zakonczStart();
   else zakonczTeren();
 }
 function przerwijNarzedzie() {
   if (edytor.tryb === "dekoracje") przerwijDekoracje();
+  else if (edytor.tryb === "start") przerwijStart();
   else przerwijTeren();
 }
 
@@ -345,6 +352,7 @@ function rysujEdytor() {
   for (const o of obiekty) o.rysuj();
   rysujOwaleKolizji(wctx, piksel); // podgląd kolizji (edytorDekoracje.js), gdy włączony
   rysujZaznaczenieDekoracji(wctx, piksel);
+  rysujUchwytyStartu(wctx, piksel); // edytorStart.js: uchwyty w trybie Start i znaki ostrzeżeń
 }
 
 function rysujDekoracjeEdytora(opis, x, y) {
@@ -458,6 +466,7 @@ dopasujPlotno();
 wczytajGrafikiEdytora(() => {
   przygotujPaski(); // narzędzia i paleta materiałów (edytorTeren.js)
   przygotujPaskiDekoracji(); // narzędzia, paleta i panel dekoracji (edytorDekoracje.js)
+  przygotujPaskiStartu(); // zakładka Start: stanowiska, starty, rozmiar świata (edytorStart.js)
   // Mapa z adresu (editor.html?mapa=arena_2) albo pierwsza z listy
   const zAdresu = new URLSearchParams(location.search).get("mapa");
   const id = MAPY[zAdresu] ? zAdresu : Object.keys(MAPY)[0];

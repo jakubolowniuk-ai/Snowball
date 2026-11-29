@@ -31,6 +31,14 @@ function znakMaterialu(id) {
 
 // Po wczytaniu mapy: wpisujemy pełną siatkę (każde pole ma swój znak), czyścimy historię
 function przygotujTerenDoEdycji() {
+  uzupelnijSiatke();
+  edytor.historia = { wstecz: [], naprzod: [] };
+  edytor.akcja = null;
+  odswiezPrzyciski();
+}
+
+// Pełna siatka dla obecnego rozmiaru świata: każde pole ma swój znak (nowe pola: materiał domyślny)
+function uzupelnijSiatke() {
   const teren = edytor.mapa.teren;
   const { kolumn, wierszy } = wymiarySiatki();
   const wiersze = [];
@@ -40,9 +48,6 @@ function przygotujTerenDoEdycji() {
     wiersze.push(linia);
   }
   teren.wiersze = wiersze;
-  edytor.historia = { wstecz: [], naprzod: [] };
-  edytor.akcja = null;
-  odswiezPrzyciski();
 }
 
 // Pole pod punktem świata albo null (poza mapą)
@@ -64,20 +69,17 @@ function ustawPole(k, w, znak) {
 }
 
 // --- Historia (cofnij / ponów) ---
-// Migawka: teren i dekoracje (historia cofania obejmuje obie rzeczy)
+// Migawka: cała mapa jako tekst (historia cofania obejmuje teren, dekoracje, stanowiska, starty, świat)
 function migawka() {
-  const t = edytor.mapa.teren;
-  return { rozmiarPola: t.rozmiarPola, wiersze: t.wiersze.slice(), dekoracje: JSON.stringify(edytor.mapa.dekoracje) };
+  return JSON.stringify(edytor.mapa);
 }
 
 function takieSame(a, b) {
-  return a.rozmiarPola === b.rozmiarPola && a.wiersze.join("\n") === b.wiersze.join("\n") && a.dekoracje === b.dekoracje;
+  return a === b;
 }
 
 function przywroc(m) {
-  edytor.mapa.teren.rozmiarPola = m.rozmiarPola;
-  edytor.mapa.teren.wiersze = m.wiersze.slice();
-  edytor.mapa.dekoracje = JSON.parse(m.dekoracje);
+  edytor.mapa = JSON.parse(m);
   zaznaczDekoracje(null); // po cofnięciu zaznaczona dekoracja mogła zniknąć
   zbudujBuforEdytora();
   pokazInfo();

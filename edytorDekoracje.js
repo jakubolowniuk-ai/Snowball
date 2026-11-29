@@ -225,11 +225,14 @@ function wybierzTryb(tryb) {
   for (const b of document.querySelectorAll("#zakladki button")) b.classList.toggle("wlaczony", b.dataset.tryb === tryb);
   document.getElementById("paletaTeren").style.display = tryb === "teren" ? "" : "none";
   document.getElementById("paletaDekoracje").style.display = tryb === "dekoracje" ? "" : "none";
+  document.getElementById("paletaStart").style.display = tryb === "start" ? "" : "none";
+  if (tryb === "start") odswiezSwiat();
   for (const b of document.querySelectorAll("#narzedzia button")) {
     const t = b.dataset.tryb;
-    b.style.display = t === "oba" || t === tryb ? "" : "none";
+    b.style.display = (t === "oba" && tryb !== "start") || t === tryb ? "" : "none";
   }
-  wybierzNarzedzie(tryb === "dekoracje" ? "zaznacz" : "raczka");
+  // Start: palec łapie uchwyty, a poza nimi przesuwa mapę (bez osobnej rączki)
+  wybierzNarzedzie(tryb === "dekoracje" ? "zaznacz" : tryb === "start" ? "uchwyty" : "raczka");
   zamknijKategorie();
   zaznaczDekoracje(tryb === "dekoracje" ? edytor.zaznaczona : null);
   edytor.doNarysowania = true;

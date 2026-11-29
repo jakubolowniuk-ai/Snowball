@@ -5,7 +5,7 @@
   <!-- Blokuje powiększanie strony gestem na telefonie (edytor ma własne powiększanie mapy) -->
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <title>Snowcraft: edytor map</title>
-  <link rel="stylesheet" href="edytor.css?v=8">
+  <link rel="stylesheet" href="edytor.css?v=9">
 </head>
 <body>
   <!-- Widok mapy na cały ekran; pasek u góry z przyciskami -->
@@ -33,9 +33,17 @@
     <div id="zakladki">
       <button data-tryb="teren">Teren</button>
       <button data-tryb="dekoracje">Dekor.</button>
+      <button data-tryb="start">Start</button>
     </div>
     <div id="paletaTeren"></div>
     <div id="paletaDekoracje"></div>
+    <!-- Zakładka Start: rozmiar świata (przeciąganie uchwytów robi się na mapie) -->
+    <div id="paletaStart">
+      <div class="kategoria" id="opisSwiata"></div>
+      <div id="swiatSzer" class="liczba"><span>Szer.</span><button id="szerMniej">−</button><b id="wartoscSzer"></b><button id="szerWiecej">+</button></div>
+      <div id="swiatWys" class="liczba"><span>Wys.</span><button id="wysMniej">−</button><b id="wartoscWys"></b><button id="wysWiecej">+</button></div>
+      <div class="kategoria pomoc">Przeciągnij palcem: stos, armatkę, start gracza i środek zielonej linii.</div>
+    </div>
   </div>
   <!-- Wysuwany panel z obiektami jednej kategorii (obok palety) -->
   <div id="panelKategorii">
@@ -66,8 +74,9 @@
   <script src="mapy/wielka_1.js?v=34"></script>
   <script src="mapy/arena_2.js?v=34"></script>
   <script src="teren.js?v=34"></script>
-  <script src="edytor.js?v=6"></script>
-  <script src="edytorTeren.js?v=7"></script>
-  <script src="edytorDekoracje.js?v=8"></script>
+  <script src="edytor.js?v=9"></script>
+  <script src="edytorTeren.js?v=9"></script>
+  <script src="edytorDekoracje.js?v=9"></script>
+  <script src="edytorStart.js?v=10"></script>
 </body>
 </html>

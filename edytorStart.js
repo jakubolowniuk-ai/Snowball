@@ -1,0 +1,223 @@
+// Edytor map: zakładka Start (krok E6). Przeciąganie palcem stanowisk (stos i armatka każdej drużyny),
+// startu gracza i linii startu przeciwników; rozmiar świata (Wielka arena); ostrzeżenia, gdy coś
+// stoi w przeszkodzie, poza światem, po złej stronie przekątnej albo start gracza jest za blisko wrogów.
+// Palec poza uchwytami przesuwa mapę (jak rączka).
+
+const PROMIEN_UCHWYTU = 26; // pikseli ekranu: jak daleko od uchwytu można go złapać palcem
+const MIN_ODLEGLOSC_STARTU = 0.2; // ułamek szerokości pola: start gracza bliżej linii wrogów = ostrzeżenie
+const SWIAT_MIN = 1;
+const SWIAT_MAX = 4;
+const NAZWY_DRUZYN = { czerwoni: "czerwonych", zieloni: "zielonych", neutralne: "wspólna" };
+
+edytor.chwyt = null; // trwające przeciąganie uchwytu albo przesuwanie mapy
+
+// --- Uchwyty: wszystko, co można przeciągnąć w tej zakładce ---
+function uchwytyMapy() {
+  const m = edytor.mapa;
+  const lista = [];
+  for (const [druzyna, para] of Object.entries(m.stanowiska)) {
+    for (const typ of Object.keys(para)) lista.push({ rodzaj: "stanowisko", druzyna, typ, ...punktStanowiska(druzyna, typ) });
+  }
+  lista.push({ rodzaj: "gracz", x: j(m.start.gracz.x), y: j(m.start.gracz.y) });
+  const l = liniaPrzeciwnikow();
+  lista.push({ rodzaj: "linia", x: (l.p1.x + l.p2.x) / 2, y: (l.p1.y + l.p2.y) / 2 });
+  return lista;
+}
+
+function punktStanowiska(druzyna, typ) {
+  const poz = edytor.mapa.stanowiska[druzyna][typ];
+  return { x: j(poz.x), y: j(poz.y) };
+}
+
+// Linia startu przeciwników (reguła "linia", jak w grze): od lewej krawędzi do górnej
+function liniaPrzeciwnikow() {
+  const m = edytor.mapa;
+  const a = m.start.przeciwnicy.wartosc;
+  if (m.tryb === "arena") return { p1: { x: 0, y: j(a / CONFIG.ASPECT) }, p2: { x: j(a), y: 0 } };
+  const W = m.swiat.szerokoscPol;
+  const H = m.swiat.wysokoscPol / CONFIG.ASPECT;
+  return { p1: { x: 0, y: j(a * H) }, p2: { x: j(a * W), y: 0 } };
+}
+
+// Wartość linii przechodzącej przez punkt (ułamki): Arena a = x + y·ASPECT, Wielka arena a = x/W + y/H
+function wartoscLinii(x, y) {
+  const m = edytor.mapa;
+  const px = x / SZEROKOSC_POLA;
+  const py = y / SZEROKOSC_POLA;
+  const a = m.tryb === "arena" ? px + py * CONFIG.ASPECT : px / m.swiat.szerokoscPol + py / (m.swiat.wysokoscPol / CONFIG.ASPECT);
+  return Math.round(Math.min(0.95, Math.max(0.1, a)) * 1000) / 1000;
+}
+
+function uchwytWPunkcie(p) {
+  const zasieg = PROMIEN_UCHWYTU / edytor.widok.zoom;
+  let najlepszy = null;
+  let najblizej = zasieg;
+  for (const u of uchwytyMapy()) {
+    const d = Math.hypot(u.x - p.x, u.y - p.y);
+    if (d <= najblizej) {
+      najblizej = d;
+      najlepszy = u;
+    }
+  }
+  return najlepszy;
+}
+
+// --- Przeciąganie ---
+function zacznijStart(p) {
+  const u = uchwytWPunkcie(p);
+  edytor.chwyt = u ? { uchwyt: u, przed: migawka(), dx: u.x - p.x, dy: u.y - p.y } : { przesun: { x: p.x, y: p.y } };
+  edytor.doNarysowania = true;
+}
+
+function ruchStartu(p) {
+  const c = edytor.chwyt;
+  if (!c) return;
+  if (c.przesun) {
+    // Przesuwanie mapy: punkt świata złapany palcem zostaje pod palcem
+    edytor.widok.x -= p.x - c.przesun.x;
+    edytor.widok.y -= p.y - c.przesun.y;
+    edytor.doNarysowania = true;
+    return;
+  }
+  const { w, h } = rozmiarSwiata(edytor.mapa);
+  const x = Math.min(w, Math.max(0, p.x + c.dx));
+  const y = Math.min(h, Math.max(0, p.y + c.dy));
+  const u = c.uchwyt;
+  const m = edytor.mapa;
+  const ulamek = (v) => Math.round(v) / SZEROKOSC_POLA; // pozycja w mapie: ułamek szerokości pola
+  if (u.rodzaj === "stanowisko") m.stanowiska[u.druzyna][u.typ] = { x: ulamek(x), y: ulamek(y) };
+  else if (u.rodzaj === "gracz") m.start.gracz = { x: ulamek(x), y: ulamek(y) };
+  else if (u.rodzaj === "linia") m.start.przeciwnicy.wartosc = wartoscLinii(x, y);
+  pokazInfo();
+  edytor.doNarysowania = true;
+}
+
+function zakonczStart() {
+  const c = edytor.chwyt;
+  edytor.chwyt = null;
+  if (c && c.przed) zapiszKrok(c.przed);
+}
+
+function przerwijStart() {
+  const c = edytor.chwyt;
+  edytor.chwyt = null;
+  if (c && c.przed && !takieSame(c.przed, migawka())) przywroc(c.przed);
+}
+
+// --- Ostrzeżenia ---
+// Czy punkt (jednostki) stoi w podstawie dekoracji z kolizją (z zapasem na stopy postaci)
+function wPrzeszkodzie(x, y) {
+  for (const d of edytor.mapa.dekoracje) {
+    const opis = DEKORACJE[d.id];
+    if (!opis || opis.kolizja === "brak") continue;
+    const rx = (opis.podstawa.szer / 2) * CONFIG.skalaGrafik + PROMIEN_POSTACI * 0.5;
+    const ry = (opis.podstawa.wys / 2) * CONFIG.skalaGrafik + PROMIEN_POSTACI * 0.25;
+    const dx = (x - j(d.x)) / rx;
+    const dy = (y - j(d.y)) / ry;
+    if (dx * dx + dy * dy < 1) return true;
+  }
+  return false;
+}
+
+// Strona przekątnej Areny: dodatnia = strona czerwonych (prawy dolny trójkąt)
+function stronaPrzekatnej(x, y) {
+  return x / SZEROKOSC_POLA + y / WYSOKOSC_POLA - 1;
+}
+
+function odlegloscOdOdcinka2(px, py, a, b) {
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  const t = Math.max(0, Math.min(1, ((px - a.x) * dx + (py - a.y) * dy) / (dx * dx + dy * dy || 1)));
+  return Math.hypot(px - a.x - t * dx, py - a.y - t * dy);
+}
+
+// Lista ostrzeżeń: { tekst, x, y } (x, y = gdzie postawić znak na mapie)
+function ostrzezeniaMapy() {
+  const m = edytor.mapa;
+  if (!m) return [];
+  const { w, h } = rozmiarSwiata(m);
+  const wynik = [];
+  const sprawdz = (nazwa, x, y, druzyna) => {
+    if (x < 0 || y < 0 || x > w || y > h) wynik.push({ tekst: `${nazwa}: poza światem`, x, y });
+    else if (wPrzeszkodzie(x, y)) wynik.push({ tekst: `${nazwa}: w przeszkodzie`, x, y });
+    if (m.tryb === "arena" && druzyna) {
+      const strona = stronaPrzekatnej(x, y);
+      if ((druzyna === "czerwoni" && strona < 0) || (druzyna === "zieloni" && strona > 0)) {
+        wynik.push({ tekst: `${nazwa}: po złej stronie przekątnej`, x, y });
+      }
+    }
+  };
+  const g = m.start.gracz;
+  sprawdz("start gracza", j(g.x), j(g.y), "czerwoni");
+  for (const [druzyna, para] of Object.entries(m.stanowiska)) {
+    for (const typ of Object.keys(para)) {
+      const p = punktStanowiska(druzyna, typ);
+      const nazwa = druzyna === "neutralne" ? `${typ} (wspólne)` : `${typ} ${NAZWY_DRUZYN[druzyna]}`;
+      sprawdz(nazwa, p.x, p.y, druzyna === "neutralne" ? null : druzyna);
+    }
+  }
+  // Dekoracje poza światem (np. po zmniejszeniu świata): w grze byłyby niewidoczne i bez znaczenia
+  const poza = m.dekoracje.filter((d) => j(d.x) > w || j(d.y) > h);
+  if (poza.length) wynik.push({ tekst: `${poza.length} dekoracji poza światem`, x: Math.min(w, j(poza[0].x)), y: Math.min(h, j(poza[0].y)) });
+  const l = liniaPrzeciwnikow();
+  if (odlegloscOdOdcinka2(j(g.x), j(g.y), l.p1, l.p2) < j(MIN_ODLEGLOSC_STARTU)) {
+    wynik.push({ tekst: "start gracza za blisko przeciwników", x: j(g.x), y: j(g.y) });
+  }
+  return wynik;
+}
+
+// --- Rysowanie: uchwyty (w zakładce Start) i znaki ostrzeżeń (zawsze) ---
+function rysujUchwytyStartu(c, piksel) {
+  if (edytor.tryb === "start") {
+    for (const u of uchwytyMapy()) {
+      const zlapany = edytor.chwyt && edytor.chwyt.uchwyt && edytor.chwyt.uchwyt.rodzaj === u.rodzaj && edytor.chwyt.uchwyt.druzyna === u.druzyna && edytor.chwyt.uchwyt.typ === u.typ;
+      c.beginPath();
+      c.arc(u.x, u.y, (zlapany ? 16 : 12) * piksel, 0, Math.PI * 2);
+      c.fillStyle = "rgba(255, 255, 255, 0.75)";
+      c.fill();
+      c.lineWidth = 3 * piksel;
+      c.strokeStyle = "#2a6fd6";
+      c.stroke();
+    }
+  }
+  for (const o of ostrzezeniaMapy()) {
+    c.font = `${20 * piksel}px sans-serif`;
+    c.textAlign = "center";
+    c.textBaseline = "middle";
+    c.fillText("⚠️", o.x + 18 * piksel, o.y - 18 * piksel);
+  }
+}
+
+// --- Rozmiar świata ---
+function zmienSwiat(os, zmiana) {
+  const m = edytor.mapa;
+  if (m.tryb === "arena") return; // Arena ma zawsze jedno pole (przekątna dzieli je na dwie drużyny)
+  const pole = os === "szer" ? "szerokoscPol" : "wysokoscPol";
+  const nowy = m.swiat[pole] + zmiana;
+  if (nowy < SWIAT_MIN || nowy > SWIAT_MAX) return;
+  const przed = migawka();
+  m.swiat[pole] = nowy;
+  uzupelnijSiatke(); // nowe kratki terenu dostają materiał domyślny, nadmiarowe znikają
+  zbudujBuforEdytora();
+  zapiszKrok(przed);
+  odswiezSwiat();
+  pokazInfo();
+  edytor.doNarysowania = true;
+}
+
+function odswiezSwiat() {
+  const m = edytor.mapa;
+  if (!m) return;
+  const arena = m.tryb === "arena";
+  document.getElementById("opisSwiata").textContent = arena ? "Arena: zawsze 1 pole (przekątna)" : "Świat (pól gry)";
+  for (const id of ["swiatSzer", "swiatWys"]) document.getElementById(id).style.display = arena ? "none" : "";
+  document.getElementById("wartoscSzer").textContent = m.swiat.szerokoscPol;
+  document.getElementById("wartoscWys").textContent = m.swiat.wysokoscPol;
+}
+
+function przygotujPaskiStartu() {
+  document.getElementById("szerMniej").addEventListener("click", () => zmienSwiat("szer", -1));
+  document.getElementById("szerWiecej").addEventListener("click", () => zmienSwiat("szer", 1));
+  document.getElementById("wysMniej").addEventListener("click", () => zmienSwiat("wys", -1));
+  document.getElementById("wysWiecej").addEventListener("click", () => zmienSwiat("wys", 1));
+}
