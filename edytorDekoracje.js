@@ -13,6 +13,9 @@ const NAZWY_KATEGORII = {
   kamien: "Kamienie", drewno: "Drewno", zaspa: "Zaspy", krzak: "Krzaki", roslina: "Rośliny", lod: "Lód",
 };
 
+const LIMIT_OSTATNICH = 4;
+const OBIEKTY_KATEGORII = {}; // kategoria -> zbiór obiektów (wypełniane przy starcie)
+edytor.ostatnie = []; // ostatnio wybrane obiekty (na górze palety)
 edytor.obiekt = null; // wybrany w palecie obiekt (np. "glaz"), stawiamy jego pierwszy wariant
 edytor.zaznaczona = null; // indeks zaznaczonej dekoracji w mapa.dekoracje albo null
 edytor.przyciaganie = true; // przyciąganie do siatki o połowie rozmiaru kratki
@@ -222,19 +225,77 @@ function wybierzTryb(tryb) {
   for (const b of document.querySelectorAll("#zakladki button")) b.classList.toggle("wlaczony", b.dataset.tryb === tryb);
   document.getElementById("paletaTeren").style.display = tryb === "teren" ? "" : "none";
   document.getElementById("paletaDekoracje").style.display = tryb === "dekoracje" ? "" : "none";
+  document.getElementById("paletaStart").style.display = tryb === "start" ? "" : "none";
+  if (tryb === "start") odswiezSwiat();
   for (const b of document.querySelectorAll("#narzedzia button")) {
     const t = b.dataset.tryb;
-    b.style.display = t === "oba" || t === tryb ? "" : "none";
+    b.style.display = (t === "oba" && tryb !== "start") || t === tryb ? "" : "none";
   }
-  wybierzNarzedzie(tryb === "dekoracje" ? "zaznacz" : "raczka");
+  // Start: palec łapie uchwyty, a poza nimi przesuwa mapę (bez osobnej rączki)
+  wybierzNarzedzie(tryb === "dekoracje" ? "zaznacz" : tryb === "start" ? "uchwyty" : "raczka");
+  zamknijKategorie();
   zaznaczDekoracje(tryb === "dekoracje" ? edytor.zaznaczona : null);
   edytor.doNarysowania = true;
 }
 
 function wybierzObiekt(obiekt) {
   edytor.obiekt = obiekt;
-  for (const b of document.querySelectorAll("#paletaDekoracje button")) b.classList.toggle("wlaczony", b.dataset.obiekt === obiekt);
+  // Ostatnio używane: wybrany na początek, najwyżej LIMIT_OSTATNICH
+  edytor.ostatnie = [obiekt, ...edytor.ostatnie.filter((o) => o !== obiekt)].slice(0, LIMIT_OSTATNICH);
+  odswiezOstatnie();
+  zamknijKategorie();
   wybierzNarzedzie("postaw");
+}
+
+// Przycisk z podglądem obiektu (pierwszy wariant) i podpisem
+function przyciskObiektu(obiekt, podpisTekst, poKliknieciu) {
+  const b = document.createElement("button");
+  b.dataset.obiekt = obiekt;
+  b.title = podpisTekst;
+  const img = document.createElement("img");
+  img.src = DEKORACJE[wariantyObiektu(obiekt)[0]].plik;
+  img.alt = podpisTekst;
+  const podpis = document.createElement("span");
+  podpis.textContent = podpisTekst;
+  b.append(img, podpis);
+  b.addEventListener("click", poKliknieciu);
+  return b;
+}
+
+function odswiezOstatnie() {
+  const el = document.getElementById("ostatnieDekoracje");
+  el.innerHTML = "";
+  if (!edytor.ostatnie.length) {
+    const pusto = document.createElement("div");
+    pusto.className = "pusto";
+    pusto.textContent = "wybierz z kategorii";
+    el.appendChild(pusto);
+  }
+  for (const o of edytor.ostatnie) {
+    const b = przyciskObiektu(o, o.replace(/_/g, " "), () => wybierzObiekt(o));
+    b.classList.toggle("wlaczony", o === edytor.obiekt);
+    el.appendChild(b);
+  }
+}
+
+// Wysuwany panel z siatką obiektów jednej kategorii (obok palety)
+function otworzKategorie(kat) {
+  const panel = document.getElementById("panelKategorii");
+  const siatka = document.getElementById("siatkaKategorii");
+  document.getElementById("tytulKategorii").textContent = NAZWY_KATEGORII[kat] || kat;
+  siatka.innerHTML = "";
+  for (const o of [...OBIEKTY_KATEGORII[kat]].sort()) {
+    const b = przyciskObiektu(o, o.replace(/_/g, " "), () => wybierzObiekt(o));
+    b.classList.toggle("wlaczony", o === edytor.obiekt);
+    siatka.appendChild(b);
+  }
+  panel.style.display = "flex";
+  for (const b of document.querySelectorAll("#paletaDekoracje > button")) b.classList.toggle("wlaczony", b.dataset.kategoria === kat);
+}
+
+function zamknijKategorie() {
+  document.getElementById("panelKategorii").style.display = "none";
+  for (const b of document.querySelectorAll("#paletaDekoracje > button")) b.classList.remove("wlaczony");
 }
 
 function przelacz(id, pole) {
@@ -269,33 +330,29 @@ function przygotujPaskiDekoracji() {
     narzedzia.appendChild(b);
   }
 
-  // Paleta: obiekty pogrupowane według kategorii, podgląd = pierwszy wariant
-  const paleta = document.getElementById("paletaDekoracje");
-  const obiekty = {};
+  // Paleta: w kolumnie "Ostatnie" i lista kategorii; obiekty kategorii w wysuwanym panelu obok
   for (const opis of Object.values(DEKORACJE)) {
-    (obiekty[opis.kategoria] = obiekty[opis.kategoria] || new Set()).add(opis.obiekt);
+    (OBIEKTY_KATEGORII[opis.kategoria] = OBIEKTY_KATEGORII[opis.kategoria] || new Set()).add(opis.obiekt);
   }
-  const kategorie = Object.keys(obiekty).sort((a, b) => KOLEJNOSC_KATEGORII.indexOf(a) - KOLEJNOSC_KATEGORII.indexOf(b));
+  const paleta = document.getElementById("paletaDekoracje");
+  const naglowekOstatnich = document.createElement("div");
+  naglowekOstatnich.className = "kategoria";
+  naglowekOstatnich.textContent = "Ostatnie";
+  const ostatnie = document.createElement("div");
+  ostatnie.id = "ostatnieDekoracje";
+  const naglowekKategorii = document.createElement("div");
+  naglowekKategorii.className = "kategoria";
+  naglowekKategorii.textContent = "Kategorie";
+  paleta.append(naglowekOstatnich, ostatnie, naglowekKategorii);
+  const kategorie = Object.keys(OBIEKTY_KATEGORII).sort((a, b) => KOLEJNOSC_KATEGORII.indexOf(a) - KOLEJNOSC_KATEGORII.indexOf(b));
   for (const kat of kategorie) {
-    const naglowek = document.createElement("div");
-    naglowek.className = "kategoria";
-    naglowek.textContent = NAZWY_KATEGORII[kat] || kat;
-    paleta.appendChild(naglowek);
-    for (const obiekt of [...obiekty[kat]].sort()) {
-      const pierwszy = DEKORACJE[wariantyObiektu(obiekt)[0]];
-      const b = document.createElement("button");
-      b.dataset.obiekt = obiekt;
-      b.title = obiekt;
-      const img = document.createElement("img");
-      img.src = pierwszy.plik;
-      img.alt = obiekt;
-      const podpis = document.createElement("span");
-      podpis.textContent = obiekt.replace(/_/g, " ");
-      b.append(img, podpis);
-      b.addEventListener("click", () => wybierzObiekt(obiekt));
-      paleta.appendChild(b);
-    }
+    const pierwszy = [...OBIEKTY_KATEGORII[kat]].sort()[0];
+    const b = przyciskObiektu(pierwszy, NAZWY_KATEGORII[kat] || kat, () => otworzKategorie(kat));
+    b.dataset.kategoria = kat;
+    paleta.appendChild(b);
   }
+  document.getElementById("zamknijKategorie").addEventListener("click", zamknijKategorie);
+  odswiezOstatnie();
 
   // Zakładki Teren / Dekoracje nad paletą
   for (const b of document.querySelectorAll("#zakladki button")) b.addEventListener("click", () => wybierzTryb(b.dataset.tryb));
