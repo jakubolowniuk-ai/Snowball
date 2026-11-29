@@ -255,7 +255,7 @@ function odswiezPrzyciski() {
   if (!wstecz || !edytor.mapa) return;
   wstecz.disabled = !edytor.historia.wstecz.length;
   document.getElementById("przyciskPonow").disabled = !edytor.historia.naprzod.length;
-  document.getElementById("rozmiarPola").value = edytor.mapa.teren.rozmiarPola;
+  document.getElementById("rozmiarPola").textContent = edytor.mapa.teren.rozmiarPola;
 }
 
 function przygotujPaski() {
@@ -285,7 +285,14 @@ function przygotujPaski() {
   }
   document.getElementById("przyciskCofnij").addEventListener("click", cofnij);
   document.getElementById("przyciskPonow").addEventListener("click", ponow);
-  document.getElementById("rozmiarPola").addEventListener("change", (e) => zmienRozmiarPola(Math.round(Number(e.target.value))));
+  // Rozmiar pola: -/+ o 5, a stuknięcie w liczbę otwiera okienko do wpisania (widać je nad klawiaturą)
+  const rozmiar = () => edytor.mapa.teren.rozmiarPola;
+  document.getElementById("rozmiarMniej").addEventListener("click", () => zmienRozmiarPola(rozmiar() - 5));
+  document.getElementById("rozmiarWiecej").addEventListener("click", () => zmienRozmiarPola(rozmiar() + 5));
+  document.getElementById("rozmiarPola").addEventListener("click", () => {
+    const wpisane = window.prompt("Rozmiar pola terenu (od 10 do 200 jednostek; pole gry ma 1000 szerokości):", rozmiar());
+    if (wpisane !== null) zmienRozmiarPola(Math.round(Number(wpisane)));
+  });
   wybierzNarzedzie("raczka");
   wybierzMaterial("snieg");
   wybierzNarzedzie("raczka"); // na starcie rączka (wybór materiału przełączył na pędzel)
