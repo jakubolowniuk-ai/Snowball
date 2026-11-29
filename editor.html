@@ -5,7 +5,7 @@
   <!-- Blokuje powiększanie strony gestem na telefonie (edytor ma własne powiększanie mapy) -->
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <title>Snowcraft: edytor map</title>
-  <link rel="stylesheet" href="edytor.css?v=7">
+  <link rel="stylesheet" href="edytor.css?v=8">
 </head>
 <body>
   <!-- Widok mapy na cały ekran; pasek u góry z przyciskami -->
@@ -37,6 +37,11 @@
     <div id="paletaTeren"></div>
     <div id="paletaDekoracje"></div>
   </div>
+  <!-- Wysuwany panel z obiektami jednej kategorii (obok palety) -->
+  <div id="panelKategorii">
+    <div id="naglowekKategorii"><span id="tytulKategorii"></span><button id="zamknijKategorie" title="Zamknij">✕</button></div>
+    <div id="siatkaKategorii"></div>
+  </div>
   <!-- Panel zaznaczonej dekoracji (na dole, zamiast opisu mapy) -->
   <div id="panelDekoracji">
     <span id="nazwaDekoracji"></span>
@@ -63,6 +68,6 @@
   <script src="teren.js?v=34"></script>
   <script src="edytor.js?v=6"></script>
   <script src="edytorTeren.js?v=7"></script>
-  <script src="edytorDekoracje.js?v=6"></script>
+  <script src="edytorDekoracje.js?v=8"></script>
 </body>
 </html>
