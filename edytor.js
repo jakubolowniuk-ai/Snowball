@@ -15,7 +15,8 @@ const edytor = {
   widok: { x: 0, y: 0, zoom: 1 }, // lewy górny róg ekranu w świecie i pikseli CSS na jednostkę
   siatka: true,
   doNarysowania: true,
-  narzedzie: "raczka", // wybrane narzędzie (edytorTeren.js)
+  narzedzie: "raczka", // wybrane narzędzie (edytorTeren.js, edytorDekoracje.js)
+  tryb: "teren", // zakładka: "teren" albo "dekoracje"
 };
 // Miejsce na ekranie zajęte przez paski (pikseli CSS): góra, lewo (narzędzia), prawo (paleta)
 const MARGINES = { gora: 60, lewo: 64, prawo: 76, dol: 40 };
@@ -47,6 +48,7 @@ function wczytajMape(id) {
   edytor.idMapy = id;
   edytor.mapa = JSON.parse(JSON.stringify(MAPY[id])); // kopia: oryginał zostaje bez zmian
   przygotujTerenDoEdycji(); // pełna siatka pól (edytorTeren.js), nowa historia cofania
+  zaznaczDekoracje(null);
   zbudujBuforEdytora();
   dopasujWidok();
   pokazInfo();
@@ -206,6 +208,24 @@ function srodekIRozstaw() {
   };
 }
 
+// Narzędzia zależą od trybu: Teren (edytorTeren.js) albo Dekoracje (edytorDekoracje.js)
+function zacznijNarzedzie(p) {
+  if (edytor.tryb === "dekoracje") zacznijDekoracje(p);
+  else zacznijTeren(p);
+}
+function ruchNarzedzia(p) {
+  if (edytor.tryb === "dekoracje") ruchDekoracji(p);
+  else ruchTerenu(p);
+}
+function zakonczNarzedzie() {
+  if (edytor.tryb === "dekoracje") zakonczDekoracje();
+  else zakonczTeren();
+}
+function przerwijNarzedzie() {
+  if (edytor.tryb === "dekoracje") przerwijDekoracje();
+  else przerwijTeren();
+}
+
 // Punkt ekranu (piksele CSS) -> punkt świata (jednostki pola)
 function ekranNaSwiat(sx, sy) {
   return { x: edytor.widok.x + sx / edytor.widok.zoom, y: edytor.widok.y + sy / edytor.widok.zoom };
@@ -287,7 +307,7 @@ function rysujEdytor() {
     wctx.stroke();
   }
 
-  rysujPodgladNarzedzia(wctx, piksel); // np. ramka prostokąta w trakcie przeciągania
+  rysujPodgladTerenu(wctx, piksel); // np. ramka prostokąta w trakcie przeciągania
 
   // Arena: przekątna, czyli granica drużyn
   if (mapa.tryb === "arena") {
@@ -323,6 +343,8 @@ function rysujEdytor() {
   }
   obiekty.sort((a, b) => a.y - b.y);
   for (const o of obiekty) o.rysuj();
+  rysujOwaleKolizji(wctx, piksel); // podgląd kolizji (edytorDekoracje.js), gdy włączony
+  rysujZaznaczenieDekoracji(wctx, piksel);
 }
 
 function rysujDekoracjeEdytora(opis, x, y) {
@@ -435,6 +457,7 @@ window.addEventListener("resize", () => {
 dopasujPlotno();
 wczytajGrafikiEdytora(() => {
   przygotujPaski(); // narzędzia i paleta materiałów (edytorTeren.js)
+  przygotujPaskiDekoracji(); // narzędzia, paleta i panel dekoracji (edytorDekoracje.js)
   // Mapa z adresu (editor.html?mapa=arena_2) albo pierwsza z listy
   const zAdresu = new URLSearchParams(location.search).get("mapa");
   const id = MAPY[zAdresu] ? zAdresu : Object.keys(MAPY)[0];

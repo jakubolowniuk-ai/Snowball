@@ -126,7 +126,7 @@ MAPY.arena_1 = {
 | E2 ✅ | Rysowanie terenu w grze z bufora (w kawałkach), test na ręcznie wpisanej mapie | teren z kafelków bez spadku płynności |
 | E3 ✅ | Szkielet `editor.html`: wczytanie mapy, widok, przesuwanie i powiększanie, siatka | można oglądać mapy na telefonie |
 | E4 ✅ | Malowanie terenu, cofnij i ponów | można zmienić podłoże |
-| E5 | Dekoracje: paleta, stawianie, przesuwanie, usuwanie, duplikowanie, warianty, podgląd kolizji | można przestawić przeszkody |
+| E5 ✅ | Dekoracje: paleta, stawianie, przesuwanie, usuwanie, duplikowanie, warianty, podgląd kolizji | można przestawić przeszkody |
 | E6 | Stanowiska i starty, **rozmiar świata** (ile pól gry wszerz i wzdłuż; decyzja Jakuba 29.11), ostrzeżenia (coś w przeszkodzie, za blisko startu) | pełna mapa do edycji |
 | E7 | Zapis roboczy w pamięci telefonu, eksport i import pliku, sprawdzanie poprawności, „Zagraj tę mapę” | pętla: zrób mapę, zagraj, popraw |
 | E8 | Wybór mapy w menu, pierwsze mapy w repozytorium | znajomi wybierają mapę w grze |
