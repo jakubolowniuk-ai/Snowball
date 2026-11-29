@@ -5,7 +5,7 @@
   <!-- Blokuje powiększanie strony gestem na telefonie (edytor ma własne powiększanie mapy) -->
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <title>Snowcraft: edytor map</title>
-  <link rel="stylesheet" href="edytor.css?v=4">
+  <link rel="stylesheet" href="edytor.css?v=7">
 </head>
 <body>
   <!-- Widok mapy na cały ekran; pasek u góry z przyciskami -->
@@ -26,9 +26,28 @@
     <a id="przyciskGraj" href="index.html">Gra</a>
     <span id="info"></span>
   </div>
-  <!-- Narzędzia (lewo) i materiały terenu (prawo); przyciski tworzy edytorTeren.js -->
+  <!-- Narzędzia (lewo) i paleta (prawo) z zakładkami Teren / Dekoracje;
+       przyciski tworzą edytorTeren.js i edytorDekoracje.js -->
   <div id="narzedzia"></div>
-  <div id="paleta"></div>
+  <div id="paleta">
+    <div id="zakladki">
+      <button data-tryb="teren">Teren</button>
+      <button data-tryb="dekoracje">Dekor.</button>
+    </div>
+    <div id="paletaTeren"></div>
+    <div id="paletaDekoracje"></div>
+  </div>
+  <!-- Panel zaznaczonej dekoracji (na dole, zamiast opisu mapy) -->
+  <div id="panelDekoracji">
+    <span id="nazwaDekoracji"></span>
+    <button id="przyciskUsun" title="Usuń">🗑️</button>
+    <button id="przyciskDuplikuj" title="Duplikuj">⧉</button>
+    <button id="przyciskWariant" title="Następny wariant">🔄</button>
+    <button id="strzalkaLewo" title="O 1 w lewo">←</button>
+    <button id="strzalkaGora" title="O 1 w górę">↑</button>
+    <button id="strzalkaDol" title="O 1 w dół">↓</button>
+    <button id="strzalkaPrawo" title="O 1 w prawo">→</button>
+  </div>
   <div id="obroc">Obróć telefon poziomo</div>
 
   <!-- Kolejność ma znaczenie. ?v=... to numer wersji: zmień go przy każdej zmianie plików. -->
@@ -42,7 +61,8 @@
   <script src="mapy/wielka_1.js?v=34"></script>
   <script src="mapy/arena_2.js?v=34"></script>
   <script src="teren.js?v=34"></script>
-  <script src="edytor.js?v=3"></script>
-  <script src="edytorTeren.js?v=5"></script>
+  <script src="edytor.js?v=6"></script>
+  <script src="edytorTeren.js?v=7"></script>
+  <script src="edytorDekoracje.js?v=6"></script>
 </body>
 </html>

@@ -4,13 +4,14 @@
 // Jeden ruch palca (od dotknięcia do puszczenia) to jeden krok w historii cofania.
 
 const HISTORIA_MAX = 50;
+// Narzędzia trybu Teren (rączka jest w obu trybach)
 const NARZEDZIA = [
-  { id: "raczka", ikona: "✋", nazwa: "Rączka: przesuwanie mapy" },
-  { id: "pedzel", ikona: "🖌️", nazwa: "Pędzel: maluje pola" },
-  { id: "wypelnienie", ikona: "🪣", nazwa: "Wypełnienie: zalewa spójny obszar" },
-  { id: "prostokat", ikona: "⬛", nazwa: "Prostokąt: przeciągnij palcem" },
-  { id: "gumka", ikona: "🧽", nazwa: "Gumka: przywraca tło" },
-  { id: "pipeta", ikona: "💧", nazwa: "Pipeta: bierze materiał z pola" },
+  { id: "raczka", ikona: "✋", nazwa: "Rączka: przesuwanie mapy", tryb: "oba" },
+  { id: "pedzel", ikona: "🖌️", nazwa: "Pędzel: maluje pola", tryb: "teren" },
+  { id: "wypelnienie", ikona: "🪣", nazwa: "Wypełnienie: zalewa spójny obszar", tryb: "teren" },
+  { id: "prostokat", ikona: "⬛", nazwa: "Prostokąt: przeciągnij palcem", tryb: "teren" },
+  { id: "gumka", ikona: "🧽", nazwa: "Gumka: przywraca tło", tryb: "teren" },
+  { id: "pipeta", ikona: "💧", nazwa: "Pipeta: bierze materiał z pola", tryb: "teren" },
 ];
 
 edytor.material = "snieg"; // wybrany materiał (id z MATERIALY albo "tlo")
@@ -63,18 +64,21 @@ function ustawPole(k, w, znak) {
 }
 
 // --- Historia (cofnij / ponów) ---
+// Migawka: teren i dekoracje (historia cofania obejmuje obie rzeczy)
 function migawka() {
   const t = edytor.mapa.teren;
-  return { rozmiarPola: t.rozmiarPola, wiersze: t.wiersze.slice() };
+  return { rozmiarPola: t.rozmiarPola, wiersze: t.wiersze.slice(), dekoracje: JSON.stringify(edytor.mapa.dekoracje) };
 }
 
 function takieSame(a, b) {
-  return a.rozmiarPola === b.rozmiarPola && a.wiersze.join("\n") === b.wiersze.join("\n");
+  return a.rozmiarPola === b.rozmiarPola && a.wiersze.join("\n") === b.wiersze.join("\n") && a.dekoracje === b.dekoracje;
 }
 
 function przywroc(m) {
   edytor.mapa.teren.rozmiarPola = m.rozmiarPola;
   edytor.mapa.teren.wiersze = m.wiersze.slice();
+  edytor.mapa.dekoracje = JSON.parse(m.dekoracje);
+  zaznaczDekoracje(null); // po cofnięciu zaznaczona dekoracja mogła zniknąć
   zbudujBuforEdytora();
   pokazInfo();
   odswiezPrzyciski();
@@ -104,7 +108,7 @@ function ponow() {
 }
 
 // --- Narzędzia ---
-function zacznijNarzedzie(p) {
+function zacznijTeren(p) {
   const pole = poleWPunkcie(p);
   const przed = migawka();
   const n = edytor.narzedzie;
@@ -126,7 +130,7 @@ function zacznijNarzedzie(p) {
   edytor.doNarysowania = true;
 }
 
-function ruchNarzedzia(p) {
+function ruchTerenu(p) {
   const a = edytor.akcja;
   if (!a) return;
   if (a.narzedzie === "pedzel" || a.narzedzie === "gumka") {
@@ -146,7 +150,7 @@ function ruchNarzedzia(p) {
   }
 }
 
-function zakonczNarzedzie() {
+function zakonczTeren() {
   const a = edytor.akcja;
   if (!a) return;
   edytor.akcja = null;
@@ -162,7 +166,7 @@ function zakonczNarzedzie() {
 }
 
 // Drugi palec w trakcie malowania: to był gest powiększania, więc cofamy rozpoczęty ruch
-function przerwijNarzedzie() {
+function przerwijTeren() {
   const a = edytor.akcja;
   if (!a) return;
   edytor.akcja = null;
@@ -193,7 +197,7 @@ function wypelnij(k0, w0, znak) {
 }
 
 // Ramka prostokąta w trakcie przeciągania
-function rysujPodgladNarzedzia(c, piksel) {
+function rysujPodgladTerenu(c, piksel) {
   const a = edytor.akcja;
   if (!a || a.narzedzie !== "prostokat" || !a.start || !a.koniec) return;
   const r = edytor.mapa.teren.rozmiarPola;
@@ -237,15 +241,16 @@ function zmienRozmiarPola(nowy) {
   edytor.doNarysowania = true;
 }
 
-// --- Paski: narzędzia (lewo), materiały (prawo), cofnij / ponów / rozmiar pola (góra) ---
+// --- Paski: narzędzia (lewo), materiały (prawo), cofnij / ponów / rozmiar kratki (góra) ---
 function wybierzNarzedzie(id) {
   edytor.narzedzie = id;
-  for (const b of document.querySelectorAll("#narzedzia button")) b.classList.toggle("wlaczony", b.dataset.id === id);
+  // Tylko przyciski narzędzi (z data-id); przełączniki (magnes, owale) mają własny stan
+  for (const b of document.querySelectorAll("#narzedzia button[data-id]")) b.classList.toggle("wlaczony", b.dataset.id === id);
 }
 
 function wybierzMaterial(id) {
   edytor.material = id;
-  for (const b of document.querySelectorAll("#paleta button")) b.classList.toggle("wlaczony", b.dataset.id === id);
+  for (const b of document.querySelectorAll("#paletaTeren button")) b.classList.toggle("wlaczony", b.dataset.id === id);
   // Wybór materiału z gumką albo rączką w ręku: przełączamy na pędzel
   if (edytor.narzedzie === "gumka" || edytor.narzedzie === "raczka" || edytor.narzedzie === "pipeta") wybierzNarzedzie("pedzel");
 }
@@ -263,12 +268,13 @@ function przygotujPaski() {
   for (const n of NARZEDZIA) {
     const b = document.createElement("button");
     b.dataset.id = n.id;
+    b.dataset.tryb = n.tryb;
     b.textContent = n.ikona;
     b.title = n.nazwa;
     b.addEventListener("click", () => wybierzNarzedzie(n.id));
     narzedzia.appendChild(b);
   }
-  const paleta = document.getElementById("paleta");
+  const paleta = document.getElementById("paletaTeren");
   const materialy = [...Object.entries(MATERIALY).map(([id, m]) => ({ id, nazwa: m.nazwa, plik: m.plik })), { id: "tlo", nazwa: "Tło", plik: null }];
   for (const m of materialy) {
     const b = document.createElement("button");
