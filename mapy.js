@@ -47,3 +47,17 @@ function dekoracjeUzyteWMapach() {
 for (const d of Object.values(DEKORACJE)) {
   SPRITY[d.plik] = { szer: d.szer, wys: d.wys, kotwicaX: d.kotwicaX, kotwicaY: d.kotwicaY };
 }
+
+// Mapa z edytora ("Zagraj tę mapę"): edytor zapisuje ją w pamięci strony (localStorage), a gra
+// wczytuje ją jako mapę "robocza", gdy adres ma ?mapa=robocza. Uszkodzona mapa = komunikat w konsoli.
+const KLUCZ_MAPY_Z_EDYTORA = "snowcraft_mapa_do_gry";
+if (new URLSearchParams(location.search).get("mapa") === "robocza") {
+  try {
+    const m = JSON.parse(localStorage.getItem(KLUCZ_MAPY_Z_EDYTORA));
+    const bledy = bledyMapy(m);
+    if (bledy.length) console.error("Mapa z edytora ma błędy: " + bledy.join("; "));
+    else MAPY.robocza = m;
+  } catch (e) {
+    console.error("Nie udało się wczytać mapy z edytora: " + e.message);
+  }
+}

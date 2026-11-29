@@ -46,13 +46,14 @@ function rozmiarSwiata(mapa) {
 
 function wczytajMape(id) {
   edytor.idMapy = id;
-  edytor.mapa = JSON.parse(JSON.stringify(MAPY[id])); // kopia: oryginał zostaje bez zmian
+  // Wersja robocza z pamięci telefonu (edytorPlik.js) albo kopia mapy z pliku (oryginał zostaje bez zmian)
+  edytor.mapa = JSON.parse(JSON.stringify(robocza(id) || MAPY[id]));
   przygotujTerenDoEdycji(); // pełna siatka pól (edytorTeren.js), nowa historia cofania
   zaznaczDekoracje(null);
   zbudujBuforEdytora();
   dopasujWidok();
   pokazInfo();
-  document.getElementById("przyciskGraj").href = "index.html?mapa=" + id;
+  document.getElementById("wyborMapy").value = id;
   edytor.doNarysowania = true;
 }
 
@@ -434,13 +435,8 @@ function podpis(tekst, x, y, kolor, piksel) {
 }
 
 // --- Przyciski ---
+// Lista map wypełnia edytorPlik.js (mapy z plików i wersje robocze)
 const wybor = document.getElementById("wyborMapy");
-for (const [id, m] of Object.entries(MAPY)) {
-  const opcja = document.createElement("option");
-  opcja.value = id;
-  opcja.textContent = m.nazwa;
-  wybor.appendChild(opcja);
-}
 wybor.addEventListener("change", () => wczytajMape(wybor.value));
 document.getElementById("przyciskDopasuj").addEventListener("click", dopasujWidok);
 document.getElementById("przyciskSiatka").addEventListener("click", (e) => {
@@ -467,10 +463,10 @@ wczytajGrafikiEdytora(() => {
   przygotujPaski(); // narzędzia i paleta materiałów (edytorTeren.js)
   przygotujPaskiDekoracji(); // narzędzia, paleta i panel dekoracji (edytorDekoracje.js)
   przygotujPaskiStartu(); // zakładka Start: stanowiska, starty, rozmiar świata (edytorStart.js)
+  przygotujPlik(); // zapis roboczy, eksport, import, zagraj (edytorPlik.js)
   // Mapa z adresu (editor.html?mapa=arena_2) albo pierwsza z listy
   const zAdresu = new URLSearchParams(location.search).get("mapa");
   const id = MAPY[zAdresu] ? zAdresu : Object.keys(MAPY)[0];
-  wybor.value = id;
   wczytajMape(id);
   requestAnimationFrame(klatkaEdytora);
 });

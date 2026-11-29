@@ -833,7 +833,10 @@ function klatka(teraz) {
 aktualizujWarstweTla();
 rysujNapis(ctx, "Ładowanie...");
 wczytajObrazy(() => {
-  pokazMenu(stan); // po wczytaniu: menu z wyborem trybu
+  // Adres z ?mapa=nazwa (np. z edytora): gra startuje od razu w trybie tej mapy, bez menu
+  const mapaZAdresu = MAPY[new URLSearchParams(location.search).get("mapa")];
+  if (mapaZAdresu) zacznijTryb(stan, mapaZAdresu.tryb);
+  else pokazMenu(stan); // po wczytaniu: menu z wyborem trybu
   poprzedniCzas = performance.now();
   requestAnimationFrame(klatka);
 });

@@ -80,6 +80,7 @@ function takieSame(a, b) {
 
 function przywroc(m) {
   edytor.mapa = JSON.parse(m);
+  zapiszRobocza();
   zaznaczDekoracje(null); // po cofnięciu zaznaczona dekoracja mogła zniknąć
   zbudujBuforEdytora();
   pokazInfo();
@@ -93,6 +94,7 @@ function zapiszKrok(przed) {
   if (edytor.historia.wstecz.length > HISTORIA_MAX) edytor.historia.wstecz.shift();
   edytor.historia.naprzod = [];
   odswiezPrzyciski();
+  zapiszRobocza(); // każda zmiana od razu w pamięci telefonu (edytorPlik.js)
 }
 
 function cofnij() {
