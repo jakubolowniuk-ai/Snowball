@@ -11,7 +11,7 @@ Statusy: ✅ zrobione · 🔨 teraz · ⏳ później · ❓ do decyzji.
 | 0 | Gra podstawowa: Arena, Wielka arena, bonusy, stanowiska, typy przeciwników, 20 poziomów | ✅ (strojenie po graniu trwa) |
 | 1 | Umowa dla grafik i partia próbna | ✅ (27.11; brakuje tylko muru ze śnieżnych bloków w stylu gry) |
 | 2 | Format map i ładowanie z pliku (kroki E0–E2) | ✅ |
-| 3 | Edytor map (kroki E3–E7) | 🔨 teraz |
+| 3 | Edytor map (kroki E3–E7) | ✅ (29.11; do sprawdzenia na telefonie) |
 | 4 | Poziomy jako dane i wybór mapy w menu (krok E8 i dalej) | ⏳ |
 | 5 | Hurtowa produkcja grafik i map | ⏳ |
 | 6 | Kampania | ⏳ |
@@ -128,7 +128,7 @@ MAPY.arena_1 = {
 | E4 ✅ | Malowanie terenu, cofnij i ponów | można zmienić podłoże |
 | E5 ✅ | Dekoracje: paleta, stawianie, przesuwanie, usuwanie, duplikowanie, warianty, podgląd kolizji | można przestawić przeszkody |
 | E6 ✅ | Stanowiska i starty, **rozmiar świata** (ile pól gry wszerz i wzdłuż; decyzja Jakuba 29.11), ostrzeżenia (coś w przeszkodzie, za blisko startu) | pełna mapa do edycji |
-| E7 | Zapis roboczy w pamięci telefonu, eksport i import pliku, sprawdzanie poprawności, „Zagraj tę mapę” | pętla: zrób mapę, zagraj, popraw |
+| E7 ✅ | Zapis roboczy w pamięci telefonu, eksport i import pliku, sprawdzanie poprawności, „Zagraj tę mapę” | pętla: zrób mapę, zagraj, popraw |
 | E8 | Wybór mapy w menu, pierwsze mapy w repozytorium | znajomi wybierają mapę w grze |
 
 **Zmiany w grze przy E1–E2:** `przeszkody.js` czyta dekoracje z mapy, `stanowiska.js` i `tryby.js` czytają stanowiska i starty z mapy, `draw.js` rysuje teren z bufora, nowy plik `mapy.js` wczytuje i sprawdza mapę, rozmiar świata z mapy zastępuje `swiatSzerokosc` i `swiatWysokosc`. Kolizje w wersji 1: `owal` (jak dziś) i `brak`. Prostokąt (ściany, pagórki) dopiero z pierwszą taką grafiką.
