@@ -5,7 +5,7 @@
   <!-- Blokuje powiększanie strony gestem na telefonie (edytor ma własne powiększanie mapy) -->
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <title>Snowcraft: edytor map</title>
-  <link rel="stylesheet" href="edytor.css?v=11">
+  <link rel="stylesheet" href="edytor.css?v=12">
 </head>
 <body>
   <!-- Widok mapy na cały ekran; pasek u góry z przyciskami -->
@@ -16,12 +16,11 @@
     <button id="przyciskSiatka" class="wlaczony" title="Siatka pól terenu">Siatka</button>
     <button id="przyciskCofnij" title="Cofnij">↶</button>
     <button id="przyciskPonow" title="Ponów">↷</button>
-    <!-- Rozmiar pola terenu: przyciski -/+ (bez klawiatury, która na telefonie zasłania ekran);
-         stuknięcie w liczbę otwiera okienko do wpisania dowolnej wartości -->
-    <span id="poleRozmiar" title="Rozmiar kratki terenu (jednostki; pole gry ma 1000 szerokości). Zmienia tylko podłoże, nie dekoracje ani wielkość mapy">Kratka
-      <button id="rozmiarMniej" title="Mniejsze kratki">−</button>
-      <button id="rozmiarPola" title="Wpisz rozmiar kratki">50</button>
-      <button id="rozmiarWiecej" title="Większe kratki">+</button>
+    <!-- Rozmiar pędzla terenu (średnica w kratkach): przyciski -/+ -->
+    <span id="poleRozmiar" title="Rozmiar pędzla terenu (średnica w kratkach)">Pędzel
+      <button id="pedzelMniej" title="Mniejszy pędzel">−</button>
+      <b id="rozmiarPedzla">4</b>
+      <button id="pedzelWiecej" title="Większy pędzel">+</button>
     </span>
     <button id="przyciskPlik" title="Plik: zagraj, eksport, import">☰</button>
     <span id="info"></span>
@@ -73,20 +72,20 @@
   <div id="obroc">Obróć telefon poziomo</div>
 
   <!-- Kolejność ma znaczenie. ?v=... to numer wersji: zmień go przy każdej zmianie plików. -->
-  <script src="config.js?v=35"></script>
-  <script src="podstawy.js?v=35"></script>
-  <script src="dane/dekoracje.js?v=35"></script>
-  <script src="dane/teren.js?v=35"></script>
-  <script src="obrazy.js?v=35"></script>
-  <script src="mapy.js?v=35"></script>
-  <script src="mapy/arena_1.js?v=35"></script>
-  <script src="mapy/wielka_1.js?v=35"></script>
-  <script src="mapy/arena_2.js?v=35"></script>
-  <script src="teren.js?v=35"></script>
-  <script src="edytor.js?v=11"></script>
-  <script src="edytorTeren.js?v=11"></script>
-  <script src="edytorDekoracje.js?v=11"></script>
-  <script src="edytorStart.js?v=11"></script>
-  <script src="edytorPlik.js?v=11"></script>
+  <script src="config.js?v=36"></script>
+  <script src="podstawy.js?v=36"></script>
+  <script src="dane/dekoracje.js?v=36"></script>
+  <script src="dane/teren.js?v=36"></script>
+  <script src="obrazy.js?v=36"></script>
+  <script src="mapy.js?v=36"></script>
+  <script src="mapy/arena_1.js?v=36"></script>
+  <script src="mapy/wielka_1.js?v=36"></script>
+  <script src="mapy/arena_2.js?v=36"></script>
+  <script src="teren.js?v=36"></script>
+  <script src="edytor.js?v=12"></script>
+  <script src="edytorTeren.js?v=12"></script>
+  <script src="edytorDekoracje.js?v=12"></script>
+  <script src="edytorStart.js?v=12"></script>
+  <script src="edytorPlik.js?v=12"></script>
 </body>
 </html>

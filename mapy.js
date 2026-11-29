@@ -6,15 +6,44 @@
 const MAPY = {};
 const WERSJA_MAPY = 1; // najnowsza wersja formatu mapy
 
+// Teren mapy na stałą drobną siatkę (CONFIG.rozmiarKratkiTerenu), śnieg = tło. Starsze mapy
+// (inna kratka, materiał "snieg", znak "s") przeliczamy przy wczytaniu: każda nowa kratka bierze
+// materiał starej kratki, w którą wypada jej środek. Zmienia mapę w miejscu i ją zwraca.
+function przygotujMape(mapa) {
+  const t = mapa && mapa.teren;
+  if (!t) return mapa;
+  const r = CONFIG.rozmiarKratkiTerenu;
+  const znakDomyslny = MATERIALY[t.domyslny] ? MATERIALY[t.domyslny].znak : ".";
+  const gotowa = t.rozmiarPola === r && t.domyslny === "tlo" && !t.wiersze.some((l) => l.includes("s"));
+  if (gotowa) return mapa;
+  const w = mapa.swiat.szerokoscPol * SZEROKOSC_POLA;
+  const h = mapa.swiat.wysokoscPol * WYSOKOSC_POLA;
+  const nowe = [];
+  for (let wiersz = 0; wiersz < Math.ceil(h / r); wiersz++) {
+    let linia = "";
+    for (let k = 0; k < Math.ceil(w / r); k++) {
+      const stary = t.wiersze[Math.floor(((wiersz + 0.5) * r) / t.rozmiarPola)];
+      const znak = stary !== undefined && stary[Math.floor(((k + 0.5) * r) / t.rozmiarPola)];
+      const z = znak === undefined || znak === false ? znakDomyslny : znak;
+      linia += z === "s" ? "." : z;
+    }
+    nowe.push(linia);
+  }
+  t.rozmiarPola = r;
+  t.domyslny = "tlo";
+  t.wiersze = nowe.every((l) => !/[^.]/.test(l)) ? [] : nowe; // sam śnieg: puste wiersze (mniejszy plik)
+  return mapa;
+}
+
 // Mapa dla trybu (każdy poziom dostanie swoją mapę w etapie 4; na razie jedna na tryb)
 // Do testów: adres z ?mapa=nazwa (np. index.html?mapa=arena_2) wybiera inną mapę tego trybu.
 function mapaDlaTrybu(tryb) {
   const zAdresu = new URLSearchParams(location.search).get("mapa");
-  if (zAdresu && MAPY[zAdresu] && MAPY[zAdresu].tryb === tryb) return MAPY[zAdresu];
+  if (zAdresu && MAPY[zAdresu] && MAPY[zAdresu].tryb === tryb) return przygotujMape(MAPY[zAdresu]);
   const id = CONFIG.tryby.mapy[tryb];
   const mapa = MAPY[id];
   if (!mapa) throw new Error(`Brak mapy "${id}" dla trybu "${tryb}" (czy plik mapy/${id}.js jest w index.html?)`);
-  return mapa;
+  return przygotujMape(mapa);
 }
 
 // Sprawdza mapę. Zwraca listę błędów po polsku (pusta = mapa poprawna).
@@ -53,7 +82,7 @@ for (const d of Object.values(DEKORACJE)) {
 const KLUCZ_MAPY_Z_EDYTORA = "snowcraft_mapa_do_gry";
 if (new URLSearchParams(location.search).get("mapa") === "robocza") {
   try {
-    const m = JSON.parse(localStorage.getItem(KLUCZ_MAPY_Z_EDYTORA));
+    const m = przygotujMape(JSON.parse(localStorage.getItem(KLUCZ_MAPY_Z_EDYTORA)));
     const bledy = bledyMapy(m);
     if (bledy.length) console.error("Mapa z edytora ma błędy: " + bledy.join("; "));
     else MAPY.robocza = m;

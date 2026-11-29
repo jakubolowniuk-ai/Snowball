@@ -47,7 +47,7 @@ function rozmiarSwiata(mapa) {
 function wczytajMape(id) {
   edytor.idMapy = id;
   // Wersja robocza z pamięci telefonu (edytorPlik.js) albo kopia mapy z pliku (oryginał zostaje bez zmian)
-  edytor.mapa = JSON.parse(JSON.stringify(robocza(id) || MAPY[id]));
+  edytor.mapa = przygotujMape(JSON.parse(JSON.stringify(robocza(id) || MAPY[id])));
   przygotujTerenDoEdycji(); // pełna siatka pól (edytorTeren.js), nowa historia cofania
   zaznaczDekoracje(null);
   zbudujBuforEdytora();
@@ -300,7 +300,7 @@ function rysujEdytor() {
 
   // Siatka pól terenu (gdy pola nie są za małe na ekranie)
   const r = mapa.teren.rozmiarPola;
-  if (edytor.siatka && r * v.zoom >= 6) {
+  if (edytor.siatka && r * v.zoom >= 10) {
     wctx.strokeStyle = "rgba(42, 74, 102, 0.25)";
     wctx.lineWidth = piksel;
     wctx.beginPath();

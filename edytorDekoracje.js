@@ -14,6 +14,7 @@ const NAZWY_KATEGORII = {
 };
 
 const LIMIT_OSTATNICH = 4;
+const SIATKA_PRZYCIAGANIA = 25; // jednostki: dekoracje przyciągają się co tyle (pół dawnej kratki)
 const OBIEKTY_KATEGORII = {}; // kategoria -> zbiór obiektów (wypełniane przy starcie)
 edytor.ostatnie = []; // ostatnio wybrane obiekty (na górze palety)
 edytor.obiekt = null; // wybrany w palecie obiekt (np. "glaz"), stawiamy jego pierwszy wariant
@@ -32,7 +33,7 @@ function wariantyObiektu(obiekt) {
 // --- Pozycja i trafianie palcem ---
 function przyciagnij(x, y) {
   if (!edytor.przyciaganie) return { x: Math.round(x), y: Math.round(y) };
-  const s = edytor.mapa.teren.rozmiarPola / 2;
+  const s = SIATKA_PRZYCIAGANIA;
   return { x: Math.round(x / s) * s, y: Math.round(y / s) * s };
 }
 
@@ -155,7 +156,7 @@ function duplikujZaznaczona() {
   const przed = migawka();
   const d = edytor.mapa.dekoracje[edytor.zaznaczona];
   const kopia = { id: d.id, x: 0, y: 0 };
-  const krok = Math.max(edytor.mapa.teren.rozmiarPola, 20); // obok oryginału, żeby było widać kopię
+  const krok = 50; // obok oryginału, żeby było widać kopię
   ustawPozycje(kopia, j(d.x) + krok, j(d.y) + krok / 2);
   edytor.mapa.dekoracje.push(kopia);
   zapiszKrok(przed);
@@ -317,7 +318,7 @@ function przygotujPaskiDekoracji() {
     narzedzia.appendChild(b);
   }
   for (const [id, ikona, nazwa, pole] of [
-    ["przyciskPrzyciaganie", "🧲", "Przyciąganie do siatki (pół kratki)", "przyciaganie"],
+    ["przyciskPrzyciaganie", "🧲", "Przyciąganie do siatki co 25 jednostek", "przyciaganie"],
     ["przyciskOwale", "⭕", "Podgląd owali kolizji", "owale"],
   ]) {
     const b = document.createElement("button");

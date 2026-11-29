@@ -399,6 +399,10 @@ const CONFIG = {
   // Największe płótno warstwy tła (w pikselach; iPhone ma limit ok. 16,7 mln na płótno)
   maxPikseliTla: 12000000,
 
+  // Siatka terenu map: stały rozmiar kratki (jednostki pola; 12,5 = 1/4 dawnej kratki 50).
+  // Starsze mapy z inną kratką gra i edytor przeliczają przy wczytaniu (mapy.js, przygotujMape).
+  rozmiarKratkiTerenu: 12.5,
+
   // Teren mapy rysowany raz do bufora: ile pikseli bufora na jednostkę pola
   // (2 = jak grafiki; mniej = mniej pamięci telefonu, ale bardziej rozmyty teren)
   rozdzielczoscTerenu: 2,
