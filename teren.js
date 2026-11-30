@@ -107,14 +107,16 @@ function _promienieRozmycia(sigma) {
 // Rozmycie pudełkowe w jednej osi (krok = 1 poziomo albo nx pionowo); brzeg tablicy powielony
 function _pudelko(z, cel, dl, ile, krokWiersza, krok, r) {
   const d = 1 / (2 * r + 1);
+  const ostatni = dl - 1;
   for (let l = 0; l < ile; l++) {
     const p = l * krokWiersza;
-    const w = (i) => z[p + Math.min(dl - 1, Math.max(0, i)) * krok];
-    let suma = 0;
-    for (let i = -r; i <= r; i++) suma += w(i);
+    let suma = r * z[p];
+    for (let i = 0; i <= r; i++) suma += z[p + Math.min(i, ostatni) * krok];
     for (let i = 0; i < dl; i++) {
       cel[p + i * krok] = suma * d;
-      suma += w(i + r + 1) - w(i - r);
+      const wej = i + r + 1;
+      const wyj = i - r;
+      suma += z[p + (wej < dl ? wej : ostatni) * krok] - z[p + (wyj > 0 ? wyj : 0) * krok];
     }
   }
 }
@@ -143,30 +145,74 @@ function rysujTerenMiekki(c, mapa, x0, y0, W, H, R) {
   const kolumn = Math.ceil((mapa.swiat.szerokoscPol * SZEROKOSC_POLA) / r);
   const wierszy = Math.ceil((mapa.swiat.wysokoscPol * WYSOKOSC_POLA) / r);
   const ziarno = teren.ziarno || 0;
+  const doPiksela = (x, x0p) => x0p + Math.floor((x - x0p) * R) / R; // na całe piksele płótna c
   for (const [id, m] of Object.entries(MATERIALY)) {
     const k = m.ksztalt;
     const M = Math.ceil((3 * k.rozmycie + 2) / S) * S; // margines na rozmycie
-    const ax = x0 - M;
-    const ay = y0 - M;
-    const nx = Math.ceil((W + 2 * M) / S);
-    const ny = Math.ceil((H + 2 * M) / S);
-    // Maska: kratki poza światem jak najbliższa kratka na brzegu (lód przy brzegu mapy nie blednie)
-    const kol = new Int32Array(nx);
-    for (let i = 0; i < nx; i++) kol[i] = Math.min(kolumn - 1, Math.max(0, Math.floor((ax + (i + 0.5) * S) / r)));
-    const maska = new Float32Array(nx * ny);
-    let jest = false;
-    for (let j = 0; j < ny; j++) {
-      const w = Math.min(wierszy - 1, Math.max(0, Math.floor((ay + (j + 0.5) * S) / r)));
+    // Kratki z tym materiałem w pobliżu prostokąta: liczymy tylko wokół nich (krok T5)
+    const k0 = Math.max(0, Math.floor((x0 - M) / r));
+    const k1 = Math.min(kolumn - 1, Math.floor((x0 + W + M) / r));
+    const w0 = Math.max(0, Math.floor((y0 - M) / r));
+    const w1 = Math.min(wierszy - 1, Math.floor((y0 + H + M) / r));
+    let bk0 = Infinity, bk1 = -1, bw0 = Infinity, bw1 = -1;
+    for (let w = w0; w <= w1; w++) {
       const linia = teren.wiersze[w];
-      if (!linia || !linia.includes(m.znak)) continue;
+      if (!linia) continue;
+      let i = linia.indexOf(m.znak, k0);
+      if (i < 0 || i > k1) continue;
+      bw0 = Math.min(bw0, w);
+      bw1 = w;
+      bk0 = Math.min(bk0, i);
+      i = linia.lastIndexOf(m.znak, k1);
+      bk1 = Math.max(bk1, i);
+    }
+    if (bw1 < 0) continue;
+    // Obszar w świecie (kratki przy brzegu świata ciągną się dalej, bo poza światem = kratka brzegowa)
+    const ox0 = bk0 === 0 ? -Infinity : bk0 * r;
+    const ox1 = bk1 === kolumn - 1 ? Infinity : (bk1 + 1) * r;
+    const oy0 = bw0 === 0 ? -Infinity : bw0 * r;
+    const oy1 = bw1 === wierszy - 1 ? Infinity : (bw1 + 1) * r;
+    // Prostokąt warstwy (to, co rysujemy) i siatka obliczeń (warstwa + margines)
+    const lx0 = doPiksela(Math.max(x0, ox0 - M), x0);
+    const ly0 = doPiksela(Math.max(y0, oy0 - M), y0);
+    const lx1 = Math.min(x0 + W, ox1 + M);
+    const ly1 = Math.min(y0 + H, oy1 + M);
+    if (lx1 <= lx0 || ly1 <= ly0) continue;
+    const lW = Math.min(x0 + W - lx0, Math.ceil((lx1 - lx0) * R) / R);
+    const lH = Math.min(y0 + H - ly0, Math.ceil((ly1 - ly0) * R) / R);
+    const ax = lx0 - M;
+    const ay = ly0 - M;
+    const nx = Math.ceil((lW + 2 * M) / S);
+    const ny = Math.ceil((lH + 2 * M) / S);
+    // Maska: płynne przejście między środkami kratek (bez schodków), 1 = ten materiał.
+    // Kratki poza światem jak najbliższa kratka na brzegu (lód przy brzegu mapy nie blednie).
+    const kl = new Int32Array(nx);
+    const kp = new Int32Array(nx);
+    const tx = new Float32Array(nx);
+    for (let i = 0; i < nx; i++) {
+      const f = (ax + (i + 0.5) * S) / r - 0.5;
+      const c = Math.floor(f);
+      tx[i] = f - c;
+      kl[i] = Math.min(kolumn - 1, Math.max(0, c));
+      kp[i] = Math.min(kolumn - 1, Math.max(0, c + 1));
+    }
+    const maska = new Float32Array(nx * ny);
+    const jest = (linia, k) => (linia && linia[k] === m.znak ? 1 : 0);
+    for (let j = 0; j < ny; j++) {
+      const f = (ay + (j + 0.5) * S) / r - 0.5;
+      const c = Math.floor(f);
+      const ty = f - c;
+      const lg = teren.wiersze[Math.min(wierszy - 1, Math.max(0, c))];
+      const ld = teren.wiersze[Math.min(wierszy - 1, Math.max(0, c + 1))];
+      const mg = lg && lg.includes(m.znak);
+      const md = ld && ld.includes(m.znak);
+      if (!mg && !md) continue;
       for (let i = 0; i < nx; i++) {
-        if (linia[kol[i]] === m.znak) {
-          maska[j * nx + i] = 1;
-          jest = true;
-        }
+        const g = mg ? jest(lg, kl[i]) + (jest(lg, kp[i]) - jest(lg, kl[i])) * tx[i] : 0;
+        const d = md ? jest(ld, kl[i]) + (jest(ld, kp[i]) - jest(ld, kl[i])) * tx[i] : 0;
+        maska[j * nx + i] = g + (d - g) * ty;
       }
     }
-    if (!jest) continue;
     _rozmyj(maska, nx, ny, k.rozmycie / S);
     // Falowanie przy brzegu i próg -> alfa (obrazek: biały z przezroczystością)
     const obraz = new ImageData(nx, ny);
@@ -181,7 +227,7 @@ function rysujTerenMiekki(c, mapa, x0, y0, W, H, R) {
         const waga = Math.min(1, 4 * v0 * (1 - v0)); // falowanie tylko przy brzegu
         if (waga > 0.01) {
           const x = ax + (i + 0.5) * S;
-          const szum = szumTerenu(x, y, KSZTALT_TERENU.szumDuzy, ziarno) + 0.4 * szumTerenu(x, y, KSZTALT_TERENU.szumMaly, ziarno + 7);
+          const szum = szumTerenu(x, y, KSZTALT_TERENU.szumDuzy, ziarno) + KSZTALT_TERENU.szumMalyUdzial * szumTerenu(x, y, KSZTALT_TERENU.szumMaly, ziarno + 7);
           v += szum * k.falowanie * waga;
         }
         const a = Math.min(1, Math.max(0, (v - k.prog) / k.miekkosc + 0.5));
@@ -192,37 +238,39 @@ function rysujTerenMiekki(c, mapa, x0, y0, W, H, R) {
       }
     }
     const siatka = { ax, ay, nx, ny, S };
-    if (m.detale && m.detale.cienPod) rysujCienPod(c, alfa, siatka, m.detale.cienPod);
+    if (m.detale && m.detale.cienPod) {
+      c.save();
+      c.beginPath();
+      c.rect(x0, y0, W, H); // cień nie wychodzi poza prostokąt (sąsiedni kawałek rysuje swój)
+      c.clip();
+      rysujCienPod(c, alfa, siatka, m.detale.cienPod);
+      c.restore();
+    }
     const maskaPlotno = document.createElement("canvas");
     maskaPlotno.width = nx;
     maskaPlotno.height = ny;
     maskaPlotno.getContext("2d").putImageData(obraz, 0, 0);
     // Warstwa: maska powiększona (wygładzona), potem tekstura tylko tam, gdzie maska
     const warstwa = document.createElement("canvas");
-    warstwa.width = Math.max(1, Math.round(W * R));
-    warstwa.height = Math.max(1, Math.round(H * R));
+    warstwa.width = Math.max(1, Math.round(lW * R));
+    warstwa.height = Math.max(1, Math.round(lH * R));
     const lc = warstwa.getContext("2d");
-    lc.scale(warstwa.width / W, warstwa.height / H);
-    lc.translate(-x0, -y0);
+    lc.scale(warstwa.width / lW, warstwa.height / lH);
+    lc.translate(-lx0, -ly0);
     lc.imageSmoothingEnabled = true;
     lc.drawImage(maskaPlotno, ax, ay, nx * S, ny * S);
     lc.globalCompositeOperation = "source-in";
     lc.fillStyle = wzorMaterialu(lc, id) || "rgba(0,0,0,0)";
-    lc.fillRect(x0, y0, W, H);
+    lc.fillRect(lx0, ly0, lW, lH);
     // Drugi wariant tekstury w dużych plamach (tylko tam, gdzie już jest materiał: source-atop)
-    const wariant = warstwaWariantu(id, x0, y0, W, H, warstwa.width, warstwa.height, ziarno);
-    if (wariant) {
-      lc.globalCompositeOperation = "source-atop";
-      lc.setTransform(1, 0, 0, 1, 0, 0);
-      lc.drawImage(wariant, 0, 0);
-    }
+    const wariant = warstwaWariantu(id, lx0, ly0, lW, lH, warstwa.width, warstwa.height, ziarno);
+    lc.globalCompositeOperation = "source-atop";
+    if (wariant) lc.drawImage(wariant, lx0, ly0, lW, lH);
     if (m.detale) {
-      lc.setTransform(warstwa.width / W, 0, 0, warstwa.height / H, -x0 * (warstwa.width / W), -y0 * (warstwa.height / H));
-      lc.globalCompositeOperation = "source-atop"; // detale tylko na materiale
-      rysujBrzegLodu(lc, alfa, siatka, m.detale);
-      if (m.detale.polysk) rysujPolyski(lc, alfa, siatka, m.detale.polysk, x0, y0, W, H, ziarno);
+      rysujBrzegLodu(lc, alfa, siatka, m.detale); // detale tylko na materiale (source-atop)
+      if (m.detale.polysk) rysujPolyski(lc, alfa, siatka, m.detale.polysk, lx0, ly0, lW, lH, ziarno);
     }
-    c.drawImage(warstwa, x0, y0, W, H);
+    c.drawImage(warstwa, lx0, ly0, lW, lH);
   }
 }
 
