@@ -18,6 +18,15 @@ const MATERIALY = {
   lod: {
     znak: "l", nazwa: "Lód", plik: "assets/teren/zima/lod.jpg", szer: 400, wlasciwosci: {},
     ksztalt: { rozmycie: 5, miekkosc: 0.16, falowanie: 0.35, prog: 0.55 },
+    // Detale lodu (krok T4): cień wewnętrzny przy brzegu (szer = jak głęboko w jednostkach),
+    // jasna linia tuż przy brzegu, cień pod taflą (przesunięty w dół) i połyski (krzyżyki:
+    // jeden na kratkę "siatka" jednostek z prawdopodobieństwem "szansa"). Kolory [r, g, b], sila 0..1.
+    detale: {
+      cienWewnetrzny: { szer: 3.5, kolor: [70, 135, 190], sila: 0.38 },
+      linia: { kolor: [110, 170, 215], sila: 0.55 },
+      cienPod: { przesuniecie: 3, rozmycie: 5.5, kolor: [110, 140, 190], sila: 0.1 },
+      polysk: { siatka: 45, szansa: 0.6, dlugosc: 5.5, sila: 0.55 },
+    },
   },
 };
 

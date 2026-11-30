@@ -171,6 +171,7 @@ function rysujTerenMiekki(c, mapa, x0, y0, W, H, R) {
     // Falowanie przy brzegu i próg -> alfa (obrazek: biały z przezroczystością)
     const obraz = new ImageData(nx, ny);
     const px = obraz.data;
+    const alfa = new Float32Array(nx * ny); // to samo co px[...+3], do detali (T4)
     for (let j = 0; j < ny; j++) {
       const y = ay + (j + 0.5) * S;
       for (let i = 0; i < nx; i++) {
@@ -187,8 +188,11 @@ function rysujTerenMiekki(c, mapa, x0, y0, W, H, R) {
         const o = (j * nx + i) * 4;
         px[o] = px[o + 1] = px[o + 2] = 255;
         px[o + 3] = Math.round(a * 255);
+        alfa[j * nx + i] = a;
       }
     }
+    const siatka = { ax, ay, nx, ny, S };
+    if (m.detale && m.detale.cienPod) rysujCienPod(c, alfa, siatka, m.detale.cienPod);
     const maskaPlotno = document.createElement("canvas");
     maskaPlotno.width = nx;
     maskaPlotno.height = ny;
@@ -212,8 +216,93 @@ function rysujTerenMiekki(c, mapa, x0, y0, W, H, R) {
       lc.setTransform(1, 0, 0, 1, 0, 0);
       lc.drawImage(wariant, 0, 0);
     }
+    if (m.detale) {
+      lc.setTransform(warstwa.width / W, 0, 0, warstwa.height / H, -x0 * (warstwa.width / W), -y0 * (warstwa.height / H));
+      lc.globalCompositeOperation = "source-atop"; // detale tylko na materiale
+      rysujBrzegLodu(lc, alfa, siatka, m.detale);
+      if (m.detale.polysk) rysujPolyski(lc, alfa, siatka, m.detale.polysk, x0, y0, W, H, ziarno);
+    }
     c.drawImage(warstwa, x0, y0, W, H);
   }
+}
+
+// --- Detale lodu (krok T4) ---
+// Obrazek z tablicy wartości (kolor stały, przezroczystość z tablicy) rysowany na siatce próbek
+function _plotnoZAlfy(wartosci, nx, ny, kolor) {
+  const obraz = new ImageData(nx, ny);
+  const px = obraz.data;
+  for (let i = 0; i < wartosci.length; i++) {
+    const o = i * 4;
+    px[o] = kolor[0];
+    px[o + 1] = kolor[1];
+    px[o + 2] = kolor[2];
+    px[o + 3] = Math.round(Math.min(1, Math.max(0, wartosci[i])) * 255);
+  }
+  const p = document.createElement("canvas");
+  p.width = nx;
+  p.height = ny;
+  p.getContext("2d").putImageData(obraz, 0, 0);
+  return p;
+}
+
+// Cień pod taflą: rozmyty kształt przesunięty w dół, pod materiałem (widać go tuż pod dolnym brzegiem)
+function rysujCienPod(c, alfa, s, d) {
+  const cien = Float32Array.from(alfa);
+  _rozmyj(cien, s.nx, s.ny, d.rozmycie / s.S);
+  for (let i = 0; i < cien.length; i++) cien[i] *= d.sila;
+  c.save();
+  c.imageSmoothingEnabled = true;
+  c.drawImage(_plotnoZAlfy(cien, s.nx, s.ny, d.kolor), s.ax, s.ay + d.przesuniecie, s.nx * s.S, s.ny * s.S);
+  c.restore();
+}
+
+// Cień wewnętrzny (słabnie w głąb tafli) i jasna linia tuż przy brzegu
+function rysujBrzegLodu(lc, alfa, s, d) {
+  const n = alfa.length;
+  if (d.cienWewnetrzny) {
+    const glab = Float32Array.from(alfa);
+    _rozmyj(glab, s.nx, s.ny, d.cienWewnetrzny.szer / s.S);
+    const cien = new Float32Array(n);
+    for (let i = 0; i < n; i++) {
+      const t = Math.min(1, Math.max(0, 2 * (1 - glab[i]))); // 1 przy brzegu, 0 w głębi
+      cien[i] = alfa[i] * t * t * d.cienWewnetrzny.sila;
+    }
+    lc.drawImage(_plotnoZAlfy(cien, s.nx, s.ny, d.cienWewnetrzny.kolor), s.ax, s.ay, s.nx * s.S, s.ny * s.S);
+  }
+  if (d.linia) {
+    const blisko = Float32Array.from(alfa);
+    _rozmyj(blisko, s.nx, s.ny, 1.2 / s.S);
+    const linia = new Float32Array(n);
+    for (let i = 0; i < n; i++) linia[i] = alfa[i] * Math.max(0, 1 - Math.abs(blisko[i] - 0.65) / 0.2) * d.linia.sila;
+    lc.drawImage(_plotnoZAlfy(linia, s.nx, s.ny, d.linia.kolor), s.ax, s.ay, s.nx * s.S, s.ny * s.S);
+  }
+}
+
+// Połyski: małe białe krzyżyki w losowych (ale zawsze tych samych) miejscach, tylko w głębi tafli
+function rysujPolyski(lc, alfa, s, d, x0, y0, W, H, ziarno) {
+  const g = d.siatka;
+  lc.strokeStyle = "#fff";
+  lc.lineWidth = 0.7;
+  lc.lineCap = "round";
+  for (let gy = Math.floor(y0 / g); gy <= Math.floor((y0 + H) / g); gy++) {
+    for (let gx = Math.floor(x0 / g); gx <= Math.floor((x0 + W) / g); gx++) {
+      if ((_losTerenu(gx, gy, ziarno + 21) + 1) / 2 > d.szansa) continue;
+      const x = (gx + (_losTerenu(gx, gy, ziarno + 22) + 1) / 2) * g;
+      const y = (gy + (_losTerenu(gx, gy, ziarno + 23) + 1) / 2) * g;
+      const i = Math.floor((x - s.ax) / s.S);
+      const j = Math.floor((y - s.ay) / s.S);
+      if (i < 0 || j < 0 || i >= s.nx || j >= s.ny || alfa[j * s.nx + i] < 0.95) continue;
+      const r = (d.dlugosc / 2) * (0.6 + 0.4 * (_losTerenu(gx, gy, ziarno + 24) + 1) / 2);
+      lc.globalAlpha = d.sila;
+      lc.beginPath();
+      lc.moveTo(x - r, y);
+      lc.lineTo(x + r, y);
+      lc.moveTo(x, y - r);
+      lc.lineTo(x, y + r);
+      lc.stroke();
+    }
+  }
+  lc.globalAlpha = 1;
 }
 
 // Płótno z drugim wariantem tekstury widocznym w plamach szumu o dużej skali (piksele szer x wys)
