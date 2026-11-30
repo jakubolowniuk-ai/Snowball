@@ -13,11 +13,11 @@
 const MATERIALY = {
   ubity: {
     znak: "u", nazwa: "Ubity śnieg", plik: "assets/teren/zima/ubity.jpg", szer: 600, wlasciwosci: {},
-    ksztalt: { rozmycie: 12, miekkosc: 0.3, falowanie: 0.3, prog: 0.5 },
+    ksztalt: { rozmycie: 7, miekkosc: 0.35, falowanie: 0.3, prog: 0.5 },
   },
   lod: {
     znak: "l", nazwa: "Lód", plik: "assets/teren/zima/lod.jpg", szer: 400, wlasciwosci: {},
-    ksztalt: { rozmycie: 6, miekkosc: 0.16, falowanie: 0.35, prog: 0.55 },
+    ksztalt: { rozmycie: 5, miekkosc: 0.16, falowanie: 0.35, prog: 0.55 },
   },
 };
 

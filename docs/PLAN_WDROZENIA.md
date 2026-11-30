@@ -115,7 +115,7 @@ MAPY.arena_1 = {
 ### Interfejs edytora
 - W poziomie jak gra. Płótno mapy na środku, narzędzia po lewej, paleta po prawej (zakładki: Teren, Dekoracje, Stanowiska), u góry: cofnij, ponów, siatka, zapisz, eksport, zagraj.
 - Jeden palec używa narzędzia, dwa palce przesuwają i powiększają mapę.
-- Narzędzia terenu: pędzel (okrągły, rozmiar 1–16 kratek u góry: „Pędzel − +”), wypełnienie, prostokąt, gumka (też okrągła), pipeta.
+- Narzędzia terenu: pędzel (okrągły, 4 rozmiary u góry: 2, 4, 7, 12 kratek; mniejsza plama znika po wygładzeniu brzegów), wypełnienie, prostokąt, gumka (też okrągła), pipeta.
 - Dekoracje przyciągają się do siatki pół kafelka (25 jednostek), da się to wyłączyć. Zaznaczona dekoracja: usuń, duplikuj, następny wariant, przesuń o 1 jednostkę strzałkami.
 - Podgląd kolizji (owale podstaw, starty, strefy stanowisk). Cofnij i ponów: co najmniej 50 kroków. Przyciski co najmniej 44 × 44 px.
 

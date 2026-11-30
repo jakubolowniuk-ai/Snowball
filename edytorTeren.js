@@ -15,9 +15,10 @@ const NARZEDZIA = [
 ];
 
 edytor.material = "lod"; // wybrany materiał (id z MATERIALY albo "tlo" = śnieg)
-edytor.pedzel = 4; // średnica pędzla w kratkach (1 kratka = CONFIG.rozmiarKratkiTerenu jednostek)
-const PEDZEL_MIN = 1;
-const PEDZEL_MAX = 16;
+// Rozmiary pędzla: średnica w kratkach (1 kratka = CONFIG.rozmiarKratkiTerenu jednostek).
+// Najmniejszy to 2: mniejsza plama znika po wygładzeniu brzegów (sprawdzone 30.11).
+const ROZMIARY_PEDZLA = [2, 4, 7, 12];
+edytor.pedzel = 4;
 edytor.historia = { wstecz: [], naprzod: [] };
 edytor.akcja = null; // trwający ruch narzędzia
 
@@ -204,8 +205,8 @@ function malujPole(pole) {
   }
 }
 
-function zmienPedzel(zmiana) {
-  edytor.pedzel = Math.min(PEDZEL_MAX, Math.max(PEDZEL_MIN, edytor.pedzel + zmiana));
+function wybierzPedzel(rozmiar) {
+  edytor.pedzel = rozmiar;
   odswiezPrzyciski();
 }
 
@@ -260,7 +261,7 @@ function odswiezPrzyciski() {
   if (!wstecz || !edytor.mapa) return;
   wstecz.disabled = !edytor.historia.wstecz.length;
   document.getElementById("przyciskPonow").disabled = !edytor.historia.naprzod.length;
-  document.getElementById("rozmiarPedzla").textContent = edytor.pedzel;
+  for (const b of document.querySelectorAll("#poleRozmiar button")) b.classList.toggle("wlaczony", Number(b.dataset.rozmiar) === edytor.pedzel);
 }
 
 function przygotujPaski() {
@@ -292,8 +293,19 @@ function przygotujPaski() {
   document.getElementById("przyciskCofnij").addEventListener("click", cofnij);
   document.getElementById("przyciskPonow").addEventListener("click", ponow);
   // Rozmiar pędzla (średnica w kratkach terenu)
-  document.getElementById("pedzelMniej").addEventListener("click", () => zmienPedzel(-1));
-  document.getElementById("pedzelWiecej").addEventListener("click", () => zmienPedzel(1));
+  // Rozmiar pędzla: 4 przyciski z kropką coraz większą
+  const pole = document.getElementById("poleRozmiar");
+  ROZMIARY_PEDZLA.forEach((rozmiar, i) => {
+    const b = document.createElement("button");
+    b.dataset.rozmiar = rozmiar;
+    b.title = `Pędzel: ${rozmiar} kratek`;
+    const kropka = document.createElement("span");
+    kropka.className = "kropkaPedzla";
+    kropka.style.width = kropka.style.height = `${6 + i * 5}px`;
+    b.appendChild(kropka);
+    b.addEventListener("click", () => wybierzPedzel(rozmiar));
+    pole.appendChild(b);
+  });
   wybierzNarzedzie("raczka");
   wybierzMaterial("lod");
   wybierzNarzedzie("raczka"); // na starcie rączka (wybór materiału przełączył na pędzel)

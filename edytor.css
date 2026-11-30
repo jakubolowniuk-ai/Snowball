@@ -79,8 +79,11 @@ html, body {
   justify-content: center;
 }
 
-#rozmiarPedzla {
-  min-width: 48px;
+/* Kropka w przycisku rozmiaru pędzla (wielkość ustawia edytorTeren.js) */
+.kropkaPedzla {
+  display: block;
+  border-radius: 50%;
+  background: currentColor;
 }
 
 /* Narzędzia po lewej, materiały po prawej: kolumny przycisków co najmniej 44 px */
