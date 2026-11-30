@@ -166,6 +166,7 @@ function importujTekst(tekst) {
     window.alert("To nie jest plik mapy z edytora (nie da się go odczytać).");
     return;
   }
+  przygotujMape(mapa);
   const bledy = bledyMapy(mapa);
   if (bledy.length) {
     window.alert(`Mapa ma błędy i nie została wczytana:\n- ${bledy.join("\n- ")}`);

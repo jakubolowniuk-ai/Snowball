@@ -12,6 +12,7 @@ Statusy: ✅ zrobione · 🔨 teraz · ⏳ później · ❓ do decyzji.
 | 1 | Umowa dla grafik i partia próbna | ✅ (27.11; brakuje tylko muru ze śnieżnych bloków w stylu gry) |
 | 2 | Format map i ładowanie z pliku (kroki E0–E2) | ✅ |
 | 3 | Edytor map (kroki E3–E7) | ✅ (29.11; do sprawdzenia na telefonie) |
+| 3a | Renderer terenu: miękkie brzegi lodu i ubitego śniegu, pęknięcia, ślady (kroki T1–T6) | 🔨 (T1 ✅ 29.11) |
 | 4 | Poziomy jako dane i wybór mapy w menu (krok E8 i dalej) | ⏳ |
 | 5 | Hurtowa produkcja grafik i map | ⏳ |
 | 6 | Kampania | ⏳ |
@@ -88,7 +89,7 @@ MAPY.arena_1 = {
   nazwa: "Arena 1",
   tryb: "arena",
   swiat: { szerokoscPol: 1, wysokoscPol: 1 },
-  teren: { rozmiarKafla: 50, zestaw: "zima", wiersze: ["ssssssssssssssssssss", "ssssllssssssssssssss"] },
+  teren: { rozmiarPola: 12.5, domyslny: "tlo", wiersze: ["....llll....", "...lllll..uu"] },
   dekoracje: [{ id: "choinka_1", x: 0.06, y: 0.105 }],
   stanowiska: {
     czerwoni: { stos: { x: 0.54, y: 0.4 }, armatka: { x: 0.3, y: 0.42 } },
@@ -101,7 +102,7 @@ MAPY.arena_1 = {
 - Pozycje to ułamki szerokości pola, jak w `config.js`.
 - Stanowiska Areny są per drużyna, Wielkiej areny neutralne. Format obsługuje oba.
 - Dekoracje odwołują się po `id` do opisu dekoracji `dane/dekoracje.js` (kategoria, rozmiar, typ kolizji). Paleta edytora czyta ten plik, więc nowa grafika pojawia się po dodaniu jednego wpisu.
-- Znaki w `wiersze` to identyfikatory kafelków z opisu zestawu `assets/teren/<zestaw>/zestaw.js`.
+- Znaki w `wiersze`: `.` = śnieg (zwykłe tło), `l` = lód, `u` = ubity (udeptany) śnieg (`dane/teren.js`). Siatka jest stała: `rozmiarPola` = `CONFIG.rozmiarKratkiTerenu` (od T1, 29.11). Starsze mapy (kratka 50, znak `s`, `domyslny: "snieg"`) gra i edytor przeliczają przy wczytaniu (`przygotujMape` w `mapy.js`). Puste `wiersze` = sam śnieg.
 
 ### Teren z kafelków
 - Siatka 50 × 50 jednostek. Arena ma 20 × 10 pól siatki, Wielka arena 40 × 20 (800).
@@ -109,12 +110,12 @@ MAPY.arena_1 = {
 - Zestaw kafelków: folder `assets/teren/<zestaw>/` z plikiem `zestaw.js` (jednoznakowy `id`, plik, nazwa, liczba wariantów). Wariant wynika z pozycji kafelka (zawsze ten sam, bez migania).
 - **Rysowanie (zrobione w E2, poprawione 28.11):** teren razem z tłem pod nim rysowany RAZ do bufora (osobne płótno na każde pole gry, `rozdzielczoscTerenu` pikseli na jednostkę), w każdej klatce gra tylko kopiuje bufor, a zwykłe tło rysuje już tylko poza światem. Pierwsza wersja (wypełnianie teksturą co klatkę) przycinała grę na telefonie: pomiar przy spowolnionym procesorze 152 ms na klatkę zamiast 93 ms. Po poprawce teren nie dokłada widocznego kosztu. **Druga poprawka 28.11 (cała gra):** pomiar pokazał, że ok. 80% czasu klatki zabierało rysowanie tła od nowa w każdej klatce, a rysowanie postaci kodem prawie nic. Tło przeniesione na osobną warstwę rysowaną tylko po zmianie, gęstość płótna ograniczona do 2: czas klatki w pomiarze 110 ms → ok. 23 ms (Arena), ok. 32 ms (Wielka arena). Zmiana technologii niepotrzebna. Licznik `?fps=1` do pomiaru na telefonie. Pamięć: ok. 8 MB na pole gry (Wielka arena 2 × 2 = ok. 32 MB), tylko dla map z materiałami.
 - W wersji 1 kafelki zmieniają tylko wygląd. Pole na właściwości (spowolnienie, ślizg, woda) jest w opisie zestawu od początku, ale gra go nie używa.
-- Brak przejść między podłożami w wersji 1 (granice kratkowane). Tło poza mapą zostaje (`tlo_plansza.png`).
+- Brak przejść między podłożami w wersji 1 (granice kratkowane; miękkie brzegi w krokach T2–T4). Tło poza mapą zostaje (`tlo_plansza.png`).
 
 ### Interfejs edytora
 - W poziomie jak gra. Płótno mapy na środku, narzędzia po lewej, paleta po prawej (zakładki: Teren, Dekoracje, Stanowiska), u góry: cofnij, ponów, siatka, zapisz, eksport, zagraj.
 - Jeden palec używa narzędzia, dwa palce przesuwają i powiększają mapę.
-- Narzędzia terenu: pędzel, wypełnienie, prostokąt, gumka, pipeta.
+- Narzędzia terenu: pędzel (okrągły, rozmiar 1–16 kratek u góry: „Pędzel − +”), wypełnienie, prostokąt, gumka (też okrągła), pipeta.
 - Dekoracje przyciągają się do siatki pół kafelka (25 jednostek), da się to wyłączyć. Zaznaczona dekoracja: usuń, duplikuj, następny wariant, przesuń o 1 jednostkę strzałkami.
 - Podgląd kolizji (owale podstaw, starty, strefy stanowisk). Cofnij i ponów: co najmniej 50 kroków. Przyciski co najmniej 44 × 44 px.
 
@@ -130,6 +131,18 @@ MAPY.arena_1 = {
 | E6 ✅ | Stanowiska i starty, **rozmiar świata** (ile pól gry wszerz i wzdłuż; decyzja Jakuba 29.11), ostrzeżenia (coś w przeszkodzie, za blisko startu) | pełna mapa do edycji |
 | E7 ✅ | Zapis roboczy w pamięci telefonu, eksport i import pliku, sprawdzanie poprawności, „Zagraj tę mapę” | pętla: zrób mapę, zagraj, popraw |
 | E8 | Wybór mapy w menu, pierwsze mapy w repozytorium | znajomi wybierają mapę w grze |
+
+### Renderer terenu (kroki T1–T6)
+Specyfikacja i ustalenia z Jakubem (29.11): `docs/terrain-renderer.md`. Teren dalej zmienia tylko wygląd.
+
+| Krok | Co | Wynik |
+|---|---|---|
+| T1 ✅ | Stała drobna siatka (`rozmiarKratkiTerenu`), okrągły pędzel z rozmiarem w edytorze, śnieg = tło, przeliczanie starych map | malowanie drobnymi kratkami, stare mapy działają |
+| T2 | Kształt: maska → rozmycie → próg z „wobble” liczonym od współrzędnych świata | miękkie, nieregularne brzegi zamiast schodków |
+| T3 | Tekstury w współrzędnych świata (lód, ubity), cięte maską | ciągłe pęknięcia lodu w całej tafli |
+| T4 | Cień wewnętrzny i jasna linia lodu, połyski, ślady stóp na ubitym | detale jak w obrazach referencyjnych |
+| T5 | Bufor w kawałkach (chunkach): po edycji odświeżane tylko dotknięte kawałki | płynny edytor i gra |
+| T6 | `seed` w mapie (losowość detali zawsze ta sama), test wczytania starej mapy | stare mapy wyglądają dobrze po zmianie |
 
 **Zmiany w grze przy E1–E2:** `przeszkody.js` czyta dekoracje z mapy, `stanowiska.js` i `tryby.js` czytają stanowiska i starty z mapy, `draw.js` rysuje teren z bufora, nowy plik `mapy.js` wczytuje i sprawdza mapę, rozmiar świata z mapy zastępuje `swiatSzerokosc` i `swiatWysokosc`. Kolizje w wersji 1: `owal` (jak dziś) i `brak`. Prostokąt (ściany, pagórki) dopiero z pierwszą taką grafiką.
 

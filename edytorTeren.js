@@ -10,11 +10,14 @@ const NARZEDZIA = [
   { id: "pedzel", ikona: "🖌️", nazwa: "Pędzel: maluje pola", tryb: "teren" },
   { id: "wypelnienie", ikona: "🪣", nazwa: "Wypełnienie: zalewa spójny obszar", tryb: "teren" },
   { id: "prostokat", ikona: "⬛", nazwa: "Prostokąt: przeciągnij palcem", tryb: "teren" },
-  { id: "gumka", ikona: "🧽", nazwa: "Gumka: przywraca tło", tryb: "teren" },
+  { id: "gumka", ikona: "🧽", nazwa: "Gumka: przywraca śnieg", tryb: "teren" },
   { id: "pipeta", ikona: "💧", nazwa: "Pipeta: bierze materiał z pola", tryb: "teren" },
 ];
 
-edytor.material = "snieg"; // wybrany materiał (id z MATERIALY albo "tlo")
+edytor.material = "lod"; // wybrany materiał (id z MATERIALY albo "tlo" = śnieg)
+edytor.pedzel = 4; // średnica pędzla w kratkach (1 kratka = CONFIG.rozmiarKratkiTerenu jednostek)
+const PEDZEL_MIN = 1;
+const PEDZEL_MAX = 16;
 edytor.historia = { wstecz: [], naprzod: [] };
 edytor.akcja = null; // trwający ruch narzędzia
 
@@ -178,10 +181,27 @@ function przerwijTeren() {
   edytor.doNarysowania = true;
 }
 
+// Pędzel okrągły: wszystkie kratki w kole o średnicy edytor.pedzel wokół kratki pod palcem
 function malujPole(pole) {
   if (!pole) return;
   const znak = edytor.akcja.narzedzie === "gumka" ? "." : znakMaterialu(edytor.material);
-  if (ustawPole(pole.k, pole.w, znak)) odswiezPoleBufora(pole.k, pole.w);
+  const { kolumn, wierszy } = wymiarySiatki();
+  const r = edytor.pedzel / 2;
+  const zasieg = Math.ceil(r);
+  for (let dw = -zasieg; dw <= zasieg; dw++) {
+    for (let dk = -zasieg; dk <= zasieg; dk++) {
+      if (dk * dk + dw * dw > r * r) continue;
+      const k = pole.k + dk;
+      const w = pole.w + dw;
+      if (k < 0 || w < 0 || k >= kolumn || w >= wierszy) continue;
+      if (ustawPole(k, w, znak)) odswiezPoleBufora(k, w);
+    }
+  }
+}
+
+function zmienPedzel(zmiana) {
+  edytor.pedzel = Math.min(PEDZEL_MAX, Math.max(PEDZEL_MIN, edytor.pedzel + zmiana));
+  odswiezPrzyciski();
 }
 
 // Wypełnienie: wszystkie pola połączone bokami z polem startowym i mające ten sam znak
@@ -216,35 +236,6 @@ function rysujPodgladTerenu(c, piksel) {
   c.strokeRect(x, y, szer, wys);
 }
 
-// --- Rozmiar pola ---
-// Nowa siatka: każde nowe pole bierze materiał starego pola, w które wypada jego środek
-function zmienRozmiarPola(nowy) {
-  const teren = edytor.mapa.teren;
-  if (!(nowy >= 10 && nowy <= 200) || nowy === teren.rozmiarPola) {
-    odswiezPrzyciski();
-    return;
-  }
-  const przed = migawka();
-  const stary = { rozmiarPola: teren.rozmiarPola, wiersze: teren.wiersze.slice(), domyslny: teren.domyslny };
-  teren.rozmiarPola = nowy;
-  const { kolumn, wierszy } = wymiarySiatki();
-  const wiersze = [];
-  for (let w = 0; w < wierszy; w++) {
-    let linia = "";
-    for (let k = 0; k < kolumn; k++) {
-      const ks = Math.floor(((k + 0.5) * nowy) / stary.rozmiarPola);
-      const ws = Math.floor(((w + 0.5) * nowy) / stary.rozmiarPola);
-      linia += znakMaterialu(materialPola(stary, ks, ws));
-    }
-    wiersze.push(linia);
-  }
-  teren.wiersze = wiersze;
-  zbudujBuforEdytora();
-  pokazInfo();
-  zapiszKrok(przed);
-  edytor.doNarysowania = true;
-}
-
 // --- Paski: narzędzia (lewo), materiały (prawo), cofnij / ponów / rozmiar kratki (góra) ---
 function wybierzNarzedzie(id) {
   edytor.narzedzie = id;
@@ -264,7 +255,7 @@ function odswiezPrzyciski() {
   if (!wstecz || !edytor.mapa) return;
   wstecz.disabled = !edytor.historia.wstecz.length;
   document.getElementById("przyciskPonow").disabled = !edytor.historia.naprzod.length;
-  document.getElementById("rozmiarPola").textContent = edytor.mapa.teren.rozmiarPola;
+  document.getElementById("rozmiarPedzla").textContent = edytor.pedzel;
 }
 
 function przygotujPaski() {
@@ -279,7 +270,7 @@ function przygotujPaski() {
     narzedzia.appendChild(b);
   }
   const paleta = document.getElementById("paletaTeren");
-  const materialy = [...Object.entries(MATERIALY).map(([id, m]) => ({ id, nazwa: m.nazwa, plik: m.plik })), { id: "tlo", nazwa: "Tło", plik: null }];
+  const materialy = [{ id: "tlo", nazwa: "Śnieg", plik: null }, ...Object.entries(MATERIALY).map(([id, m]) => ({ id, nazwa: m.nazwa, plik: m.plik }))];
   for (const m of materialy) {
     const b = document.createElement("button");
     b.dataset.id = m.id;
@@ -295,16 +286,11 @@ function przygotujPaski() {
   }
   document.getElementById("przyciskCofnij").addEventListener("click", cofnij);
   document.getElementById("przyciskPonow").addEventListener("click", ponow);
-  // Rozmiar pola: -/+ o 5, a stuknięcie w liczbę otwiera okienko do wpisania (widać je nad klawiaturą)
-  const rozmiar = () => edytor.mapa.teren.rozmiarPola;
-  document.getElementById("rozmiarMniej").addEventListener("click", () => zmienRozmiarPola(rozmiar() - 5));
-  document.getElementById("rozmiarWiecej").addEventListener("click", () => zmienRozmiarPola(rozmiar() + 5));
-  document.getElementById("rozmiarPola").addEventListener("click", () => {
-    const wpisane = window.prompt("Rozmiar kratki terenu (od 10 do 200 jednostek; pole gry ma 1000 szerokości). Zmienia tylko podłoże:", rozmiar());
-    if (wpisane !== null) zmienRozmiarPola(Math.round(Number(wpisane)));
-  });
+  // Rozmiar pędzla (średnica w kratkach terenu)
+  document.getElementById("pedzelMniej").addEventListener("click", () => zmienPedzel(-1));
+  document.getElementById("pedzelWiecej").addEventListener("click", () => zmienPedzel(1));
   wybierzNarzedzie("raczka");
-  wybierzMaterial("snieg");
+  wybierzMaterial("lod");
   wybierzNarzedzie("raczka"); // na starcie rączka (wybór materiału przełączył na pędzel)
   odswiezPrzyciski();
 }
