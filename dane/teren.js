@@ -13,15 +13,18 @@
 const MATERIALY = {
   ubity: {
     znak: "u", nazwa: "Ubity śnieg", plik: "assets/teren/zima/ubity.jpg", szer: 600, wlasciwosci: {},
-    ksztalt: { rozmycie: 12, miekkosc: 0.3, falowanie: 0.3, prog: 0.5 },
+    ksztalt: { rozmycie: 7, miekkosc: 0.35, falowanie: 0.3, prog: 0.5 },
   },
   lod: {
     znak: "l", nazwa: "Lód", plik: "assets/teren/zima/lod.jpg", szer: 400, wlasciwosci: {},
-    ksztalt: { rozmycie: 6, miekkosc: 0.16, falowanie: 0.35, prog: 0.55 },
+    ksztalt: { rozmycie: 5, miekkosc: 0.16, falowanie: 0.35, prog: 0.55 },
   },
 };
 
 // Wspólne dla miękkich brzegów: krok = co ile jednostek liczymy kształt (mniej = dokładniej, wolniej),
 // szumDuzy/szumMaly = wielkość fal brzegu w jednostkach (fale liczone od współrzędnych świata,
 // więc malowanie w jednym miejscu nie zmienia brzegów gdzie indziej).
-const KSZTALT_TERENU = { krok: 1, szumDuzy: 30, szumMaly: 9 };
+// wariantSkala = wielkość plam (jednostki), w których tekstura ma drugi wariant (ten sam obrazek
+// obrócony i przesunięty), żeby na dużym obszarze nie było widać powtórzeń (krok T3).
+// wariantKrok = co ile jednostek liczymy te plamy, wariantOstrosc = jak szybko plama przechodzi w tło.
+const KSZTALT_TERENU = { krok: 1, szumDuzy: 30, szumMaly: 9, wariantSkala: 260, wariantKrok: 4, wariantOstrosc: 3 };

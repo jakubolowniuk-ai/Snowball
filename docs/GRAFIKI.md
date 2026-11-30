@@ -143,7 +143,7 @@ Do czasu dodania gra rysuje kształty zastępcze (białe kule, szara armatka). P
 - Kolizje: `owal` (jak dziś) albo `brak` (sama ozdoba). Prostokąt dla ścian i pagórków dopiero z pierwszą taką grafiką.
 
 ### Tekstury terenu (zrobione w E2)
-- `assets/teren/zima/snieg.jpg`, `ubity.jpg`, `lod.jpg`: tekstury powtarzane bez szwów (lód poprawiony programowo). Ile jednostek pola zajmuje jedno powtórzenie: `szer` w `dane/teren.js`.
+- `assets/teren/zima/snieg.jpg`, `ubity.jpg`, `lod.jpg`: tekstury powtarzane bez szwów (lód poprawiony programowo). Ile jednostek pola zajmuje jedno powtórzenie: `szer` w `dane/teren.js`. Gra miesza dwa ułożenia tej samej tekstury (drugie obrócone o 180°), więc tekstura nie może mieć wyraźnego kierunku światła ani cienia.
 
 ### Kafelki terenu (pierwotna umowa, zastąpiona teksturami materiałów)
 - Kwadrat 100 x 100 px (50 x 50 jednostek), bez cieni i bez elementów wystających poza krawędź.

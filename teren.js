@@ -13,6 +13,18 @@ function wzorMaterialu(ctx, id) {
   return wzor;
 }
 
+// Drugi wariant tekstury: ten sam obrazek obrócony o 180° i przesunięty (krok T3)
+function wzorWariantu(ctx, id) {
+  const m = MATERIALY[id];
+  const obraz = m && OBRAZY[m.plik];
+  if (!obraz) return null;
+  const wzor = ctx.createPattern(obraz, "repeat");
+  const skala = m.szer / obraz.width;
+  const wys = obraz.height * skala;
+  wzor.setTransform(new DOMMatrix().translate(m.szer * 0.37, wys * 0.61).rotate(180).scale(skala));
+  return wzor;
+}
+
 // Znak w mapie -> id materiału ("." albo nieznany znak = brak)
 const _materialPoZnaku = {};
 for (const [id, m] of Object.entries(MATERIALY)) _materialPoZnaku[m.znak] = id;
@@ -193,8 +205,56 @@ function rysujTerenMiekki(c, mapa, x0, y0, W, H, R) {
     lc.globalCompositeOperation = "source-in";
     lc.fillStyle = wzorMaterialu(lc, id) || "rgba(0,0,0,0)";
     lc.fillRect(x0, y0, W, H);
+    // Drugi wariant tekstury w dużych plamach (tylko tam, gdzie już jest materiał: source-atop)
+    const wariant = warstwaWariantu(id, x0, y0, W, H, warstwa.width, warstwa.height, ziarno);
+    if (wariant) {
+      lc.globalCompositeOperation = "source-atop";
+      lc.setTransform(1, 0, 0, 1, 0, 0);
+      lc.drawImage(wariant, 0, 0);
+    }
     c.drawImage(warstwa, x0, y0, W, H);
   }
+}
+
+// Płótno z drugim wariantem tekstury widocznym w plamach szumu o dużej skali (piksele szer x wys)
+function warstwaWariantu(id, x0, y0, W, H, szer, wys, ziarno) {
+  const wzor = wzorWariantu(document.createElement("canvas").getContext("2d"), id);
+  if (!wzor) return null;
+  const S = KSZTALT_TERENU.wariantKrok;
+  const nx = Math.ceil(W / S) + 2;
+  const ny = Math.ceil(H / S) + 2;
+  const obraz = new ImageData(nx, ny);
+  const px = obraz.data;
+  let jest = false;
+  for (let j = 0; j < ny; j++) {
+    for (let i = 0; i < nx; i++) {
+      const x = x0 + (i - 0.5) * S;
+      const y = y0 + (j - 0.5) * S;
+      const s = szumTerenu(x, y, KSZTALT_TERENU.wariantSkala, ziarno + 13);
+      const a = Math.min(1, Math.max(0, s * KSZTALT_TERENU.wariantOstrosc + 0.5));
+      const o = (j * nx + i) * 4;
+      px[o] = px[o + 1] = px[o + 2] = 255;
+      px[o + 3] = Math.round(a * 255);
+      if (a > 0) jest = true;
+    }
+  }
+  if (!jest) return null;
+  const maska = document.createElement("canvas");
+  maska.width = nx;
+  maska.height = ny;
+  maska.getContext("2d").putImageData(obraz, 0, 0);
+  const plotno = document.createElement("canvas");
+  plotno.width = szer;
+  plotno.height = wys;
+  const c = plotno.getContext("2d");
+  c.scale(szer / W, wys / H);
+  c.translate(-x0, -y0);
+  c.imageSmoothingEnabled = true;
+  c.drawImage(maska, x0 - S, y0 - S, nx * S, ny * S);
+  c.globalCompositeOperation = "source-in";
+  c.fillStyle = wzorWariantu(c, id);
+  c.fillRect(x0, y0, W, H);
+  return plotno;
 }
 
 function zbudujBufor(mapa) {
