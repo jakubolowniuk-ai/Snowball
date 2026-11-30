@@ -1,5 +1,5 @@
 // Rysowanie terenu mapy: siatka pól (stan.mapa.teren), każde pole ma materiał z dane/teren.js.
-// Sąsiednie pola z tym samym materiałem w jednym wierszu łączymy w jeden prostokąt. Tekstura to "wzór" (pattern):
+// Brzegi materiałów są miękkie i nieregularne (rysujTerenMiekki). Tekstura to "wzór" (pattern):
 // obrazek powtarzany w nieskończoność, przyklejony do współrzędnych świata.
 
 // Wzór (pattern) materiału albo null, gdy tekstura jeszcze się nie wczytała
@@ -52,9 +52,152 @@ function rysujPodkladTla(c, x0, y0) {
   }
 }
 
-function zbudujBufor(mapa) {
+// --- Miękkie brzegi (krok T2) ---
+// Dla każdego materiału: maska kratek (1 = ten materiał) -> rozmycie -> falowanie przy brzegu
+// -> próg. Wynik to przezroczystość (alfa), przez którą prześwituje tekstura materiału.
+
+// Losowa liczba -1..1 dla punktu siatki szumu (zawsze ta sama dla tego punktu)
+function _losTerenu(ix, iy, ziarno) {
+  let h = (Math.imul(ix, 374761393) + Math.imul(iy, 668265263) + Math.imul(ziarno, 1442695041)) | 0;
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  h ^= h >>> 16;
+  return (h & 0xffff) / 32767.5 - 1;
+}
+
+// Gładki szum (wartości -1..1) we współrzędnych świata; skala = wielkość fal w jednostkach
+function szumTerenu(x, y, skala, ziarno) {
+  const fx = x / skala;
+  const fy = y / skala;
+  const ix = Math.floor(fx);
+  const iy = Math.floor(fy);
+  let tx = fx - ix;
+  let ty = fy - iy;
+  tx = tx * tx * (3 - 2 * tx);
+  ty = ty * ty * (3 - 2 * ty);
+  const a = _losTerenu(ix, iy, ziarno);
+  const b = _losTerenu(ix + 1, iy, ziarno);
+  const c = _losTerenu(ix, iy + 1, ziarno);
+  const d = _losTerenu(ix + 1, iy + 1, ziarno);
+  return a + (b - a) * tx + (c - a) * ty + (a - b - c + d) * tx * ty;
+}
+
+// Promienie 3 rozmyć pudełkowych, które razem dają prawie rozmycie Gaussa o danej sigmie (w próbkach)
+function _promienieRozmycia(sigma) {
+  const n = 3;
+  let wl = Math.floor(Math.sqrt((12 * sigma * sigma) / n + 1));
+  if (wl % 2 === 0) wl--;
+  const m = Math.round((12 * sigma * sigma - n * wl * wl - 4 * n * wl - 3 * n) / (-4 * wl - 4));
+  const wynik = [];
+  for (let i = 0; i < n; i++) wynik.push(((i < m ? wl : wl + 2) - 1) / 2);
+  return wynik;
+}
+
+// Rozmycie pudełkowe w jednej osi (krok = 1 poziomo albo nx pionowo); brzeg tablicy powielony
+function _pudelko(z, cel, dl, ile, krokWiersza, krok, r) {
+  const d = 1 / (2 * r + 1);
+  for (let l = 0; l < ile; l++) {
+    const p = l * krokWiersza;
+    const w = (i) => z[p + Math.min(dl - 1, Math.max(0, i)) * krok];
+    let suma = 0;
+    for (let i = -r; i <= r; i++) suma += w(i);
+    for (let i = 0; i < dl; i++) {
+      cel[p + i * krok] = suma * d;
+      suma += w(i + r + 1) - w(i - r);
+    }
+  }
+}
+
+function _rozmyj(dane, nx, ny, sigma) {
+  const tmp = new Float32Array(dane.length);
+  for (const r of _promienieRozmycia(sigma)) {
+    if (r < 1) continue;
+    _pudelko(dane, tmp, nx, ny, nx, 1, r);
+    _pudelko(tmp, dane, ny, nx, 1, nx, r);
+  }
+}
+
+// Ile jednostek poza zmienionymi kratkami może się zmienić wygląd (do przerysowania w edytorze)
+function zasiegMiekkichBrzegow() {
+  return Math.max(...Object.values(MATERIALY).map((m) => 3 * m.ksztalt.rozmycie)) + 4;
+}
+
+// Rysuje materiały terenu z miękkimi brzegami w prostokącie świata (x0, y0, W, H) na płótnie c
+// (c rysuje we współrzędnych świata, R = pikseli na jednostkę). Kawałki liczone osobno łączą się
+// bez szwów, bo maska i szum biorą też kratki spoza prostokąta.
+function rysujTerenMiekki(c, mapa, x0, y0, W, H, R) {
   const teren = mapa.teren;
   const r = teren.rozmiarPola;
+  const S = KSZTALT_TERENU.krok;
+  const kolumn = Math.ceil((mapa.swiat.szerokoscPol * SZEROKOSC_POLA) / r);
+  const wierszy = Math.ceil((mapa.swiat.wysokoscPol * WYSOKOSC_POLA) / r);
+  const ziarno = teren.ziarno || 0;
+  for (const [id, m] of Object.entries(MATERIALY)) {
+    const k = m.ksztalt;
+    const M = Math.ceil((3 * k.rozmycie + 2) / S) * S; // margines na rozmycie
+    const ax = x0 - M;
+    const ay = y0 - M;
+    const nx = Math.ceil((W + 2 * M) / S);
+    const ny = Math.ceil((H + 2 * M) / S);
+    // Maska: kratki poza światem jak najbliższa kratka na brzegu (lód przy brzegu mapy nie blednie)
+    const kol = new Int32Array(nx);
+    for (let i = 0; i < nx; i++) kol[i] = Math.min(kolumn - 1, Math.max(0, Math.floor((ax + (i + 0.5) * S) / r)));
+    const maska = new Float32Array(nx * ny);
+    let jest = false;
+    for (let j = 0; j < ny; j++) {
+      const w = Math.min(wierszy - 1, Math.max(0, Math.floor((ay + (j + 0.5) * S) / r)));
+      const linia = teren.wiersze[w];
+      if (!linia || !linia.includes(m.znak)) continue;
+      for (let i = 0; i < nx; i++) {
+        if (linia[kol[i]] === m.znak) {
+          maska[j * nx + i] = 1;
+          jest = true;
+        }
+      }
+    }
+    if (!jest) continue;
+    _rozmyj(maska, nx, ny, k.rozmycie / S);
+    // Falowanie przy brzegu i próg -> alfa (obrazek: biały z przezroczystością)
+    const obraz = new ImageData(nx, ny);
+    const px = obraz.data;
+    for (let j = 0; j < ny; j++) {
+      const y = ay + (j + 0.5) * S;
+      for (let i = 0; i < nx; i++) {
+        const v0 = maska[j * nx + i];
+        if (v0 <= 0.001) continue;
+        let v = v0;
+        const waga = Math.min(1, 4 * v0 * (1 - v0)); // falowanie tylko przy brzegu
+        if (waga > 0.01) {
+          const x = ax + (i + 0.5) * S;
+          const szum = szumTerenu(x, y, KSZTALT_TERENU.szumDuzy, ziarno) + 0.4 * szumTerenu(x, y, KSZTALT_TERENU.szumMaly, ziarno + 7);
+          v += szum * k.falowanie * waga;
+        }
+        const a = Math.min(1, Math.max(0, (v - k.prog) / k.miekkosc + 0.5));
+        const o = (j * nx + i) * 4;
+        px[o] = px[o + 1] = px[o + 2] = 255;
+        px[o + 3] = Math.round(a * 255);
+      }
+    }
+    const maskaPlotno = document.createElement("canvas");
+    maskaPlotno.width = nx;
+    maskaPlotno.height = ny;
+    maskaPlotno.getContext("2d").putImageData(obraz, 0, 0);
+    // Warstwa: maska powiększona (wygładzona), potem tekstura tylko tam, gdzie maska
+    const warstwa = document.createElement("canvas");
+    warstwa.width = Math.max(1, Math.round(W * R));
+    warstwa.height = Math.max(1, Math.round(H * R));
+    const lc = warstwa.getContext("2d");
+    lc.scale(warstwa.width / W, warstwa.height / H);
+    lc.translate(-x0, -y0);
+    lc.imageSmoothingEnabled = true;
+    lc.drawImage(maskaPlotno, ax, ay, nx * S, ny * S);
+    lc.globalCompositeOperation = "source-in";
+    lc.fillStyle = wzorMaterialu(lc, id) || "rgba(0,0,0,0)";
+    lc.fillRect(x0, y0, W, H);
+    c.drawImage(warstwa, x0, y0, W, H);
+  }
+}
+
+function zbudujBufor(mapa) {
   const R = CONFIG.rozdzielczoscTerenu; // pikseli bufora na jednostkę pola
   const kawalki = [];
   for (let py = 0; py < mapa.swiat.wysokoscPol; py++) {
@@ -69,24 +212,7 @@ function zbudujBufor(mapa) {
       c.translate(-x0, -y0);
       // Najpierw zwykłe tło (pod polami bez materiału), żeby w grze nie rysować go drugi raz
       rysujPodkladTla(c, x0, y0);
-      const k0 = Math.floor(x0 / r);
-      const k1 = Math.ceil((x0 + SZEROKOSC_POLA) / r);
-      const w0 = Math.floor(y0 / r);
-      const w1 = Math.ceil((y0 + WYSOKOSC_POLA) / r);
-      for (let w = w0; w < w1; w++) {
-        let k = k0;
-        while (k < k1) {
-          const id = materialPola(teren, k, w);
-          let koniec = k + 1;
-          while (koniec < k1 && materialPola(teren, koniec, w) === id) koniec++;
-          const wzor = id && wzorMaterialu(c, id);
-          if (wzor) {
-            c.fillStyle = wzor;
-            c.fillRect(k * r, w * r, (koniec - k) * r, r);
-          }
-          k = koniec;
-        }
-      }
+      rysujTerenMiekki(c, mapa, x0, y0, SZEROKOSC_POLA, WYSOKOSC_POLA, R);
       kawalki.push({ x: x0, y: y0, plotno });
     }
   }
