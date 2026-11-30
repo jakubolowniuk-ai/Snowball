@@ -24,4 +24,7 @@ const MATERIALY = {
 // Wspólne dla miękkich brzegów: krok = co ile jednostek liczymy kształt (mniej = dokładniej, wolniej),
 // szumDuzy/szumMaly = wielkość fal brzegu w jednostkach (fale liczone od współrzędnych świata,
 // więc malowanie w jednym miejscu nie zmienia brzegów gdzie indziej).
-const KSZTALT_TERENU = { krok: 1, szumDuzy: 30, szumMaly: 9 };
+// wariantSkala = wielkość plam (jednostki), w których tekstura ma drugi wariant (ten sam obrazek
+// obrócony i przesunięty), żeby na dużym obszarze nie było widać powtórzeń (krok T3).
+// wariantKrok = co ile jednostek liczymy te plamy, wariantOstrosc = jak szybko plama przechodzi w tło.
+const KSZTALT_TERENU = { krok: 1, szumDuzy: 30, szumMaly: 9, wariantSkala: 260, wariantKrok: 4, wariantOstrosc: 3 };
