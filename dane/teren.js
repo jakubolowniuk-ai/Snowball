@@ -6,7 +6,22 @@
 // Znak "." w mapie = śnieg, czyli zwykłe tło (assets/tlo/tlo_plansza.png). Osobnego materiału
 // "śnieg" już nie ma (decyzja Jakuba 29.11): starsze mapy ze znakiem "s" mają tam śnieg-tło.
 
+// ksztalt (miękki brzeg, krok T2, docs/terrain-renderer.md): rozmycie = jak bardzo zaokrąglić
+// kratki (jednostki pola), miekkosc = szerokość przejścia brzegu (0..1, więcej = łagodniej),
+// falowanie = siła nieregularności brzegu, prog = gdzie leży brzeg (powyżej 0,5 = obszar węższy).
+// Kolejność w MATERIALY = kolejność rysowania: ostatni jest na wierzchu (lód nad ubitym).
 const MATERIALY = {
-  ubity: { znak: "u", nazwa: "Ubity śnieg", plik: "assets/teren/zima/ubity.jpg", szer: 600, wlasciwosci: {} },
-  lod: { znak: "l", nazwa: "Lód", plik: "assets/teren/zima/lod.jpg", szer: 400, wlasciwosci: {} },
+  ubity: {
+    znak: "u", nazwa: "Ubity śnieg", plik: "assets/teren/zima/ubity.jpg", szer: 600, wlasciwosci: {},
+    ksztalt: { rozmycie: 12, miekkosc: 0.3, falowanie: 0.3, prog: 0.5 },
+  },
+  lod: {
+    znak: "l", nazwa: "Lód", plik: "assets/teren/zima/lod.jpg", szer: 400, wlasciwosci: {},
+    ksztalt: { rozmycie: 6, miekkosc: 0.16, falowanie: 0.35, prog: 0.55 },
+  },
 };
+
+// Wspólne dla miękkich brzegów: krok = co ile jednostek liczymy kształt (mniej = dokładniej, wolniej),
+// szumDuzy/szumMaly = wielkość fal brzegu w jednostkach (fale liczone od współrzędnych świata,
+// więc malowanie w jednym miejscu nie zmienia brzegów gdzie indziej).
+const KSZTALT_TERENU = { krok: 1, szumDuzy: 30, szumMaly: 9 };

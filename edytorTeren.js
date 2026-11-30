@@ -168,6 +168,7 @@ function zakonczTeren() {
     }
     zbudujBuforEdytora();
   }
+  if (a.obszar) przerysujTerenObszaru(a.obszar.k0, a.obszar.w0, a.obszar.k1, a.obszar.w1);
   zapiszKrok(a.przed);
   edytor.doNarysowania = true;
 }
@@ -194,7 +195,11 @@ function malujPole(pole) {
       const k = pole.k + dk;
       const w = pole.w + dw;
       if (k < 0 || w < 0 || k >= kolumn || w >= wierszy) continue;
-      if (ustawPole(k, w, znak)) odswiezPoleBufora(k, w);
+      if (ustawPole(k, w, znak)) {
+        odswiezPoleBufora(k, w);
+        const o = edytor.akcja.obszar; // zmienione kratki: do przerysowania po puszczeniu palca
+        edytor.akcja.obszar = o ? { k0: Math.min(o.k0, k), w0: Math.min(o.w0, w), k1: Math.max(o.k1, k), w1: Math.max(o.w1, w) } : { k0: k, w0: w, k1: k, w1: w };
+      }
     }
   }
 }

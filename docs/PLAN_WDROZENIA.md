@@ -12,7 +12,7 @@ Statusy: ✅ zrobione · 🔨 teraz · ⏳ później · ❓ do decyzji.
 | 1 | Umowa dla grafik i partia próbna | ✅ (27.11; brakuje tylko muru ze śnieżnych bloków w stylu gry) |
 | 2 | Format map i ładowanie z pliku (kroki E0–E2) | ✅ |
 | 3 | Edytor map (kroki E3–E7) | ✅ (29.11; do sprawdzenia na telefonie) |
-| 3a | Renderer terenu: miękkie brzegi lodu i ubitego śniegu, pęknięcia, ślady (kroki T1–T6) | 🔨 (T1 ✅ 29.11) |
+| 3a | Renderer terenu: miękkie brzegi lodu i ubitego śniegu, pęknięcia, ślady (kroki T1–T6) | 🔨 (T1 ✅ 29.11, T2 ✅ 30.11) |
 | 4 | Poziomy jako dane i wybór mapy w menu (krok E8 i dalej) | ⏳ |
 | 5 | Hurtowa produkcja grafik i map | ⏳ |
 | 6 | Kampania | ⏳ |
@@ -110,7 +110,7 @@ MAPY.arena_1 = {
 - Zestaw kafelków: folder `assets/teren/<zestaw>/` z plikiem `zestaw.js` (jednoznakowy `id`, plik, nazwa, liczba wariantów). Wariant wynika z pozycji kafelka (zawsze ten sam, bez migania).
 - **Rysowanie (zrobione w E2, poprawione 28.11):** teren razem z tłem pod nim rysowany RAZ do bufora (osobne płótno na każde pole gry, `rozdzielczoscTerenu` pikseli na jednostkę), w każdej klatce gra tylko kopiuje bufor, a zwykłe tło rysuje już tylko poza światem. Pierwsza wersja (wypełnianie teksturą co klatkę) przycinała grę na telefonie: pomiar przy spowolnionym procesorze 152 ms na klatkę zamiast 93 ms. Po poprawce teren nie dokłada widocznego kosztu. **Druga poprawka 28.11 (cała gra):** pomiar pokazał, że ok. 80% czasu klatki zabierało rysowanie tła od nowa w każdej klatce, a rysowanie postaci kodem prawie nic. Tło przeniesione na osobną warstwę rysowaną tylko po zmianie, gęstość płótna ograniczona do 2: czas klatki w pomiarze 110 ms → ok. 23 ms (Arena), ok. 32 ms (Wielka arena). Zmiana technologii niepotrzebna. Licznik `?fps=1` do pomiaru na telefonie. Pamięć: ok. 8 MB na pole gry (Wielka arena 2 × 2 = ok. 32 MB), tylko dla map z materiałami.
 - W wersji 1 kafelki zmieniają tylko wygląd. Pole na właściwości (spowolnienie, ślizg, woda) jest w opisie zestawu od początku, ale gra go nie używa.
-- Brak przejść między podłożami w wersji 1 (granice kratkowane; miękkie brzegi w krokach T2–T4). Tło poza mapą zostaje (`tlo_plansza.png`).
+- Brak przejść między podłożami w wersji 1 (od T2 miękkie, nieregularne brzegi lodu i ubitego śniegu). Tło poza mapą zostaje (`tlo_plansza.png`).
 
 ### Interfejs edytora
 - W poziomie jak gra. Płótno mapy na środku, narzędzia po lewej, paleta po prawej (zakładki: Teren, Dekoracje, Stanowiska), u góry: cofnij, ponów, siatka, zapisz, eksport, zagraj.
@@ -138,7 +138,7 @@ Specyfikacja i ustalenia z Jakubem (29.11): `docs/terrain-renderer.md`. Teren da
 | Krok | Co | Wynik |
 |---|---|---|
 | T1 ✅ | Stała drobna siatka (`rozmiarKratkiTerenu`), okrągły pędzel z rozmiarem w edytorze, śnieg = tło, przeliczanie starych map | malowanie drobnymi kratkami, stare mapy działają |
-| T2 | Kształt: maska → rozmycie → próg z „wobble” liczonym od współrzędnych świata | miękkie, nieregularne brzegi zamiast schodków |
+| T2 ✅ | Kształt: maska → rozmycie → próg z „wobble” liczonym od współrzędnych świata (`rysujTerenMiekki` w `teren.js`, parametry `ksztalt` i `KSZTALT_TERENU` w `dane/teren.js`). Edytor: w trakcie ciągnięcia palcem kratki uproszczone, po puszczeniu miękki brzeg wokół zmian | miękkie, nieregularne brzegi zamiast schodków |
 | T3 | Tekstury w współrzędnych świata (lód, ubity), cięte maską | ciągłe pęknięcia lodu w całej tafli |
 | T4 | Cień wewnętrzny i jasna linia lodu, połyski, ślady stóp na ubitym | detale jak w obrazach referencyjnych |
 | T5 | Bufor w kawałkach (chunkach): po edycji odświeżane tylko dotknięte kawałki | płynny edytor i gra |

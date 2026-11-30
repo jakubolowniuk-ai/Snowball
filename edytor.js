@@ -87,26 +87,34 @@ function zbudujBuforEdytora() {
   edytor.wzory = {}; // wzory materiałów dla tego bufora
   c.fillStyle = edytor.wzorTla;
   c.fillRect(0, 0, w, h);
-  // Teren: wiersze pól, sąsiednie pola z tym samym materiałem jako jeden prostokąt
-  const teren = mapa.teren;
-  const r = teren.rozmiarPola;
-  for (let wiersz = 0; wiersz < Math.ceil(h / r); wiersz++) {
-    let k = 0;
-    const kolumn = Math.ceil(w / r);
-    while (k < kolumn) {
-      const id = materialPola(teren, k, wiersz);
-      let koniec = k + 1;
-      while (koniec < kolumn && materialPola(teren, koniec, wiersz) === id) koniec++;
-      const wzor = id && wzorBufora(id);
-      if (wzor) {
-        c.fillStyle = wzor;
-        c.fillRect(k * r, wiersz * r, (koniec - k) * r, r);
-      }
-      k = koniec;
-    }
-  }
+  // Teren z miękkimi brzegami (jak w grze, teren.js)
+  rysujTerenMiekki(c, mapa, 0, 0, w, h, R);
   edytor.bufor = plotno;
   edytor.buforSkala = R;
+}
+
+// Przerysowuje teren z miękkimi brzegami wokół zmienionych kratek (po puszczeniu palca).
+// W trakcie malowania kratki rysują się uproszczone (odswiezPoleBufora), bo tak jest szybciej.
+function przerysujTerenObszaru(k0, w0, k1, w1) {
+  const r = edytor.mapa.teren.rozmiarPola;
+  const R = edytor.buforSkala;
+  const { w: sw, h: sh } = rozmiarSwiata(edytor.mapa);
+  const zasieg = zasiegMiekkichBrzegow();
+  // Brzegi prostokąta na całych pikselach bufora, żeby nie było widać szwów
+  const x = Math.max(0, Math.floor((k0 * r - zasieg) * R)) / R;
+  const y = Math.max(0, Math.floor((w0 * r - zasieg) * R)) / R;
+  const x2 = Math.min(Math.ceil(sw * R), Math.ceil(((k1 + 1) * r + zasieg) * R)) / R;
+  const y2 = Math.min(Math.ceil(sh * R), Math.ceil(((w1 + 1) * r + zasieg) * R)) / R;
+  const c = edytor.buforCtx;
+  c.save();
+  c.beginPath();
+  c.rect(x, y, x2 - x, y2 - y);
+  c.clip();
+  c.fillStyle = edytor.wzorTla;
+  c.fillRect(x, y, x2 - x, y2 - y);
+  rysujTerenMiekki(c, edytor.mapa, x, y, x2 - x, y2 - y, R);
+  c.restore();
+  edytor.doNarysowania = true;
 }
 
 function wzorBufora(id) {

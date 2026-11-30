@@ -4,7 +4,8 @@
 > - Siatka terenu jest **stała i drobna**: `rozmiarKratkiTerenu` w `config.js` (12,5 jednostki = 1/4 kratki 50). Zamiast ustawiania kratki w edytorze jest rozmiar pędzla.
 > - **Śnieg = zwykłe tło** (gumka); materiały to lód i udeptany (u nas „ubity”). Dane mapy zostają w formacie wierszy znaków (`.` śnieg, `l` lód, `u` udeptany), nie liczb.
 > - Kolejność prac w naszym planie: kroki T1–T6 w `docs/PLAN_WDROZENIA.md`.
-> - Obrazy referencyjne (`docs/terrain-reference/`) Jakub doda osobno.
+> - Obrazy referencyjne są w `docs/terrain-reference/` (zrzuty z telefonu Jakuba, 30.11).
+> - Parametry z tabeli niżej są w pikselach prototypu; u nas są w jednostkach pola (`dane/teren.js`, pole `ksztalt`) i dostrojone na oko (T2): nasz szum ma mniejszy zakres, więc „falowanie” jest większe niż w tabeli.
 
 # Snowball — renderer terenu (lód + udeptany śnieg) i edytor map
 
