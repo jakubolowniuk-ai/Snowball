@@ -5,6 +5,7 @@
 > - Dane: osobna warstwa `mapa.sciany.wiersze` w tej samej drobnej siatce co teren (`#` = ściana, `.` = brak), więc ściana nie kasuje lodu pod sobą. Ziarno wspólne z terenem (`teren.ziarno`).
 > - W edytorze „Ściana” jest w palecie Teren; wybrana przełącza pędzel, linię, prostokąt, wypełnienie i gumkę na warstwę ścian.
 > - Niska ściana (zaspa, znak `z`, prawie sam biały wierzch): rysuje ją najmniejszy pędzel (1.12). Blokuje ruch i śnieżki tak jak wysoka ściana (decyzja Jakuba 1.12).
+> - Zasłanianie zrobione mapą głębi (y przodu ściany dla każdego miejsca ściany) zamiast pasków y-sort: nad postacią dorysowujemy kawałki ścian bliżej widza niż jej stopy. Inne obiekty (dekoracje, stanowiska, śnieżki) nie są zasłaniane.
 > - Kroki W1–W5 w `docs/PLAN_WDROZENIA.md`. „Koniec planszy” (mgła) poza planem, dopiero na prośbę Jakuba.
 
 # Snowball — renderer ścian (pagórki ze śniegu)

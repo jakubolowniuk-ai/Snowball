@@ -1,7 +1,10 @@
 // Rysowanie ścian (pagórków ze śniegu) z maski kratek: mapa.sciany.wiersze, "#" = ściana.
 // Ta sama droga co teren (teren.js): maska -> rozmycie -> falowanie -> próg, potem bryła:
 // sylwetka podstawy "podniesiona" o wysokość frontu, pagórek z oświetleniem (kroki W2–W3, docs/walls-renderer.md).
-// Wygląd w dane/sciany.js. Ściany na razie rysują się razem z terenem, pod postaciami.
+// Wygląd w dane/sciany.js. W grze ściany są na osobnej warstwie (kawałki płócien liczone raz na mapę),
+// rysowanej co klatkę pod postaciami i przyciętej do granicy świata (zamieć). Postać stojąca za
+// ścianą jest zasłaniana: dla każdego miejsca ściany pamiętamy "głębię" (y dołu ściany w tej
+// kolumnie) i nad postacią dorysowujemy te kawałki ściany, które są bliżej nas niż jej stopy.
 
 const ZNAK_SCIANY_MAPY = "#"; // wysoka ściana
 const ZNAK_ZASPY_MAPY = "z"; // niska ściana (zaspa): prawie sam biały wierzch
@@ -76,14 +79,15 @@ function _odlegloscOdBrzegu(b, nx, ny) {
 
 // Rysuje ściany w prostokącie świata (x0, y0, W, H) na płótnie c (współrzędne świata, R = pikseli na
 // jednostkę): najpierw niskie (zaspy), potem wysokie
-function rysujSciany(c, mapa, x0, y0, W, H, R) {
+// glebia (opcjonalnie, w grze): mapa "y dołu ściany" dla każdej jednostki świata, do zasłaniania postaci
+function rysujSciany(c, mapa, x0, y0, W, H, R, glebia) {
   if (!mapaMaSciany(mapa)) return;
-  rysujRodzajScian(c, mapa, ZNAK_ZASPY_MAPY, WYGLAD_SCIAN.wysokoscNiskiej, x0, y0, W, H, false);
-  rysujRodzajScian(c, mapa, ZNAK_SCIANY_MAPY, WYGLAD_SCIAN.wysokosc, x0, y0, W, H, true);
+  rysujRodzajScian(c, mapa, ZNAK_ZASPY_MAPY, WYGLAD_SCIAN.wysokoscNiskiej, x0, y0, W, H, false, glebia);
+  rysujRodzajScian(c, mapa, ZNAK_SCIANY_MAPY, WYGLAD_SCIAN.wysokosc, x0, y0, W, H, true, glebia);
 }
 
 // Jeden rodzaj ścian (znak w mapie) o wysokości frontu HH; wysoka = z sopelkami, kamykami, kryształami u podstawy
-function rysujRodzajScian(c, mapa, znak, HH, x0, y0, W, H, wysoka) {
+function rysujRodzajScian(c, mapa, znak, HH, x0, y0, W, H, wysoka, glebia) {
   const G = WYGLAD_SCIAN;
   const k = G.ksztalt;
   const wiersze = mapa.sciany.wiersze;
@@ -142,6 +146,7 @@ function rysujRodzajScian(c, mapa, znak, HH, x0, y0, W, H, wysoka) {
   }
   // 2. Bryła: podstawa podniesiona o 0..HH
   const bryla = _podniesWGore(a, nx, ny, Math.round(HH / S));
+  if (glebia) zapiszGlebie(glebia, bryla, ax, ay, nx, ny, S, x0, y0, W, H);
   // 3. Strefy: rb = ile jednostek bryły od jej dolnej krawędzi (w tej kolumnie), wygładzone
   const n = nx * ny;
   const rb = new Float32Array(n);
@@ -238,6 +243,240 @@ function rysujRodzajScian(c, mapa, znak, HH, x0, y0, W, H, wysoka) {
   }
   rysujKrysztalyWierzchu(c, siatka);
   c.restore();
+}
+
+// --- Zasłanianie postaci (krok W5) ---
+// Głębia: dla każdej jednostki świata w bryle ściany y dołu tej bryły w tej kolumnie (tam stoi
+// przód ściany). Postać, której stopy są wyżej niż ta wartość, stoi za ścianą.
+function zapiszGlebie(g, bryla, ax, ay, nx, ny, S, x0, y0, W, H) {
+  for (let i = 0; i < nx; i++) {
+    const wx = Math.floor(ax + (i + 0.5) * S);
+    if (wx < x0 || wx >= x0 + W || wx < 0 || wx >= g.w) continue;
+    let dno = -1;
+    for (let j = ny - 1; j >= 0; j--) {
+      if (bryla[j * nx + i] <= 0.05) {
+        dno = -1;
+        continue;
+      }
+      if (dno < 0) dno = ay + (j + 0.5) * S;
+      const wy = Math.floor(ay + (j + 0.5) * S);
+      if (wy < y0 || wy >= y0 + H || wy < 0 || wy >= g.h) continue;
+      const o = wy * g.w + wx;
+      if (dno > g.dane[o]) g.dane[o] = dno;
+    }
+  }
+}
+
+// Głębia poszerzona o kilka jednostek (kontur i ozdoby wystają trochę poza bryłę)
+function _poszerzGlebie(g, r) {
+  const tmp = new Float32Array(g.dane.length);
+  for (let y = 0; y < g.h; y++) {
+    for (let x = 0; x < g.w; x++) {
+      let m = -1;
+      for (let d = Math.max(0, x - r); d <= Math.min(g.w - 1, x + r); d++) m = Math.max(m, g.dane[y * g.w + d]);
+      tmp[y * g.w + x] = m;
+    }
+  }
+  for (let y = 0; y < g.h; y++) {
+    for (let x = 0; x < g.w; x++) {
+      let m = -1;
+      for (let d = Math.max(0, y - r); d <= Math.min(g.h - 1, y + r); d++) m = Math.max(m, tmp[d * g.w + x]);
+      g.dane[y * g.w + x] = m;
+    }
+  }
+}
+
+// Warstwa ścian w grze: kawałki płócien (po jednym na pole gry, tylko wokół ścian) i głębia.
+// Liczona raz na mapę (przy pierwszym rysowaniu).
+let _warstwaScian = null;
+let _warstwaScianMapa = null;
+
+function warstwaScian() {
+  const mapa = stan.mapa;
+  if (!mapa) return null;
+  if (_warstwaScianMapa !== mapa) {
+    _warstwaScianMapa = mapa;
+    _warstwaScian = mapaMaSciany(mapa) ? zbudujWarstweScian(mapa) : null;
+  }
+  return _warstwaScian;
+}
+
+function zbudujWarstweScian(mapa) {
+  const R = CONFIG.rozdzielczoscTerenu;
+  const r = mapa.teren.rozmiarPola;
+  const sw = mapa.swiat.szerokoscPol * SZEROKOSC_POLA;
+  const sh = mapa.swiat.wysokoscPol * WYSOKOSC_POLA;
+  const glebia = { w: Math.ceil(sw), h: Math.ceil(sh), dane: null };
+  glebia.dane = new Float32Array(glebia.w * glebia.h).fill(-1);
+  // Prostokąt wokół wszystkich ścian (z zapasem na wysokość, cień i ozdoby)
+  let k0 = Infinity, k1 = -1, w0 = Infinity, w1 = -1;
+  mapa.sciany.wiersze.forEach((linia, w) => {
+    const a = linia.search(/[#z]/);
+    if (a < 0) return;
+    w0 = Math.min(w0, w);
+    w1 = w;
+    k0 = Math.min(k0, a);
+    k1 = Math.max(k1, Math.max(linia.lastIndexOf(ZNAK_SCIANY_MAPY), linia.lastIndexOf(ZNAK_ZASPY_MAPY)));
+  });
+  const z = zasiegScian();
+  const bx0 = Math.max(0, Math.floor(k0 * r - z));
+  const bx1 = Math.min(sw, Math.ceil((k1 + 1) * r + z));
+  const by0 = Math.max(0, Math.floor(w0 * r - z));
+  const by1 = Math.min(sh, Math.ceil((w1 + 1) * r + z));
+  const kawalki = [];
+  for (let py = 0; py < mapa.swiat.wysokoscPol; py++) {
+    for (let px = 0; px < mapa.swiat.szerokoscPol; px++) {
+      const x0 = Math.max(bx0, px * SZEROKOSC_POLA);
+      const y0 = Math.max(by0, py * WYSOKOSC_POLA);
+      const x1 = Math.min(bx1, (px + 1) * SZEROKOSC_POLA);
+      const y1 = Math.min(by1, (py + 1) * WYSOKOSC_POLA);
+      if (x1 <= x0 || y1 <= y0) continue;
+      const plotno = document.createElement("canvas");
+      plotno.width = Math.round((x1 - x0) * R);
+      plotno.height = Math.round((y1 - y0) * R);
+      const c = plotno.getContext("2d");
+      c.scale(R, R);
+      c.translate(-x0, -y0);
+      rysujSciany(c, mapa, x0, y0, x1 - x0, y1 - y0, R, glebia);
+      kawalki.push({ x: x0, y: y0, w: x1 - x0, h: y1 - y0, plotno });
+    }
+  }
+  _poszerzGlebie(glebia, 5);
+  return { kawalki, glebia };
+}
+
+// Przycięcie do granicy świata (w Wielkiej arenie zamieć zmniejsza świat: ściany poza nim znikają)
+function _przytnijDoSwiata(ctx, stan) {
+  const s = stan.swiat;
+  ctx.beginPath();
+  ctx.rect(s.x0, s.y0, s.x1 - s.x0, s.y1 - s.y0);
+  ctx.clip();
+}
+
+// Co klatkę: ściany pod postaciami (ctx rysuje we współrzędnych świata)
+function rysujWarstweScian(ctx, stan) {
+  const w = warstwaScian();
+  if (!w) return;
+  const s = stan.swiat;
+  // Ściana rośnie w górę od podstawy: przy dolnej granicy (zamieć) część ściany, której podstawa
+  // jest już poza granicą, wystaje do środka. Ten pas rysujemy osobno, z maską z głębi.
+  const zwezony = s.y1 < w.glebia.h - 1;
+  const pas = zwezony ? zasiegScian() : 0; // cała wysokość ściany z cieniem i ozdobami
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(s.x0, s.y0, s.x1 - s.x0, s.y1 - pas - s.y0);
+  ctx.clip();
+  for (const k of w.kawalki) if (naEkranie(k.x + k.w / 2, k.y + k.h / 2, Math.max(k.w, k.h))) ctx.drawImage(k.plotno, k.x, k.y, k.w, k.h);
+  ctx.restore();
+  if (zwezony) {
+    const p = pasDolnejGranicy(w, s, pas);
+    if (p) {
+      ctx.save();
+      _przytnijDoSwiata(ctx, stan);
+      ctx.drawImage(p.plotno, p.x0, p.y0, p.w, p.h);
+      ctx.restore();
+    }
+  }
+}
+
+// Pas ścian nad dolną granicą świata: tylko kawałki, których podstawa jest w środku (głębia <= granica).
+// Liczony od nowa, gdy granica przesunie się o 2 jednostki (zamieć zwęża świat powoli).
+let _pasGranicy = null;
+
+function pasDolnejGranicy(w, s, pas) {
+  const g = w.glebia;
+  const y1 = Math.round(s.y1 / 2) * 2;
+  const x0 = Math.max(0, Math.floor(s.x0));
+  const x1 = Math.min(g.w, Math.ceil(s.x1));
+  const y0 = Math.max(0, y1 - pas);
+  const klucz = [x0, x1, y1].join(",");
+  if (_pasGranicy && _pasGranicy.klucz === klucz && _pasGranicy.warstwa === w) return _pasGranicy;
+  const rw = x1 - x0;
+  const rh = Math.min(g.h, y1 + 2) - y0;
+  if (rw <= 0 || rh <= 0) return null;
+  const obraz = new ImageData(rw, rh);
+  for (let j = 0; j < rh; j++) {
+    for (let i = 0; i < rw; i++) {
+      const d = g.dane[(y0 + j) * g.w + x0 + i];
+      if (d <= y1) obraz.data[(j * rw + i) * 4 + 3] = 255; // bez ściany (-1) albo podstawa w środku
+    }
+  }
+  const maska = document.createElement("canvas");
+  maska.width = rw;
+  maska.height = rh;
+  maska.getContext("2d").putImageData(obraz, 0, 0);
+  const R = CONFIG.rozdzielczoscTerenu;
+  const plotno = document.createElement("canvas");
+  plotno.width = rw * R;
+  plotno.height = rh * R;
+  const c = plotno.getContext("2d");
+  c.setTransform(R, 0, 0, R, -x0 * R, -y0 * R);
+  for (const k of w.kawalki) {
+    if (k.x >= x1 || k.x + k.w <= x0 || k.y >= y0 + rh || k.y + k.h <= y0) continue;
+    c.drawImage(k.plotno, k.x, k.y, k.w, k.h);
+  }
+  c.setTransform(1, 0, 0, 1, 0, 0);
+  c.globalCompositeOperation = "destination-in";
+  c.drawImage(maska, 0, 0, plotno.width, plotno.height);
+  _pasGranicy = { klucz, warstwa: w, plotno, x0, y0, w: rw, h: rh }; // warstwa: inna mapa = liczymy od nowa
+  return _pasGranicy;
+}
+
+// Po narysowaniu postaci: dorysowuje nad nią kawałki ścian, które stoją bliżej nas niż jej stopy
+const _zaslona = { plotno: null, maska: null };
+
+function zaslonScianami(ctx, stan, z) {
+  const w = warstwaScian();
+  if (!w) return;
+  const g = w.glebia;
+  const fy = stopyY(z);
+  const { szer, wys } = rozmiarPostaci(z);
+  const x0 = Math.max(0, Math.floor(z.x - szer * 0.6));
+  const x1 = Math.min(g.w, Math.ceil(z.x + szer * 0.6));
+  const y0 = Math.max(0, Math.floor(fy - wys * 1.1));
+  const y1 = Math.min(g.h, Math.ceil(fy + 2));
+  if (x1 <= x0 || y1 <= y0) return;
+  const rw = x1 - x0;
+  const rh = y1 - y0;
+  // Maska: 1 tam, gdzie ściana jest bliżej nas niż stopy postaci
+  const obraz = new ImageData(rw, rh);
+  let jest = false;
+  for (let j = 0; j < rh; j++) {
+    for (let i = 0; i < rw; i++) {
+      const d = g.dane[(y0 + j) * g.w + x0 + i];
+      if (d > fy && d <= stan.swiat.y1) {
+        obraz.data[(j * rw + i) * 4 + 3] = 255;
+        jest = true;
+      }
+    }
+  }
+  if (!jest) return;
+  if (!_zaslona.plotno) {
+    _zaslona.plotno = document.createElement("canvas");
+    _zaslona.maska = document.createElement("canvas");
+  }
+  const R = CONFIG.rozdzielczoscTerenu;
+  const p = _zaslona.plotno;
+  const m = _zaslona.maska;
+  m.width = rw;
+  m.height = rh;
+  m.getContext("2d").putImageData(obraz, 0, 0);
+  p.width = rw * R;
+  p.height = rh * R;
+  const c = p.getContext("2d");
+  c.setTransform(R, 0, 0, R, -x0 * R, -y0 * R);
+  for (const k of w.kawalki) {
+    if (k.x >= x1 || k.x + k.w <= x0 || k.y >= y1 || k.y + k.h <= y0) continue;
+    c.drawImage(k.plotno, k.x, k.y, k.w, k.h);
+  }
+  c.setTransform(1, 0, 0, 1, 0, 0);
+  c.globalCompositeOperation = "destination-in";
+  c.imageSmoothingEnabled = true;
+  c.drawImage(m, 0, 0, p.width, p.height);
+  ctx.save();
+  _przytnijDoSwiata(ctx, stan);
+  ctx.drawImage(p, x0, y0, rw, rh);
+  ctx.restore();
 }
 
 // --- Ozdoby ścian (krok W4) ---
