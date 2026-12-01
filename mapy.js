@@ -10,6 +10,8 @@ const WERSJA_MAPY = 1; // najnowsza wersja formatu mapy
 // (inna kratka, materiał "snieg", znak "s") przeliczamy przy wczytaniu: każda nowa kratka bierze
 // materiał starej kratki, w którą wypada jej środek. Zmienia mapę w miejscu i ją zwraca.
 function przygotujMape(mapa) {
+  // Ściany (od kroku W1): osobna warstwa w tej samej siatce co teren, "#" = ściana, "." = brak
+  if (mapa && !mapa.sciany) mapa.sciany = { wiersze: [] };
   const t = mapa && mapa.teren;
   if (!t) return mapa;
   // Ziarno: liczba, od której zależą fale brzegu, połyski i plamy wariantów tekstur (krok T6).

@@ -305,6 +305,7 @@ function rysujEdytor() {
   const piksel = 1 / v.zoom; // jeden piksel CSS w jednostkach świata (grubość linii, napisy)
 
   if (edytor.bufor) wctx.drawImage(edytor.bufor, 0, 0, w, h);
+  rysujScianyEdytora(wctx); // ściany: na razie kolorowe kratki (krok W1)
 
   // Siatka pól terenu (gdy pola nie są za małe na ekranie)
   const r = mapa.teren.rozmiarPola;

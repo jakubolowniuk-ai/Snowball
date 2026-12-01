@@ -1,3 +1,11 @@
+> **Ustalenia z Jakubem (1.12.2026), ważniejsze niż tekst niżej:**
+> - Ściany są kolizyjne: nie da się przez nie przejść ani przerzucić śnieżki. Kolizje robimy na końcu (krok W5), jak w kolejności prac niżej.
+> - Przeciwnicy na razie bez szukania drogi naokoło ścian (sprawdzimy w grze).
+> - Wielka arena: ściany poza granicą zamieci znikają jak dekoracje.
+> - Dane: osobna warstwa `mapa.sciany.wiersze` w tej samej drobnej siatce co teren (`#` = ściana, `.` = brak), więc ściana nie kasuje lodu pod sobą. Ziarno wspólne z terenem (`teren.ziarno`).
+> - W edytorze „Ściana” jest w palecie Teren; wybrana przełącza pędzel, linię, prostokąt, wypełnienie i gumkę na warstwę ścian.
+> - Kroki W1–W5 w `docs/PLAN_WDROZENIA.md`. „Koniec planszy” (mgła) poza planem, dopiero na prośbę Jakuba.
+
 # Snowball — renderer ścian (pagórki ze śniegu)
 
 Uzupełnienie do `docs/terrain-renderer.md` (teren: lód i udeptany śnieg jest już zaimplementowany).
