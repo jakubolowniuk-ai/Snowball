@@ -444,9 +444,10 @@ const CONFIG = {
     wymusTyp: null, // do testów: id bonusu (np. "kakao"), wtedy każdy nowy bonus jest tego typu; null = losowo
     typy: [
       // grafika: ikona bonusu (to jedyne miejsce przypisania bonus -> ikona) albo null = kula zastępcza
-      // Bombka: tarcza na jedno trafienie. odbija: true = odbija śnieżkę w rzucającego,
-      // false = tylko pochłania trafienie (stare zachowanie)
-      { id: "bombka", nazwa: "Bombka", kolor: "#3a7de0", czasTrwania: 12, waga: 3, grafika: "assets/bonusy/bombka.png", odbija: true },
+      // Bombka: tarcza przez czasTrwania s. odbija: true = odbija śnieżkę w rzucającego,
+      // false = tylko pochłania trafienie. jednorazowa: true = znika po pierwszym trafieniu,
+      // false = działa na wszystkie trafienia do końca czasu (decyzja Jakuba 1.12)
+      { id: "bombka", nazwa: "Bombka", kolor: "#3a7de0", czasTrwania: 15, waga: 3, grafika: "assets/bonusy/bombka.png", odbija: true, jednorazowa: false },
       // Gwiazdka: następne rzuty (najwyżej "rzuty", najdłużej czasTrwania s) to wachlarz śnieżek
       { id: "gwiazdka", nazwa: "Gwiazdka", kolor: "#f2c417", czasTrwania: 8, waga: 3, grafika: "assets/bonusy/gwiazdka.png", rzuty: 3, katyWachlarza: [-10, 0, 10] },
       // Laska cukrowa: szybszy bieg
