@@ -469,8 +469,14 @@ window.addEventListener("resize", () => {
   dopasujPlotno();
   if (edytor.mapa) dopasujWidok();
 });
-dopasujPlotno();
-wczytajGrafikiEdytora(() => {
+// Start dopiero po wczytaniu wszystkich skryptów strony (DOMContentLoaded = zdarzenie "strona
+// i skrypty gotowe"): grafiki z pamięci telefonu mogły być gotowe, zanim wczytały się edytorDekoracje.js itd.
+function startEdytora() {
+  dopasujPlotno();
+  wczytajGrafikiEdytora(uruchomEdytor);
+}
+
+function uruchomEdytor() {
   przygotujPaski(); // narzędzia i paleta materiałów (edytorTeren.js)
   przygotujPaskiDekoracji(); // narzędzia, paleta i panel dekoracji (edytorDekoracje.js)
   przygotujPaskiStartu(); // zakładka Start: stanowiska, starty, rozmiar świata (edytorStart.js)
@@ -480,4 +486,7 @@ wczytajGrafikiEdytora(() => {
   const id = MAPY[zAdresu] ? zAdresu : Object.keys(MAPY)[0];
   wczytajMape(id);
   requestAnimationFrame(klatkaEdytora);
-});
+}
+
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", startEdytora);
+else startEdytora();

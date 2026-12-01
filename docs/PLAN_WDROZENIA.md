@@ -13,7 +13,7 @@ Statusy: ✅ zrobione · 🔨 teraz · ⏳ później · ❓ do decyzji.
 | 2 | Format map i ładowanie z pliku (kroki E0–E2) | ✅ |
 | 3 | Edytor map (kroki E3–E7) | ✅ (29.11; do sprawdzenia na telefonie) |
 | 3a | Renderer terenu: miękkie brzegi lodu i ubitego śniegu, pęknięcia, ślady (kroki T1–T6) | ✅ (T1 29.11, T2–T5 30.11, T6 1.12) |
-| 3b | Ściany: pagórki ze śniegu z sopelkami i kryształami (kroki W1–W5) | 🔨 (W1, W2 ✅ 1.12) |
+| 3b | Ściany: pagórki ze śniegu z sopelkami i kryształami (kroki W1–W5) | 🔨 (W1–W3 ✅ 1.12) |
 | 4 | Poziomy jako dane i wybór mapy w menu (krok E8 i dalej) | ⏳ |
 | 5 | Hurtowa produkcja grafik i map | ⏳ |
 | 6 | Kampania | ⏳ |
@@ -103,7 +103,7 @@ MAPY.arena_1 = {
 - Pozycje to ułamki szerokości pola, jak w `config.js`.
 - Stanowiska Areny są per drużyna, Wielkiej areny neutralne. Format obsługuje oba.
 - Dekoracje odwołują się po `id` do opisu dekoracji `dane/dekoracje.js` (kategoria, rozmiar, typ kolizji). Paleta edytora czyta ten plik, więc nowa grafika pojawia się po dodaniu jednego wpisu.
-- Znaki w `wiersze`: `.` = śnieg (zwykłe tło), `l` = lód, `u` = ubity (udeptany) śnieg (`dane/teren.js`). Siatka jest stała: `rozmiarPola` = `CONFIG.rozmiarKratkiTerenu` (od T1, 29.11). Starsze mapy (kratka 50, znak `s`, `domyslny: "snieg"`) gra i edytor przeliczają przy wczytaniu (`przygotujMape` w `mapy.js`). Puste `wiersze` = sam śnieg. `sciany: { wiersze: [...] }` (od W1): osobna warstwa w tej samej siatce, `#` = ściana, `.` = brak; brak pola = bez ścian. `ziarno` (liczba całkowita, od T6) ustala wygląd fal brzegu, połysków i plam tekstur; brak = 0. W edytorze: Plik → „🎲 Inny wygląd brzegów”.
+- Znaki w `wiersze`: `.` = śnieg (zwykłe tło), `l` = lód, `u` = ubity (udeptany) śnieg (`dane/teren.js`). Siatka jest stała: `rozmiarPola` = `CONFIG.rozmiarKratkiTerenu` (od T1, 29.11). Starsze mapy (kratka 50, znak `s`, `domyslny: "snieg"`) gra i edytor przeliczają przy wczytaniu (`przygotujMape` w `mapy.js`). Puste `wiersze` = sam śnieg. `sciany: { wiersze: [...] }` (od W1): osobna warstwa w tej samej siatce, `#` = ściana, `z` = niska ściana (zaspa), `.` = brak; brak pola = bez ścian. `ziarno` (liczba całkowita, od T6) ustala wygląd fal brzegu, połysków i plam tekstur; brak = 0. W edytorze: Plik → „🎲 Inny wygląd brzegów”.
 
 ### Teren z kafelków
 - Siatka 50 × 50 jednostek. Arena ma 20 × 10 pól siatki, Wielka arena 40 × 20 (800).
@@ -152,7 +152,7 @@ Specyfikacja i ustalenia z Jakubem (1.12): `docs/walls-renderer.md`, obrazy `doc
 |---|---|---|
 | W1 ✅ | Warstwa ścian w mapie, w edytorze „Ściana” w palecie, narzędzie Linia (📏, też dla terenu); ściany jako kolorowe kratki | można rysować proste i ukośne ściany |
 | W2 ✅ | Sylwetka (rozmycie, próg, falowanie), bryła (wysokość frontu), kontur, cień; w grze i edytorze (`sciany.js`, wygląd w `dane/sciany.js`). Na razie rysowane z terenem, pod postaciami. Gumka: zaczęta na ścianie usuwa ściany, gdzie indziej teren | ściany widać w grze (jeszcze bez kolizji) |
-| W3 | Pagórek: mapa wysokości, światło, front i wierzch z nierównym brzegiem, kolory | wygląd jak na obrazach |
+| W3 ✅ | Pagórek: mapa wysokości, światło, front i wierzch z nierównym brzegiem, kolory (`pagorek`, `brzeg` w `dane/sciany.js`). Niska ściana (zaspa, znak `z`): rysuje ją najmniejszy pędzel (decyzja Jakuba 1.12); czy blokuje ruch, do ustalenia przy W5 | wygląd jak na obrazach |
 | W4 | Dekory, sopelki, kryształy (losowanie z hasha pozycji i ziarna) | detale |
 | W5 | Kolizje z maski (ruch i śnieżki), zasłanianie postaci (y-sort pasków), zamieć usuwa ściany poza granicą | ściany blokują jak przeszkody |
 

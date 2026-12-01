@@ -36,8 +36,10 @@ function wymiarySiatki() {
 const ZNAK_SCIANY = "#";
 const KOLOR_SCIANY = "rgba(52, 84, 150, 0.35)"; // podstawy ścian w edytorze (kratki nad wyglądem ścian)
 
+const ZNAK_ZASPY = "z"; // niska ściana: rysuje ją najmniejszy pędzel
+
 function znakMaterialu(id) {
-  if (id === "sciana") return ZNAK_SCIANY;
+  if (id === "sciana") return edytor.pedzel === ROZMIARY_PEDZLA[0] ? ZNAK_ZASPY : ZNAK_SCIANY;
   return MATERIALY[id] ? MATERIALY[id].znak : ".";
 }
 
@@ -49,7 +51,7 @@ function warstwaEdycji() {
 
 function czySciana(k, w) {
   const linia = edytor.mapa.sciany.wiersze[w];
-  return !!linia && linia[k] === ZNAK_SCIANY;
+  return !!linia && (linia[k] === ZNAK_SCIANY || linia[k] === ZNAK_ZASPY);
 }
 
 // Po wczytaniu mapy: wpisujemy pełną siatkę (każde pole ma swój znak), czyścimy historię
@@ -75,7 +77,7 @@ function uzupelnijSiatke() {
   const sciany = [];
   for (let w = 0; w < wierszy; w++) {
     let linia = "";
-    for (let k = 0; k < kolumn; k++) linia += czySciana(k, w) ? ZNAK_SCIANY : ".";
+    for (let k = 0; k < kolumn; k++) linia += czySciana(k, w) ? edytor.mapa.sciany.wiersze[w][k] : ".";
     sciany.push(linia);
   }
   edytor.mapa.sciany.wiersze = sciany;
@@ -148,7 +150,13 @@ function zacznijTeren(p) {
   const przed = migawka();
   const n = edytor.narzedzie;
   if (n === "pipeta") {
-    if (pole) wybierzMaterial(czySciana(pole.k, pole.w) ? "sciana" : materialPola(edytor.mapa.teren, pole.k, pole.w) || "tlo");
+    if (pole && czySciana(pole.k, pole.w)) {
+      // Zaspa: najmniejszy pędzel; wysoka ściana: większy (jeśli był najmniejszy)
+      const zaspa = edytor.mapa.sciany.wiersze[pole.w][pole.k] === ZNAK_ZASPY;
+      if (zaspa) edytor.pedzel = ROZMIARY_PEDZLA[0];
+      else if (edytor.pedzel === ROZMIARY_PEDZLA[0]) edytor.pedzel = ROZMIARY_PEDZLA[1];
+      wybierzMaterial("sciana");
+    } else if (pole) wybierzMaterial(materialPola(edytor.mapa.teren, pole.k, pole.w) || "tlo");
     wybierzNarzedzie("pedzel"); // po pobraniu materiału od razu można malować
     return;
   }
@@ -275,12 +283,12 @@ function rysujScianyEdytora(c) {
   const r = edytor.mapa.teren.rozmiarPola;
   c.fillStyle = KOLOR_SCIANY;
   edytor.mapa.sciany.wiersze.forEach((linia, w) => {
-    let k = linia.indexOf(ZNAK_SCIANY);
-    while (k >= 0) {
+    for (let k = 0; k < linia.length; k++) {
+      if (linia[k] === ".") continue;
       let koniec = k;
-      while (linia[koniec] === ZNAK_SCIANY) koniec++;
+      while (koniec < linia.length && linia[koniec] !== ".") koniec++;
       c.fillRect(k * r, w * r, (koniec - k) * r, r);
-      k = linia.indexOf(ZNAK_SCIANY, koniec);
+      k = koniec;
     }
   });
 }
