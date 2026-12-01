@@ -13,7 +13,7 @@ Statusy: ✅ zrobione · 🔨 teraz · ⏳ później · ❓ do decyzji.
 | 2 | Format map i ładowanie z pliku (kroki E0–E2) | ✅ |
 | 3 | Edytor map (kroki E3–E7) | ✅ (29.11; do sprawdzenia na telefonie) |
 | 3a | Renderer terenu: miękkie brzegi lodu i ubitego śniegu, pęknięcia, ślady (kroki T1–T6) | ✅ (T1 29.11, T2–T5 30.11, T6 1.12) |
-| 3b | Ściany: pagórki ze śniegu z sopelkami i kryształami (kroki W1–W5) | 🔨 (W1–W4 ✅ 1.12) |
+| 3b | Ściany: pagórki ze śniegu z sopelkami i kryształami (kroki W1–W5) | 🔨 (W1–W4 ✅ 1.12, W5 w trakcie) |
 | 4 | Poziomy jako dane i wybór mapy w menu (krok E8 i dalej) | ⏳ |
 | 5 | Hurtowa produkcja grafik i map | ⏳ |
 | 6 | Kampania | ⏳ |
@@ -154,7 +154,7 @@ Specyfikacja i ustalenia z Jakubem (1.12): `docs/walls-renderer.md`, obrazy `doc
 | W2 ✅ | Sylwetka (rozmycie, próg, falowanie), bryła (wysokość frontu), kontur, cień; w grze i edytorze (`sciany.js`, wygląd w `dane/sciany.js`). Na razie rysowane z terenem, pod postaciami. Gumka: zaczęta na ścianie usuwa ściany, gdzie indziej teren | ściany widać w grze (jeszcze bez kolizji) |
 | W3 ✅ | Pagórek: mapa wysokości, światło, front i wierzch z nierównym brzegiem, kolory (`pagorek`, `brzeg` w `dane/sciany.js`). Niska ściana (zaspa, znak `z`): rysuje ją najmniejszy pędzel (decyzja Jakuba 1.12); czy blokuje ruch, do ustalenia przy W5 | wygląd jak na obrazach |
 | W4 ✅ | Ozdoby (`ozdoby` w `dane/sciany.js`): kropki i grudki na wierzchu, kamyki na froncie, sopelki w kępach pod nawisem, kryształy przy podstawie i na wierzchu; losowanie z pozycji i ziarna. Dodany cień pod nawisem i węższe przejście front/wierzch (`nawis`, `przejscie`), żeby było widać krawędź. Niska zaspa: tylko ozdoby wierzchu | detale |
-| W5 | Kolizje z maski (ruch i śnieżki), zasłanianie postaci (y-sort pasków), zamieć usuwa ściany poza granicą | ściany blokują jak przeszkody |
+| W5 | Kolizje z kratek ścian, `#` i `z` (ruch, śnieżki, bonusy; ✅ 1.12, `przeszkody.js`), zasłanianie postaci (y-sort pasków), zamieć usuwa ściany poza granicą | ściany blokują jak przeszkody |
 
 **Zmiany w grze przy E1–E2:** `przeszkody.js` czyta dekoracje z mapy, `stanowiska.js` i `tryby.js` czytają stanowiska i starty z mapy, `draw.js` rysuje teren z bufora, nowy plik `mapy.js` wczytuje i sprawdza mapę, rozmiar świata z mapy zastępuje `swiatSzerokosc` i `swiatWysokosc`. Kolizje w wersji 1: `owal` (jak dziś) i `brak`. Prostokąt (ściany, pagórki) dopiero z pierwszą taką grafiką.
 

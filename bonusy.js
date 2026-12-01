@@ -50,6 +50,8 @@ function dobreMiejsceBonusu(stan, x, y) {
     const dy = (y + stopy - p.y) / (p.ry + zapas);
     if (dx * dx + dy * dy < 1) return false;
   }
+  // Nie w ścianie ani tuż przy niej
+  if (stopyWScianie(x, y + stopy) || scianaNaOdcinku(x - r, y + stopy, x + r, y + stopy)) return false;
   // Nie na stanowisku (stos, armatka i miejsce stania)
   if (bliskoStanowiska(stan, x, y + stopy, r + j(B().zapasPrzeszkody))) return false;
   // Nie w strefie pada (pad liczony w jednostkach pola, dla obecnego ekranu)

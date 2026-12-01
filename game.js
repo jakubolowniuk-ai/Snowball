@@ -313,7 +313,7 @@ function lotSniezki(stan, sn, dt) {
   if (p && ((!pierwszy && !bonus && !wiez) || Math.hypot(p.x - przed.x, p.y - stopy - przed.y) < najblizej)) {
     // Śnieżka rozbija się o przeszkodę: sam rozbryzg, bez trafienia.
     // Rozbryzg nie wyżej niż czubek grafiki przeszkody.
-    const czubek = p.y - rozmiarGrafiki(p.sciezka).wys * SPRITY[p.sciezka].kotwicaY;
+    const czubek = p.sciana ? p.y - stopy - p.wysokosc : p.y - rozmiarGrafiki(p.sciezka).wys * SPRITY[p.sciezka].kotwicaY;
     stan.chmurki.push({
       x: po.x,
       y: Math.max(po.y - po.wysokosc, czubek),
