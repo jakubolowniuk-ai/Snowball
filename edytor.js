@@ -89,6 +89,7 @@ function zbudujBuforEdytora() {
   c.fillRect(0, 0, w, h);
   // Teren z miękkimi brzegami (jak w grze, teren.js)
   rysujTerenMiekki(c, mapa, 0, 0, w, h, R);
+  rysujSciany(c, mapa, 0, 0, w, h, R);
   edytor.bufor = plotno;
   edytor.buforSkala = R;
 }
@@ -99,7 +100,7 @@ function przerysujTerenObszaru(k0, w0, k1, w1) {
   const r = edytor.mapa.teren.rozmiarPola;
   const R = edytor.buforSkala;
   const { w: sw, h: sh } = rozmiarSwiata(edytor.mapa);
-  const zasieg = zasiegMiekkichBrzegow();
+  const zasieg = Math.max(zasiegMiekkichBrzegow(), zasiegScian());
   // Brzegi prostokąta na całych pikselach bufora, żeby nie było widać szwów
   const x = Math.max(0, Math.floor((k0 * r - zasieg) * R)) / R;
   const y = Math.max(0, Math.floor((w0 * r - zasieg) * R)) / R;
@@ -113,6 +114,7 @@ function przerysujTerenObszaru(k0, w0, k1, w1) {
   c.fillStyle = edytor.wzorTla;
   c.fillRect(x, y, x2 - x, y2 - y);
   rysujTerenMiekki(c, edytor.mapa, x, y, x2 - x, y2 - y, R);
+  rysujSciany(c, edytor.mapa, x, y, x2 - x, y2 - y, R);
   c.restore();
   edytor.doNarysowania = true;
 }
@@ -305,7 +307,7 @@ function rysujEdytor() {
   const piksel = 1 / v.zoom; // jeden piksel CSS w jednostkach świata (grubość linii, napisy)
 
   if (edytor.bufor) wctx.drawImage(edytor.bufor, 0, 0, w, h);
-  rysujScianyEdytora(wctx); // ściany: na razie kolorowe kratki (krok W1)
+  rysujScianyEdytora(wctx); // podstawy ścian (kratki), gdy wybrana Ściana albo trwa malowanie ścian
 
   // Siatka pól terenu (gdy pola nie są za małe na ekranie)
   const r = mapa.teren.rozmiarPola;

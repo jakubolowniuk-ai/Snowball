@@ -13,7 +13,7 @@ Statusy: ✅ zrobione · 🔨 teraz · ⏳ później · ❓ do decyzji.
 | 2 | Format map i ładowanie z pliku (kroki E0–E2) | ✅ |
 | 3 | Edytor map (kroki E3–E7) | ✅ (29.11; do sprawdzenia na telefonie) |
 | 3a | Renderer terenu: miękkie brzegi lodu i ubitego śniegu, pęknięcia, ślady (kroki T1–T6) | ✅ (T1 29.11, T2–T5 30.11, T6 1.12) |
-| 3b | Ściany: pagórki ze śniegu z sopelkami i kryształami (kroki W1–W5) | 🔨 (W1 ✅ 1.12) |
+| 3b | Ściany: pagórki ze śniegu z sopelkami i kryształami (kroki W1–W5) | 🔨 (W1, W2 ✅ 1.12) |
 | 4 | Poziomy jako dane i wybór mapy w menu (krok E8 i dalej) | ⏳ |
 | 5 | Hurtowa produkcja grafik i map | ⏳ |
 | 6 | Kampania | ⏳ |
@@ -151,7 +151,7 @@ Specyfikacja i ustalenia z Jakubem (1.12): `docs/walls-renderer.md`, obrazy `doc
 | Krok | Co | Wynik |
 |---|---|---|
 | W1 ✅ | Warstwa ścian w mapie, w edytorze „Ściana” w palecie, narzędzie Linia (📏, też dla terenu); ściany jako kolorowe kratki | można rysować proste i ukośne ściany |
-| W2 | Sylwetka (rozmycie, próg, falowanie), bryła (wysokość frontu), kontur, cień; w grze i edytorze | ściany widać w grze (jeszcze bez kolizji) |
+| W2 ✅ | Sylwetka (rozmycie, próg, falowanie), bryła (wysokość frontu), kontur, cień; w grze i edytorze (`sciany.js`, wygląd w `dane/sciany.js`). Na razie rysowane z terenem, pod postaciami. Gumka: zaczęta na ścianie usuwa ściany, gdzie indziej teren | ściany widać w grze (jeszcze bez kolizji) |
 | W3 | Pagórek: mapa wysokości, światło, front i wierzch z nierównym brzegiem, kolory | wygląd jak na obrazach |
 | W4 | Dekory, sopelki, kryształy (losowanie z hasha pozycji i ziarna) | detale |
 | W5 | Kolizje z maski (ruch i śnieżki), zasłanianie postaci (y-sort pasków), zamieć usuwa ściany poza granicą | ściany blokują jak przeszkody |

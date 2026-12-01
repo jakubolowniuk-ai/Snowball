@@ -2,7 +2,8 @@
 // prostokąt, gumka, pipeta. Cofnij i ponów (do HISTORIA_MAX kroków), rozmiar pola do wpisania.
 // Teren mapy to siatka znaków (mapa.teren.wiersze): znak materiału z dane/teren.js albo "." (tło).
 // Ściany (krok W1) to osobna warstwa w tej samej siatce (mapa.sciany.wiersze): "#" albo ".".
-// Wybrany w palecie "Ściana" przełącza wszystkie narzędzia na warstwę ścian (gumka usuwa ściany).
+// Wybrany w palecie "Ściana" przełącza narzędzia na warstwę ścian. Gumka nie zależy od palety:
+// zaczęta na ścianie usuwa ściany, zaczęta gdzie indziej przywraca śnieg (usuwa lód i ubity).
 // Jeden ruch palca (od dotknięcia do puszczenia) to jeden krok w historii cofania.
 
 const HISTORIA_MAX = 50;
@@ -13,7 +14,7 @@ const NARZEDZIA = [
   { id: "wypelnienie", ikona: "🪣", nazwa: "Wypełnienie: zalewa spójny obszar", tryb: "teren" },
   { id: "prostokat", ikona: "⬛", nazwa: "Prostokąt: przeciągnij palcem", tryb: "teren" },
   { id: "linia", ikona: "📏", nazwa: "Linia: przeciągnij palcem (np. ukośna ściana)", tryb: "teren" },
-  { id: "gumka", ikona: "🧽", nazwa: "Gumka: przywraca śnieg (przy wybranej Ścianie usuwa ściany)", tryb: "teren" },
+  { id: "gumka", ikona: "🧽", nazwa: "Gumka: zaczęta na ścianie usuwa ściany, gdzie indziej przywraca śnieg", tryb: "teren" },
   { id: "pipeta", ikona: "💧", nazwa: "Pipeta: bierze materiał z pola", tryb: "teren" },
 ];
 
@@ -33,7 +34,7 @@ function wymiarySiatki() {
 }
 
 const ZNAK_SCIANY = "#";
-const KOLOR_SCIANY = "rgba(52, 84, 150, 0.8)"; // ściany w edytorze (na razie kolorowe kratki, krok W1)
+const KOLOR_SCIANY = "rgba(52, 84, 150, 0.35)"; // podstawy ścian w edytorze (kratki nad wyglądem ścian)
 
 function znakMaterialu(id) {
   if (id === "sciana") return ZNAK_SCIANY;
@@ -42,6 +43,7 @@ function znakMaterialu(id) {
 
 // Warstwa, na której działają narzędzia: ściany albo teren
 function warstwaEdycji() {
+  if (edytor.akcja && edytor.akcja.warstwa) return edytor.akcja.warstwa; // gumka: warstwa z miejsca dotknięcia
   return edytor.material === "sciana" ? edytor.mapa.sciany : edytor.mapa.teren;
 }
 
@@ -159,6 +161,7 @@ function zacznijTeren(p) {
     return;
   }
   edytor.akcja = { narzedzie: n, przed, ostatni: p, start: pole, koniec: pole, punktStart: p, punktKoniec: p };
+  if (n === "gumka") edytor.akcja.warstwa = pole && czySciana(pole.k, pole.w) ? edytor.mapa.sciany : edytor.mapa.teren;
   if (n === "pedzel" || n === "gumka") malujPole(pole);
   edytor.doNarysowania = true;
 }
@@ -233,11 +236,9 @@ function malujPole(pole) {
       const w = pole.w + dw;
       if (k < 0 || w < 0 || k >= kolumn || w >= wierszy) continue;
       if (ustawPole(k, w, znak)) {
-        if (warstwaEdycji() === edytor.mapa.sciany) {
-          edytor.doNarysowania = true; // ściany rysują się nad buforem, bez przerysowania terenu
-          continue;
-        }
-        odswiezPoleBufora(k, w);
+        // Teren: kratka od razu uproszczona w buforze; ściana: widać kratkę podstawy (rysujScianyEdytora)
+        if (warstwaEdycji() === edytor.mapa.sciany) edytor.doNarysowania = true;
+        else odswiezPoleBufora(k, w);
         const o = edytor.akcja.obszar; // zmienione kratki: do przerysowania po puszczeniu palca
         edytor.akcja.obszar = o ? { k0: Math.min(o.k0, k), w0: Math.min(o.w0, w), k1: Math.max(o.k1, k), w1: Math.max(o.w1, w) } : { k0: k, w0: w, k1: k, w1: w };
       }
@@ -268,6 +269,9 @@ function wypelnij(k0, w0, znak) {
 
 // Ściany w edytorze: kolorowe kratki nad terenem (sąsiednie w wierszu jako jeden prostokąt)
 function rysujScianyEdytora(c) {
+  const a = edytor.akcja;
+  const malujeSciany = a && warstwaEdycji() === edytor.mapa.sciany;
+  if (edytor.material !== "sciana" && !malujeSciany) return;
   const r = edytor.mapa.teren.rozmiarPola;
   c.fillStyle = KOLOR_SCIANY;
   edytor.mapa.sciany.wiersze.forEach((linia, w) => {
