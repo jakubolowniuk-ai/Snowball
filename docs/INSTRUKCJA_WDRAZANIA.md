@@ -67,7 +67,7 @@ Stan na 26.11.2026. Ten dokument mówi **jak pracujemy**: od pomysłu na czacie 
 
 **Strojenie celności (rozrzut):** przeciwnik celuje w punkt gracza z błędem losowym w kole o promieniu `rozrzut`. Śnieżka trafia, gdy jej tor przechodzi bliżej niż ok. 0,038 od środka gracza (promień postaci plus śnieżki), także gdy punkt celu jest za graczem. Dlatego prosty wzór P ≈ (0,038 / rozrzut)² zaniża wynik. Rozrzut dobieramy symulacją Monte Carlo (wiele losowych rzutów, liczymy odsetek trafień): punkty odniesienia 0,111 ≈ 30%, 0,084 ≈ 40%, 0,075 ≈ 45%, 0,058 ≈ 60%, 0,052 ≈ 70%, 0,049 ≈ 75%, 0,047 ≈ 80%, 0,038 ≈ 99% (gracz stoi, odległość rzutu ma mały wpływ).
 
-**Test na telefonie (Jakub):** po scaleniu otwórz link z GitHub Pages. Gdy zmiany nie widać, odśwież stronę (numer `?v=` powinien to załatwić). Sama strona HTML bywa pamiętana do 10 minut: link do sprawdzenia ma dopisane `?v=` aktualnej wersji. Zainstalowana aplikacja (PWA) przy uruchomieniu z internetem pobiera nowy kod sama.
+**Test na telefonie (Jakub):** po scaleniu otwórz link z GitHub Pages. Gdy zmiany nie widać, odśwież stronę (numer `?v=` powinien to załatwić). Sama strona HTML bywa pamiętana do 10 minut: link do sprawdzenia ma dopisane `?v=` aktualnej wersji. Zainstalowana aplikacja (PWA) przy uruchomieniu z internetem pobiera nowy kod sama (service worker zawsze pyta serwer, `cache: "no-cache"`). Po zmianie `sw.js` nowa wersja service workera działa od drugiego otwarcia.
 
 ## Jak pisać prośby do agenta
 - Wystarczy opis po polsku, co ma się zmienić i jak to poznać w grze. Agent sam pokaże plan.

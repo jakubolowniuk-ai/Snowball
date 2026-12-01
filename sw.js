@@ -5,7 +5,7 @@
 // - Grafiki i inne pliki: najpierw z pamięci (są duże i rzadko się zmieniają).
 // Gdy zmienią się grafiki (ten sam plik, nowa zawartość), podbij WERSJA_GRAFIK.
 
-const WERSJA_KODU = "kod-1";
+const WERSJA_KODU = "kod-2";
 const WERSJA_GRAFIK = "grafiki-1";
 const CZEKAJ_NA_SIEC = 4000; // ms: dłużej czekamy na internet, potem bierzemy z pamięci
 
@@ -71,7 +71,9 @@ function toKod(url) {
 // Najpierw internet; bez odpowiedzi w CZEKAJ_NA_SIEC ms albo bez internetu: pamięć
 async function najpierwSiec(zadanie) {
   const kod = await caches.open(WERSJA_KODU);
-  const zSieci = fetch(zadanie).then((odp) => {
+  // cache: "no-cache" = zawsze pytamy serwer, czy plik się zmienił (zwykła pamięć przeglądarki
+  // trzymała stronę do 10 minut, więc telefon pokazywał starą wersję po wdrożeniu)
+  const zSieci = fetch(zadanie.url, { cache: "no-cache", credentials: "same-origin" }).then((odp) => {
     if (odp.ok) kod.put(zadanie, odp.clone());
     return odp;
   });
