@@ -202,6 +202,19 @@ function przywrocOryginal() {
   wczytajMape(zPliku ? id : Object.keys(MAPY)[0]);
 }
 
+// --- Inny wygląd brzegów ---
+// Nowe ziarno terenu: te same kratki, ale inne fale brzegu, połyski i plamy tekstur (krok T6)
+function losujWygladTerenu() {
+  const przed = migawka();
+  let nowe;
+  do nowe = 1 + Math.floor(Math.random() * 99999);
+  while (nowe === edytor.mapa.teren.ziarno);
+  edytor.mapa.teren.ziarno = nowe;
+  zbudujBuforEdytora();
+  zapiszKrok(przed); // da się cofnąć
+  edytor.doNarysowania = true;
+}
+
 // --- Panel "Plik" ---
 function przelaczPanelPliku(pokaz) {
   const panel = document.getElementById("panelPliku");
@@ -212,7 +225,7 @@ function przelaczPanelPliku(pokaz) {
 
 function przygotujPlik() {
   document.getElementById("przyciskPlik").addEventListener("click", () => przelaczPanelPliku());
-  const akcje = { przyciskZagraj: zagraj, przyciskEksport: eksportuj, przyciskKopiuj: kopiujTekst, przyciskImport: wybierzPlikDoImportu, przyciskOryginal: przywrocOryginal };
+  const akcje = { przyciskZagraj: zagraj, przyciskEksport: eksportuj, przyciskKopiuj: kopiujTekst, przyciskImport: wybierzPlikDoImportu, przyciskLosujWyglad: losujWygladTerenu, przyciskOryginal: przywrocOryginal };
   for (const [id, f] of Object.entries(akcje)) {
     document.getElementById(id).addEventListener("click", () => {
       przelaczPanelPliku(false);

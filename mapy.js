@@ -12,6 +12,9 @@ const WERSJA_MAPY = 1; // najnowsza wersja formatu mapy
 function przygotujMape(mapa) {
   const t = mapa && mapa.teren;
   if (!t) return mapa;
+  // Ziarno: liczba, od której zależą fale brzegu, połyski i plamy wariantów tekstur (krok T6).
+  // Starsze mapy go nie mają (a zepsute ma złe): 0 daje ten sam wygląd co przed T6.
+  if (!Number.isInteger(t.ziarno)) t.ziarno = 0;
   const r = CONFIG.rozmiarKratkiTerenu;
   const znakDomyslny = MATERIALY[t.domyslny] ? MATERIALY[t.domyslny].znak : ".";
   const gotowa = t.rozmiarPola === r && t.domyslny === "tlo" && !t.wiersze.some((l) => l.includes("s"));
