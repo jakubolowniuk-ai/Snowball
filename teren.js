@@ -47,7 +47,6 @@ let _buforMapa = null;
 function mapaMaTeren(mapa) {
   const t = mapa.teren;
   if (!t) return false;
-  if (mapaMaSciany(mapa)) return true;
   if (MATERIALY[t.domyslny] && t.wiersze.length * t.rozmiarPola < mapa.swiat.wysokoscPol * WYSOKOSC_POLA) return true;
   return t.wiersze.some((linia) => [...linia].some((z) => _materialPoZnaku[z]));
 }
@@ -417,7 +416,6 @@ function zbudujBufor(mapa) {
       // Najpierw zwykłe tło (pod polami bez materiału), żeby w grze nie rysować go drugi raz
       rysujPodkladTla(c, x0, y0);
       rysujTerenMiekki(c, mapa, x0, y0, SZEROKOSC_POLA, WYSOKOSC_POLA, R);
-      rysujSciany(c, mapa, x0, y0, SZEROKOSC_POLA, WYSOKOSC_POLA, R); // na razie pod postaciami (W2)
       kawalki.push({ x: x0, y: y0, plotno });
     }
   }

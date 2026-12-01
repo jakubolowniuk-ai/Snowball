@@ -820,7 +820,8 @@ function widac(x, y) {
 }
 
 function rysujSwiat(ctx, stan) {
-  // Tło jest na osobnej warstwie pod płótnem gry (warstwaTla.js)
+  // Tło jest na osobnej warstwie pod płótnem gry (warstwaTla.js); ściany nad tłem, pod postaciami
+  rysujWarstweScian(ctx, stan);
   rysujCienieSniezek(ctx, stan);
 
   // Najpierw leżący (są na ziemi), potem stojący od góry do dołu,
@@ -829,13 +830,23 @@ function rysujSwiat(ctx, stan) {
   const lezacy = wszyscy.filter((z) => z.wyeliminowany);
   const stojacy = wszyscy.filter((z) => !z.wyeliminowany);
   for (const p of wszystkieDekoracje()) if (p.naZiemi && widac(p.x, p.y)) rysujSprite(ctx, p.sciezka, p.x, p.y);
-  for (const z of lezacy) rysujZawodnika(ctx, z, z === stan.gracz);
+  for (const z of lezacy) {
+    rysujZawodnika(ctx, z, z === stan.gracz);
+    zaslonScianami(ctx, stan, z); // leżący za ścianą: ściana go zasłania
+  }
   for (const st of widoczneStanowiska(stan)) rysujStrefeStanowiska(ctx, stan, st);
 
   // Stojący zawodnicy i dekoracje razem, od góry do dołu według poziomu stóp/podstawy:
   // kto stoi niżej na ekranie (bliżej nas), zasłania tego, kto stoi wyżej
   const obiekty = [
-    ...stojacy.map((z) => ({ x: z.x, y: stopyY(z), rysuj: () => rysujZawodnika(ctx, z, z === stan.gracz) })),
+    ...stojacy.map((z) => ({
+      x: z.x,
+      y: stopyY(z),
+      rysuj: () => {
+        rysujZawodnika(ctx, z, z === stan.gracz);
+        zaslonScianami(ctx, stan, z); // za ścianą: ściana go zasłania
+      },
+    })),
     ...wszystkieDekoracje().filter((p) => !p.naZiemi).map((p) => ({ x: p.x, y: p.y, rysuj: () => rysujSprite(ctx, p.sciezka, p.x, p.y) })),
     ...widoczneStanowiska(stan).map((st) => ({ x: st.x, y: st.y, rysuj: () => rysujStanowisko(ctx, st) })),
     ...stan.bonusy.map((b) => ({ x: b.x, y: b.y + PROMIEN_POSTACI * 0.85, rysuj: () => rysujBonusNaPlanszy(ctx, stan, b) })),

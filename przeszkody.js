@@ -52,6 +52,32 @@ function scianyPoziomu() {
   return _sciany;
 }
 
+// Zamieć: kratki ścian, których środek jest poza granicą, znikają (co kilka z chmurką). Sprawdzamy
+// tylko po ruchu granicy. Wygląd: warstwa ścian jest przycinana do granicy (sciany.js).
+function usunScianyPoza(stan) {
+  const s = scianyPoziomu();
+  if (!s.wiersze.length) return;
+  const g = stan.swiat;
+  const klucz = [g.x0, g.y0, g.x1, g.y1].map(Math.round).join(",");
+  if (klucz === s.granica) return;
+  s.granica = klucz;
+  let ile = 0;
+  s.wiersze = s.wiersze.map((linia, w) => {
+    if (!/[#z]/.test(linia)) return linia;
+    let nowa = "";
+    for (let k = 0; k < linia.length; k++) {
+      const z = linia[k];
+      const x = (k + 0.5) * s.r;
+      const y = (w + 0.5) * s.r;
+      if (ZNAKI_SCIAN.includes(z) && pozaGranica(stan, x, y, 0)) {
+        if (ile++ % 4 === 0) chmurkaZamieci(stan, x, y - 20);
+        nowa += ".";
+      } else nowa += z;
+    }
+    return nowa;
+  });
+}
+
 // Znak ściany w kratce (k, w) albo null
 function scianaWKratce(k, w) {
   const s = scianyPoziomu();
@@ -144,6 +170,7 @@ function wypchnijStopyZeScian(x, y) {
 
 // Zamieć: przeszkody poza granicą świata znikają z chmurką
 function usunPrzeszkodyPoza(stan) {
+  usunScianyPoza(stan);
   const lista = wszystkieDekoracje();
   for (let i = lista.length - 1; i >= 0; i--) {
     const p = lista[i];
