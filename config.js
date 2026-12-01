@@ -377,8 +377,9 @@ const CONFIG = {
   // i wchodzi opoznienieWejscia s po tym, jak zwolni się miejsce (ktoś odpadnie).
   maxNaraz: 8,
   opoznienieWejscia: 2,
-  // Pierwszy rzut każdego przeciwnika: po napisie "Level N" + zwykła przerwa + losowo 0-tyle s
-  opoznienieStartuMax: 3,
+  // Pierwszy rzut każdego przeciwnika: po napisie "Level N" + losowo 0-tyle s (żeby nie rzucali
+  // wszyscy w tej samej chwili); rzuca, gdy gracz jest w jego zasięgu
+  opoznienieStartuMax: 0.4,
   // Ustawienie na starcie w Arenie: rzędy równoległe do przekątnej (pierwszy: linia startu z mapy),
   // kolejne bliżej lewego górnego rogu co odstepRzedow, najwyżej maxWRzedzie w rzędzie,
   // postacie nie bliżej siebie niż minOdstep × rozmiarPostaci
