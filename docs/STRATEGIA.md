@@ -50,7 +50,7 @@ Szczegóły i status każdego etapu: `PLAN_WDROZENIA.md`.
 
 ## Czego nie robimy
 - **Nie przepisujemy gry** w silniku (Godot, Unity) ani natywnie na Androida. Gra działa płynnie, a przepisanie to pisanie od zera kilku tysięcy linii działającego kodu.
-- **Nie robimy na razie:** PWA, dźwięku, multiplayera, zapisu postępów, drużyny kilku zawodników. Każda z tych rzeczy ma swój etap.
+- **Nie robimy na razie:** dźwięku, multiplayera, zapisu postępów, drużyny kilku zawodników (PWA zrobiona 1.12). Każda z tych rzeczy ma swój etap.
 - **Nie stawiamy serwera** przed edytorem i kampanią.
 - **Nie robimy dwóch edytorów** (telefon i komputer). Jedna strona obsługuje dotyk i mysz.
 - **Nie hurtujemy grafik przed edytorem.** Najpierw partia próbna.
@@ -73,7 +73,7 @@ Większym kosztem niż serwer jest przebudowa logiki: w multiplayerze o trafieni
 ## Ryzyka
 - **Edytor może rozrosnąć się ponad plan.** Wersja 1 ustawia tylko teren, dekoracje, stanowiska i starty.
 - **Multiplayer jest najtrudniejszy.** Opóźnienie internetu mobilnego (orientacyjnie 50–150 ms) będzie wyczuwalne przy rzucaniu w ruchome cele.
-- **Stare pliki w telefonie.** Przeglądarka pamięta pliki, dlatego każda zmiana kodu podbija numer wersji w `index.html` (`?v=`). Przy PWA ten problem będzie większy.
+- **Stare pliki w telefonie.** Przeglądarka pamięta pliki, dlatego każda zmiana kodu podbija numer wersji w `index.html` (`?v=`). Przy PWA service worker bierze kod najpierw z internetu, a grafiki z pamięci (`WERSJA_GRAFIK` w `sw.js`).
 - **Grafiki w złej skali.** Już raz trzeba było zmniejszać gotowe grafiki, dlatego najpierw partia próbna.
 - **Kafelki bez przejść wyglądają kratkowo.** Miękkie granice (autotiling) są odłożone.
 - **Limity płótna w telefonie.** Duże bufory (np. teren Wielkiej areny) trzeba rysować w kawałkach albo w skali ekranu.

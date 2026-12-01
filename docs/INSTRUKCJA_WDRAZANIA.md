@@ -27,7 +27,7 @@ Stan na 26.11.2026. Ten dokument mówi **jak pracujemy**: od pomysłu na czacie 
 1. **Przeczytaj** `CLAUDE.md`, potrzebne dokumenty z mapy i kod, którego dotyczy zmiana.
 2. **Plan** (gdy zmiana jest większa niż poprawka jednej liczby) i zgoda Jakuba.
 3. **Zmiana w kodzie**, liczby w `config.js` z komentarzem po polsku.
-4. **Numer wersji:** przy każdej zmianie pliku `.js` albo `.css` podbij `?v=` we wszystkich odnośnikach w `index.html` (np. `?v=24` → `?v=25`). Bez tego telefon może używać starych, zapamiętanych plików.
+4. **Numer wersji:** przy każdej zmianie pliku `.js` albo `.css` podbij `?v=` we wszystkich odnośnikach w `index.html` (np. `?v=24` → `?v=25`). Bez tego telefon może używać starych, zapamiętanych plików. PWA (`sw.js`): kod (HTML, JS, CSS, dane, mapy) service worker pobiera najpierw z internetu, więc `?v=` działa jak dotąd. Grafiki bierze najpierw z pamięci telefonu: gdy zmieniasz zawartość istniejącej grafiki, podbij `WERSJA_GRAFIK` w `sw.js` (nowe pliki grafik nie wymagają zmiany). Nowe skrypty dopisane do `index.html` albo `editor.html` service worker znajdzie sam.
 5. **Test w przeglądarce** (niżej) i brak błędów w konsoli.
 6. **Dokumenty:** popraw te, których dotyczy zmiana (tabela niżej).
 7. **Commit** z krótkim opisem po polsku, jeden na krok.
@@ -67,7 +67,7 @@ Stan na 26.11.2026. Ten dokument mówi **jak pracujemy**: od pomysłu na czacie 
 
 **Strojenie celności (rozrzut):** przeciwnik celuje w punkt gracza z błędem losowym w kole o promieniu `rozrzut`. Śnieżka trafia, gdy jej tor przechodzi bliżej niż ok. 0,038 od środka gracza (promień postaci plus śnieżki), także gdy punkt celu jest za graczem. Dlatego prosty wzór P ≈ (0,038 / rozrzut)² zaniża wynik. Rozrzut dobieramy symulacją Monte Carlo (wiele losowych rzutów, liczymy odsetek trafień): punkty odniesienia 0,111 ≈ 30%, 0,084 ≈ 40%, 0,075 ≈ 45%, 0,058 ≈ 60%, 0,052 ≈ 70%, 0,049 ≈ 75%, 0,047 ≈ 80%, 0,038 ≈ 99% (gracz stoi, odległość rzutu ma mały wpływ).
 
-**Test na telefonie (Jakub):** po scaleniu otwórz link z GitHub Pages. Gdy zmiany nie widać, odśwież stronę (numer `?v=` powinien to załatwić).
+**Test na telefonie (Jakub):** po scaleniu otwórz link z GitHub Pages. Gdy zmiany nie widać, odśwież stronę (numer `?v=` powinien to załatwić). Sama strona HTML bywa pamiętana do 10 minut: link do sprawdzenia ma dopisane `?v=` aktualnej wersji. Zainstalowana aplikacja (PWA) przy uruchomieniu z internetem pobiera nowy kod sama.
 
 ## Jak pisać prośby do agenta
 - Wystarczy opis po polsku, co ma się zmienić i jak to poznać w grze. Agent sam pokaże plan.

@@ -17,7 +17,7 @@ Statusy: ✅ zrobione · 🔨 teraz · ⏳ później · ❓ do decyzji.
 | 4 | Poziomy jako dane i wybór mapy w menu (krok E8 i dalej) | ⏳ |
 | 5 | Hurtowa produkcja grafik i map | ⏳ |
 | 6 | Kampania | ⏳ |
-| 7 | PWA albo aplikacja (opcjonalnie) | ⏳ |
+| 7 | PWA (gra i edytor jako jedna aplikacja) | ✅ (1.12; do sprawdzenia na telefonie) |
 | 8 | Multiplayer | ⏳ |
 
 ## Etap 0: co jest zrobione
@@ -169,6 +169,7 @@ Specyfikacja i ustalenia z Jakubem (1.12): `docs/walls-renderer.md`, obrazy `doc
   - Zapis roboczy w `localStorage` (pamięci strony w telefonie) jest wspólny dla gry i edytora z tego samego adresu, więc „Zagraj tę mapę” działa także w PWA.
   - Service worker musi zapamiętywać `editor.html`, `mapy/*.js` i `dane/*.js`. Numer wersji `?v=` zastąpi wersja pamięci service workera.
   - Wniosek: PWA nie trzeba robić przed edytorem. Robienie jej wcześniej utrudniłoby testowanie (telefon trzymałby stare pliki przy każdej zmianie).
+  - **Zrobione 1.12 (decyzje Jakuba):** jedna aplikacja (manifest `manifest.webmanifest`: pełny ekran, poziomo, ikona z czerwonym zawodnikiem w `assets/ikony/`), w menu gry „🛠️ Edytor map”, w edytorze (☰) „⬅️ Wróć do gry”. Service worker `sw.js`: kod najpierw z internetu (zmiana względem pierwotnego planu: `?v=` zostaje, nowa wersja nigdy nie utknie w telefonie), grafiki najpierw z pamięci (`WERSJA_GRAFIK`). Pliki wczytane przed startem service workera strona przekazuje mu do zapisania (`pwa.js`), więc po pierwszej wizycie gra działa bez internetu; grafiki edytora zapisują się po pierwszym otwarciu edytora. iPhone: zainstalowana aplikacja ma osobną pamięć map roboczych niż Safari i nie blokuje orientacji.
 - **8. Multiplayer:** najpierw stały krok czasu i losowość z ziarnem, potem serwer, na końcu tryb dwóch graczy. Po kampanii.
 
 ## Odłożone pomysły (bez etapu)

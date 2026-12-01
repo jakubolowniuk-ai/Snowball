@@ -6,6 +6,7 @@ Stan na 26.11.2026. Ten dokument opisuje **mechanizmy**. Dokładne liczby są ty
 - Gracz steruje jednym czerwonym zawodnikiem (zawsze zaznaczony niebieskim pierścieniem pod stopami). Przeciwnicy to drużyna sterowana przez komputer, w kurtkach w kolorze swojego typu. Wyjątek po stronie gracza: bonus Sojusznik.
 - **Wygrana:** wyeliminowani wszyscy przeciwnicy, także ci czekający w kolejce. **Przegrana:** wyeliminowany zawodnik gracza. Po końcu poziomu napis przez `czasNapisuKonca` s i automatyczny restart (wygrana = następny poziom, przegrana = ten sam).
 - Gra tylko w poziomie (w pionie komunikat „Obróć telefon”). Pole gry ma proporcje 2:1 (`ASPECT`), wszystkie rozmiary są ułamkami szerokości pola, w kodzie pole ma 1000 jednostek szerokości.
+- Gra i edytor map to jedna aplikacja do zainstalowania na telefonie (PWA): pełny ekran, działa bez internetu po pierwszym uruchomieniu. Menu: „🛠️ Edytor map”; w edytorze (☰) „⬅️ Wróć do gry”.
 
 ## Sterowanie
 - **Ruch: stały joystick (pad)** w prawym dolnym rogu ekranu. Gałka idzie za kciukiem (nie wychodzi poza podstawę, palec może), prędkość rośnie z wychyleniem (po strefie martwej `strefaMartwaPadu`) do `predkoscZawodnika`. Puszczenie zatrzymuje zawodnika. W strefie pada dotyk steruje ruchem, nie celuje.

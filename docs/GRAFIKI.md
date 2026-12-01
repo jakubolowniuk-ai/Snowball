@@ -161,3 +161,6 @@ Do czasu dodania gra rysuje kształty zastępcze (białe kule, szara armatka). P
 - Arkusze źródłowe miały rozdzielczość ok. 800 x 1000 px, więc przy powiększeniu ponad 1 px = 1/2 jednostki grafiki będą miękkie.
 - Brakuje: muru ze śnieżnych bloków w stylu gry (próba z 27.11 miała inny styl), śladów, latarni. Grafiki stanowisk są wygenerowane (armatka z niebieskimi obręczami, stos), czekają na podpięcie.
 - Tekstury terenu (śnieg, ubity śnieg, lód) z 27.11: śnieg i pojedynczy ubity łączą się bez szwów, lód ma widoczny szew (do poprawy programowo przy E2). Są prostokątne (16:9), dlatego teren to materiały wypełniane teksturą, a nie kwadratowe kafelki 100 × 100 px (`PLAN_WDROZENIA.md`, E2).
+
+## Ikony aplikacji (PWA)
+- `assets/ikony/ikona-192.png`, `ikona-512.png` (też jako maskowalna: postać w środkowych ok. 62%, bo telefon przycina brzegi), `apple-touch-icon.png` (180 px). Zrobione z klatki „stanie” czerwonego zawodnika na śnieżnym tle (1.12).
