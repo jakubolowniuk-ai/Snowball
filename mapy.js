@@ -40,9 +40,13 @@ function przygotujMape(mapa) {
   return mapa;
 }
 
+// Mapa wybrana w menu "Mapy testowe" (obiekt mapy) albo null
+let wybranaMapa = null;
+
 // Mapa dla trybu (każdy poziom dostanie swoją mapę w etapie 4; na razie jedna na tryb)
 // Do testów: adres z ?mapa=nazwa (np. index.html?mapa=arena_2) wybiera inną mapę tego trybu.
 function mapaDlaTrybu(tryb) {
+  if (wybranaMapa && wybranaMapa.tryb === tryb) return przygotujMape(wybranaMapa);
   const zAdresu = new URLSearchParams(location.search).get("mapa");
   if (zAdresu && MAPY[zAdresu] && MAPY[zAdresu].tryb === tryb) return przygotujMape(MAPY[zAdresu]);
   const id = CONFIG.tryby.mapy[tryb];
@@ -70,10 +74,34 @@ function bledyMapy(mapa) {
   return bledy;
 }
 
-// Wszystkie dekoracje użyte w mapach (do wczytania grafik)
+// Lista do menu "Mapy testowe": mapy z plików (mapy/*.js) i wersje robocze z edytora
+// (zapisane w pamięci tego telefonu, oznaczone ✱). Mapy z błędami pomijamy.
+const KLUCZ_ROBOCZYCH_EDYTORA = "snowcraft_edytor_robocze"; // ten sam klucz zapisuje edytorPlik.js
+
+function mapyTestowe() {
+  const lista = [];
+  for (const [id, m] of Object.entries(MAPY)) {
+    if (id !== "robocza") lista.push({ id, nazwa: m.nazwa || id, tryb: m.tryb, mapa: m, robocza: false });
+  }
+  let robocze = {};
+  try {
+    robocze = JSON.parse(localStorage.getItem(KLUCZ_ROBOCZYCH_EDYTORA)) || {};
+  } catch (e) {
+    robocze = {};
+  }
+  for (const [id, m] of Object.entries(robocze)) {
+    const mapa = przygotujMape(JSON.parse(JSON.stringify(m)));
+    if (bledyMapy(mapa).length) continue;
+    lista.push({ id, nazwa: mapa.nazwa || id, tryb: mapa.tryb, mapa, robocza: true });
+  }
+  return lista;
+}
+
+// Wszystkie dekoracje użyte w mapach (do wczytania grafik), także w mapach z edytora (Mapy testowe)
 function dekoracjeUzyteWMapach() {
   const id = new Set();
-  for (const mapa of Object.values(MAPY)) for (const d of mapa.dekoracje || []) id.add(d.id);
+  const mapy = [...Object.values(MAPY), ...mapyTestowe().map((m) => m.mapa)];
+  for (const mapa of mapy) for (const d of mapa.dekoracje || []) id.add(d.id);
   return [...id].filter((k) => DEKORACJE[k]);
 }
 

@@ -502,7 +502,7 @@ const CONFIG = {
   // Tryby gry. Arena: świat = jedno pole. Wielka arena: większy świat i kamera.
   // Układ planszy (rozmiar świata, dekoracje, stanowiska, starty) jest w plikach map (mapy/*.js).
   tryby: {
-    // Która mapa dla którego trybu (każdy poziom dostanie własną mapę w etapie 4)
+    // Mapa trybu, gdy nie wybrano innej (menu "Mapy testowe" albo ?mapa= w adresie)
     mapy: { arena: "arena_1", wielkaArena: "wielka_1" },
     wielkaArena: {
       wygladzanieKamery: 4, // jak szybko kamera dogania gracza (większe = szybciej)

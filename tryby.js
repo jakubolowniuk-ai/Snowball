@@ -300,15 +300,53 @@ function pokazMenu(stan) {
   stan.celowanie = null;
 }
 
-function zacznijTryb(stan, tryb) {
+function zacznijTryb(stan, tryb, poziom = CONFIG.poziomStartowy) {
   stan.tryb = tryb;
   stan.wMenu = false;
   menu.style.display = "none";
-  zacznijPoziom(stan, CONFIG.poziomStartowy); // normalnie 1, do testów można zacząć wyżej
+  okienkoMap.style.display = "none";
+  zacznijPoziom(stan, poziom);
 }
 
-document.getElementById("przyciskArena").addEventListener("click", () => zacznijTryb(stan, "arena"));
-document.getElementById("przyciskWielka").addEventListener("click", () => zacznijTryb(stan, "wielkaArena"));
+// --- Mapy testowe (krok E8): wszystkie mapy do wyboru, od wybranego poziomu ---
+const okienkoMap = document.getElementById("okienkoMap");
+const NAZWY_TRYBOW = { arena: "Arena", wielkaArena: "Wielka arena" };
+let poziomTestowy = CONFIG.poziomStartowy;
+
+function pokazMapyTestowe() {
+  const lista = document.getElementById("listaMap");
+  lista.innerHTML = "";
+  for (const m of mapyTestowe()) {
+    const b = document.createElement("button");
+    const nazwa = document.createElement("b");
+    nazwa.textContent = (m.robocza ? "✱ " : "") + m.nazwa;
+    const tryb = document.createElement("span");
+    tryb.textContent = (NAZWY_TRYBOW[m.tryb] || m.tryb) + (m.robocza ? " · z edytora" : "");
+    b.append(nazwa, tryb);
+    b.addEventListener("click", () => {
+      wybranaMapa = m.mapa;
+      zacznijTryb(stan, m.tryb, poziomTestowy);
+    });
+    lista.appendChild(b);
+  }
+  odswiezPoziomTestowy();
+  okienkoMap.style.display = "flex";
+}
+
+function odswiezPoziomTestowy() {
+  document.getElementById("poziomTestowy").textContent = poziomTestowy;
+}
+
+function zmienPoziomTestowy(zmiana) {
+  const max = Math.max(...Object.keys(CONFIG.skladPoziomow).map(Number)); // najwyższy opisany poziom (20)
+  poziomTestowy = Math.min(max, Math.max(1, poziomTestowy + zmiana));
+  odswiezPoziomTestowy();
+}
+
+document.getElementById("przyciskMapyTestowe").addEventListener("click", pokazMapyTestowe);
+document.getElementById("zamknijMapy").addEventListener("click", () => (okienkoMap.style.display = "none"));
+document.getElementById("poziomMniej").addEventListener("click", () => zmienPoziomTestowy(-1));
+document.getElementById("poziomWiecej").addEventListener("click", () => zmienPoziomTestowy(1));
 przyciskMenu.addEventListener("click", () => pokazMenu(stan));
 
 // Mały przycisk "Menu" widać tylko na ekranie końca poziomu

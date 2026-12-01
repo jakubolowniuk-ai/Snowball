@@ -14,7 +14,7 @@
   <meta name="apple-mobile-web-app-title" content="Snowcraft">
   <link rel="apple-touch-icon" href="assets/ikony/apple-touch-icon.png">
   <link rel="icon" type="image/png" sizes="192x192" href="assets/ikony/ikona-192.png">
-  <link rel="stylesheet" href="style.css?v=49">
+  <link rel="stylesheet" href="style.css?v=51">
 </head>
 <body>
   <!-- Warstwa tła pod grą (rysowana tylko po zmianie) i płótno gry nad nią -->
@@ -25,40 +25,54 @@
   <!-- Menu startowe (przyciski HTML na canvasie) -->
   <div id="menu">
     <h1>Snowcraft</h1>
-    <button id="przyciskArena">Arena</button>
-    <button id="przyciskWielka">Wielka arena</button>
+    <!-- Kampania: w przyszłości poziomy po kolei, każdy na swojej mapie -->
     <button disabled>Kampania (wkrótce)</button>
+    <!-- Mapy testowe: wszystkie mapy do wyboru (z plików i z edytora), od wybranego poziomu -->
+    <button id="przyciskMapyTestowe">🗺️ Mapy testowe</button>
     <!-- Edytor map w tej samej aplikacji (w zainstalowanej PWA nie ma paska adresu) -->
     <button id="przyciskEdytor" onclick="location.href='editor.html'">🛠️ Edytor map</button>
+  </div>
+  <!-- Okienko "Mapy testowe": poziom startowy i lista map -->
+  <div id="okienkoMap">
+    <div id="naglowekMap">
+      <h2>Mapy testowe</h2>
+      <span id="wyborPoziomu">Poziom
+        <button id="poziomMniej" title="Niższy poziom">−</button>
+        <b id="poziomTestowy">1</b>
+        <button id="poziomWiecej" title="Wyższy poziom">+</button>
+      </span>
+      <button id="zamknijMapy" title="Zamknij">✕</button>
+    </div>
+    <div id="listaMap"></div>
   </div>
   <!-- Mały przycisk na ekranie końca poziomu -->
   <button id="przyciskMenu">Menu</button>
 
   <!-- Kolejność ma znaczenie: config jako pierwszy, game na końcu.
        ?v=... to numer wersji: zmień go przy każdym kroku, żeby telefon pobrał nowe pliki. -->
-  <script src="config.js?v=49"></script>
-  <script src="podstawy.js?v=49"></script>
-  <script src="dane/dekoracje.js?v=49"></script>
-  <script src="dane/teren.js?v=49"></script>
-  <script src="dane/sciany.js?v=49"></script>
-  <script src="obrazy.js?v=49"></script>
-  <script src="mapy.js?v=49"></script>
-  <script src="mapy/arena_1.js?v=49"></script>
-  <script src="mapy/wielka_1.js?v=49"></script>
-  <script src="mapy/arena_2.js?v=49"></script>
-  <script src="draw.js?v=49"></script>
-  <script src="teren.js?v=49"></script>
-  <script src="sciany.js?v=49"></script>
-  <script src="input.js?v=49"></script>
-  <script src="ai.js?v=49"></script>
-  <script src="przeszkody.js?v=49"></script>
-  <script src="bonusy.js?v=49"></script>
-  <script src="stanowiska.js?v=49"></script>
-  <script src="wiezyczki.js?v=49"></script>
-  <script src="tryby.js?v=49"></script>
-  <script src="warstwaTla.js?v=49"></script>
-  <script src="animacje.js?v=49"></script>
-  <script src="game.js?v=49"></script>
-  <script src="pwa.js?v=49"></script>
+  <script src="config.js?v=51"></script>
+  <script src="podstawy.js?v=51"></script>
+  <script src="dane/dekoracje.js?v=51"></script>
+  <script src="dane/teren.js?v=51"></script>
+  <script src="dane/sciany.js?v=51"></script>
+  <script src="obrazy.js?v=51"></script>
+  <script src="mapy.js?v=51"></script>
+  <script src="mapy/arena_1.js?v=51"></script>
+  <script src="mapy/wielka_1.js?v=51"></script>
+  <script src="mapy/arena_2.js?v=51"></script>
+  <script src="draw.js?v=51"></script>
+  <script src="teren.js?v=51"></script>
+  <script src="sciany.js?v=51"></script>
+  <script src="input.js?v=51"></script>
+  <script src="ai.js?v=51"></script>
+  <script src="przeszkody.js?v=51"></script>
+  <script src="bonusy.js?v=51"></script>
+  <script src="stanowiska.js?v=51"></script>
+  <script src="wiezyczki.js?v=51"></script>
+  <script src="tryby.js?v=51"></script>
+  <script src="warstwaTla.js?v=51"></script>
+  <script src="animacje.js?v=51"></script>
+  <script src="game.js?v=51"></script>
+  <script src="pwa.js?v=51"></script>
 </body>
 </html>
