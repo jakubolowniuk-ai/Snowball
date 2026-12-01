@@ -223,9 +223,10 @@ function zdobadzBonus(stan, z, b) {
     return;
   }
 
-  // Pierniczek działa od razu: zdejmuje jedno trafienie (jeśli jest) i pokazuje serduszko
+  // Pierniczek działa od razu: dodaje jedno życie (bez limitu, także ponad pełne; wtedy
+  // trafienia są ujemne, a nad głową widać "+N") i pokazuje serduszko
   if (typ.id === "pierniczek") {
-    if (z.trafienia > 0) z.trafienia -= 1;
+    z.trafienia -= 1;
     stan.chmurki.push({ serce: z, czas: 0, trwa: B().czasSerduszka });
     return;
   }
@@ -303,7 +304,8 @@ function kierunekPoUpiciu(z, dx, dy) {
   return { dx: dx * c - dy * s, dy: dx * s + dy * c };
 }
 
-// Bombka (tarcza) na jedno trafienie. Zwraca true, gdy zatrzymała trafienie.
+// Bombka (tarcza): przez czas działania zatrzymuje trafienia (jednorazowa: tylko pierwsze).
+// Zwraca true, gdy zatrzymała trafienie.
 // Z odbija: true śnieżka sn wraca do miejsca, gdzie teraz stoi rzucający (ta sama prędkość),
 // a pierwotna znika. Odbita śnieżka nie odbija się drugi raz: trafia normalnie, mimo Bombki.
 // Z odbija: false Bombka tylko pochłania trafienie (stare zachowanie).
@@ -312,8 +314,8 @@ function tarczaPochlania(stan, z, sn) {
   if (!tarcza) return false;
   const odbija = typBonusu("bombka").odbija;
   if (odbija && sn && sn.odbita) return false;
-  z.bonusy = z.bonusy.filter((ab) => ab !== tarcza);
-  // Bańka pęka: chmurka śniegu na wysokości tułowia
+  if (typBonusu("bombka").jednorazowa) z.bonusy = z.bonusy.filter((ab) => ab !== tarcza);
+  // Śnieżka rozbija się o bańkę: chmurka śniegu na wysokości tułowia
   chmurkaSniegu(stan, z.x, stopyY(z) - rozmiarPostaci(z).wys * 0.45);
   const r = sn && sn.rzucajacy;
   if (odbija && r && !r.wyeliminowany) {

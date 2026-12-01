@@ -12,9 +12,9 @@ function nowyStanAI(param) {
   return {
     cel: null, // punkt, do którego idzie (null = stoi)
     postoj: losuj(param.postojMin, param.postojMax), // ile jeszcze postoi
-    // Pierwszy rzut dopiero po napisie "Level N"
-    // (plus losowe opóźnienie, żeby przeciwnicy nie rzucali naraz)
-    przerwa: CONFIG.czasNapisuLevel + losuj(param.przerwaMin, param.przerwaMax) + losuj(0, CONFIG.opoznienieStartuMax),
+    // Pierwszy rzut zaraz po napisie "Level N", gdy gracz jest w zasięgu (decyzja Jakuba 1.12;
+    // wcześniej doliczana była jeszcze zwykła przerwa). Mały losowy rozrzut, żeby nie rzucali naraz.
+    przerwa: CONFIG.czasNapisuLevel + losuj(0, CONFIG.opoznienieStartuMax),
     unoszenie: null, // { czas, calosc } gdy unosi śnieżkę nad głowę (ładuje siłę)
     unik: null, // { za, sn } zaplanowany unik przed śnieżką sn za "za" sekund
     widziane: new Set(), // śnieżki, które już ocenił (każdą ocenia tylko raz)

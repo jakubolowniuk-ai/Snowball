@@ -36,7 +36,7 @@ Stan na 26.11.2026. Ten dokument opisuje **mechanizmy**. Dokładne liczby są ty
 - Skład poziomu: `skladPoziomow`, lista wpisów `{ typ, ile, zycia }`. Ten sam typ może mieć kilka wpisów z różnymi życiami. Poziom bez wpisu bierze skład najbliższego niższego (poziom 21+ = 20).
 - Wpisy są przeplatane (jeden z każdego wpisu po kolei, zaczynając od ostatniego wpisu, czyli najnowszego koloru), więc przy limicie widać różne typy, a najnowsze kolory są na planszy od startu.
 - Na planszy najwyżej `maxNaraz` przeciwników. Reszta czeka w kolejce i wchodzi `opoznienieWejscia` s po zwolnieniu miejsca, na swoje miejsce startowe.
-- Start w Arenie: rzędy równoległe do przekątnej. W Wielkiej arenie: linia w lewej górnej części świata. Pierwszy rzut każdego: po napisie „Level N”, zwykłej przerwie i losowo do `opoznienieStartuMax` s.
+- Start w Arenie: rzędy równoległe do przekątnej. W Wielkiej arenie: linia w lewej górnej części świata. Pierwszy rzut każdego: zaraz po napisie „Level N” (losowo do `opoznienieStartuMax` s), gdy gracz jest w jego zasięgu; bez czekania zwykłej przerwy między rzutami.
 - Plan poziomów 1–20 (kto wchodzi na którym poziomie i dlaczego) jest w `PLAN_WDROZENIA.md`, aktualne wartości w `config.js`.
 
 ## Przeciwnicy
@@ -84,10 +84,10 @@ Ozdoby choinkowe na planszy (`bonusy.js`, ustawienia w `config.js` → `bonusy`)
 
 | Bonus | Działanie |
 |---|---|
-| Bombka | tarcza na jedno trafienie (bez zliczenia i ogłuszenia), bańka pęka; przy `odbija: true` śnieżka wraca do rzucającego (odbita nie odbija się drugi raz) |
+| Bombka | tarcza przez cały czas działania (`jednorazowa: false`): każde trafienie bez zliczenia i ogłuszenia; przy `odbija: true` śnieżka wraca do rzucającego (odbita nie odbija się drugi raz) |
 | Gwiazdka | kilka następnych rzutów albo kilka sekund: wachlarz 3 śnieżek, jedno przeładowanie |
 | Laska cukrowa | szybszy bieg przez kilka sekund |
-| Pierniczek | od razu zdejmuje jedno trafienie, serduszko nad głową |
+| Pierniczek | od razu dodaje jedno życie, bez limitu (ponad pełne życia: napis „+N” obok kropek), serduszko nad głową |
 | Kakao | krótsze przeładowanie (u przeciwników też przerwa); ze stosem/armatką liczy się najmniejszy mnożnik |
 | Pełna siła | kilka rzutów albo kilka sekund: każdy rzut z maksymalną prędkością |
 | Spowolnienie przeciwników | drużyna przeciwna chodzi wolniej i dłużej przeładowuje, niebieskawy odcień |

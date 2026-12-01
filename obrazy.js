@@ -90,6 +90,14 @@ const ZAWODNIK = {
   },
 };
 
+// Klatki z tyłu są w atlasie mniejsze (wzrost stania 61,5 zamiast 72), więc postać tyłem
+// wyglądała na mniejszą. Wyrównujemy rozmiar wyświetlania do widoku z przodu (grafiki bez zmian).
+const SKALA_TYLU = ZAWODNIK.klatki.przod.stanie.wys / ZAWODNIK.klatki.tyl.stanie.wys;
+for (const k of Object.values(ZAWODNIK.klatki.tyl)) {
+  k.szer *= SKALA_TYLU;
+  k.wys *= SKALA_TYLU;
+}
+
 // Wczytane obrazki: OBRAZY["assets/..."] to gotowy obrazek do rysowania
 const OBRAZY = {};
 

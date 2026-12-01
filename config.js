@@ -377,8 +377,9 @@ const CONFIG = {
   // i wchodzi opoznienieWejscia s po tym, jak zwolni się miejsce (ktoś odpadnie).
   maxNaraz: 8,
   opoznienieWejscia: 2,
-  // Pierwszy rzut każdego przeciwnika: po napisie "Level N" + zwykła przerwa + losowo 0-tyle s
-  opoznienieStartuMax: 3,
+  // Pierwszy rzut każdego przeciwnika: po napisie "Level N" + losowo 0-tyle s (żeby nie rzucali
+  // wszyscy w tej samej chwili); rzuca, gdy gracz jest w jego zasięgu
+  opoznienieStartuMax: 0.4,
   // Ustawienie na starcie w Arenie: rzędy równoległe do przekątnej (pierwszy: linia startu z mapy),
   // kolejne bliżej lewego górnego rogu co odstepRzedow, najwyżej maxWRzedzie w rzędzie,
   // postacie nie bliżej siebie niż minOdstep × rozmiarPostaci
@@ -444,23 +445,24 @@ const CONFIG = {
     wymusTyp: null, // do testów: id bonusu (np. "kakao"), wtedy każdy nowy bonus jest tego typu; null = losowo
     typy: [
       // grafika: ikona bonusu (to jedyne miejsce przypisania bonus -> ikona) albo null = kula zastępcza
-      // Bombka: tarcza na jedno trafienie. odbija: true = odbija śnieżkę w rzucającego,
-      // false = tylko pochłania trafienie (stare zachowanie)
-      { id: "bombka", nazwa: "Bombka", kolor: "#3a7de0", czasTrwania: 12, waga: 3, grafika: "assets/bonusy/bombka.png", odbija: true },
+      // Bombka: tarcza przez czasTrwania s. odbija: true = odbija śnieżkę w rzucającego,
+      // false = tylko pochłania trafienie. jednorazowa: true = znika po pierwszym trafieniu,
+      // false = działa na wszystkie trafienia do końca czasu (decyzja Jakuba 1.12)
+      { id: "bombka", nazwa: "Bombka", kolor: "#3a7de0", czasTrwania: 15, waga: 3, grafika: "assets/bonusy/bombka.png", odbija: true, jednorazowa: false },
       // Gwiazdka: następne rzuty (najwyżej "rzuty", najdłużej czasTrwania s) to wachlarz śnieżek
       { id: "gwiazdka", nazwa: "Gwiazdka", kolor: "#f2c417", czasTrwania: 8, waga: 3, grafika: "assets/bonusy/gwiazdka.png", rzuty: 3, katyWachlarza: [-10, 0, 10] },
       // Laska cukrowa: szybszy bieg
       { id: "laska", nazwa: "Laska cukrowa", kolor: "#e03a3a", czasTrwania: 6, waga: 3, grafika: "assets/bonusy/laska_cukrowa.png", mnoznikPredkosci: 1.4 },
-      // Pierniczek: od razu zdejmuje jedno trafienie (czasTrwania 0 = działa natychmiast)
+      // Pierniczek: od razu dodaje jedno życie, bez limitu (czasTrwania 0 = działa natychmiast)
       { id: "pierniczek", nazwa: "Pierniczek", kolor: "#b5733a", czasTrwania: 0, waga: 1, grafika: "assets/bonusy/pierniczek.png" },
       // Kakao: krótsze przeładowanie (ze stosem/armatką liczy się najmniejszy mnożnik, nie iloczyn)
       { id: "kakao", nazwa: "Kakao", kolor: "#6b3f26", czasTrwania: 10, waga: 3, grafika: "assets/bonusy/kakao.png", mnoznikPrzeladowania: 0.3 },
       // Pełna siła: najwyżej "rzuty" rzutów albo czasTrwania s każdy rzut z maksymalną prędkością
       { id: "pelnaSila", nazwa: "Pełna siła", kolor: "#ff8c1a", czasTrwania: 10, waga: 3, grafika: "assets/bonusy/pelna_sila.png", rzuty: 10 },
       // Spowolnienie przeciwników: wszyscy żywi z drużyny przeciwnej wolniej chodzą i przeładowują
-      { id: "spowolnieniePrzeciwnikow", nazwa: "Spowolnienie przeciwników", kolor: "#7fd6ff", czasTrwania: 8, waga: 2, grafika: "assets/bonusy/spowolnienie_przeciwnikow.png", mnoznikPredkosci: 0.5, mnoznikPrzeladowania: 2 },
+      { id: "spowolnieniePrzeciwnikow", nazwa: "Spowolnienie przeciwników", kolor: "#7fd6ff", czasTrwania: 8, waga: 2, grafika: "assets/bonusy/spowolnienie_przeciwnikow.png", mnoznikPredkosci: 0.33, mnoznikPrzeladowania: 3 },
       // Spowolnienie śnieżek: śnieżki drużyny przeciwnej lecą wolniej (także te już w locie)
-      { id: "spowolnienieSniezek", nazwa: "Spowolnienie śnieżek", kolor: "#3acfb0", czasTrwania: 8, waga: 2, grafika: "assets/bonusy/spowolnienie_sniezek.png", mnoznikPredkosci: 0.5 },
+      { id: "spowolnienieSniezek", nazwa: "Spowolnienie śnieżek", kolor: "#3acfb0", czasTrwania: 8, waga: 2, grafika: "assets/bonusy/spowolnienie_sniezek.png", mnoznikPredkosci: 0.33 },
       // Niewidzialność: postać półprzezroczysta (alfa), przeciwnicy rzucają na oślep w koło
       // o promieniu promienPoszukiwania wokół miejsca, gdzie gracz był w chwili zebrania
       { id: "niewidzialnosc", nazwa: "Niewidzialność", kolor: "#bfe9ff", czasTrwania: 6, waga: 1, grafika: "assets/bonusy/niewidzialnosc.png", alfa: 0.35, promienPoszukiwania: 0.12 },
