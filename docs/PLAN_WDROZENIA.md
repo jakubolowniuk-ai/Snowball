@@ -14,7 +14,7 @@ Statusy: ✅ zrobione · 🔨 teraz · ⏳ później · ❓ do decyzji.
 | 3 | Edytor map (kroki E3–E7) | ✅ (29.11; do sprawdzenia na telefonie) |
 | 3a | Renderer terenu: miękkie brzegi lodu i ubitego śniegu, pęknięcia, ślady (kroki T1–T6) | ✅ (T1 29.11, T2–T5 30.11, T6 1.12) |
 | 3b | Ściany: pagórki ze śniegu z sopelkami i kryształami (kroki W1–W5) | ✅ (W1–W5 1.12) |
-| 4 | Poziomy jako dane i wybór mapy w menu (krok E8 i dalej) | ⏳ |
+| 4 | Poziomy jako dane i wybór mapy w menu (krok E8 i dalej) | 🔨 (E8 ✅ 1.12) |
 | 5 | Hurtowa produkcja grafik i map | ⏳ |
 | 6 | Kampania | ⏳ |
 | 7 | PWA (gra i edytor jako jedna aplikacja) | ✅ (1.12; do sprawdzenia na telefonie) |
@@ -131,7 +131,7 @@ MAPY.arena_1 = {
 | E5 ✅ | Dekoracje: paleta, stawianie, przesuwanie, usuwanie, duplikowanie, warianty, podgląd kolizji | można przestawić przeszkody |
 | E6 ✅ | Stanowiska i starty, **rozmiar świata** (ile pól gry wszerz i wzdłuż; decyzja Jakuba 29.11), ostrzeżenia (coś w przeszkodzie, za blisko startu) | pełna mapa do edycji |
 | E7 ✅ | Zapis roboczy w pamięci telefonu, eksport i import pliku, sprawdzanie poprawności, „Zagraj tę mapę” | pętla: zrób mapę, zagraj, popraw |
-| E8 | Wybór mapy w menu, pierwsze mapy w repozytorium | znajomi wybierają mapę w grze |
+| E8 ✅ | Menu (decyzje Jakuba 1.12): „Kampania” (wkrótce), „Mapy testowe” zamiast „Arena” i „Wielka arena”: wszystkie mapy z plików i wersje robocze z edytora (✱), wybór poziomu startowego; tryb z mapy. Mapy od Jakuba (eksport z edytora) wgrywa Claude Code do `mapy/` i dopisuje w `index.html` i `editor.html` | znajomi wybierają mapę w grze |
 
 ### Renderer terenu (kroki T1–T6)
 Specyfikacja i ustalenia z Jakubem (29.11): `docs/terrain-renderer.md`. Teren dalej zmienia tylko wygląd.
@@ -162,7 +162,7 @@ Specyfikacja i ustalenia z Jakubem (1.12): `docs/walls-renderer.md`, obrazy `doc
 
 ## Etapy 5–8
 - **5. Hurtowa produkcja grafik i map:** dopiero po edytorze, gdy widać rozmiary i styl na mapie.
-- **6. Kampania:** kolejność poziomów, mapa kampanii odkrywana od prawej do lewej, zapis postępów w pamięci telefonu, bossowie, inne cele (flaga, fort, przetrwaj 60 s), gwiazdki, odblokowywanie skórek.
+- **6. Kampania:** przycisk w menu już jest (wyłączony, „wkrótce”); tryb, w którym poziomy idą po kolei, każdy na swojej mapie. Kolejność poziomów, mapa kampanii odkrywana od prawej do lewej, zapis postępów w pamięci telefonu, bossowie, inne cele (flaga, fort, przetrwaj 60 s), gwiazdki, odblokowywanie skórek.
 - **7. PWA albo aplikacja:** instalacja na ekranie głównym, pełny ekran, numer wersji wymuszający odświeżenie. Jakub chce PWA zaraz po edytorze (decyzja 27.11). Co PWA zmienia w edytorze (sprawdzone 27.11):
   - Kroki E0–E6 bez zmian: PWA to tylko manifest (opis aplikacji) i service worker (skrypt, który zapamiętuje pliki gry w telefonie), logika i rysowanie zostają.
   - E7 (eksport): w zainstalowanej PWA na iPhonie zwykłe pobieranie pliku nie działa dobrze. Eksport ma używać udostępniania pliku (Web Share API), a gdy go brak, pobierania; dodatkowo „Kopiuj tekst mapy”.
