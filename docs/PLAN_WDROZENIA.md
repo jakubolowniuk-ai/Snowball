@@ -12,7 +12,8 @@ Statusy: ✅ zrobione · 🔨 teraz · ⏳ później · ❓ do decyzji.
 | 1 | Umowa dla grafik i partia próbna | ✅ (27.11; brakuje tylko muru ze śnieżnych bloków w stylu gry) |
 | 2 | Format map i ładowanie z pliku (kroki E0–E2) | ✅ |
 | 3 | Edytor map (kroki E3–E7) | ✅ (29.11; do sprawdzenia na telefonie) |
-| 3a | Renderer terenu: miękkie brzegi lodu i ubitego śniegu, pęknięcia, ślady (kroki T1–T6) | 🔨 (T1 ✅ 29.11, T2–T5 ✅ 30.11) |
+| 3a | Renderer terenu: miękkie brzegi lodu i ubitego śniegu, pęknięcia, ślady (kroki T1–T6) | ✅ (T1 29.11, T2–T5 30.11, T6 1.12) |
+| 3b | Ściany: pagórki ze śniegu z sopelkami i kryształami (kroki W1–W5) | 🔨 (W1 ✅ 1.12) |
 | 4 | Poziomy jako dane i wybór mapy w menu (krok E8 i dalej) | ⏳ |
 | 5 | Hurtowa produkcja grafik i map | ⏳ |
 | 6 | Kampania | ⏳ |
@@ -89,7 +90,7 @@ MAPY.arena_1 = {
   nazwa: "Arena 1",
   tryb: "arena",
   swiat: { szerokoscPol: 1, wysokoscPol: 1 },
-  teren: { rozmiarPola: 12.5, domyslny: "tlo", wiersze: ["....llll....", "...lllll..uu"] },
+  teren: { rozmiarPola: 12.5, domyslny: "tlo", ziarno: 0, wiersze: ["....llll....", "...lllll..uu"] },
   dekoracje: [{ id: "choinka_1", x: 0.06, y: 0.105 }],
   stanowiska: {
     czerwoni: { stos: { x: 0.54, y: 0.4 }, armatka: { x: 0.3, y: 0.42 } },
@@ -102,7 +103,7 @@ MAPY.arena_1 = {
 - Pozycje to ułamki szerokości pola, jak w `config.js`.
 - Stanowiska Areny są per drużyna, Wielkiej areny neutralne. Format obsługuje oba.
 - Dekoracje odwołują się po `id` do opisu dekoracji `dane/dekoracje.js` (kategoria, rozmiar, typ kolizji). Paleta edytora czyta ten plik, więc nowa grafika pojawia się po dodaniu jednego wpisu.
-- Znaki w `wiersze`: `.` = śnieg (zwykłe tło), `l` = lód, `u` = ubity (udeptany) śnieg (`dane/teren.js`). Siatka jest stała: `rozmiarPola` = `CONFIG.rozmiarKratkiTerenu` (od T1, 29.11). Starsze mapy (kratka 50, znak `s`, `domyslny: "snieg"`) gra i edytor przeliczają przy wczytaniu (`przygotujMape` w `mapy.js`). Puste `wiersze` = sam śnieg.
+- Znaki w `wiersze`: `.` = śnieg (zwykłe tło), `l` = lód, `u` = ubity (udeptany) śnieg (`dane/teren.js`). Siatka jest stała: `rozmiarPola` = `CONFIG.rozmiarKratkiTerenu` (od T1, 29.11). Starsze mapy (kratka 50, znak `s`, `domyslny: "snieg"`) gra i edytor przeliczają przy wczytaniu (`przygotujMape` w `mapy.js`). Puste `wiersze` = sam śnieg. `sciany: { wiersze: [...] }` (od W1): osobna warstwa w tej samej siatce, `#` = ściana, `.` = brak; brak pola = bez ścian. `ziarno` (liczba całkowita, od T6) ustala wygląd fal brzegu, połysków i plam tekstur; brak = 0. W edytorze: Plik → „🎲 Inny wygląd brzegów”.
 
 ### Teren z kafelków
 - Siatka 50 × 50 jednostek. Arena ma 20 × 10 pól siatki, Wielka arena 40 × 20 (800).
@@ -142,7 +143,18 @@ Specyfikacja i ustalenia z Jakubem (29.11): `docs/terrain-renderer.md`. Teren da
 | T3 ✅ | Tekstury w współrzędnych świata (lód, ubity), cięte maską; było już od E2. Dodany drugi wariant tekstury (obrót o 180° i przesunięcie) w dużych plamach szumu (`wariantSkala` w `KSZTALT_TERENU`), żeby nie było widać powtórzeń. Osobne pliki wariantów i baza ubitego z koloru + detalu (jak w specyfikacji) dopiero, gdy będą potrzebne | ciągłe pęknięcia lodu w całej tafli, mniej widoczne powtórzenia |
 | T4 ✅ | Lód: cień wewnętrzny, jasna linia przy brzegu, cień pod taflą, połyski (`detale` w `dane/teren.js`). Śladów stóp nie dorysowujemy: tekstura ubitego już je ma (byłyby podwójne) | detale jak w obrazach referencyjnych |
 | T5 ✅ | Gra: bufor w kawałkach (po jednym na pole gry), obliczenia tylko wokół namalowanych kratek, szybsze rozmycie; budowa terenu ok. 2× szybsza. Edytor: po puszczeniu palca przerysowany tylko obszar wokół zmian (od T2). Maska kratek wygładzona przed rozmyciem (brzeg bez schodków przy małym rozmyciu) | płynny edytor i gra |
-| T6 | `seed` w mapie (losowość detali zawsze ta sama), test wczytania starej mapy | stare mapy wyglądają dobrze po zmianie |
+| T6 ✅ | `ziarno` w mapie (losowość detali zawsze ta sama, brak = 0), przycisk „Inny wygląd brzegów” w edytorze, test wczytania starej mapy (kratka 50, materiał „snieg”, bez ziarna) w grze i edytorze | stare mapy wyglądają dobrze po zmianie |
+
+### Ściany (kroki W1–W5)
+Specyfikacja i ustalenia z Jakubem (1.12): `docs/walls-renderer.md`, obrazy `docs/terrain-reference/walls-*.png`.
+
+| Krok | Co | Wynik |
+|---|---|---|
+| W1 ✅ | Warstwa ścian w mapie, w edytorze „Ściana” w palecie, narzędzie Linia (📏, też dla terenu); ściany jako kolorowe kratki | można rysować proste i ukośne ściany |
+| W2 | Sylwetka (rozmycie, próg, falowanie), bryła (wysokość frontu), kontur, cień; w grze i edytorze | ściany widać w grze (jeszcze bez kolizji) |
+| W3 | Pagórek: mapa wysokości, światło, front i wierzch z nierównym brzegiem, kolory | wygląd jak na obrazach |
+| W4 | Dekory, sopelki, kryształy (losowanie z hasha pozycji i ziarna) | detale |
+| W5 | Kolizje z maski (ruch i śnieżki), zasłanianie postaci (y-sort pasków), zamieć usuwa ściany poza granicą | ściany blokują jak przeszkody |
 
 **Zmiany w grze przy E1–E2:** `przeszkody.js` czyta dekoracje z mapy, `stanowiska.js` i `tryby.js` czytają stanowiska i starty z mapy, `draw.js` rysuje teren z bufora, nowy plik `mapy.js` wczytuje i sprawdza mapę, rozmiar świata z mapy zastępuje `swiatSzerokosc` i `swiatWysokosc`. Kolizje w wersji 1: `owal` (jak dziś) i `brak`. Prostokąt (ściany, pagórki) dopiero z pierwszą taką grafiką.
 

@@ -1,6 +1,8 @@
 // Edytor map: malowanie terenu (krok E4). Narzędzia: rączka (przesuwanie), pędzel, wypełnienie,
 // prostokąt, gumka, pipeta. Cofnij i ponów (do HISTORIA_MAX kroków), rozmiar pola do wpisania.
 // Teren mapy to siatka znaków (mapa.teren.wiersze): znak materiału z dane/teren.js albo "." (tło).
+// Ściany (krok W1) to osobna warstwa w tej samej siatce (mapa.sciany.wiersze): "#" albo ".".
+// Wybrany w palecie "Ściana" przełącza wszystkie narzędzia na warstwę ścian (gumka usuwa ściany).
 // Jeden ruch palca (od dotknięcia do puszczenia) to jeden krok w historii cofania.
 
 const HISTORIA_MAX = 50;
@@ -10,7 +12,8 @@ const NARZEDZIA = [
   { id: "pedzel", ikona: "🖌️", nazwa: "Pędzel: maluje pola", tryb: "teren" },
   { id: "wypelnienie", ikona: "🪣", nazwa: "Wypełnienie: zalewa spójny obszar", tryb: "teren" },
   { id: "prostokat", ikona: "⬛", nazwa: "Prostokąt: przeciągnij palcem", tryb: "teren" },
-  { id: "gumka", ikona: "🧽", nazwa: "Gumka: przywraca śnieg", tryb: "teren" },
+  { id: "linia", ikona: "📏", nazwa: "Linia: przeciągnij palcem (np. ukośna ściana)", tryb: "teren" },
+  { id: "gumka", ikona: "🧽", nazwa: "Gumka: przywraca śnieg (przy wybranej Ścianie usuwa ściany)", tryb: "teren" },
   { id: "pipeta", ikona: "💧", nazwa: "Pipeta: bierze materiał z pola", tryb: "teren" },
 ];
 
@@ -29,8 +32,22 @@ function wymiarySiatki() {
   return { kolumn: Math.ceil(w / r), wierszy: Math.ceil(h / r), r };
 }
 
+const ZNAK_SCIANY = "#";
+const KOLOR_SCIANY = "rgba(52, 84, 150, 0.8)"; // ściany w edytorze (na razie kolorowe kratki, krok W1)
+
 function znakMaterialu(id) {
+  if (id === "sciana") return ZNAK_SCIANY;
   return MATERIALY[id] ? MATERIALY[id].znak : ".";
+}
+
+// Warstwa, na której działają narzędzia: ściany albo teren
+function warstwaEdycji() {
+  return edytor.material === "sciana" ? edytor.mapa.sciany : edytor.mapa.teren;
+}
+
+function czySciana(k, w) {
+  const linia = edytor.mapa.sciany.wiersze[w];
+  return !!linia && linia[k] === ZNAK_SCIANY;
 }
 
 // Po wczytaniu mapy: wpisujemy pełną siatkę (każde pole ma swój znak), czyścimy historię
@@ -52,6 +69,14 @@ function uzupelnijSiatke() {
     wiersze.push(linia);
   }
   teren.wiersze = wiersze;
+  // Ściany: ta sama siatka (brak ściany = ".")
+  const sciany = [];
+  for (let w = 0; w < wierszy; w++) {
+    let linia = "";
+    for (let k = 0; k < kolumn; k++) linia += czySciana(k, w) ? ZNAK_SCIANY : ".";
+    sciany.push(linia);
+  }
+  edytor.mapa.sciany.wiersze = sciany;
 }
 
 // Pole pod punktem świata albo null (poza mapą)
@@ -65,7 +90,7 @@ function poleWPunkcie(p) {
 
 // Zmienia znak jednego pola; zwraca true, gdy coś się zmieniło
 function ustawPole(k, w, znak) {
-  const wiersze = edytor.mapa.teren.wiersze;
+  const wiersze = warstwaEdycji().wiersze;
   const linia = wiersze[w];
   if (linia[k] === znak) return false;
   wiersze[w] = linia.slice(0, k) + znak + linia.slice(k + 1);
@@ -121,7 +146,7 @@ function zacznijTeren(p) {
   const przed = migawka();
   const n = edytor.narzedzie;
   if (n === "pipeta") {
-    if (pole) wybierzMaterial(materialPola(edytor.mapa.teren, pole.k, pole.w) || "tlo");
+    if (pole) wybierzMaterial(czySciana(pole.k, pole.w) ? "sciana" : materialPola(edytor.mapa.teren, pole.k, pole.w) || "tlo");
     wybierzNarzedzie("pedzel"); // po pobraniu materiału od razu można malować
     return;
   }
@@ -133,7 +158,7 @@ function zacznijTeren(p) {
     zapiszKrok(przed);
     return;
   }
-  edytor.akcja = { narzedzie: n, przed, ostatni: p, start: pole, koniec: pole };
+  edytor.akcja = { narzedzie: n, przed, ostatni: p, start: pole, koniec: pole, punktStart: p, punktKoniec: p };
   if (n === "pedzel" || n === "gumka") malujPole(pole);
   edytor.doNarysowania = true;
 }
@@ -155,6 +180,9 @@ function ruchTerenu(p) {
     const pole = poleWPunkcie(p);
     if (pole) a.koniec = pole;
     edytor.doNarysowania = true;
+  } else if (a.narzedzie === "linia") {
+    a.punktKoniec = p;
+    edytor.doNarysowania = true;
   }
 }
 
@@ -168,6 +196,14 @@ function zakonczTeren() {
       for (let k = Math.min(a.start.k, a.koniec.k); k <= Math.max(a.start.k, a.koniec.k); k++) ustawPole(k, w, znak);
     }
     zbudujBuforEdytora();
+  }
+  if (a.narzedzie === "linia") {
+    // Pędzel wzdłuż odcinka od miejsca dotknięcia do miejsca puszczenia palca
+    const { punktStart: s, punktKoniec: e } = a;
+    edytor.akcja = a; // malujPole zapisuje obszar zmian w akcji
+    const ile = Math.max(1, Math.ceil(Math.hypot(e.x - s.x, e.y - s.y) / (edytor.mapa.teren.rozmiarPola / 3)));
+    for (let i = 0; i <= ile; i++) malujPole(poleWPunkcie({ x: s.x + ((e.x - s.x) * i) / ile, y: s.y + ((e.y - s.y) * i) / ile }));
+    edytor.akcja = null;
   }
   if (a.obszar) przerysujTerenObszaru(a.obszar.k0, a.obszar.w0, a.obszar.k1, a.obszar.w1);
   zapiszKrok(a.przed);
@@ -197,6 +233,10 @@ function malujPole(pole) {
       const w = pole.w + dw;
       if (k < 0 || w < 0 || k >= kolumn || w >= wierszy) continue;
       if (ustawPole(k, w, znak)) {
+        if (warstwaEdycji() === edytor.mapa.sciany) {
+          edytor.doNarysowania = true; // ściany rysują się nad buforem, bez przerysowania terenu
+          continue;
+        }
         odswiezPoleBufora(k, w);
         const o = edytor.akcja.obszar; // zmienione kratki: do przerysowania po puszczeniu palca
         edytor.akcja.obszar = o ? { k0: Math.min(o.k0, k), w0: Math.min(o.w0, w), k1: Math.max(o.k1, k), w1: Math.max(o.w1, w) } : { k0: k, w0: w, k1: k, w1: w };
@@ -212,7 +252,7 @@ function wybierzPedzel(rozmiar) {
 
 // Wypełnienie: wszystkie pola połączone bokami z polem startowym i mające ten sam znak
 function wypelnij(k0, w0, znak) {
-  const wiersze = edytor.mapa.teren.wiersze;
+  const wiersze = warstwaEdycji().wiersze;
   const stary = wiersze[w0][k0];
   if (stary === znak) return false;
   const { kolumn, wierszy } = wymiarySiatki();
@@ -226,9 +266,36 @@ function wypelnij(k0, w0, znak) {
   return true;
 }
 
-// Ramka prostokąta w trakcie przeciągania
+// Ściany w edytorze: kolorowe kratki nad terenem (sąsiednie w wierszu jako jeden prostokąt)
+function rysujScianyEdytora(c) {
+  const r = edytor.mapa.teren.rozmiarPola;
+  c.fillStyle = KOLOR_SCIANY;
+  edytor.mapa.sciany.wiersze.forEach((linia, w) => {
+    let k = linia.indexOf(ZNAK_SCIANY);
+    while (k >= 0) {
+      let koniec = k;
+      while (linia[koniec] === ZNAK_SCIANY) koniec++;
+      c.fillRect(k * r, w * r, (koniec - k) * r, r);
+      k = linia.indexOf(ZNAK_SCIANY, koniec);
+    }
+  });
+}
+
+// Ramka prostokąta albo linia w trakcie przeciągania
 function rysujPodgladTerenu(c, piksel) {
   const a = edytor.akcja;
+  if (a && a.narzedzie === "linia") {
+    c.save();
+    c.strokeStyle = "rgba(42, 111, 214, 0.45)";
+    c.lineWidth = edytor.pedzel * edytor.mapa.teren.rozmiarPola;
+    c.lineCap = "round";
+    c.beginPath();
+    c.moveTo(a.punktStart.x, a.punktStart.y);
+    c.lineTo(a.punktKoniec.x, a.punktKoniec.y);
+    c.stroke();
+    c.restore();
+    return;
+  }
   if (!a || a.narzedzie !== "prostokat" || !a.start || !a.koniec) return;
   const r = edytor.mapa.teren.rozmiarPola;
   const x = Math.min(a.start.k, a.koniec.k) * r;
@@ -276,14 +343,15 @@ function przygotujPaski() {
     narzedzia.appendChild(b);
   }
   const paleta = document.getElementById("paletaTeren");
-  const materialy = [{ id: "tlo", nazwa: "Śnieg", plik: null }, ...Object.entries(MATERIALY).map(([id, m]) => ({ id, nazwa: m.nazwa, plik: m.plik }))];
+  const materialy = [{ id: "tlo", nazwa: "Śnieg", plik: null }, ...Object.entries(MATERIALY).map(([id, m]) => ({ id, nazwa: m.nazwa, plik: m.plik })), { id: "sciana", nazwa: "Ściana", kolor: KOLOR_SCIANY }];
   for (const m of materialy) {
     const b = document.createElement("button");
     b.dataset.id = m.id;
     b.title = m.nazwa;
     const probka = document.createElement("span");
     probka.className = "probka";
-    probka.style.backgroundImage = m.plik ? `url("${m.plik}")` : `url("${TLO_EDYTORA}")`;
+    if (m.kolor) probka.style.background = m.kolor;
+    else probka.style.backgroundImage = m.plik ? `url("${m.plik}")` : `url("${TLO_EDYTORA}")`;
     const podpis = document.createElement("span");
     podpis.textContent = m.nazwa;
     b.append(probka, podpis);
