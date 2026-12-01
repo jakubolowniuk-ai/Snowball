@@ -2,6 +2,8 @@
 // Dekoracja z kolizją "owal" ma "podstawę", czyli owal na ziemi: w podstawie zatrzymują się
 // śnieżki i nie mogą w nią wejść zawodnicy (stopy zawodnika zostają poza owalem).
 // Dekoracja z kolizją "brak" to sama ozdoba (rysujemy ją, ale nic nie blokuje).
+// Ściany (mapa.sciany, krok W5): kratki "#" (ściana) i "z" (niska zaspa) blokują ruch i śnieżki
+// tak jak podstawy dekoracji. Kolizja liczona z kratek mapy, nie z grafiki.
 
 let _przeszkody = null;
 let _przeszkodyMapa = null;
@@ -35,6 +37,109 @@ function przeszkody() {
 // Nowy poziom: lista przeszkód od nowa (zamieć mogła część usunąć)
 function resetPrzeszkod() {
   _przeszkody = null;
+  _sciany = null;
+}
+
+// --- Ściany z kratek mapy ---
+const ZNAKI_SCIAN = "#z";
+let _sciany = null; // { wiersze, r, mapa }: kopia na poziom (zamieć może kiedyś usuwać kratki)
+
+function scianyPoziomu() {
+  if (_sciany && _sciany.mapa === stan.mapa) return _sciany;
+  const m = stan.mapa;
+  const wiersze = m.sciany && m.sciany.wiersze.some((l) => /[#z]/.test(l)) ? m.sciany.wiersze.slice() : [];
+  _sciany = { wiersze, r: m.teren ? m.teren.rozmiarPola : 12.5, mapa: m };
+  return _sciany;
+}
+
+// Znak ściany w kratce (k, w) albo null
+function scianaWKratce(k, w) {
+  const s = scianyPoziomu();
+  const linia = s.wiersze[w];
+  const z = linia && linia[k];
+  return z && ZNAKI_SCIAN.includes(z) ? z : null;
+}
+
+// Czy w punkcie świata (x, y) jest ściana?
+function scianaWPunkcie(x, y) {
+  const s = scianyPoziomu();
+  if (!s.wiersze.length) return null;
+  return scianaWKratce(Math.floor(x / s.r), Math.floor(y / s.r));
+}
+
+// Pierwszy punkt odcinka w ścianie (idąc od początku) albo null. Krok 1/3 kratki, żeby nie przeskoczyć.
+function scianaNaOdcinku(ax, ay, bx, by) {
+  const s = scianyPoziomu();
+  if (!s.wiersze.length) return null;
+  const d = Math.hypot(bx - ax, by - ay);
+  const ile = Math.max(1, Math.ceil(d / (s.r / 3)));
+  for (let i = 0; i <= ile; i++) {
+    const x = ax + ((bx - ax) * i) / ile;
+    const y = ay + ((by - ay) * i) / ile;
+    const z = scianaWPunkcie(x, y);
+    if (z) {
+      // Udaje przeszkodę: miejsce trafienia i wysokość (do rozbryzgu śnieżki)
+      const wys = z === "z" ? WYGLAD_SCIAN.wysokoscNiskiej : WYGLAD_SCIAN.wysokosc;
+      return { x, y, sciana: true, wysokosc: wys };
+    }
+  }
+  return null;
+}
+
+// Prostokąt stóp (pół szerokości, pół głębokości), taki sam jak owal stóp przy dekoracjach
+function _stopyProstokat() {
+  return { rx: PROMIEN_POSTACI * 0.5, ry: PROMIEN_POSTACI * 0.25 };
+}
+
+// Czy prostokąt stóp ze środkiem (x, y) zachodzi na którąś kratkę ściany?
+function stopyWScianie(x, y) {
+  const s = scianyPoziomu();
+  if (!s.wiersze.length) return false;
+  const { rx, ry } = _stopyProstokat();
+  for (let w = Math.floor((y - ry) / s.r); w <= Math.floor((y + ry) / s.r); w++) {
+    for (let k = Math.floor((x - rx) / s.r); k <= Math.floor((x + rx) / s.r); k++) if (scianaWKratce(k, w)) return true;
+  }
+  return false;
+}
+
+// Wypycha stopy (punkt x, y) ze ścian najkrótszą drogą (w poziomie albo w pionie), kilka razy,
+// żeby przy narożnikach też wyszło. Zwraca nowe { x, y }.
+function wypchnijStopyZeScian(x, y) {
+  const s = scianyPoziomu();
+  if (!s.wiersze.length) return { x, y };
+  const { rx, ry } = _stopyProstokat();
+  for (let proba = 0; proba < 4; proba++) {
+    let ruszone = false;
+    for (let w = Math.floor((y - ry) / s.r); w <= Math.floor((y + ry) / s.r) && !ruszone; w++) {
+      for (let k = Math.floor((x - rx) / s.r); k <= Math.floor((x + rx) / s.r) && !ruszone; k++) {
+        if (!scianaWKratce(k, w)) continue;
+        // Nakładanie się prostokąta stóp i kratki w obu osiach
+        const lewo = x + rx - k * s.r; // o tyle trzeba w lewo
+        const prawo = (k + 1) * s.r - (x - rx); // o tyle w prawo
+        const gora = y + ry - w * s.r;
+        const dol = (w + 1) * s.r - (y - ry);
+        const m = Math.min(lewo, prawo, gora, dol);
+        if (m <= 0) continue;
+        if (m === lewo) x -= lewo + 0.01;
+        else if (m === prawo) x += prawo + 0.01;
+        else if (m === gora) y -= gora + 0.01;
+        else y += dol + 0.01;
+        ruszone = true;
+      }
+    }
+    if (!ruszone) break;
+  }
+  if (!stopyWScianie(x, y)) return { x, y };
+  // Dalej w ścianie (np. głęboko w ukośnej ścianie): najbliższe wolne miejsce dookoła
+  for (let d = s.r / 4; d <= s.r * 8; d += s.r / 4) {
+    for (let n = 0; n < 16; n++) {
+      const kat = (n * Math.PI) / 8;
+      const nx = x + Math.cos(kat) * d;
+      const ny = y + Math.sin(kat) * d;
+      if (!stopyWScianie(nx, ny)) return { x: nx, y: ny };
+    }
+  }
+  return { x, y };
 }
 
 // Zamieć: przeszkody poza granicą świata znikają z chmurką
@@ -58,8 +163,9 @@ function odcinekPrzecinaPodstawe(p, ax, ay, bx, by) {
 
 // Pierwsza przeszkoda, w którą wjeżdża odcinek (najbliżej jego początku), albo null
 function przeszkodaNaOdcinku(ax, ay, bx, by) {
-  let pierwsza = null;
-  let najblizej = Infinity;
+  const sciana = scianaNaOdcinku(ax, ay, bx, by);
+  let pierwsza = sciana;
+  let najblizej = sciana ? Math.hypot(sciana.x - ax, sciana.y - ay) : Infinity;
   for (const p of przeszkody()) {
     if (!odcinekPrzecinaPodstawe(p, ax, ay, bx, by)) continue;
     const d = Math.hypot(p.x - ax, p.y - ay);
@@ -78,6 +184,7 @@ function owalDlaStop(p) {
 
 // Czy punkt stóp (x, y) jest w którejś przeszkodzie?
 function stopyWPrzeszkodzie(x, y) {
+  if (stopyWScianie(x, y)) return true;
   return przeszkody().some((p) => {
     const o = owalDlaStop(p);
     const dx = (x - p.x) / o.rx;
@@ -100,4 +207,8 @@ function wypchnijZPrzeszkod(z) {
     z.x = p.x + dx * k * o.rx;
     z.y = p.y + dy * k * o.ry - przesuniecieStop;
   }
+  // Ściany: wypychamy stopy z kratek (zawodnik "ślizga się" wzdłuż ściany)
+  const st = wypchnijStopyZeScian(z.x, z.y + przesuniecieStop);
+  z.x = st.x;
+  z.y = st.y - przesuniecieStop;
 }
