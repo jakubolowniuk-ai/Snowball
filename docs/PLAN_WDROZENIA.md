@@ -12,7 +12,7 @@ Statusy: ✅ zrobione · 🔨 teraz · ⏳ później · ❓ do decyzji.
 | 1 | Umowa dla grafik i partia próbna | ✅ (27.11; brakuje tylko muru ze śnieżnych bloków w stylu gry) |
 | 2 | Format map i ładowanie z pliku (kroki E0–E2) | ✅ |
 | 3 | Edytor map (kroki E3–E7) | ✅ (29.11; do sprawdzenia na telefonie) |
-| 3a | Renderer terenu: miękkie brzegi lodu i ubitego śniegu, pęknięcia, ślady (kroki T1–T6) | 🔨 (T1 ✅ 29.11, T2–T4 ✅ 30.11) |
+| 3a | Renderer terenu: miękkie brzegi lodu i ubitego śniegu, pęknięcia, ślady (kroki T1–T6) | 🔨 (T1 ✅ 29.11, T2–T5 ✅ 30.11) |
 | 4 | Poziomy jako dane i wybór mapy w menu (krok E8 i dalej) | ⏳ |
 | 5 | Hurtowa produkcja grafik i map | ⏳ |
 | 6 | Kampania | ⏳ |
@@ -141,7 +141,7 @@ Specyfikacja i ustalenia z Jakubem (29.11): `docs/terrain-renderer.md`. Teren da
 | T2 ✅ | Kształt: maska → rozmycie → próg z „wobble” liczonym od współrzędnych świata (`rysujTerenMiekki` w `teren.js`, parametry `ksztalt` i `KSZTALT_TERENU` w `dane/teren.js`). Edytor: w trakcie ciągnięcia palcem kratki uproszczone, po puszczeniu miękki brzeg wokół zmian | miękkie, nieregularne brzegi zamiast schodków |
 | T3 ✅ | Tekstury w współrzędnych świata (lód, ubity), cięte maską; było już od E2. Dodany drugi wariant tekstury (obrót o 180° i przesunięcie) w dużych plamach szumu (`wariantSkala` w `KSZTALT_TERENU`), żeby nie było widać powtórzeń. Osobne pliki wariantów i baza ubitego z koloru + detalu (jak w specyfikacji) dopiero, gdy będą potrzebne | ciągłe pęknięcia lodu w całej tafli, mniej widoczne powtórzenia |
 | T4 ✅ | Lód: cień wewnętrzny, jasna linia przy brzegu, cień pod taflą, połyski (`detale` w `dane/teren.js`). Śladów stóp nie dorysowujemy: tekstura ubitego już je ma (byłyby podwójne) | detale jak w obrazach referencyjnych |
-| T5 | Bufor w kawałkach (chunkach): po edycji odświeżane tylko dotknięte kawałki | płynny edytor i gra |
+| T5 ✅ | Gra: bufor w kawałkach (po jednym na pole gry), obliczenia tylko wokół namalowanych kratek, szybsze rozmycie; budowa terenu ok. 2× szybsza. Edytor: po puszczeniu palca przerysowany tylko obszar wokół zmian (od T2). Maska kratek wygładzona przed rozmyciem (brzeg bez schodków przy małym rozmyciu) | płynny edytor i gra |
 | T6 | `seed` w mapie (losowość detali zawsze ta sama), test wczytania starej mapy | stare mapy wyglądają dobrze po zmianie |
 
 **Zmiany w grze przy E1–E2:** `przeszkody.js` czyta dekoracje z mapy, `stanowiska.js` i `tryby.js` czytają stanowiska i starty z mapy, `draw.js` rysuje teren z bufora, nowy plik `mapy.js` wczytuje i sprawdza mapę, rozmiar świata z mapy zastępuje `swiatSzerokosc` i `swiatWysokosc`. Kolizje w wersji 1: `owal` (jak dziś) i `brak`. Prostokąt (ściany, pagórki) dopiero z pierwszą taką grafiką.
