@@ -17,7 +17,7 @@ Stan na 26.11.2026. Ten dokument opisuje **mechanizmy**. Dokładne liczby są ty
 ## Śnieżka
 - Siła zmienia **tylko prędkość** (`predkoscSniezkiMin`–`Max`). Śnieżka leci prosto do celu i zatrzymuje się w nim, nigdy dalej. Łuk lotu i cień to tylko wygląd. (`zasiegZalezyOdSily: true` przywraca stary zasięg zależny od siły.)
 - **Trafia pierwszą postać z drużyny przeciwnej** na swojej drodze (liczone na ziemi). Swoich nie trafia (`trafianieSwoich: false`). Wyjątek: rzucona przez upitego (bonus Upicie) trafia też swoich.
-- Rozbija się o podstawę dekoracji (owal na ziemi). Trafia też bonusy, wieżyczki (drużyny przeciwnej) i je zbiera albo uszkadza (szczegóły niżej).
+- Rozbija się o podstawę dekoracji (owal na ziemi). **Rzucanie zza przeszkód (tylko dekoracje):** kto stoi przy dekoracji (`oslona.zasieg`), ten jest za nią schowany. W zamachu (gracz ładuje rzut, przeciwnik unosi śnieżkę) i przez `oslona.czasWychylenia` s po rzucie wychyla się: jego śnieżka leci nad tą dekoracją, a śnieżki drużyny przeciwnej mogą go wtedy trafić. Ściany i zaspy z warstwy ścian zawsze blokują. Trafia też bonusy, wieżyczki (drużyny przeciwnej) i je zbiera albo uszkadza (szczegóły niżej).
 - **Zbijanie śnieżek:** śnieżka przeciwnika typu z `zbijaSniezki: true` zderza się ze śnieżką drużyny przeciwnej, gdy zbliżą się na `promienZderzeniaSniezek` (najbliższe zbliżenie w czasie klatki). Obie znikają z rozbryzgiem. Na razie żaden typ nie ma włączonego zbijania.
 - **Przeładowanie:** po rzucie `czasPrzeladowania` plus czas ładowania siły (u przeciwnika: siła × `MAX_CHARGE`). W tym czasie można się ruszać, ale nie rzucać. Pierścień pod stopami pokazuje odliczanie.
 
@@ -54,7 +54,7 @@ Te same reguły co gracz (prędkość, siła, przeładowanie, ogłuszenie). Ró�
 
 ### Ruch przeciwnika
 - **Arena:** krótkie kroki w stronę celu (`krokMin`–`Max`, odchylenie `odchylenieKroku`), po kroku postój (`postojMin`–`Max`). W odległości rzutu stoi i rzuca. **Zasada awaryjna:** gdy przez `czasAwaryjny` s nie podejdzie bliżej (np. przekątna nie pozwala), rzuca z miejsca.
-- **Wielka arena:** poza ekranem albo dalej niż `zaDaleko` × odległość typu idzie bez postojów odcinkami (`przejscieDaleko`). Bliżej: krótkie kroki z postojami jak w Arenie. Bliżej niż `zaBlisko` × odległość typu cofa się. Rzuca tylko z odległości typu albo bliżej, na ekranie gracza (zapas `marginesWidoku`) i z czystą linią. Zasada awaryjna wyłączona (`zasadaAwaryjna: false`).
+- **Wielka arena:** poza ekranem albo dalej niż `zaDaleko` × odległość typu idzie bez postojów odcinkami (`przejscieDaleko`). Bliżej: krótkie kroki z postojami jak w Arenie. Bliżej niż `zaBlisko` × odległość typu cofa się. Rzuca tylko z odległości typu albo bliżej i na ekranie gracza (zapas `marginesWidoku`), także gdy cel stoi za przeszkodą. Zasada awaryjna wyłączona (`zasadaAwaryjna: false`).
 - **Ucieczka** (typ z `ucieka: true`, Arena): gdy cel jest bliżej niż `progUcieczki` × `odlegloscRzutuMin`, robi krok od niego. W rogu albo przy przeszkodzie stoi i rzuca.
 - **Unik:** gdy śnieżka drużyny przeciwnej leci blisko, z szansą `szansaUniku` po `czasReakcji` s odskakuje w bok (`odskok`). Unik przerywa zamach. Śnieżek własnej drużyny nie unika. Przy stanowisku nie robi uników.
 - **Stanowiska:** po rzucie z szansą `szansaStanowiska` idzie do wolnego stanowiska (najwyżej jeden przy stanowisku), stoi tam do wyczerpania amunicji albo ogłuszenia i rzuca z każdej odległości. W Wielkiej arenie wybiera stanowisko tylko, gdy cel jest od niego najwyżej `odlegloscRzutuMax`, i odchodzi, gdy cel się oddali.

@@ -34,6 +34,10 @@ const CONFIG = {
   predkoscSniezkiMin: 0.6, // szerokości pola na sekundę, najsłabszy rzut
   predkoscSniezkiMax: 1.6, // przy pełnej sile
   promienAnulowania: 0.05, // puszczenie palca bliżej zawodnika anuluje rzut
+  // Rzucanie zza przeszkód (tylko dekoracje, nie ściany): kto stoi przy dekoracji (stopy najwyżej
+  // "zasieg" od jej podstawy), ten się za nią chowa. W zamachu i przez "czasWychylenia" s po rzucie
+  // wychyla się: jego śnieżka leci nad tą dekoracją, a śnieżki przeciwnika mogą go wtedy trafić.
+  oslona: { zasieg: 0.03, czasWychylenia: 0.4 },
   promienCelu: 0.03, // pierścień celu pod palcem
   promienSniezki: 0.0065,
   wysokoscLuku: 0.15, // jak wysoko leci śnieżka (ułamek długości lotu), tylko wygląd

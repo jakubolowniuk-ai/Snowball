@@ -189,11 +189,13 @@ function odcinekPrzecinaPodstawe(p, ax, ay, bx, by) {
 }
 
 // Pierwsza przeszkoda, w którą wjeżdża odcinek (najbliżej jego początku), albo null
-function przeszkodaNaOdcinku(ax, ay, bx, by) {
+// pomin (opcjonalnie): funkcja, która dla dekoracji zwraca true, gdy śnieżka ma nad nią przelecieć
+function przeszkodaNaOdcinku(ax, ay, bx, by, pomin) {
   const sciana = scianaNaOdcinku(ax, ay, bx, by);
   let pierwsza = sciana;
   let najblizej = sciana ? Math.hypot(sciana.x - ax, sciana.y - ay) : Infinity;
   for (const p of przeszkody()) {
+    if (pomin && pomin(p)) continue;
     if (!odcinekPrzecinaPodstawe(p, ax, ay, bx, by)) continue;
     const d = Math.hypot(p.x - ax, p.y - ay);
     if (d < najblizej) {
@@ -202,6 +204,17 @@ function przeszkodaNaOdcinku(ax, ay, bx, by) {
     }
   }
   return pierwsza;
+}
+
+// Dekoracje, przy których stoją stopy (x, y): osłony postaci (rzucanie zza przeszkód)
+function oslonyStop(x, y) {
+  const zapas = j(CONFIG.oslona.zasieg);
+  return przeszkody().filter((p) => {
+    const o = owalDlaStop(p);
+    const dx = (x - p.x) / (o.rx + zapas);
+    const dy = (y - p.y) / (o.ry + zapas);
+    return dx * dx + dy * dy < 1;
+  });
 }
 
 // Owal, w który nie mogą wejść stopy zawodnika: podstawa powiększona o "grubość" stóp

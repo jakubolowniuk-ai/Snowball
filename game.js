@@ -209,6 +209,26 @@ function graczMozeSterowac(stan) {
 
 // --- Trafienia ---
 
+// Czy postać jest wychylona zza osłony: w zamachu (gracz ładuje rzut, przeciwnik unosi śnieżkę)
+// albo chwilę po rzucie
+function wychylony(stan, z) {
+  if (z === stan.gracz && stan.celowanie) return true;
+  if (z.ai && z.ai.unoszenie) return true;
+  return z.wychylonyDo > stan.czasPoziomu;
+}
+
+// Czy śnieżka sn przelatuje nad dekoracją p: to osłona rzucającego albo osłona wychylonej
+// postaci, którą ta śnieżka może trafić
+function nadOslona(stan, sn, p) {
+  if (sn.pomijane && sn.pomijane.includes(p)) return true;
+  for (const z of wszystkiePostacie(stan)) {
+    if (z === sn.rzucajacy || z.wyeliminowany || !wychylony(stan, z)) continue;
+    if (z.druzyna === sn.rzucajacy.druzyna && !CONFIG.trafianieSwoich && !sn.upita) continue;
+    if (oslonyStop(z.x, stopyY(z)).includes(p)) return true;
+  }
+  return false;
+}
+
 // sn: śnieżka, która trafiła (Bombka może ją odbić); może być pusta
 function trafienie(stan, z, sn) {
   // Bombka (tarcza) zatrzymuje trafienie (odbija albo pochłania): bez zliczenia i ogłuszenia
@@ -309,7 +329,7 @@ function lotSniezki(stan, sn, dt) {
 
   // Przeszkoda na drodze? Sprawdzamy tor cienia (na wysokości stóp).
   const stopy = PROMIEN_POSTACI * 0.85;
-  const p = przeszkodaNaOdcinku(przed.x, przed.y + stopy, po.x, po.y + stopy);
+  const p = przeszkodaNaOdcinku(przed.x, przed.y + stopy, po.x, po.y + stopy, (d) => nadOslona(stan, sn, d));
   if (p && ((!pierwszy && !bonus && !wiez) || Math.hypot(p.x - przed.x, p.y - stopy - przed.y) < najblizej)) {
     // Śnieżka rozbija się o przeszkodę: sam rozbryzg, bez trafienia.
     // Rozbryzg nie wyżej niż czubek grafiki przeszkody.
@@ -481,6 +501,10 @@ function wykonajRzut(stan, z, celX, celY, czasLadowania, silaTypu, miotacz = fal
   const ky = (celY - z.y) / d;
 
   zacznijAnimacjeRzutu(z); // rzut, przedłużenie, powrót (śnieżka wylatuje teraz)
+  // Rzut zza przeszkody: śnieżka leci nad dekoracją, przy której stoi rzucający; przez chwilę
+  // po rzucie rzucający jest wychylony (można go trafić mimo tej dekoracji)
+  const oslony = oslonyStop(z.x, stopyY(z));
+  z.wychylonyDo = stan.czasPoziomu + CONFIG.oslona.czasWychylenia;
 
   // Gwiazdka: wachlarz śnieżek (kąty z config.js), bez niej jedna śnieżka prosto
   const gwiazdka = z.bonusy.find((ab) => ab.typ === "gwiazdka");
@@ -502,6 +526,7 @@ function wykonajRzut(stan, z, celX, celY, czasLadowania, silaTypu, miotacz = fal
       predkosc: j(pomiedzy(CONFIG.predkoscSniezkiMin, CONFIG.predkoscSniezkiMax, s)),
       przebyte: 0,
       upita: maEfekt(z, "upicie"), // rzucona przez upitego: może trafić swoich
+      pomijane: oslony, // dekoracje, nad którymi przelatuje (osłona rzucającego)
     });
   }
   // Wachlarz to jeden rzut, także dla Pełnej siły
