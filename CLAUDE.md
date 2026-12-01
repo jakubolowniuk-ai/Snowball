@@ -13,6 +13,7 @@ Snowcraft (repozytorium Snowball) to gra na telefon w przeglądarce inspirowana 
 - `docs/terrain-renderer.md`, `docs/walls-renderer.md`: specyfikacje wyglądu terenu i ścian (z ustaleniami Jakuba na początku), obrazy w `docs/terrain-reference/`.
 - `mapy/*.js`, `dane/dekoracje.js`, `dane/teren.js` i `dane/sciany.js`: układ plansz (świat, teren, dekoracje, stanowiska, starty) i opis dekoracji (rozmiar, kolizja). Nowe mapy i dekoracje idą tam, nie do `config.js`.
 - `editor.html`, `edytor.js`, `edytorTeren.js` (narzędzia terenu), `edytorDekoracje.js` (dekoracje), `edytorStart.js` (stanowiska, starty, rozmiar świata, ostrzeżenia), `edytorPlik.js` (zapis roboczy, eksport, import, zagraj), `edytor.css`: edytor map (osobna strona, nie ładuje game.js). Wspólne stałe gry i edytora są w `podstawy.js`; edytor ma własny numer `?v=` w `editor.html`.
+- `manifest.webmanifest`, `sw.js` (service worker: pliki w pamięci telefonu, offline), `pwa.js` (rejestracja), `assets/ikony/`: PWA, czyli gra i edytor jako jedna aplikacja do zainstalowania (etap 7).
 - `docs/archiwum/`: stare plany i wykonane prompty, nieaktualne, tylko historia.
 
 ## Jak ze mną pracować (Jakub)
@@ -28,7 +29,7 @@ Snowcraft (repozytorium Snowball) to gra na telefon w przeglądarce inspirowana 
 ## Technologia
 - Czysty HTML, CSS i JavaScript. Bez frameworków i bez narzędzi budowania. Rysowanie na `<canvas>` (element HTML do rysowania grafiki 2D).
 - Brak serwera. Hosting: GitHub Pages (darmowy hosting plików statycznych). Gra musi działać po otwarciu `index.html` bez żadnej dodatkowej konfiguracji. Dlatego dane w osobnych plikach mają postać plików `.js` (np. `MAPY.arena_1 = {...}`), nie `.json`: przeglądarka nie wczyta pliku JSON otwartego z dysku.
-- **Przy każdej zmianie pliku `.js` lub `.css` podbij numer wersji `?v=` we wszystkich odnośnikach w `index.html`**, inaczej telefon może używać starych, zapamiętanych plików.
+- **Przy każdej zmianie pliku `.js` lub `.css` podbij numer wersji `?v=` we wszystkich odnośnikach w `index.html`**, inaczej telefon może używać starych, zapamiętanych plików. Gdy zmienia się zawartość grafiki (ten sam plik), podbij też `WERSJA_GRAFIK` w `sw.js` (grafiki service worker bierze najpierw z pamięci telefonu).
 - Sterowanie dotykiem przez Pointer Events (jedno API na dotyk i mysz). **Obsługuj wiele dotknięć naraz** (każdy palec po `pointerId`), bo gracz używa dwóch palców naraz. Wyłącz przewijanie i powiększanie gestem na canvasie (`touch-action: none`).
 - Pole gry ma **stałe proporcje 2:1** (`ASPECT` w `config.js`) i jest skalowane tak, żeby mieściło się w ekranie telefonu w poziomie. Tło wychodzi poza pole gry i wypełnia resztę ekranu. Wszystkie rozmiary liczymy względem szerokości pola gry, nie pikseli ekranu. Uwzględnij `devicePixelRatio` (ostrość). Gra tylko w poziomie, w pionie komunikat "Obróć telefon".
 - Wszystkie liczby wpływające na rozgrywkę (czasy, prędkości, zasięgi, limity) trzymaj w `config.js`, z komentarzem po polsku. Dokumenty opisują mechanizmy i nazwy pól, nie przepisują wartości.
@@ -36,7 +37,7 @@ Snowcraft (repozytorium Snowball) to gra na telefon w przeglądarce inspirowana 
 - Grafiki rysujemy własne i nie kopiujemy grafik z oryginału.
 
 ## Czego nie robić bez prośby Jakuba
-- PWA, dźwięku, multiplayera online, zapisu postępów, drużyny kilku zawodników.
+- Dźwięku, multiplayera online, zapisu postępów, drużyny kilku zawodników.
 - Typów elitarnych (kolory 11–15) i kroków z `docs/PLAN_WDROZENIA.md`, o które Jakub nie poprosił.
 - Odpowiedzi na pytania otwarte z planu: to decyzje Jakuba.
 
