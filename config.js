@@ -452,7 +452,7 @@ const CONFIG = {
       { id: "gwiazdka", nazwa: "Gwiazdka", kolor: "#f2c417", czasTrwania: 8, waga: 3, grafika: "assets/bonusy/gwiazdka.png", rzuty: 3, katyWachlarza: [-10, 0, 10] },
       // Laska cukrowa: szybszy bieg
       { id: "laska", nazwa: "Laska cukrowa", kolor: "#e03a3a", czasTrwania: 6, waga: 3, grafika: "assets/bonusy/laska_cukrowa.png", mnoznikPredkosci: 1.4 },
-      // Pierniczek: od razu zdejmuje jedno trafienie (czasTrwania 0 = działa natychmiast)
+      // Pierniczek: od razu dodaje jedno życie, bez limitu (czasTrwania 0 = działa natychmiast)
       { id: "pierniczek", nazwa: "Pierniczek", kolor: "#b5733a", czasTrwania: 0, waga: 1, grafika: "assets/bonusy/pierniczek.png" },
       // Kakao: krótsze przeładowanie (ze stosem/armatką liczy się najmniejszy mnożnik, nie iloczyn)
       { id: "kakao", nazwa: "Kakao", kolor: "#6b3f26", czasTrwania: 10, waga: 3, grafika: "assets/bonusy/kakao.png", mnoznikPrzeladowania: 0.3 },

@@ -223,9 +223,10 @@ function zdobadzBonus(stan, z, b) {
     return;
   }
 
-  // Pierniczek działa od razu: zdejmuje jedno trafienie (jeśli jest) i pokazuje serduszko
+  // Pierniczek działa od razu: dodaje jedno życie (bez limitu, także ponad pełne; wtedy
+  // trafienia są ujemne, a nad głową widać "+N") i pokazuje serduszko
   if (typ.id === "pierniczek") {
-    if (z.trafienia > 0) z.trafienia -= 1;
+    z.trafienia -= 1;
     stan.chmurki.push({ serce: z, czas: 0, trwa: B().czasSerduszka });
     return;
   }

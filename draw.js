@@ -494,10 +494,12 @@ function rysujIkonyBonusow(ctx, z, yKropek) {
   });
 }
 
-// Trzy małe kropki nad głową: pełne = trafienia, które zostały
+// Trzy małe kropki nad głową: pełne = trafienia, które zostały. Życia ponad limit (Pierniczek)
+// jako napis "+N" obok kropek.
 function rysujZycia(ctx, z) {
   const ile = z.maxTrafien; // liczba żyć tej postaci
   const zostalo = ile - z.trafienia;
+  const ponad = zostalo - ile;
   const rk = j(CONFIG.promienKropekZycia);
   const odstep = rk * 3;
   const { wys } = rozmiarPostaci(z);
@@ -516,6 +518,17 @@ function rysujZycia(ctx, z) {
     ctx.strokeStyle = "rgba(0, 0, 0, 0.4)";
     ctx.lineWidth = rk * 0.35;
     ctx.stroke();
+  }
+  if (ponad > 0) {
+    const x = z.x + ((ile - 1) / 2) * odstep + rk * 1.6;
+    ctx.font = `bold ${rk * 3}px sans-serif`;
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    ctx.lineWidth = rk * 0.6;
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.9)";
+    ctx.strokeText(`+${ponad}`, x, y);
+    ctx.fillStyle = kolorDruzyny(z);
+    ctx.fillText(`+${ponad}`, x, y);
   }
   rysujIkonyBonusow(ctx, z, y);
 }
