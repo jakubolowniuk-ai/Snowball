@@ -10,7 +10,8 @@ Snowcraft (repozytorium Snowball) to gra na telefon w przeglądarce inspirowana 
 - `docs/STRATEGIA.md`: cel, zasady architektury, decyzje, czego nie robimy.
 - `docs/GRAFIKI.md`: skala, kotwice, pliki grafik, umowa dla nowych grafik.
 - `config.js`: wszystkie liczby rozgrywki (jedyne miejsce, gdzie są wartości).
-- `mapy/*.js`, `dane/dekoracje.js` i `dane/teren.js`: układ plansz (świat, teren, dekoracje, stanowiska, starty) i opis dekoracji (rozmiar, kolizja). Nowe mapy i dekoracje idą tam, nie do `config.js`.
+- `docs/terrain-renderer.md`, `docs/walls-renderer.md`: specyfikacje wyglądu terenu i ścian (z ustaleniami Jakuba na początku), obrazy w `docs/terrain-reference/`.
+- `mapy/*.js`, `dane/dekoracje.js`, `dane/teren.js` i `dane/sciany.js`: układ plansz (świat, teren, dekoracje, stanowiska, starty) i opis dekoracji (rozmiar, kolizja). Nowe mapy i dekoracje idą tam, nie do `config.js`.
 - `editor.html`, `edytor.js`, `edytorTeren.js` (narzędzia terenu), `edytorDekoracje.js` (dekoracje), `edytorStart.js` (stanowiska, starty, rozmiar świata, ostrzeżenia), `edytorPlik.js` (zapis roboczy, eksport, import, zagraj), `edytor.css`: edytor map (osobna strona, nie ładuje game.js). Wspólne stałe gry i edytora są w `podstawy.js`; edytor ma własny numer `?v=` w `editor.html`.
 - `docs/archiwum/`: stare plany i wykonane prompty, nieaktualne, tylko historia.
 

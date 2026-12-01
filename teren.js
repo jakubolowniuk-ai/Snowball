@@ -47,6 +47,7 @@ let _buforMapa = null;
 function mapaMaTeren(mapa) {
   const t = mapa.teren;
   if (!t) return false;
+  if (mapaMaSciany(mapa)) return true;
   if (MATERIALY[t.domyslny] && t.wiersze.length * t.rozmiarPola < mapa.swiat.wysokoscPol * WYSOKOSC_POLA) return true;
   return t.wiersze.some((linia) => [...linia].some((z) => _materialPoZnaku[z]));
 }
@@ -130,6 +131,40 @@ function _rozmyj(dane, nx, ny, sigma) {
   }
 }
 
+// Maska kratek ze znakiem "znak" na siatce próbek (nx x ny, co S jednostek od ax, ay): płynne
+// przejście między środkami kratek (bez schodków), 1 = kratka ze znakiem. Kratki poza światem jak
+// najbliższa kratka na brzegu (lód przy brzegu mapy nie blednie). Wspólne dla terenu i ścian.
+function maskaKratek(wiersze, znak, ax, ay, nx, ny, S, r, kolumn, wierszy) {
+  const kl = new Int32Array(nx);
+  const kp = new Int32Array(nx);
+  const tx = new Float32Array(nx);
+  for (let i = 0; i < nx; i++) {
+    const f = (ax + (i + 0.5) * S) / r - 0.5;
+    const c = Math.floor(f);
+    tx[i] = f - c;
+    kl[i] = Math.min(kolumn - 1, Math.max(0, c));
+    kp[i] = Math.min(kolumn - 1, Math.max(0, c + 1));
+  }
+  const maska = new Float32Array(nx * ny);
+  const jest = (linia, k) => (linia && linia[k] === znak ? 1 : 0);
+  for (let j = 0; j < ny; j++) {
+    const f = (ay + (j + 0.5) * S) / r - 0.5;
+    const c = Math.floor(f);
+    const ty = f - c;
+    const lg = wiersze[Math.min(wierszy - 1, Math.max(0, c))];
+    const ld = wiersze[Math.min(wierszy - 1, Math.max(0, c + 1))];
+    const mg = lg && lg.includes(znak);
+    const md = ld && ld.includes(znak);
+    if (!mg && !md) continue;
+    for (let i = 0; i < nx; i++) {
+      const g = mg ? jest(lg, kl[i]) + (jest(lg, kp[i]) - jest(lg, kl[i])) * tx[i] : 0;
+      const d = md ? jest(ld, kl[i]) + (jest(ld, kp[i]) - jest(ld, kl[i])) * tx[i] : 0;
+      maska[j * nx + i] = g + (d - g) * ty;
+    }
+  }
+  return maska;
+}
+
 // Ile jednostek poza zmienionymi kratkami może się zmienić wygląd (do przerysowania w edytorze)
 function zasiegMiekkichBrzegow() {
   return Math.max(...Object.values(MATERIALY).map((m) => 3 * m.ksztalt.rozmycie)) + 4;
@@ -184,35 +219,7 @@ function rysujTerenMiekki(c, mapa, x0, y0, W, H, R) {
     const ay = ly0 - M;
     const nx = Math.ceil((lW + 2 * M) / S);
     const ny = Math.ceil((lH + 2 * M) / S);
-    // Maska: płynne przejście między środkami kratek (bez schodków), 1 = ten materiał.
-    // Kratki poza światem jak najbliższa kratka na brzegu (lód przy brzegu mapy nie blednie).
-    const kl = new Int32Array(nx);
-    const kp = new Int32Array(nx);
-    const tx = new Float32Array(nx);
-    for (let i = 0; i < nx; i++) {
-      const f = (ax + (i + 0.5) * S) / r - 0.5;
-      const c = Math.floor(f);
-      tx[i] = f - c;
-      kl[i] = Math.min(kolumn - 1, Math.max(0, c));
-      kp[i] = Math.min(kolumn - 1, Math.max(0, c + 1));
-    }
-    const maska = new Float32Array(nx * ny);
-    const jest = (linia, k) => (linia && linia[k] === m.znak ? 1 : 0);
-    for (let j = 0; j < ny; j++) {
-      const f = (ay + (j + 0.5) * S) / r - 0.5;
-      const c = Math.floor(f);
-      const ty = f - c;
-      const lg = teren.wiersze[Math.min(wierszy - 1, Math.max(0, c))];
-      const ld = teren.wiersze[Math.min(wierszy - 1, Math.max(0, c + 1))];
-      const mg = lg && lg.includes(m.znak);
-      const md = ld && ld.includes(m.znak);
-      if (!mg && !md) continue;
-      for (let i = 0; i < nx; i++) {
-        const g = mg ? jest(lg, kl[i]) + (jest(lg, kp[i]) - jest(lg, kl[i])) * tx[i] : 0;
-        const d = md ? jest(ld, kl[i]) + (jest(ld, kp[i]) - jest(ld, kl[i])) * tx[i] : 0;
-        maska[j * nx + i] = g + (d - g) * ty;
-      }
-    }
+    const maska = maskaKratek(teren.wiersze, m.znak, ax, ay, nx, ny, S, r, kolumn, wierszy);
     _rozmyj(maska, nx, ny, k.rozmycie / S);
     // Falowanie przy brzegu i próg -> alfa (obrazek: biały z przezroczystością)
     const obraz = new ImageData(nx, ny);
@@ -410,6 +417,7 @@ function zbudujBufor(mapa) {
       // Najpierw zwykłe tło (pod polami bez materiału), żeby w grze nie rysować go drugi raz
       rysujPodkladTla(c, x0, y0);
       rysujTerenMiekki(c, mapa, x0, y0, SZEROKOSC_POLA, WYSOKOSC_POLA, R);
+      rysujSciany(c, mapa, x0, y0, SZEROKOSC_POLA, WYSOKOSC_POLA, R); // na razie pod postaciami (W2)
       kawalki.push({ x: x0, y: y0, plotno });
     }
   }
