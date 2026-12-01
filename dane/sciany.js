@@ -8,7 +8,11 @@ const WYGLAD_SCIAN = {
   // Sylwetka podstawy: jak brzeg terenu (rozmycie, miękkość, falowanie, próg, wielkość fal)
   ksztalt: { rozmycie: 5.5, miekkosc: 0.14, falowanie: 0.3, prog: 0.5, szumDuzy: 13, szumMaly: 4, szumMalyUdzial: 0.4 },
   front: { dol: [118, 158, 207], gora: [230, 241, 252] }, // front: niebieski u dołu, jasny u góry
+  // Cień tuż pod nawisem (górna krawędź frontu), żeby było widać, gdzie front przechodzi w wierzch
+  nawis: { kolor: [150, 186, 228], sila: 0.75, szer: 7 },
   wierzch: [253, 254, 255],
+  // Gdzie front przechodzi w wierzch (ułamki wysokości frontu): od "od" zaczyna się biel, od "do" jest pełna
+  przejscie: { od: 0.85, do: 1.05 },
   // Granica front/wierzch nierówna (fale: wielkość i siła w jednostkach), żeby nie była prostą linią
   brzeg: { szumDuzy: 16, silaDuza: 7, szumMaly: 4.6, silaMala: 2.3 },
   wygladzenieFrontu: 3, // rozmycie stref frontu (mniej = ostrzejsze, ale pionowe smugi)
@@ -20,5 +24,26 @@ const WYGLAD_SCIAN = {
     cien: [188, 212, 240], silaCienia: 0.75, silaSwiatla: 0.5, ziarnistosc: 0.025,
   },
   kontur: { kolor: [36, 56, 104], grubosc: 2 },
+  // Ozdoby (krok W4). Miejsca z losowania zależnego tylko od pozycji na mapie i ziarna, więc
+  // zmiana jednej ściany nie przestawia ozdób na innych. siatka = co ile jednostek próbujemy,
+  // szansa = prawdopodobieństwo na próbę. Rozmiary w jednostkach.
+  ozdoby: {
+    kropki: { siatka: 14, szansa: 0.07, promien: [2.3, 3.2], kolor: [100, 150, 218], srodek: [170, 208, 246] },
+    grudki: { siatka: 14, szansa: 0.05, szer: 12, wys: 6.5, cien: [168, 198, 236] },
+    kamyki: { siatka: 9, szansa: 0.04, szer: 4, wys: 2.8, kolor: [150, 170, 200] }, // na froncie
+    // Sopelki pod nawisem: miejsca co "odstep", kępy tam, gdzie szum o wielkości "kepy" jest wysoki
+    sopelki: {
+      odstep: 4, kepy: 16, progKepy: 0.15, pomin: 0.2, dlugosc: [6.5, 16], dluzszy: [9, 22], coKtory: 4,
+      szer: [2.8, 5], pochylenie: 1.4, kolor: [206, 236, 253], ciemny: [150, 205, 240], kontur: [60, 104, 170],
+      grudka: [190, 214, 240], smuga: 0.4,
+    },
+    // Kryształy lodu: kępy 2–4 przy podstawie ściany (najwyżej jedna kępa na "odstepPodstawy")
+    // i na wierzchu; rysowane na końcu, żeby mogły wystawać poza ścianę
+    krysztaly: {
+      odstepPodstawy: 70, szansaPodstawy: 0.35, siatkaWierzchu: 14, szansaWierzchu: 0.018,
+      wys: [10, 23], szer: [4.6, 8.3], pochylenie: 0.35,
+      jasny: [198, 234, 253], ciemny: [128, 194, 236], kontur: [56, 100, 166],
+    },
+  },
   cien: { x: 4.6, y: 5.5, rozmycie: 4.6, kolor: [105, 135, 185], sila: 0.38 }, // cień na podłożu
 };
