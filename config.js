@@ -38,6 +38,9 @@ const CONFIG = {
   // "zasieg" od jej podstawy), ten się za nią chowa. W zamachu i przez "czasWychylenia" s po rzucie
   // wychyla się: jego śnieżka leci nad tą dekoracją, a śnieżki przeciwnika mogą go wtedy trafić.
   oslona: { zasieg: 0.03, czasWychylenia: 0.4 },
+  // Zaspy do rozbicia (dekoracje z kruche: true): tyle trafień śnieżkami gracza (i sojusznika),
+  // potem znikają. Przeciwnicy ich nie rozbijają. Po trafieniu zaspa drży (czasDrzenia s) i maleje.
+  krucheZaspy: { zycia: 3, czasDrzenia: 0.25, zmniejszenie: 0.15 },
   promienCelu: 0.03, // pierścień celu pod palcem
   promienSniezki: 0.0065,
   wysokoscLuku: 0.15, // jak wysoko leci śnieżka (ułamek długości lotu), tylko wygląd

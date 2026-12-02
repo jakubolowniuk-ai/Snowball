@@ -24,6 +24,9 @@ function wszystkieDekoracje() {
         ry: (opis.podstawa.wys / 2) * CONFIG.skalaGrafik, // połowa głębokości owalu
         kolizja: opis.kolizja !== "brak",
         naZiemi: opis.warstwa === "ziemia", // rysowana zawsze pod postaciami
+        kruche: !!opis.kruche, // zaspa do rozbicia (krok K2)
+        trafienia: 0,
+        drzenie: 0, // ile sekund jeszcze drży po trafieniu
       };
     });
   return _przeszkody;
@@ -179,6 +182,20 @@ function usunPrzeszkodyPoza(stan) {
       lista.splice(i, 1);
     }
   }
+}
+
+// Śnieżka drużyny gracza trafiła kruchą zaspę: liczymy trafienie, po ostatnim zaspa znika
+// z chmurką śniegu. Przeciwnicy zasp nie rozbijają (decyzja Jakuba 2.12). Zwraca true, gdy zniknęła.
+function trafKrucha(stan, p, rzucajacy) {
+  if (!p.kruche || !rzucajacy || rzucajacy.druzyna !== stan.gracz.druzyna) return false;
+  const K = CONFIG.krucheZaspy;
+  p.trafienia += 1;
+  p.drzenie = K.czasDrzenia;
+  if (p.trafienia < K.zycia) return false;
+  const lista = wszystkieDekoracje();
+  lista.splice(lista.indexOf(p), 1);
+  chmurkaZamieci(stan, p.x, p.y - p.ry);
+  return true;
 }
 
 // Czy odcinek (ax, ay)-(bx, by) przecina podstawę przeszkody p?

@@ -6,6 +6,7 @@
 //   kolizja: "owal" (blokuje ruch i śnieżki podstawą) albo "brak" (sama ozdoba)
 //   podstawa: rozmiar owalu kolizji (szerokość, głębokość w jednostkach pola)
 //   warstwa: "obiekt" (rysowany razem z postaciami, po y) albo "ziemia" (zawsze pod postaciami)
+//   kruche (opcjonalnie): true = da się rozbić śnieżkami gracza (ile trafień: CONFIG.krucheZaspy.zycia)
 // Kolizje ustalone z Jakubem 27.11.2026.
 
 const DEKORACJE = {
@@ -97,4 +98,8 @@ const DEKORACJE = {
   murek_c: { plik: "assets/dekoracje/zima/murek_c.png", obiekt: "murek", kategoria: "mur", szer: 150.0, wys: 74.5, kotwicaX: 0.5, kotwicaY: 0.75, kolizja: "owal", podstawa: { szer: 120.0, wys: 45.0 }, warstwa: "obiekt" },
   murek_d: { plik: "assets/dekoracje/zima/murek_d.png", obiekt: "murek", kategoria: "mur", szer: 150.0, wys: 60.0, kotwicaX: 0.5, kotwicaY: 0.75, kolizja: "owal", podstawa: { szer: 120.0, wys: 45.0 }, warstwa: "obiekt" },
   staw_a: { plik: "assets/dekoracje/zima/staw_a.png", obiekt: "staw", kategoria: "lod", szer: 200.0, wys: 127.0, kotwicaX: 0.5, kotwicaY: 0.587, kolizja: "brak", podstawa: { szer: 160.0, wys: 60.0 }, warstwa: "ziemia" },
+  // Zaspy do rozbicia (krok K2, 2.12): na razie grafiki zwykłych zasp, docelowo osobna grafika ze stanami
+  zaspa_krucha_a: { plik: "assets/dekoracje/zima/zaspa_wysoka_a.png", obiekt: "zaspa_krucha_a", kategoria: "zaspa_krucha", szer: 48.0, wys: 40.0, kotwicaX: 0.5, kotwicaY: 0.88, kolizja: "owal", podstawa: { szer: 43.2, wys: 14.4 }, warstwa: "obiekt" , kruche: true },
+  zaspa_krucha_b: { plik: "assets/dekoracje/zima/zaspa_dluga_a.png", obiekt: "zaspa_krucha_b", kategoria: "zaspa_krucha", szer: 98.0, wys: 36.5, kotwicaX: 0.5, kotwicaY: 0.88, kolizja: "owal", podstawa: { szer: 88.2, wys: 29.4 }, warstwa: "obiekt" , kruche: true },
+  zaspa_krucha_c: { plik: "assets/dekoracje/zima/zaspa_sanki_a.png", obiekt: "zaspa_krucha_c", kategoria: "zaspa_krucha", szer: 70.0, wys: 46.0, kotwicaX: 0.5, kotwicaY: 0.88, kolizja: "owal", podstawa: { szer: 63.0, wys: 21.0 }, warstwa: "obiekt" , kruche: true },
 };

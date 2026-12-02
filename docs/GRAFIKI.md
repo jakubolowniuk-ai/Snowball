@@ -164,3 +164,6 @@ Do czasu dodania gra rysuje kształty zastępcze (białe kule, szara armatka). P
 
 ## Ikony aplikacji (PWA)
 - `assets/ikony/ikona-192.png`, `ikona-512.png` (też jako maskowalna: postać w środkowych ok. 62%, bo telefon przycina brzegi), `apple-touch-icon.png` (180 px). Zrobione z klatki „stanie” czerwonego zawodnika na śnieżnym tle (1.12).
+
+## Zaspy do rozbicia (K2, 2.12)
+- Dekoracje `zaspa_krucha_a/b/c` w `dane/dekoracje.js` używają na razie grafik zwykłych zasp (wysoka, długa, z sankami), więc w grze wyglądają jak zwykłe zaspy. Docelowo osobna grafika: luźny, puszysty śnieg (inny niż zwykła zaspa) w 3 stanach (cała, nadkruszona, prawie rozbita), ten sam styl, kontur i rozmiar co zwykłe zaspy.
