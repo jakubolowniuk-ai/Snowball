@@ -126,6 +126,7 @@ function zacznijPoziom(stan, poziom) {
   stan.koniec = null; // { wynik: "wygrana" | "przegrana", czas } po końcu poziomu
   zacznijStanowiska(stan); // stos i armatka z pełną amunicją
   zacznijBonusy(stan); // bonusy na planszy znikają, licznik od nowa
+  zacznijLupy(stan); // łupy z poprzedniego poziomu znikają
   ustawKamere(stan);
 }
 zacznijPoziom(stan, 1);
@@ -236,6 +237,7 @@ function trafienie(stan, z, sn) {
   z.trafienia += 1;
   if (z.trafienia >= z.maxTrafien) {
     z.wyeliminowany = true;
+    zostawLup(stan, z); // przeciwnik może zostawić monetę (lupy.js)
     z.ogluszenie = 0;
     z.bonusy = []; // wyeliminowanych efekty bonusów nie obejmują
   } else {
@@ -327,10 +329,27 @@ function lotSniezki(stan, sn, dt) {
     }
   }
 
+  // Łup (moneta) na drodze? Zbiera go tylko drużyna gracza, jak bonus
+  let lup = null;
+  if (sniezkaZbieraLupy(stan, sn)) {
+    const zasiegLupu = j(CONFIG.lupy.promien) + j(CONFIG.promienSniezki);
+    for (const l of stan.lupy) {
+      if (odlegloscOdOdcinka(l.x, l.y, przed.x, przed.y, po.x, po.y) > zasiegLupu) continue;
+      const d = Math.hypot(l.x - przed.x, l.y - przed.y);
+      if (d < najblizej) {
+        najblizej = d;
+        lup = l;
+        pierwszy = null;
+        bonus = null;
+        wiez = null;
+      }
+    }
+  }
+
   // Przeszkoda na drodze? Sprawdzamy tor cienia (na wysokości stóp).
   const stopy = PROMIEN_POSTACI * 0.85;
   const p = przeszkodaNaOdcinku(przed.x, przed.y + stopy, po.x, po.y + stopy, (d) => nadOslona(stan, sn, d));
-  if (p && ((!pierwszy && !bonus && !wiez) || Math.hypot(p.x - przed.x, p.y - stopy - przed.y) < najblizej)) {
+  if (p && ((!pierwszy && !bonus && !wiez && !lup) || Math.hypot(p.x - przed.x, p.y - stopy - przed.y) < najblizej)) {
     trafKrucha(stan, p, sn.rzucajacy); // zaspa do rozbicia: trafienie (gracz i sojusznik)
     // Śnieżka rozbija się o przeszkodę: sam rozbryzg, bez trafienia.
     // Rozbryzg nie wyżej niż czubek grafiki przeszkody.
@@ -346,6 +365,10 @@ function lotSniezki(stan, sn, dt) {
   }
   if (bonus) {
     zdobadzBonus(stan, sn.rzucajacy, bonus);
+    return true;
+  }
+  if (lup) {
+    zbierzLup(stan, lup);
     return true;
   }
   if (wiez) {
@@ -415,6 +438,7 @@ function sprawdzKoniec(stan) {
   if (stan.gracz.wyeliminowany) {
     stan.koniec = { wynik: "przegrana", czas: 0 };
   } else if (stan.przeciwnicy.every((p) => p.wyeliminowany) && !stan.kolejka.length) {
+    if (trwaZbieranie(stan)) return; // najpierw chwila na zebranie łupów (lupy.js)
     stan.koniec = { wynik: "wygrana", czas: 0 };
   }
   if (stan.koniec) {
@@ -777,6 +801,7 @@ function aktualizuj(dt) {
   aktualizujAnimacje(stan, dt);
 
   // Koniec poziomu: napis, a po chwili automatyczny restart
+  aktualizujLupy(stan, dt);
   sprawdzKoniec(stan);
   if (stan.koniec) {
     stan.koniec.czas += dt;

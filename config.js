@@ -43,6 +43,11 @@ const CONFIG = {
   // Zaspy do rozbicia (dekoracje z kruche: true): tyle trafień śnieżkami gracza (i sojusznika),
   // potem znikają. Przeciwnicy ich nie rozbijają. Po trafieniu zaspa drży (czasDrzenia s) i maleje.
   krucheZaspy: { zycia: 3, czasDrzenia: 0.25, zmniejszenie: 0.15 },
+  // Łupy z pokonanych przeciwników (krok K4): szansaMonety = prawdopodobieństwo monety (wartość =
+  // liczba żyć przeciwnika), rozrzut = jak daleko od leżącego, promien = wielkość i okrąg trafienia,
+  // czasZbierania = sekundy na zbieranie po wygranej (przycisk "Dalej" kończy wcześniej),
+  // czasNapisu = jak długo widać "+N" po zebraniu
+  lupy: { szansaMonety: 0.6, rozrzut: 0.02, promien: 0.014, czasZbierania: 5, czasNapisu: 1 },
   promienCelu: 0.03, // pierścień celu pod palcem
   promienSniezki: 0.0065,
   wysokoscLuku: 0.15, // jak wysoko leci śnieżka (ułamek długości lotu), tylko wygląd

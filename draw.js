@@ -651,8 +651,63 @@ function rysujWybuchUpicia(ctx, ch) {
   ctx.restore();
 }
 
+// Moneta (łup, krok K4): złote kółko ze śnieżynką, lekko podskakuje; cień na ziemi.
+// Na razie rysowana kodem (docelowo grafika).
+function rysujLup(ctx, stan, l) {
+  const r = j(CONFIG.lupy.promien);
+  const ziemia = l.y + PROMIEN_POSTACI * 0.85;
+  const y = ziemia - r * 1.6 - Math.abs(Math.sin(stan.czasPoziomu * 3 + l.x)) * r * 0.5;
+  ctx.fillStyle = "rgba(60, 80, 120, 0.25)";
+  ctx.beginPath();
+  ctx.ellipse(l.x, ziemia, r * 0.9, r * 0.35, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = "#f2c230";
+  ctx.strokeStyle = "#8a5a10";
+  ctx.lineWidth = r * 0.18;
+  ctx.beginPath();
+  ctx.arc(l.x, y, r, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.strokeStyle = "#fff2b0";
+  ctx.lineWidth = r * 0.12;
+  ctx.beginPath();
+  ctx.arc(l.x, y, r * 0.68, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.strokeStyle = "#b07a18"; // śnieżynka
+  ctx.lineWidth = r * 0.14;
+  ctx.lineCap = "round";
+  ctx.beginPath();
+  for (let i = 0; i < 3; i++) {
+    const a = (i * Math.PI) / 3;
+    ctx.moveTo(l.x - Math.cos(a) * r * 0.45, y - Math.sin(a) * r * 0.45);
+    ctx.lineTo(l.x + Math.cos(a) * r * 0.45, y + Math.sin(a) * r * 0.45);
+  }
+  ctx.stroke();
+}
+
+// "+N" po zebraniu monety: unosi się i znika
+function rysujNapisLupu(ctx, ch) {
+  const t = ch.czas / ch.trwa;
+  ctx.save();
+  ctx.globalAlpha = 1 - t * t;
+  ctx.font = `bold ${j(0.028)}px sans-serif`;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.lineWidth = j(0.005);
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.9)";
+  ctx.fillStyle = "#c48a10";
+  const y = ch.y - j(0.03) - t * j(0.04);
+  ctx.strokeText(ch.napis, ch.x, y);
+  ctx.fillText(ch.napis, ch.x, y);
+  ctx.restore();
+}
+
 function rysujChmurki(ctx, stan) {
   for (const ch of stan.chmurki) {
+    if (ch.napis) {
+      rysujNapisLupu(ctx, ch);
+      continue;
+    }
     if (ch.serce) {
       rysujSerduszko(ctx, ch);
       continue;
@@ -718,13 +773,33 @@ function rysujNapis(ctx, tekst) {
 
 // "Level N" na początku poziomu, "Wygrana!"/"Przegrana" na końcu
 function rysujNapisy(ctx, stan) {
+  rysujLicznikMonet(ctx);
   if (stan.koniec) {
     rysujNapis(ctx, stan.koniec.wynik === "wygrana" ? "Wygrana!" : "Przegrana");
+  } else if (stan.zbieranie) {
+    rysujNapis(ctx, `Zbierz łupy: ${Math.max(0, Math.ceil(stan.zbieranie.zostalo))}`);
   } else if (stan.czasPoziomu <= CONFIG.czasNapisuLevel) {
     rysujNapis(ctx, `Level ${stan.poziom}`);
   } else if (ostrzezenieZamieci(stan)) {
     rysujNapis(ctx, "Zamieć się zbliża!");
   }
+}
+
+// Licznik monet w lewym górnym rogu widocznego ekranu
+function rysujLicznikMonet(ctx) {
+  const rozmiar = j(0.026);
+  ctx.save();
+  ctx.font = `600 ${rozmiar}px "Helvetica Neue", Roboto, "Segoe UI", sans-serif`;
+  ctx.textAlign = "left";
+  ctx.textBaseline = "top";
+  ctx.lineWidth = rozmiar * 0.2;
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.85)";
+  ctx.fillStyle = "#b07a18";
+  const x = widoczny.x0 + j(0.02);
+  const y = widoczny.y0 + j(0.015);
+  ctx.strokeText(`🪙 ${monety()}`, x, y);
+  ctx.fillText(`🪙 ${monety()}`, x, y);
+  ctx.restore();
 }
 
 // Linia od zawodnika do palca, pierścień celu i pierścień zasięgu
@@ -879,6 +954,7 @@ function rysujSwiat(ctx, stan) {
     ...wszystkieDekoracje().filter((p) => !p.naZiemi).map((p) => ({ x: p.x, y: p.y, rysuj: () => rysujDekoracje(ctx, p) })),
     ...widoczneStanowiska(stan).map((st) => ({ x: st.x, y: st.y, rysuj: () => rysujStanowisko(ctx, st) })),
     ...stan.bonusy.map((b) => ({ x: b.x, y: b.y + PROMIEN_POSTACI * 0.85, rysuj: () => rysujBonusNaPlanszy(ctx, stan, b) })),
+    ...stan.lupy.map((l) => ({ x: l.x, y: l.y + PROMIEN_POSTACI * 0.85, rysuj: () => rysujLup(ctx, stan, l) })),
     ...stan.wiezyczki.map((w) => ({ x: w.x, y: w.y + PROMIEN_POSTACI * 0.85, rysuj: () => rysujWiezyczke(ctx, w) })),
   ]
     .filter((o) => widac(o.x, o.y))

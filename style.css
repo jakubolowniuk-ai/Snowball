@@ -144,6 +144,30 @@ html, body {
   color: #5a7fae;
 }
 
+/* Monety w menu */
+#monetyMenu {
+  margin: -4px 0 4px;
+  color: #b07a18;
+  font: 600 20px "Helvetica Neue", Roboto, "Segoe UI", sans-serif;
+}
+
+/* "Dalej" w czasie zbierania łupów: na dole na środku, jak "Menu" */
+#przyciskDalej {
+  display: none;
+  position: fixed;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  min-width: 160px;
+  padding: 10px 22px;
+  border: 2px solid #2a6fd6;
+  border-radius: 22px;
+  background: #ffffff;
+  color: #2a6fd6;
+  font: 600 18px "Helvetica Neue", Roboto, "Segoe UI", sans-serif;
+  z-index: 10;
+}
+
 /* Przycisk "Menu" na ekranie końca poziomu: mały, na dole na środku */
 #przyciskMenu {
   display: none;

@@ -4,7 +4,7 @@ Stan na 26.11.2026. Ten dokument opisuje **mechanizmy**. Dokładne liczby są ty
 
 ## Ogólnie
 - Gracz steruje jednym czerwonym zawodnikiem (zawsze zaznaczony niebieskim pierścieniem pod stopami). Przeciwnicy to drużyna sterowana przez komputer, w kurtkach w kolorze swojego typu. Wyjątek po stronie gracza: bonus Sojusznik.
-- **Wygrana:** wyeliminowani wszyscy przeciwnicy, także ci czekający w kolejce. **Przegrana:** wyeliminowany zawodnik gracza. Po końcu poziomu napis przez `czasNapisuKonca` s i automatyczny restart (wygrana = następny poziom, przegrana = ten sam).
+- **Wygrana:** wyeliminowani wszyscy przeciwnicy, także ci czekający w kolejce. Gdy leżą łupy, najpierw `lupy.czasZbierania` s na zbieranie (napis „Zbierz łupy: N”, przycisk „Dalej ▶” kończy wcześniej, zebranie wszystkich też). **Przegrana:** wyeliminowany zawodnik gracza. Po końcu poziomu napis przez `czasNapisuKonca` s i automatyczny restart (wygrana = następny poziom, przegrana = ten sam).
 - Gra tylko w poziomie (w pionie komunikat „Obróć telefon”). Pole gry ma proporcje 2:1 (`ASPECT`), wszystkie rozmiary są ułamkami szerokości pola, w kodzie pole ma 1000 jednostek szerokości.
 - Gra i edytor map to jedna aplikacja do zainstalowania na telefonie (PWA): pełny ekran, działa bez internetu po pierwszym uruchomieniu. Menu: „🛠️ Edytor map”; w edytorze (☰) „⬅️ Wróć do gry”.
 - **Menu:** „Kampania” (wkrótce: poziomy po kolei, każdy na swojej mapie), „🗺️ Mapy testowe”, „🛠️ Edytor map”. Mapy testowe: lista wszystkich map (z plików `mapy/*.js` i wersje robocze z edytora w tym telefonie, oznaczone ✱) i wybór poziomu startowego (− / +). Tryb (Arena albo Wielka arena) wynika z mapy. Po wygranej gra idzie do następnego poziomu na tej samej mapie.
@@ -77,6 +77,10 @@ Każdy kolor kurtki to profil kompromisów: lepszy w jednym, słabszy w czymś i
 | Magenta | od bonusów | często celuje w bonusy | zwykły poza tym | ok. 70% |
 
 Typy elitarne (kolory 11–15) są zaplanowane, ale niezrobione (`PLAN_WDROZENIA.md`).
+
+## Łupy i monety (`lupy.js`)
+- Wyeliminowany przeciwnik z szansą `lupy.szansaMonety` zostawia monetę wartą tyle, ile miał żyć. Leży do końca poziomu. Zbiera ją gracz albo sojusznik, trafiając śnieżką (przeciwnicy nie zbierają); po zebraniu „+N”.
+- Monety zapisują się w telefonie (`localStorage`, klucz `snowcraft_monety`). Licznik 🪙 w lewym górnym rogu w grze i w menu. Na razie tylko licznik.
 
 ## Bonusy
 Ozdoby choinkowe na planszy (`bonusy.js`, ustawienia w `config.js` → `bonusy`). Zdobywa je ten, kto trafi je śnieżką (kosztuje to rzut). Przeciwnicy też je zbierają.

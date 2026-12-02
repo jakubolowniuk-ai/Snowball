@@ -33,11 +33,11 @@ Snowcraft (repozytorium Snowball) to gra na telefon w przeglądarce inspirowana 
 - Sterowanie dotykiem przez Pointer Events (jedno API na dotyk i mysz). **Obsługuj wiele dotknięć naraz** (każdy palec po `pointerId`), bo gracz używa dwóch palców naraz. Wyłącz przewijanie i powiększanie gestem na canvasie (`touch-action: none`).
 - Pole gry ma **stałe proporcje 2:1** (`ASPECT` w `config.js`) i jest skalowane tak, żeby mieściło się w ekranie telefonu w poziomie. Tło wychodzi poza pole gry i wypełnia resztę ekranu. Wszystkie rozmiary liczymy względem szerokości pola gry, nie pikseli ekranu. Uwzględnij `devicePixelRatio` (ostrość). Gra tylko w poziomie, w pionie komunikat "Obróć telefon".
 - Wszystkie liczby wpływające na rozgrywkę (czasy, prędkości, zasięgi, limity) trzymaj w `config.js`, z komentarzem po polsku. Dokumenty opisują mechanizmy i nazwy pól, nie przepisują wartości.
-- Struktura plików ma być prosta, kilka małych plików zamiast jednego wielkiego. Logika (`ai.js`, `bonusy.js`, `stanowiska.js`, `przeszkody.js`) nie używa canvasa ani dotyku.
+- Struktura plików ma być prosta, kilka małych plików zamiast jednego wielkiego. Logika (`ai.js`, `bonusy.js`, `lupy.js`, `stanowiska.js`, `przeszkody.js`) nie używa canvasa ani dotyku.
 - Grafiki rysujemy własne i nie kopiujemy grafik z oryginału.
 
 ## Czego nie robić bez prośby Jakuba
-- Dźwięku, multiplayera online, zapisu postępów, drużyny kilku zawodników.
+- Dźwięku, multiplayera online, zapisu postępów (poza monetami i zapasem bonusów, o które Jakub prosił 2.12), drużyny kilku zawodników.
 - Typów elitarnych (kolory 11–15) i kroków z `docs/PLAN_WDROZENIA.md`, o które Jakub nie poprosił.
 - Odpowiedzi na pytania otwarte z planu: to decyzje Jakuba.
 

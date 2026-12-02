@@ -290,6 +290,7 @@ const przyciskMenu = document.getElementById("przyciskMenu");
 
 function pokazMenu(stan) {
   stan.wMenu = true;
+  document.getElementById("monetyMenu").textContent = `🪙 ${monety()}`;
   kamera.x = 0; // tło za menu bez przesunięcia
   kamera.y = 0;
   menu.style.display = "flex";
@@ -351,4 +352,11 @@ przyciskMenu.addEventListener("click", () => pokazMenu(stan));
 function aktualizujPrzyciskMenu(stan) {
   const pokaz = !stan.wMenu && !!stan.koniec;
   przyciskMenu.style.display = pokaz ? "block" : "none";
+  // "Dalej" w czasie zbierania łupów po wygranej
+  przyciskDalej.style.display = !stan.wMenu && stan.zbieranie && !stan.koniec ? "block" : "none";
 }
+
+const przyciskDalej = document.getElementById("przyciskDalej");
+przyciskDalej.addEventListener("click", () => {
+  if (stan.zbieranie) stan.zbieranie.zostalo = 0;
+});
