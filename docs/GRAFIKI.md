@@ -167,3 +167,9 @@ Do czasu dodania gra rysuje kształty zastępcze (białe kule, szara armatka). P
 
 ## Zaspy do rozbicia (K2, 2.12)
 - Dekoracje `zaspa_krucha_a/b/c` w `dane/dekoracje.js` używają na razie grafik zwykłych zasp (wysoka, długa, z sankami), więc w grze wyglądają jak zwykłe zaspy. Docelowo osobna grafika: luźny, puszysty śnieg (inny niż zwykła zaspa) w 3 stanach (cała, nadkruszona, prawie rozbita), ten sam styl, kontur i rozmiar co zwykłe zaspy.
+
+## Moneta (K4, 2.12)
+- Moneta (łup) jest rysowana kodem w `draw.js` (`rysujLup`): złote kółko ze śnieżynką. Docelowo grafika: przezroczysty PNG ok. 64 × 64 px, ten sam styl i kontur co bonusy.
+
+## Stanowiska: stan 2.12
+- Grafiki armatki i stosu z 27.11 są na czarnym tle z niebieską poświatą. Do gry potrzebne z przezroczystym tłem (albo wycięcie tła; poświata utrudnia czyste brzegi). Do czasu podpięcia gra rysuje kształty zastępcze.
