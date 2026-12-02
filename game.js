@@ -637,12 +637,24 @@ function pozycjaSniezki(sn) {
 
 // Stan pada (nie zeruje się między poziomami: kciuk może zostać na padzie).
 // wychylX, wychylY: wychylenie gałki od -1 do 1 (długość wektora najwyżej 1)
-const pad = { wychylX: 0, wychylY: 0, dotykany: false };
+const pad = { wychylX: 0, wychylY: 0, dotykany: false, lewy: false };
 
-// Środek pada: prawy dolny róg WIDOCZNEGO ekranu (nie pola gry), z marginesem
+// Środek pada: dolny róg WIDOCZNEGO ekranu (nie pola gry), z marginesem; prawy albo lewy
 function pozycjaPada() {
   const odKrawedzi = j(CONFIG.marginesPadu) + j(CONFIG.promienPadu);
-  return { x: widoczny.x1 - odKrawedzi, y: widoczny.y1 - odKrawedzi };
+  const x = pad.lewy ? widoczny.x0 + odKrawedzi : widoczny.x1 - odKrawedzi;
+  return { x, y: widoczny.y1 - odKrawedzi };
+}
+
+// Pad po przeciwnej stronie ekranu niż zawodnik (kciuk nie zasłania postaci). Zmienia stronę tylko,
+// gdy nikt go nie dotyka i zawodnik przeszedł za środek ekranu o histerezaPadu.
+function aktualizujStronePada(stan) {
+  if (pad.dotykany || !stan.gracz) return;
+  const x = stan.gracz.x - kamera.x; // zawodnik na ekranie (jednostki pola)
+  const srodek = (widoczny.x0 + widoczny.x1) / 2;
+  const h = j(CONFIG.histerezaPadu);
+  if (!pad.lewy && x > srodek + h) pad.lewy = true;
+  else if (pad.lewy && x < srodek - h) pad.lewy = false;
 }
 
 // Czy punkt p (jednostki pola) łapie pad?
@@ -796,6 +808,7 @@ function aktualizuj(dt) {
   odepchnijPrzeciwnikow(stan, dt);
 
   // Gracz: ruch z joysticka (ogłuszony stoi, ale kciuk może zostać na padzie)
+  aktualizujStronePada(stan);
   if (graczMozeSterowac(stan)) ruchZPada(stan.gracz, dt);
 
   // Kamera podąża za graczem (tylko w Wielkiej arenie)
