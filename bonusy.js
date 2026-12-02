@@ -56,7 +56,7 @@ function dobreMiejsceBonusu(stan, x, y) {
   if (bliskoStanowiska(stan, x, y + stopy, r + j(B().zapasPrzeszkody))) return false;
   // Nie w strefie pada (pad liczony w jednostkach pola, dla obecnego ekranu)
   const pad = oknoNaSwiat(pozycjaPada()); // pad jest na ekranie, przeliczamy na świat
-  if (odleglosc(x, y, pad.x, pad.y) < j(CONFIG.promienPadu) + j(CONFIG.promienDotykuPadu) + r) return false;
+  if (odleglosc(x, y, pad.x, pad.y) < jSterowania(CONFIG.promienPadu) + jSterowania(CONFIG.promienDotykuPadu) + r) return false;
   // Nie za blisko żadnej postaci
   for (const z of wszystkiePostacie(stan)) {
     if (odleglosc(x, y, z.x, z.y) < j(B().odstepOdPostaci)) return false;

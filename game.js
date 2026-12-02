@@ -661,37 +661,61 @@ function pozycjaSniezki(sn) {
 
 // Stan pada (nie zeruje się między poziomami: kciuk może zostać na padzie).
 // wychylX, wychylY: wychylenie gałki od -1 do 1 (długość wektora najwyżej 1)
-const pad = { wychylX: 0, wychylY: 0, dotykany: false, lewy: false };
+// lewy: pad w lewym rogu (wybór gracza ikoną, zapamiętany w telefonie)
+const KLUCZ_STRONY_PADA = "snowcraft_pad_lewy";
+const pad = { wychylX: 0, wychylY: 0, dotykany: false, lewy: wczytajStronePada() };
+
+function wczytajStronePada() {
+  try {
+    return localStorage.getItem(KLUCZ_STRONY_PADA) === "1";
+  } catch (e) {
+    return false;
+  }
+}
 
 // Środek pada: dolny róg WIDOCZNEGO ekranu (nie pola gry), z marginesem; prawy albo lewy
 function pozycjaPada() {
-  const odKrawedzi = j(CONFIG.marginesPadu) + j(CONFIG.promienPadu);
+  const odKrawedzi = jSterowania(CONFIG.marginesPadu) + jSterowania(CONFIG.promienPadu);
   const x = pad.lewy ? widoczny.x0 + odKrawedzi : widoczny.x1 - odKrawedzi;
   return { x, y: widoczny.y1 - odKrawedzi };
 }
 
-// Pad po przeciwnej stronie ekranu niż zawodnik (kciuk nie zasłania postaci). Zmienia stronę tylko,
-// gdy nikt go nie dotyka i zawodnik przeszedł za środek ekranu o histerezaPadu.
-function aktualizujStronePada(stan) {
-  if (pad.dotykany || !stan.gracz) return;
-  const x = stan.gracz.x - kamera.x; // zawodnik na ekranie (jednostki pola)
-  const srodek = (widoczny.x0 + widoczny.x1) / 2;
-  const h = j(CONFIG.histerezaPadu);
-  if (!pad.lewy && x > srodek + h) pad.lewy = true;
-  else if (pad.lewy && x < srodek - h) pad.lewy = false;
+// Ikona w drugim dolnym rogu (tam, gdzie pada nie ma)
+function pozycjaIkonyPada() {
+  const r = jSterowania(CONFIG.promienIkonyPadu);
+  const odKrawedzi = jSterowania(CONFIG.marginesPadu) + r;
+  const x = pad.lewy ? widoczny.x1 - odKrawedzi : widoczny.x0 + odKrawedzi;
+  return { x, y: widoczny.y1 - odKrawedzi };
+}
+
+// Czy punkt p (jednostki pola, okno ekranu) łapie ikonę? (zapas jak przy padzie)
+function naIkoniePada(p) {
+  const s = pozycjaIkonyPada();
+  return odleglosc(p.x, p.y, s.x, s.y) <= jSterowania(CONFIG.promienIkonyPadu) + jSterowania(CONFIG.promienDotykuPadu);
+}
+
+// Dotknięcie ikony: pad przenosi się na jej stronę, ikona na drugą
+function przelaczStronePada() {
+  pad.lewy = !pad.lewy;
+  puscPad();
+  try {
+    localStorage.setItem(KLUCZ_STRONY_PADA, pad.lewy ? "1" : "0");
+  } catch (e) {
+    // bez zapisu: wybór tylko do zamknięcia gry
+  }
 }
 
 // Czy punkt p (jednostki pola) łapie pad?
 function naPadzie(p) {
   const s = pozycjaPada();
-  return odleglosc(p.x, p.y, s.x, s.y) <= j(CONFIG.promienPadu) + j(CONFIG.promienDotykuPadu);
+  return odleglosc(p.x, p.y, s.x, s.y) <= jSterowania(CONFIG.promienPadu) + jSterowania(CONFIG.promienDotykuPadu);
 }
 
 // Ustawia wychylenie gałki według palca w punkcie p; gałka nie wychodzi poza podstawę
 function ustawWychylenie(p) {
   const s = pozycjaPada();
-  let wx = (p.x - s.x) / j(CONFIG.promienPadu);
-  let wy = (p.y - s.y) / j(CONFIG.promienPadu);
+  let wx = (p.x - s.x) / jSterowania(CONFIG.promienPadu);
+  let wy = (p.y - s.y) / jSterowania(CONFIG.promienPadu);
   const dl = Math.hypot(wx, wy);
   if (dl > 1) {
     wx /= dl;
@@ -707,14 +731,13 @@ function puscPad() {
   pad.dotykany = false;
 }
 
-// Ruch gracza z pada: kierunek wychylenia, prędkość rośnie z wychyleniem.
-// Poniżej strefy martwej stoi; powyżej wychylenie przeskalowane do 0-1.
+// Ruch gracza z pada: pad wybiera tylko kierunek, zawodnik idzie zawsze z pełną prędkością
+// (decyzja Jakuba 2.12). Poniżej strefy martwej stoi.
 function ruchZPada(z, dt) {
   const m = Math.hypot(pad.wychylX, pad.wychylY);
   const martwa = CONFIG.strefaMartwaPadu;
   if (m <= martwa) return;
-  const sila = Math.min((m - martwa) / (1 - martwa), 1);
-  const krok = predkoscPostaci(z) * sila * dt; // pełne wychylenie = pełna prędkość (z Laską też)
+  const krok = predkoscPostaci(z) * dt; // zawsze pełna prędkość (z Laską też)
   const k = kierunekPoUpiciu(z, pad.wychylX / m, pad.wychylY / m); // upity idzie krzywo
   z.x += k.dx * krok;
   z.y += k.dy * krok;
@@ -722,8 +745,20 @@ function ruchZPada(z, dt) {
   if (!z.wiatr) wypchnijZPrzeszkod(z);
 }
 
+// Czy gra działa jako zainstalowana aplikacja (PWA: pełny ekran albo osobne okno bez paska adresu)
+function jestAplikacja() {
+  const m = (tryb) => window.matchMedia && window.matchMedia(`(display-mode: ${tryb})`).matches;
+  return m("fullscreen") || m("standalone") || navigator.standalone === true;
+}
+
 // --- Skalowanie pola gry do ekranu ---
 let skala = 1;
+let oddalenie = 1; // 1 w przeglądarce, skalaWidokuPWA w zainstalowanej aplikacji
+
+// Rozmiar elementu sterowania (pad, ikona) w jednostkach pola, bez oddalenia: na ekranie zawsze taki sam
+function jSterowania(ulamek) {
+  return j(ulamek) / oddalenie;
+}
 let przesuniecieX = 0;
 let przesuniecieY = 0;
 // Widoczny fragment ekranu w jednostkach pola (razem z marginesami poza polem)
@@ -741,8 +776,9 @@ function dopasujDoEkranu() {
   canvas.width = Math.round(w * dpr);
   canvas.height = Math.round(h * dpr);
 
-  // Całe pole ma się zmieścić, wyśrodkowane
-  skala = Math.min(w / SZEROKOSC_POLA, h / WYSOKOSC_POLA);
+  // Całe pole ma się zmieścić, wyśrodkowane; w zainstalowanej aplikacji trochę oddalone
+  oddalenie = jestAplikacja() ? CONFIG.skalaWidokuPWA : 1;
+  skala = Math.min(w / SZEROKOSC_POLA, h / WYSOKOSC_POLA) * oddalenie;
   przesuniecieX = (w - SZEROKOSC_POLA * skala) / 2;
   przesuniecieY = (h - WYSOKOSC_POLA * skala) / 2;
 
@@ -833,7 +869,6 @@ function aktualizuj(dt) {
   odepchnijPrzeciwnikow(stan, dt);
 
   // Gracz: ruch z joysticka (ogłuszony stoi, ale kciuk może zostać na padzie)
-  aktualizujStronePada(stan);
   if (graczMozeSterowac(stan)) ruchZPada(stan.gracz, dt);
 
   // Kamera podąża za graczem (tylko w Wielkiej arenie)

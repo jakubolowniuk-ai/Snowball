@@ -14,15 +14,15 @@ const CONFIG = {
   rozmiarPostaci: 1 / 16, // średnica okręgu trafień (hitbox) zawodnika
   predkoscZawodnika: 0.3, // limit prędkości: szerokości pola na sekundę
 
-  // Joystick (pad) do ruchu: w dolnym rogu widocznego ekranu, po przeciwnej stronie niż zawodnik
-  // (przenosi się, gdy zawodnik przejdzie na jego połowę ekranu i nikt pada nie dotyka).
+  // Joystick (pad) do ruchu: w dolnym rogu widocznego ekranu, prawym albo lewym. W drugim rogu
+  // mała ikona: jej dotknięcie przenosi pad na tę stronę (wybór zapamiętany w telefonie).
   // 1 cm na telefonie to ok. 0,08-0,11 szerokości pola (zależnie od telefonu).
-  promienPadu: 0.1, // promień podstawy (ok. 1,2 cm; było 0.12, decyzja Jakuba 2.12)
-  promienGalki: 0.05, // promień gałki
-  marginesPadu: 0.05, // odstęp podstawy od bocznej i dolnej krawędzi ekranu
-  histerezaPadu: 0.05, // zawodnik musi przejść tyle za środek ekranu, żeby pad zmienił stronę (bez skakania)
-  promienDotykuPadu: 0.03, // zapas: dotyk tyle poza podstawą też łapie pad
-  strefaMartwaPadu: 0.12, // wychylenie mniejsze niż to (0-1) nie rusza zawodnika
+  promienPadu: 0.05, // promień podstawy (bez jasnej obwódki, decyzja Jakuba 2.12; było 0.1)
+  promienGalki: 0.025, // promień gałki
+  marginesPadu: 0.03, // odstęp podstawy od bocznej i dolnej krawędzi ekranu
+  promienIkonyPadu: 0.016, // ikona w drugim rogu, która przenosi tam pad
+  promienDotykuPadu: 0.04, // zapas: dotyk tyle poza podstawą też łapie pad (mały pad: większy zapas)
+  strefaMartwaPadu: 0.12, // wychylenie mniejsze niż to (0-1) nie rusza zawodnika; większe = pełna prędkość
   przezroczystoscPadu: 0.35, // gdy nikt go nie dotyka
   przezroczystoscPaduAktywnego: 0.6, // gdy kciuk jest na padzie
 
@@ -413,6 +413,10 @@ const CONFIG = {
   // Płynność: najwyższa gęstość ekranu (pikseli płótna na piksel CSS). Telefony mają 2-3,
   // przy 2 różnicę w ostrości trudno zobaczyć, a pikseli do malowania jest dużo mniej.
   maxGestoscEkranu: 2,
+  // Zainstalowana aplikacja (PWA) na pełnym ekranie: pole gry zajmuje tylko tyle dostępnego miejsca
+  // (0.85 = obraz oddalony o 15%, wokół więcej tła; w Wielkiej arenie widać więcej świata).
+  // W zwykłej przeglądarce bez zmian (decyzja Jakuba 2.12).
+  skalaWidokuPWA: 0.85,
   // Największe płótno warstwy tła (w pikselach; iPhone ma limit ok. 16,7 mln na płótno)
   maxPikseliTla: 12000000,
 
