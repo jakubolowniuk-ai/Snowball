@@ -300,6 +300,7 @@ function pokazMenu(stan) {
 }
 
 function zacznijTryb(stan, tryb, poziom = CONFIG.poziomStartowy) {
+  odswiezPasekZapasu();
   stan.tryb = tryb;
   stan.wMenu = false;
   menu.style.display = "none";
@@ -354,6 +355,33 @@ function aktualizujPrzyciskMenu(stan) {
   przyciskMenu.style.display = pokaz ? "block" : "none";
   // "Dalej" w czasie zbierania łupów po wygranej
   przyciskDalej.style.display = !stan.wMenu && stan.zbieranie && !stan.koniec ? "block" : "none";
+  pasekZapasu.style.display = stan.wMenu ? "none" : "flex";
+}
+
+// --- Pasek zapasu bonusów (krok K5): ikona i liczba sztuk; dotknięcie włącza bonus ---
+const pasekZapasu = document.getElementById("pasekZapasu");
+
+function odswiezPasekZapasu() {
+  pasekZapasu.innerHTML = "";
+  const z = zapas();
+  for (const t of CONFIG.bonusy.typy) {
+    if (!(z[t.id] > 0)) continue;
+    const b = document.createElement("button");
+    b.title = t.nazwa;
+    if (t.grafika) {
+      const img = document.createElement("img");
+      img.src = t.grafika;
+      img.alt = t.nazwa;
+      b.appendChild(img);
+    } else {
+      b.style.background = t.kolor;
+    }
+    const ile = document.createElement("span");
+    ile.textContent = z[t.id];
+    b.appendChild(ile);
+    b.addEventListener("click", () => uzyjZZapasu(stan, t.id));
+    pasekZapasu.appendChild(b);
+  }
 }
 
 const przyciskDalej = document.getElementById("przyciskDalej");

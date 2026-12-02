@@ -332,9 +332,9 @@ function lotSniezki(stan, sn, dt) {
   // Łup (moneta) na drodze? Zbiera go tylko drużyna gracza, jak bonus
   let lup = null;
   if (sniezkaZbieraLupy(stan, sn)) {
-    const zasiegLupu = j(CONFIG.lupy.promien) + j(CONFIG.promienSniezki);
     for (const l of stan.lupy) {
-      if (odlegloscOdOdcinka(l.x, l.y, przed.x, przed.y, po.x, po.y) > zasiegLupu) continue;
+      const promien = l.typ === "bonus" ? CONFIG.bonusy.promienTrafienia : CONFIG.lupy.promien;
+      if (odlegloscOdOdcinka(l.x, l.y, przed.x, przed.y, po.x, po.y) > j(promien) + j(CONFIG.promienSniezki)) continue;
       const d = Math.hypot(l.x - przed.x, l.y - przed.y);
       if (d < najblizej) {
         najblizej = d;

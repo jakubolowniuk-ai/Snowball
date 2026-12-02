@@ -654,6 +654,17 @@ function rysujWybuchUpicia(ctx, ch) {
 // Moneta (łup, krok K4): złote kółko ze śnieżynką, lekko podskakuje; cień na ziemi.
 // Na razie rysowana kodem (docelowo grafika).
 function rysujLup(ctx, stan, l) {
+  if (l.typ === "bonus") {
+    // Bonus jako łup: jak bonus na planszy, tylko bez znikania
+    const rb = j(CONFIG.bonusy.promienTrafienia);
+    const ziemia = l.y + PROMIEN_POSTACI * 0.85;
+    ctx.fillStyle = "rgba(60, 90, 130, 0.25)";
+    ctx.beginPath();
+    ctx.ellipse(l.x, ziemia, rb * 1.1, rb * 0.4, 0, 0, Math.PI * 2);
+    ctx.fill();
+    rysujKuleBonusu(ctx, typBonusu(l.bonus), l.x, l.y + Math.sin(stan.czasPoziomu * 3 + l.x) * rb * 0.3, rb, j(CONFIG.bonusy.rozmiarIkony));
+    return;
+  }
   const r = j(CONFIG.lupy.promien);
   const ziemia = l.y + PROMIEN_POSTACI * 0.85;
   const y = ziemia - r * 1.6 - Math.abs(Math.sin(stan.czasPoziomu * 3 + l.x)) * r * 0.5;
