@@ -185,7 +185,8 @@ function chmurkaSniegu(stan, x, y) {
   });
 }
 
-// Rzucający z zdobywa bonus b: bonus znika z chmurką, postać dostaje (albo odnawia) bonus
+// Rzucający z zdobywa bonus b: bonus znika z chmurką. Gracz odkłada go do zapasu (krok K5,
+// lupy.js; gdy zapas tego rodzaju jest pełny, bonus działa od razu), inni używają go od razu.
 function zdobadzBonus(stan, z, b) {
   stan.bonusy = stan.bonusy.filter((x) => x !== b);
   const typ = typBonusu(b.typ);
@@ -207,15 +208,26 @@ function zdobadzBonus(stan, z, b) {
     return;
   }
 
+  if (z === stan.gracz && dodajDoZapasu(typ.id)) {
+    chmurkaSniegu(stan, b.x, b.y);
+    return;
+  }
+  uzyjBonusu(stan, z, typ.id, b.x, b.y);
+}
+
+// Postać z używa bonusu typu id (zebranego albo wziętego z zapasu); (x, y): miejsce bonusu
+// (tam staje wieżyczka i pojawia się chmurka)
+function uzyjBonusu(stan, z, id, x, y) {
+  const typ = typBonusu(id);
   // Wieżyczka: nikt jej nie "nosi", staje w miejscu bonusu dla drużyny trafiającego
   if (typ.id === "wiezyczka") {
-    chmurkaSniegu(stan, b.x, b.y);
-    postawWiezyczke(stan, z.druzyna, b.x, b.y);
+    chmurkaSniegu(stan, x, y);
+    postawWiezyczke(stan, z.druzyna, x, y);
     return;
   }
 
   if (z.wyeliminowany) return; // rzucający odpadł, zanim śnieżka doleciała
-  chmurkaSniegu(stan, b.x, b.y);
+  chmurkaSniegu(stan, x, y);
 
   // Sojusznik: nowy zawodnik drużyny zbierającego (gdy drużyna już ma żywego, nic się nie dzieje)
   if (typ.id === "sojusznik") {

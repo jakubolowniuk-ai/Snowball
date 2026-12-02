@@ -79,11 +79,12 @@ Każdy kolor kurtki to profil kompromisów: lepszy w jednym, słabszy w czymś i
 Typy elitarne (kolory 11–15) są zaplanowane, ale niezrobione (`PLAN_WDROZENIA.md`).
 
 ## Łupy i monety (`lupy.js`)
-- Wyeliminowany przeciwnik z szansą `lupy.szansaMonety` zostawia monetę wartą tyle, ile miał żyć. Leży do końca poziomu. Zbiera ją gracz albo sojusznik, trafiając śnieżką (przeciwnicy nie zbierają); po zebraniu „+N”.
+- Wyeliminowany przeciwnik z szansą `lupy.szansaMonety` zostawia monetę wartą tyle, ile miał żyć, a z szansą `lupy.szansaBonusu` bonus (losowy, bez Upicia). Leży do końca poziomu. Zbiera ją gracz albo sojusznik, trafiając śnieżką (przeciwnicy nie zbierają); po zebraniu „+N”.
 - Monety zapisują się w telefonie (`localStorage`, klucz `snowcraft_monety`). Licznik 🪙 w lewym górnym rogu w grze i w menu. Na razie tylko licznik.
+- **Zapas bonusów:** każdy bonus zebrany przez gracza (z planszy i z łupu) trafia do zapasu, najwyżej `lupy.maxZapasu` sztuk rodzaju; gdy zapas tego rodzaju jest pełny, bonus działa od razu. Upicie wybucha od razu jak dawniej. Pasek ikon z liczbą sztuk w lewym górnym rogu (pod monetami): dotknięcie włącza bonus (gdy gracz może sterować; Wieżyczka staje przy graczu). Zapas zapisuje się w telefonie (`snowcraft_zapas`), działa na wszystkich mapach. Przeciwnicy i sojusznik używają bonusów od razu.
 
 ## Bonusy
-Ozdoby choinkowe na planszy (`bonusy.js`, ustawienia w `config.js` → `bonusy`). Zdobywa je ten, kto trafi je śnieżką (kosztuje to rzut). Przeciwnicy też je zbierają.
+Ozdoby choinkowe na planszy (`bonusy.js`, ustawienia w `config.js` → `bonusy`). Zdobywa je ten, kto trafi je śnieżką (kosztuje to rzut). Przeciwnicy też je zbierają. Gracz odkłada je do zapasu (niżej, „Łupy i monety”).
 - **Pojawianie się:** Arena: w pasie wokół przekątnej. Wielka arena: w całym aktualnym świecie. Pierwszy po `pierwszyPoSekundach` s, potem co `odstepMin`–`Max` s (Wielka arena: `bonusyOdstepMin`–`Max`), najwyżej `maxNaraz` naraz (zależnie od poziomu), każdy żyje `czasZycia` s i miga pod koniec. Nigdy w strefie pada, w przeszkodzie, przy postaci, za przeszkodą widzianą od gracza ani na stanowisku.
 - **Aktywne bonusy** widać jako ikony nad głową z odliczaniem (przy Gwiazdce, Pełnej sile i Miotaczu liczba pozostałych rzutów). Jeden bonus danego typu naraz, ponowne zdobycie odnawia czas. Liczniki stoją w trakcie napisu „Level N” i po końcu poziomu. Nowy poziom i eliminacja czyszczą bonusy.
 - Bonus zebrany przez przeciwnika, który działa na drużynę przeciwną, działa na gracza.
