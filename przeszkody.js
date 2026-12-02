@@ -269,3 +269,144 @@ function wypchnijZPrzeszkod(z) {
   z.x = st.x;
   z.y = st.y - przesuniecieStop;
 }
+
+// --- Omijanie ścian (krok P2): trasa A* po siatce ---
+// A* (A-gwiazdka) szuka najkrótszej drogi po kratkach, omijając zajęte. Liczymy ją tylko wtedy,
+// gdy prosta droga przecina ścianę. Punkty trasy to miejsca stóp; zwracamy środki postaci.
+
+// Kopiec: zbiór, z którego zawsze zdejmujemy element z najmniejszym priorytetem (szybko)
+class _Kopiec {
+  constructor() {
+    this.el = [];
+  }
+  rozmiar() {
+    return this.el.length;
+  }
+  dodaj(wartosc, priorytet) {
+    const a = this.el;
+    a.push([priorytet, wartosc]);
+    let i = a.length - 1;
+    while (i > 0) {
+      const r = (i - 1) >> 1;
+      if (a[r][0] <= a[i][0]) break;
+      [a[r], a[i]] = [a[i], a[r]];
+      i = r;
+    }
+  }
+  zdejmij() {
+    const a = this.el;
+    const wierzch = a[0][1];
+    const ost = a.pop();
+    if (a.length) {
+      a[0] = ost;
+      let i = 0;
+      for (;;) {
+        const l = 2 * i + 1;
+        const p = l + 1;
+        let m = i;
+        if (l < a.length && a[l][0] < a[m][0]) m = l;
+        if (p < a.length && a[p][0] < a[m][0]) m = p;
+        if (m === i) break;
+        [a[m], a[i]] = [a[i], a[m]];
+        i = m;
+      }
+    }
+    return wierzch;
+  }
+}
+
+// Czy pas szerokości stóp od (ax, ay) do (bx, by) (miejsca stóp) jest wolny od ścian?
+function pasWolnyOdScian(ax, ay, bx, by) {
+  const { rx } = _stopyProstokat();
+  const d = Math.hypot(bx - ax, by - ay) || 1;
+  const px = (-(by - ay) / d) * rx; // przesunięcie w bok o pół szerokości stóp
+  const py = ((bx - ax) / d) * rx;
+  return !scianaNaOdcinku(ax, ay, bx, by) && !scianaNaOdcinku(ax + px, ay + py, bx + px, by + py) && !scianaNaOdcinku(ax - px, ay - py, bx - px, by - py);
+}
+
+// Trasa dla postaci z do punktu (celX, celY) (środek postaci): lista punktów (środków) albo
+// null, gdy prosta droga jest wolna albo trasy nie ma (wtedy postać idzie prosto jak dawniej)
+function trasaWokolScian(z, celX, celY) {
+  const s = scianyPoziomu();
+  if (!s.wiersze.length) return null;
+  const st = PROMIEN_POSTACI * 0.85;
+  const ax = z.x, ay = z.y + st, bx = celX, by = celY + st;
+  if (pasWolnyOdScian(ax, ay, bx, by)) return null;
+  const krok = s.r * CONFIG.omijanie.kratki; // bok kratki trasy (jednostki pola)
+  const sw = stan.swiat;
+  const kol = Math.ceil((sw.x1 - sw.x0) / krok);
+  const wie = Math.ceil((sw.y1 - sw.y0) / krok);
+  const punkt = (i) => ({ x: sw.x0 + ((i % kol) + 0.5) * krok, y: sw.y0 + (Math.floor(i / kol) + 0.5) * krok });
+  const indeks = (x, y) => {
+    const k = Math.floor((x - sw.x0) / krok);
+    const w = Math.floor((y - sw.y0) / krok);
+    return k < 0 || w < 0 || k >= kol || w >= wie ? -1 : w * kol + k;
+  };
+  const znak = z.druzyna === "czerwoni" ? 1 : -1;
+  const wolne = new Map(); // czy kratka przejezdna (liczone tylko dla odwiedzanych)
+  const przejezdna = (i) => {
+    if (wolne.has(i)) return wolne.get(i);
+    const p = punkt(i);
+    let ok = !stopyWScianie(p.x, p.y);
+    if (ok && !jestWielka(stan)) ok = odlegloscOdPrzekatnej(p.x, p.y - st) * znak >= PROMIEN_POSTACI;
+    wolne.set(i, ok);
+    return ok;
+  };
+  const start = indeks(ax, ay);
+  const meta = indeks(bx, by);
+  if (start < 0 || meta < 0) return null;
+  // A*: koszt dotąd (g), szacunek do mety (prosto po skosie), otwarte kratki w kopcu (najlepsza na wierzchu)
+  const g = new Map([[start, 0]]);
+  const skad = new Map();
+  const otwarte = new _Kopiec();
+  const szac = (i) => {
+    const p = punkt(i), q = punkt(meta);
+    const dx = Math.abs(p.x - q.x), dy = Math.abs(p.y - q.y);
+    return Math.max(dx, dy) + (Math.SQRT2 - 1) * Math.min(dx, dy);
+  };
+  otwarte.dodaj(start, szac(start));
+  const zamkniete = new Set();
+  let znaleziona = false;
+  for (let n = 0; otwarte.rozmiar() && n < CONFIG.omijanie.maxKratek; n++) {
+    const obecna = otwarte.zdejmij();
+    if (zamkniete.has(obecna)) continue; // stary wpis (kratka miała potem lepszy koszt)
+    zamkniete.add(obecna);
+    if (obecna === meta) {
+      znaleziona = true;
+      break;
+    }
+    const k = obecna % kol, w = Math.floor(obecna / kol);
+    for (let dw = -1; dw <= 1; dw++) {
+      for (let dk = -1; dk <= 1; dk++) {
+        if (!dk && !dw) continue;
+        const nk = k + dk, nw = w + dw;
+        if (nk < 0 || nw < 0 || nk >= kol || nw >= wie) continue;
+        const sasiad = nw * kol + nk;
+        if (sasiad !== meta && !przejezdna(sasiad)) continue;
+        // Po skosie tylko, gdy obie kratki obok są wolne (bez ścinania narożników ściany)
+        if (dk && dw && (!przejezdna(w * kol + nk) || !przejezdna(nw * kol + k))) continue;
+        const nowy = g.get(obecna) + (dk && dw ? Math.SQRT2 : 1) * krok;
+        if (g.has(sasiad) && g.get(sasiad) <= nowy) continue;
+        g.set(sasiad, nowy);
+        skad.set(sasiad, obecna);
+        otwarte.dodaj(sasiad, nowy + szac(sasiad));
+      }
+    }
+  }
+  if (!znaleziona) return null;
+  // Od mety do startu, potem wygładzenie: pomijamy punkty, do których da się dojść prosto
+  const kratki = [];
+  for (let i = meta; i !== start; i = skad.get(i)) kratki.unshift(i);
+  const punkty = [...kratki.slice(0, -1).map(punkt), { x: bx, y: by }];
+  const trasa = [];
+  let od = { x: ax, y: ay };
+  let i = 0;
+  while (i < punkty.length) {
+    let dalej = i;
+    while (dalej + 1 < punkty.length && pasWolnyOdScian(od.x, od.y, punkty[dalej + 1].x, punkty[dalej + 1].y)) dalej++;
+    trasa.push(punkty[dalej]);
+    od = punkty[dalej];
+    i = dalej + 1;
+  }
+  return trasa.map((p) => ({ x: p.x, y: p.y - st }));
+}

@@ -623,6 +623,23 @@ function predkoscPostaci(z) {
 
 // Krok postaci w stronę punktu, z limitem prędkości. Zwraca true, gdy doszła.
 function idzDo(z, celX, celY, dt) {
+  // Postać z AI: gdy ściana zasłania drogę, idzie po trasie wokół (przeszkody.js)
+  if (z.ai) {
+    const t = z.ai.trasa;
+    if (!t || Math.hypot(t.celX - celX, t.celY - celY) > j(CONFIG.omijanie.zmianaCelu) || stan.czasPoziomu - t.czas > CONFIG.omijanie.coIle) {
+      z.ai.trasa = { celX, celY, czas: stan.czasPoziomu, punkty: trasaWokolScian(z, celX, celY) || [] };
+    }
+    const punkty = z.ai.trasa.punkty;
+    if (punkty.length > 1) {
+      // Punkt pośredni: po dojściu następny
+      if (idzProsto(z, punkty[0].x, punkty[0].y, dt)) punkty.shift();
+      return false;
+    }
+  }
+  return idzProsto(z, celX, celY, dt);
+}
+
+function idzProsto(z, celX, celY, dt) {
   const dx = celX - z.x;
   const dy = celY - z.y;
   const dystans = Math.hypot(dx, dy);
