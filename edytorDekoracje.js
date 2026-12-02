@@ -7,10 +7,10 @@ const NARZEDZIA_DEKORACJI = [
   { id: "postaw", ikona: "➕", nazwa: "Postaw: stuknij, żeby postawić wybraną dekorację" },
   { id: "zaznacz", ikona: "👆", nazwa: "Zaznacz: stuknij dekorację, przeciągnij, żeby przesunąć" },
 ];
-const KOLEJNOSC_KATEGORII = ["budynek", "mur", "fort", "plot", "choinka", "balwan", "kamien", "drewno", "zaspa", "krzak", "roslina", "lod"];
+const KOLEJNOSC_KATEGORII = ["budynek", "mur", "fort", "plot", "choinka", "balwan", "kamien", "drewno", "zaspa", "zaspa_krucha", "krzak", "roslina", "lod"];
 const NAZWY_KATEGORII = {
   budynek: "Budynki", mur: "Mury", fort: "Forty", plot: "Płotki", choinka: "Choinki", balwan: "Bałwany",
-  kamien: "Kamienie", drewno: "Drewno", zaspa: "Zaspy", krzak: "Krzaki", roslina: "Rośliny", lod: "Lód",
+  kamien: "Kamienie", drewno: "Drewno", zaspa: "Zaspy", zaspa_krucha: "Zaspy do rozbicia", krzak: "Krzaki", roslina: "Rośliny", lod: "Lód",
 };
 
 const LIMIT_OSTATNICH = 4;

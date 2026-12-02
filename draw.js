@@ -228,6 +228,22 @@ function rysujSprite(ctx, sciezka, x, y) {
   return true;
 }
 
+// Dekoracja; krucha zaspa po trafieniach jest mniejsza (od kotwicy, czyli od ziemi) i chwilę drży
+function rysujDekoracje(ctx, p) {
+  if (!p.kruche || (!p.trafienia && !(p.drzenie > 0))) {
+    rysujSprite(ctx, p.sciezka, p.x, p.y);
+    return;
+  }
+  const K = CONFIG.krucheZaspy;
+  const skala = 1 - K.zmniejszenie * p.trafienia;
+  const drgniecie = p.drzenie > 0 ? Math.sin(p.drzenie * 90) * 2 : 0;
+  ctx.save();
+  ctx.translate(p.x + drgniecie, p.y);
+  ctx.scale(skala, skala);
+  rysujSprite(ctx, p.sciezka, 0, 0);
+  ctx.restore();
+}
+
 // Wysokość "stóp" postaci: tu stoją podeszwy, cień i pierścień
 function stopyY(z) {
   return z.y + PROMIEN_POSTACI * 0.85;
@@ -860,7 +876,7 @@ function rysujSwiat(ctx, stan) {
         zaslonScianami(ctx, stan, z); // za ścianą: ściana go zasłania
       },
     })),
-    ...wszystkieDekoracje().filter((p) => !p.naZiemi).map((p) => ({ x: p.x, y: p.y, rysuj: () => rysujSprite(ctx, p.sciezka, p.x, p.y) })),
+    ...wszystkieDekoracje().filter((p) => !p.naZiemi).map((p) => ({ x: p.x, y: p.y, rysuj: () => rysujDekoracje(ctx, p) })),
     ...widoczneStanowiska(stan).map((st) => ({ x: st.x, y: st.y, rysuj: () => rysujStanowisko(ctx, st) })),
     ...stan.bonusy.map((b) => ({ x: b.x, y: b.y + PROMIEN_POSTACI * 0.85, rysuj: () => rysujBonusNaPlanszy(ctx, stan, b) })),
     ...stan.wiezyczki.map((w) => ({ x: w.x, y: w.y + PROMIEN_POSTACI * 0.85, rysuj: () => rysujWiezyczke(ctx, w) })),

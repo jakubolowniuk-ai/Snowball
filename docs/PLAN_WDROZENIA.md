@@ -160,6 +160,15 @@ Specyfikacja i ustalenia z Jakubem (1.12): `docs/walls-renderer.md`, obrazy `doc
 
 **Testy:** po E1 te same pozycje przeszkód, stanowisk i startów co przed zmianą. Po E2 Wielka arena z 800 kafelkami bez spowolnienia na telefonie. Po E7 mapa z edytora wygląda i zachowuje się w grze tak samo, łącznie z kolizjami. Uszkodzona albo stara mapa daje czytelny komunikat zamiast pustego ekranu.
 
+### Nowe mechaniki (K1–K5, prośba Jakuba 2.12)
+| Krok | Co | Status |
+|---|---|---|
+| K1 | Rzucanie zza dekoracji (wychylenie w zamachu i po rzucie), przeciwnicy rzucają także w schowanego | ✅ |
+| K2 | Zaspy do rozbicia: 3 trafienia gracza, przeciwnicy nie rozbijają; docelowo osobna grafika | ✅ |
+| K3 | Joystick przenosi się na drugą stronę, gdy zawodnik jest po jego stronie; trochę mniejszy | ⏳ |
+| K4 | Łupy z pokonanych (monety, bonusy), zbieranie śnieżką, 5 s na zbieranie po wygranej, przycisk „Dalej” | ⏳ |
+| K5 | Zapas bonusów (najwyżej 3 sztuki rodzaju, także bonusy z planszy), użycie w dowolnej chwili; licznik monet w menu; zapis w telefonie | ⏳ |
+
 ## Etapy 5–8
 - **5. Hurtowa produkcja grafik i map:** dopiero po edytorze, gdy widać rozmiary i styl na mapie.
 - **6. Kampania:** przycisk w menu już jest (wyłączony, „wkrótce”); tryb, w którym poziomy idą po kolei, każdy na swojej mapie. Kolejność poziomów, mapa kampanii odkrywana od prawej do lewej, zapis postępów w pamięci telefonu, bossowie, inne cele (flaga, fort, przetrwaj 60 s), gwiazdki, odblokowywanie skórek.

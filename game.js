@@ -331,6 +331,7 @@ function lotSniezki(stan, sn, dt) {
   const stopy = PROMIEN_POSTACI * 0.85;
   const p = przeszkodaNaOdcinku(przed.x, przed.y + stopy, po.x, po.y + stopy, (d) => nadOslona(stan, sn, d));
   if (p && ((!pierwszy && !bonus && !wiez) || Math.hypot(p.x - przed.x, p.y - stopy - przed.y) < najblizej)) {
+    trafKrucha(stan, p, sn.rzucajacy); // zaspa do rozbicia: trafienie (gracz i sojusznik)
     // Śnieżka rozbija się o przeszkodę: sam rozbryzg, bez trafienia.
     // Rozbryzg nie wyżej niż czubek grafiki przeszkody.
     const czubek = p.sciana ? p.y - stopy - p.wysokosc : p.y - rozmiarGrafiki(p.sciezka).wys * SPRITY[p.sciezka].kotwicaY;
@@ -733,6 +734,7 @@ podepnijSterowanie(canvas, stan, ekranNaPlansze);
 // --- Aktualizacja świata ---
 function aktualizuj(dt) {
   stan.czasPoziomu += dt;
+  for (const p of wszystkieDekoracje()) if (p.drzenie > 0) p.drzenie -= dt; // trafione kruche zaspy
 
   // Ładowanie siły, dopóki palec celuje; cel zostaje pod palcem, gdy kamera jedzie
   if (stan.celowanie) {
