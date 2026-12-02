@@ -707,14 +707,13 @@ function puscPad() {
   pad.dotykany = false;
 }
 
-// Ruch gracza z pada: kierunek wychylenia, prędkość rośnie z wychyleniem.
-// Poniżej strefy martwej stoi; powyżej wychylenie przeskalowane do 0-1.
+// Ruch gracza z pada: pad wybiera tylko kierunek, zawodnik idzie zawsze z pełną prędkością
+// (decyzja Jakuba 2.12). Poniżej strefy martwej stoi.
 function ruchZPada(z, dt) {
   const m = Math.hypot(pad.wychylX, pad.wychylY);
   const martwa = CONFIG.strefaMartwaPadu;
   if (m <= martwa) return;
-  const sila = Math.min((m - martwa) / (1 - martwa), 1);
-  const krok = predkoscPostaci(z) * sila * dt; // pełne wychylenie = pełna prędkość (z Laską też)
+  const krok = predkoscPostaci(z) * dt; // zawsze pełna prędkość (z Laską też)
   const k = kierunekPoUpiciu(z, pad.wychylX / m, pad.wychylY / m); // upity idzie krzywo
   z.x += k.dx * krok;
   z.y += k.dy * krok;

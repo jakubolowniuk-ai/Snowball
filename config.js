@@ -17,12 +17,12 @@ const CONFIG = {
   // Joystick (pad) do ruchu: w dolnym rogu widocznego ekranu, po przeciwnej stronie niż zawodnik
   // (przenosi się, gdy zawodnik przejdzie na jego połowę ekranu i nikt pada nie dotyka).
   // 1 cm na telefonie to ok. 0,08-0,11 szerokości pola (zależnie od telefonu).
-  promienPadu: 0.1, // promień podstawy (ok. 1,2 cm; było 0.12, decyzja Jakuba 2.12)
-  promienGalki: 0.05, // promień gałki
-  marginesPadu: 0.05, // odstęp podstawy od bocznej i dolnej krawędzi ekranu
+  promienPadu: 0.05, // promień podstawy (bez jasnej obwódki, decyzja Jakuba 2.12; było 0.1)
+  promienGalki: 0.025, // promień gałki
+  marginesPadu: 0.03, // odstęp podstawy od bocznej i dolnej krawędzi ekranu
   histerezaPadu: 0.05, // zawodnik musi przejść tyle za środek ekranu, żeby pad zmienił stronę (bez skakania)
-  promienDotykuPadu: 0.03, // zapas: dotyk tyle poza podstawą też łapie pad
-  strefaMartwaPadu: 0.12, // wychylenie mniejsze niż to (0-1) nie rusza zawodnika
+  promienDotykuPadu: 0.04, // zapas: dotyk tyle poza podstawą też łapie pad (mały pad: większy zapas)
+  strefaMartwaPadu: 0.12, // wychylenie mniejsze niż to (0-1) nie rusza zawodnika; większe = pełna prędkość
   przezroczystoscPadu: 0.35, // gdy nikt go nie dotyka
   przezroczystoscPaduAktywnego: 0.6, // gdy kciuk jest na padzie
 
