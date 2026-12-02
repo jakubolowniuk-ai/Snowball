@@ -36,6 +36,14 @@ Gra na telefon w przeglądarce dla Jakuba i znajomych, inspirowana grą Snowcraf
 | 26.11 | W Wielkiej arenie przeciwnik rzuca tylko z odległości typu, bez zasady awaryjnej. |
 | 26.11 | Zbijanie śnieżek jako cecha typu (kolor do wyboru). |
 | 27.11 | Najpierw edytor map, PWA zaraz po nim (PWA nie zmienia kroków edytora poza eksportem). Teren jako materiały z teksturami zamiast kwadratowych kafelków. |
+| 29.11 | Teren z miękkimi brzegami (renderer z maski kratek): stała drobna siatka, rozmiar pędzla, śnieg = tło. |
+| 1.12 | Ściany jako pagórki ze śniegu z maski kratek, kolizyjne (ruch i śnieżki), także niska zaspa z najmniejszego pędzla; zasłaniają postacie; znikają poza zamiecią. |
+| 1.12 | PWA: jedna aplikacja (gra i edytor), kod zawsze najpierw z internetu, `?v=` zostaje. |
+| 1.12 | Menu: Kampania (wkrótce), Mapy testowe (wszystkie mapy, wybór poziomu), Edytor map. |
+| 1.12 | Pierwszy rzut przeciwników zaraz po napisie „Level”, gdy gracz w zasięgu; Bombka 15 s i odbija wszystko; Pierniczek bez limitu żyć. |
+| 2.12 | Rzucanie zza dekoracji (wychylenie), zaspy do rozbicia, łupy (monety, bonusy), zapas bonusów (do 3 sztuk rodzaju) z zapisem w telefonie. |
+| 2.12 | Joystick: mały, zawsze pełna prędkość, strona wybierana ikoną; w aplikacji obraz oddalony o 15%. |
+| 2.12 | Przeciwnicy obchodzą ściany (A*); lód ślizga wszystkich; ubity śnieg tylko wygląd. |
 
 ## Kierunek rozwoju (etapy)
 Szczegóły i status każdego etapu: `PLAN_WDROZENIA.md`.
@@ -50,7 +58,7 @@ Szczegóły i status każdego etapu: `PLAN_WDROZENIA.md`.
 
 ## Czego nie robimy
 - **Nie przepisujemy gry** w silniku (Godot, Unity) ani natywnie na Androida. Gra działa płynnie, a przepisanie to pisanie od zera kilku tysięcy linii działającego kodu.
-- **Nie robimy na razie:** dźwięku, multiplayera, zapisu postępów, drużyny kilku zawodników (PWA zrobiona 1.12). Każda z tych rzeczy ma swój etap.
+- **Nie robimy na razie:** dźwięku, multiplayera, zapisu postępów poza monetami i zapasem bonusów, drużyny kilku zawodników (PWA zrobiona 1.12). Każda z tych rzeczy ma swój etap.
 - **Nie stawiamy serwera** przed edytorem i kampanią.
 - **Nie robimy dwóch edytorów** (telefon i komputer). Jedna strona obsługuje dotyk i mysz.
 - **Nie hurtujemy grafik przed edytorem.** Najpierw partia próbna.

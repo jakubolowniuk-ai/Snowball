@@ -1,6 +1,6 @@
 > **Ustalenia z Jakubem (29.11.2026), ważniejsze niż tekst niżej:**
 > - Edytor map już istnieje (`editor.html`, kroki E3–E7). Nie budujemy nowego: renderer terenu dokładamy do istniejącego edytora i gry. Układ edytora zostaje (narzędzia po lewej, paleta po prawej), dochodzi rozmiar pędzla.
-> - Teren to na razie **tylko wygląd**: bez poślizgu na lodzie (dane mapy będą na to gotowe, poślizg później jako osobny krok).
+> - Teren to na razie **tylko wygląd**: bez poślizgu na lodzie (dane mapy będą na to gotowe, poślizg później jako osobny krok). *Aktualizacja 2.12: poślizg na lodzie zrobiony (P3, `lod` w `config.js`).*
 > - Siatka terenu jest **stała i drobna**: `rozmiarKratkiTerenu` w `config.js` (12,5 jednostki = 1/4 kratki 50). Zamiast ustawiania kratki w edytorze jest rozmiar pędzla.
 > - **Śnieg = zwykłe tło** (gumka); materiały to lód i udeptany (u nas „ubity”). Dane mapy zostają w formacie wierszy znaków (`.` śnieg, `l` lód, `u` udeptany), nie liczb.
 > - Kolejność prac w naszym planie: kroki T1–T6 w `docs/PLAN_WDROZENIA.md`.

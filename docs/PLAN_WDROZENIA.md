@@ -14,7 +14,8 @@ Statusy: ✅ zrobione · 🔨 teraz · ⏳ później · ❓ do decyzji.
 | 3 | Edytor map (kroki E3–E7) | ✅ (29.11; do sprawdzenia na telefonie) |
 | 3a | Renderer terenu: miękkie brzegi lodu i ubitego śniegu, pęknięcia, ślady (kroki T1–T6) | ✅ (T1 29.11, T2–T5 30.11, T6 1.12) |
 | 3b | Ściany: pagórki ze śniegu z sopelkami i kryształami (kroki W1–W5) | ✅ (W1–W5 1.12) |
-| 4 | Poziomy jako dane i wybór mapy w menu (krok E8 i dalej) | 🔨 (E8 ✅ 1.12) |
+| 4 | Poziomy jako dane i wybór mapy w menu (krok E8 i dalej) | 🔨 (E8 ✅ 1.12; dalej: każdy poziom ze swoją mapą w Kampanii) |
+| 4a | Nowe mechaniki K1–K5 (osłony, zaspy do rozbicia, łupy, monety, zapas bonusów), sterowanie, AI wokół ścian, lód (P1–P3) | ✅ (2.12) |
 | 5 | Hurtowa produkcja grafik i map | ⏳ |
 | 6 | Kampania | ⏳ |
 | 7 | PWA (gra i edytor jako jedna aplikacja) | ✅ (1.12; do sprawdzenia na telefonie) |
@@ -110,7 +111,7 @@ MAPY.arena_1 = {
 - **Zmiana z 27.11:** pole siatki zapisuje tylko **materiał** (np. śnieg, ubity śnieg, lód). Gra wypełnia obszar materiału jego teksturą dopasowaną do świata, więc tekstura może być duża i prostokątna (otrzymane tekstury są 16:9) i zawsze się łączy. Wycinanie kwadratów 100 × 100 px psułoby łączenie.
 - Zestaw kafelków: folder `assets/teren/<zestaw>/` z plikiem `zestaw.js` (jednoznakowy `id`, plik, nazwa, liczba wariantów). Wariant wynika z pozycji kafelka (zawsze ten sam, bez migania).
 - **Rysowanie (zrobione w E2, poprawione 28.11):** teren razem z tłem pod nim rysowany RAZ do bufora (osobne płótno na każde pole gry, `rozdzielczoscTerenu` pikseli na jednostkę), w każdej klatce gra tylko kopiuje bufor, a zwykłe tło rysuje już tylko poza światem. Pierwsza wersja (wypełnianie teksturą co klatkę) przycinała grę na telefonie: pomiar przy spowolnionym procesorze 152 ms na klatkę zamiast 93 ms. Po poprawce teren nie dokłada widocznego kosztu. **Druga poprawka 28.11 (cała gra):** pomiar pokazał, że ok. 80% czasu klatki zabierało rysowanie tła od nowa w każdej klatce, a rysowanie postaci kodem prawie nic. Tło przeniesione na osobną warstwę rysowaną tylko po zmianie, gęstość płótna ograniczona do 2: czas klatki w pomiarze 110 ms → ok. 23 ms (Arena), ok. 32 ms (Wielka arena). Zmiana technologii niepotrzebna. Licznik `?fps=1` do pomiaru na telefonie. Pamięć: ok. 8 MB na pole gry (Wielka arena 2 × 2 = ok. 32 MB), tylko dla map z materiałami.
-- W wersji 1 kafelki zmieniają tylko wygląd. Pole na właściwości (spowolnienie, ślizg, woda) jest w opisie zestawu od początku, ale gra go nie używa.
+- Teren zmienia wygląd, a od 2.12 lód także ruch (poślizg, krok P3). Ubity śnieg tylko wygląd.
 - Brak przejść między podłożami w wersji 1 (od T2 miękkie, nieregularne brzegi lodu i ubitego śniegu). Tło poza mapą zostaje (`tlo_plansza.png`).
 
 ### Interfejs edytora
@@ -134,7 +135,7 @@ MAPY.arena_1 = {
 | E8 ✅ | Menu (decyzje Jakuba 1.12): „Kampania” (wkrótce), „Mapy testowe” zamiast „Arena” i „Wielka arena”: wszystkie mapy z plików i wersje robocze z edytora (✱), wybór poziomu startowego; tryb z mapy. Mapy od Jakuba (eksport z edytora) wgrywa Claude Code do `mapy/` i dopisuje w `index.html` i `editor.html` | znajomi wybierają mapę w grze |
 
 ### Renderer terenu (kroki T1–T6)
-Specyfikacja i ustalenia z Jakubem (29.11): `docs/terrain-renderer.md`. Teren dalej zmienia tylko wygląd.
+Specyfikacja i ustalenia z Jakubem (29.11): `docs/terrain-renderer.md`. W krokach T1–T6 teren zmieniał tylko wygląd; poślizg na lodzie doszedł 2.12 (P3).
 
 | Krok | Co | Wynik |
 |---|---|---|
@@ -151,7 +152,7 @@ Specyfikacja i ustalenia z Jakubem (1.12): `docs/walls-renderer.md`, obrazy `doc
 | Krok | Co | Wynik |
 |---|---|---|
 | W1 ✅ | Warstwa ścian w mapie, w edytorze „Ściana” w palecie, narzędzie Linia (📏, też dla terenu); ściany jako kolorowe kratki | można rysować proste i ukośne ściany |
-| W2 ✅ | Sylwetka (rozmycie, próg, falowanie), bryła (wysokość frontu), kontur, cień; w grze i edytorze (`sciany.js`, wygląd w `dane/sciany.js`). Na razie rysowane z terenem, pod postaciami. Gumka: zaczęta na ścianie usuwa ściany, gdzie indziej teren | ściany widać w grze (jeszcze bez kolizji) |
+| W2 ✅ | Sylwetka (rozmycie, próg, falowanie), bryła (wysokość frontu), kontur, cień; w grze i edytorze (`sciany.js`, wygląd w `dane/sciany.js`). Wtedy rysowane z terenem, pod postaciami (od W5 osobna warstwa z zasłanianiem). Gumka: zaczęta na ścianie usuwa ściany, gdzie indziej teren | ściany widać w grze (jeszcze bez kolizji) |
 | W3 ✅ | Pagórek: mapa wysokości, światło, front i wierzch z nierównym brzegiem, kolory (`pagorek`, `brzeg` w `dane/sciany.js`). Niska ściana (zaspa, znak `z`): rysuje ją najmniejszy pędzel (decyzja Jakuba 1.12); czy blokuje ruch, do ustalenia przy W5 | wygląd jak na obrazach |
 | W4 ✅ | Ozdoby (`ozdoby` w `dane/sciany.js`): kropki i grudki na wierzchu, kamyki na froncie, sopelki w kępach pod nawisem, kryształy przy podstawie i na wierzchu; losowanie z pozycji i ziarna. Dodany cień pod nawisem i węższe przejście front/wierzch (`nawis`, `przejscie`), żeby było widać krawędź. Niska zaspa: tylko ozdoby wierzchu | detale |
 | W5 ✅ | Kolizje z kratek ścian, `#` i `z` (ruch, śnieżki, bonusy; `przeszkody.js`). Ściany w grze na osobnej warstwie rysowanej co klatkę (`warstwaScian` w `sciany.js`); zasłanianie postaci za ścianą z mapy głębi (zamiast pasków: dla każdego miejsca ściany y jej przodu). Zamieć: kratki poza granicą znikają z chmurką, warstwa przycięta do granicy (przy dolnej granicy maska z głębi) | ściany blokują jak przeszkody |
@@ -175,6 +176,11 @@ Specyfikacja i ustalenia z Jakubem (1.12): `docs/walls-renderer.md`, obrazy `doc
 | P1 | Edytor ostrzega, gdy start albo stanowisko leży na ścianie | ✅ |
 | P2 | Przeciwnicy i sojusznik obchodzą ściany (trasa A*, `omijanie`) | ✅ |
 | P3 | Poślizg na lodzie dla wszystkich (`lod`), ubity śnieg bez działania | ✅ |
+
+### Czeka (2.12)
+- **Grafiki:** stanowiska (armatka i stos z 27.11 są na czarnym tle z poświatą: do wycięcia albo nowe z przezroczystym tłem), zaspy do rozbicia (3 stany), moneta (dziś rysowana kodem), mur ze śnieżnych bloków.
+- **Kampania** (etap 6): poziomy po kolei, każdy na swojej mapie; decyzje Jakuba przed startem.
+- **Słabe punkty do ewentualnej poprawy:** ściany zasłaniają tylko postacie (nie stosy, armatki, dekoracje, śnieżki); pasek zapasu nie pokazuje odliczania włączonego bonusu; przeciwnicy omijają według trasy tylko ściany (dekoracje ślizgiem); liczenie trasy do ok. 20 ms na telefonie przy długich ścianach.
 
 ## Etapy 5–8
 - **5. Hurtowa produkcja grafik i map:** dopiero po edytorze, gdy widać rozmiary i styl na mapie.
@@ -208,8 +214,8 @@ Odpowiedzi Jakuba z 27.11 są zapisane przy pytaniach (✔). Otwarte zostają ty
 **Mapy i edytor** ✔
 - [x] Kolizje nowych przeszkód: blokują głaz, kamienie_trzy, kamień średni, kłoda, pniak, krzak średni i duży, ostrokrzew, zaspy (wysoka, długa, z sankami, z łopatą), pagórek, murek, szopa, dom; same ozdoby: trawa, gałęzie, kamień mały, krzak mały, zaspa mała, staw.
 - [x] Rozmieszczenie przeszkód: na stałe w mapie.
-- [x] Rozmiar pola siatki terenu: do wpisania w edytorze (pole mapy, domyślnie 50 jednostek).
-- [x] Teren w wersji 1: tylko wygląd.
+- [x] Rozmiar pola siatki terenu: do wpisania w edytorze (pole mapy, domyślnie 50 jednostek). *Zmienione 29.11: stała drobna siatka 12,5 i rozmiar pędzla (T1).*
+- [x] Teren w wersji 1: tylko wygląd. *Zmienione 2.12: lód ślizga (P3).*
 - [x] Materiały na start: śnieg, ubity śnieg, lód.
 - [x] Obie areny od razu.
 - [x] Zakres wersji 1 edytora: teren, dekoracje, stanowiska, starty, rozmiar świata.

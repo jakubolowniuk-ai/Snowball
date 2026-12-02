@@ -12,7 +12,8 @@ Stan na 26.11.2026. Ten dokument mówi **jak pracujemy**: od pomysłu na czacie 
 | `docs/INSTRUKCJA_WDRAZANIA.md` | ten plik | zawsze przy pracy nad krokiem |
 | `docs/GRAFIKI.md` | skala, kotwice, pliki grafik, umowa dla nowych grafik | zadanie dotyczy grafik |
 | `config.js` | **wszystkie liczby rozgrywki** | strojenie |
-| `mapy/*.js`, `dane/dekoracje.js` | układ plansz (mapy) i opis dekoracji | zmiany plansz, edytor map |
+| `mapy/*.js`, `dane/dekoracje.js`, `dane/teren.js`, `dane/sciany.js` | układ plansz (mapy), opis dekoracji, wygląd terenu i ścian | zmiany plansz, edytor map |
+| `docs/terrain-renderer.md`, `docs/walls-renderer.md` | specyfikacje wyglądu terenu i ścian (ustalenia na początku) | zmiany wyglądu terenu i ścian |
 | `docs/archiwum/` | stare plany i wykonane prompty | tylko do historii |
 
 ## Zasady pracy
@@ -54,16 +55,17 @@ Stan na 26.11.2026. Ten dokument mówi **jak pracujemy**: od pomysłu na czacie 
 
 ## Testowanie
 **Narzędzia w `config.js`:**
-- `poziomStartowy`: od którego poziomu zaczyna się gra z menu (po testach wróć do 1).
+- `poziomStartowy`: poziom domyślnie ustawiony w „Mapach testowych” (po testach wróć do 1). W grze poziom wybiera się też przyciskami − / + w okienku.
 - `bonusy.wymusTyp`: id bonusu, każdy nowy bonus jest tego typu (po testach `null`).
 - Mapa z edytora: w edytorze ☰ → „Zagraj tę mapę” otwiera `index.html?mapa=robocza` (mapa przekazana przez pamięć strony). Adres z `?mapa=nazwa` startuje grę od razu w trybie tej mapy, bez menu.
 - **Nowa mapa od Jakuba:** Jakub eksportuje plik (☰ → „Eksportuj plik”) i wysyła go w czacie. Plik trafia do `mapy/<id>.js` i do `index.html` oraz `editor.html` jako `<script>`; nazwę mapy przypisuje się trybowi albo poziomowi zgodnie z planem.
-- Edytor map: `editor.html` (np. `editor.html?mapa=arena_2`). Przycisk „Gra” otwiera grę z tą mapą (`index.html?mapa=…`), trzeba wybrać tryb mapy w menu.
+- Edytor map: `editor.html` (np. `editor.html?mapa=arena_2`). W edytorze ☰ → „Zagraj tę mapę” albo „Wróć do gry”; w grze menu → „Edytor map”. Mapy robocze z edytora są też na liście „Map testowych” (✱).
 - Adres z `?fps=1`: licznik płynności w rogu ekranu (klatki na sekundę, czas klatki, logiki i rysowania w ms, gęstość płótna). Czas rysowania to tylko wydanie poleceń, prawdziwy koszt malowania widać w czasie klatki. Można łączyć: `?mapa=arena_2&fps=1`.
-- Adres z `?mapa=nazwa` (np. `index.html?mapa=arena_2`): gra w trybie tej mapy używa wskazanej mapy zamiast domyślnej.
+- Adres z `?mapa=nazwa` (np. `index.html?mapa=arena_2`): gra startuje od razu na tej mapie, w jej trybie.
+- Dane zapisane w telefonie (monety, zapas, strona joysticka, mapy robocze): klucze `localStorage` w `ZASADY_GRY.md`, „Dane zapisane w telefonie”. W teście można je czyścić `localStorage.clear()`.
 - `tryby.wielkaArena.czasDoZwezania`: duża liczba wyłącza zamieć na czas testu długich poziomów.
 
-**Test w przeglądarce (agent):** Chromium z Playwright otwiera `index.html` z dysku, klika „Arena” albo „Wielka arena”, sprawdza konsolę. Przez `page.evaluate` można zmieniać `CONFIG` przed startem, sprawdzać `stan` (np. `stan.przeciwnicy`, `stan.sniezki`) i podmieniać funkcje, żeby zapisywać zdarzenia (np. każdy rzut z odległością). Przed oddaniem zmiany: wszystkie poziomy 1–20 w obu arenach po kilka sekund bez błędów w konsoli.
+**Test w przeglądarce (agent):** Chromium z Playwright otwiera `index.html` z dysku (albo z `?mapa=nazwa`, albo przez „Mapy testowe”), sprawdza konsolę. Service worker (PWA) działa tylko przez https albo lokalny serwer (`python3 -m http.server`), nie z dysku. Zrzuty ekranu z testów zapisuj poza repozytorium. Przez `page.evaluate` można zmieniać `CONFIG` przed startem, sprawdzać `stan` (np. `stan.przeciwnicy`, `stan.sniezki`) i podmieniać funkcje, żeby zapisywać zdarzenia (np. każdy rzut z odległością). Przed oddaniem zmiany: wszystkie poziomy 1–20 w obu arenach po kilka sekund bez błędów w konsoli.
 
 **Strojenie celności (rozrzut):** przeciwnik celuje w punkt gracza z błędem losowym w kole o promieniu `rozrzut`. Śnieżka trafia, gdy jej tor przechodzi bliżej niż ok. 0,038 od środka gracza (promień postaci plus śnieżki), także gdy punkt celu jest za graczem. Dlatego prosty wzór P ≈ (0,038 / rozrzut)² zaniża wynik. Rozrzut dobieramy symulacją Monte Carlo (wiele losowych rzutów, liczymy odsetek trafień): punkty odniesienia 0,111 ≈ 30%, 0,084 ≈ 40%, 0,075 ≈ 45%, 0,058 ≈ 60%, 0,052 ≈ 70%, 0,049 ≈ 75%, 0,047 ≈ 80%, 0,038 ≈ 99% (gracz stoi, odległość rzutu ma mały wpływ).
 

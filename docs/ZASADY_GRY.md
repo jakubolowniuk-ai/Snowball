@@ -33,8 +33,8 @@ Stan na 26.11.2026. Ten dokument opisuje **mechanizmy**. Dokładne liczby są ty
 - **Arena:** jedno pole. Granica drużyn to przekątna od lewego dolnego do prawego górnego rogu. Gracz w prawym dolnym trójkącie, przeciwnicy w lewym górnym. Nikt nie przechodzi przez przekątną. Kamera stoi.
 - **Wielka arena:** świat `swiatSzerokosc` × `swiatWysokosc` pól, kamera łagodnie jedzie za graczem, bez przekątnej (ograniczają tylko granice świata). Zielone strzałki przy krawędzi ekranu pokazują przeciwników poza widokiem. Zasięg śnieżki najwyżej `zasiegSniezki` (szerokość widoku). Stanowiska są neutralne (jeden stos i jedna armatka dla wszystkich).
 - **Zamieć (Wielka arena):** po `czasDoZwezania` s granice zwężają się przez `czasZwezania` s do jednego pola, `ostrzezenieZamieci` s wcześniej napis „Zamieć się zbliża!”. Poza granicą mgła, przeszkody, stanowiska i bonusy znikają, wiatr spycha postacie do środka (bez obrażeń).
-- **Menu:** Arena, Wielka arena, Kampania (wyszarzona, „wkrótce”). Na ekranie końca poziomu mały przycisk „Menu”.
-- **Do testów:** `poziomStartowy` (od którego poziomu zaczyna się gra z menu).
+- Tryb (Arena albo Wielka arena) wybiera mapa z „Map testowych” (menu opisane wyżej, w „Ogólnie”). Na ekranie końca poziomu mały przycisk „Menu”.
+- **Do testów:** wybór poziomu w „Mapach testowych”; `poziomStartowy` (poziom domyślnie ustawiony w okienku).
 
 ## Poziomy
 - Skład poziomu: `skladPoziomow`, lista wpisów `{ typ, ile, zycia }`. Ten sam typ może mieć kilka wpisów z różnymi życiami. Poziom bez wpisu bierze skład najbliższego niższego (poziom 21+ = 20).
@@ -116,9 +116,9 @@ Ikony: `assets/bonusy/`, przypisanie w polu `grafika` typu bonusu (opis w `GRAFI
 - Gwiazdka (wachlarz) to jeden rzut = jedna gałka. Przy postaci w strefie widać delikatny okrąg.
 
 ## Przeszkody i wygląd
-- **Mapy** (`mapy.js`, pliki `mapy/<nazwa>.js`): układ planszy, czyli rozmiar świata, teren, dekoracje, stanowiska i miejsca startu. Którą mapę ma tryb: `tryby.mapy` w `config.js` (później każdy poziom ma swoją mapę). Mapa z błędem daje komunikat w konsoli.
-- **Teren** (`teren.js`, materiały w `dane/teren.js`): mapa ma stałą drobną siatkę pól (`rozmiarKratkiTerenu` w `config.js`), każde pole ma znak materiału (ubity śnieg `u`, lód `l`) albo `.` (śnieg, czyli zwykłe tło). Starsze mapy z inną kratką są przeliczane przy wczytaniu. Brzegi lodu i ubitego śniegu są miękkie i nieregularne (rozmycie maski kratek + szum, `teren.js`, `rysujTerenMiekki`). Lód ma cień i jasną linię przy brzegu, cień pod taflą i połyski.
-- **Ściany** (`sciany.js`, wygląd w `dane/sciany.js`): mapa może mieć warstwę ścian (`sciany.wiersze`: `#` ściana, `z` niska zaspa), rysowanych jako oświetlone pagórki ze śniegu z frontem, konturem, cieniem i ozdobami (sopelki, kryształy lodu, kropki, grudki). Ściany i zaspy blokują ruch i śnieżki jak przeszkody (kolizja z kratek mapy w `przeszkody.js`: zawodnik ślizga się wzdłuż ściany, śnieżka się rozbija, bonus nie pojawi się w ścianie). Postać stojąca za ścianą jest przez nią zasłaniana. Na Wielkiej arenie ściany poza granicą zamieci znikają z chmurką i przestają blokować. Przeciwnicy i sojusznik obchodzą ściany: gdy prosta droga przecina ścianę, idą trasą wokół (A* po siatce, `omijanie` w `config.js`; w Arenie z przekątną). Dekoracje omijają ślizgając się po nich jak dawniej. Gra raz, na starcie mapy, rysuje teren z tłem do bufora (`rozdzielczoscTerenu`) i w każdej klatce tylko go kopiuje. Teren zmienia wygląd, a lód także ruch: na kratkach lodu wszyscy zawodnicy mają bezwładność (rozpędzają się w ok. `lod.rozpedzanie` s, po puszczeniu sterowania suną ok. `lod.hamowanie` s; zderzenie z przeszkodą zabiera prędkość). Ubity śnieg tylko wygląd.
+- **Mapy** (`mapy.js`, pliki `mapy/<nazwa>.js`): układ planszy, czyli rozmiar świata, teren, dekoracje, stanowiska i miejsca startu. Mapę wybiera gracz w „Mapach testowych”; bez wyboru (np. adres bez `?mapa=`) tryb używa `tryby.mapy` z `config.js`. W przyszłej Kampanii każdy poziom dostanie swoją mapę. Mapa z błędem daje komunikat w konsoli.
+- **Teren** (`teren.js`, materiały w `dane/teren.js`): mapa ma stałą drobną siatkę pól (`rozmiarKratkiTerenu` w `config.js`), każde pole ma znak materiału (ubity śnieg `u`, lód `l`) albo `.` (śnieg, czyli zwykłe tło). Starsze mapy z inną kratką są przeliczane przy wczytaniu. Brzegi lodu i ubitego śniegu są miękkie i nieregularne (rozmycie maski kratek + szum, `teren.js`, `rysujTerenMiekki`). Lód ma cień i jasną linię przy brzegu, cień pod taflą i połyski. Gra raz, na starcie mapy, rysuje teren z tłem do bufora (`rozdzielczoscTerenu`) i w każdej klatce tylko go kopiuje. Teren zmienia wygląd, a lód także ruch: na kratkach lodu wszyscy zawodnicy mają bezwładność (rozpędzają się w ok. `lod.rozpedzanie` s, po puszczeniu sterowania suną ok. `lod.hamowanie` s; zderzenie z przeszkodą zabiera prędkość). Ubity śnieg tylko wygląd.
+- **Ściany** (`sciany.js`, wygląd w `dane/sciany.js`): mapa może mieć warstwę ścian (`sciany.wiersze`: `#` ściana, `z` niska zaspa), rysowanych jako oświetlone pagórki ze śniegu z frontem, konturem, cieniem i ozdobami (sopelki, kryształy lodu, kropki, grudki). Ściany i zaspy blokują ruch i śnieżki jak przeszkody (kolizja z kratek mapy w `przeszkody.js`: zawodnik ślizga się wzdłuż ściany, śnieżka się rozbija, bonus nie pojawi się w ścianie). Postać stojąca za ścianą jest przez nią zasłaniana. Na Wielkiej arenie ściany poza granicą zamieci znikają z chmurką i przestają blokować. Przeciwnicy i sojusznik obchodzą ściany: gdy prosta droga przecina ścianę, idą trasą wokół (A* po siatce, `omijanie` w `config.js`; w Arenie z przekątną). Dekoracje omijają ślizgając się po nich jak dawniej.
 - **Dekoracje** (opis w `dane/dekoracje.js`): z kolizją `owal` są przeszkodami (śnieżka rozbija się o podstawę, postacie nie mogą przez nie przejść), z kolizją `brak` to same ozdoby. Dekoracje z warstwy `ziemia` (np. zamarznięty staw) rysują się zawsze pod postaciami.
 - **Warstwy rysowania (płynność):** tło (śnieg, teren, przyciemnienie brzegów) jest na osobnym płótnie pod grą (`warstwaTla.js`), rysowanym tylko po zmianie mapy albo ekranu; w Wielkiej arenie przesuwa je CSS za kamerą. Płótno gry co klatkę rysuje tylko to, co się rusza. Gęstość płótna ograniczona do `maxGestoscEkranu`.
 - Widok skośnie z góry, tło `assets/tlo/tlo_plansza.png` z niebieskawym przyciemnieniem poza polem i przy brzegach. Cienie, pierścienie, kropki żyć, linie celowania i napisy rysuje kod.
@@ -130,3 +130,14 @@ Ikony: `assets/bonusy/`, przypisanie w polu `grafika` typu bonusu (opis w `GRAFI
   - Ogłuszenie: `trafiony`, potem `ogluszony_a`/`ogluszony_b` na zmianę tak długo, jak trwa ogłuszenie. Z tyłu (brak klatek) `stanie` z drżeniem i czerwonym błyskiem.
   - Eliminacja: `trafiony`, `upadek`, `siedzi`, `lezy` (zostaje), zawsze z klatek przodu. Czerwony leży głową w lewo, przeciwnicy odbici. Animacje działają też na ekranie końca poziomu.
 - Interfejs minimalny: napis „Level N” na początku poziomu, napis końca poziomu, ostrzeżenie o zamieci, strzałki do przeciwników poza ekranem, ikony bonusów i kropki żyć nad głowami.
+
+## Dane zapisane w telefonie
+Pamięć strony (`localStorage`), osobna w każdej przeglądarce; wyczyszczenie danych przeglądarki je kasuje (na iPhonie Safari i zainstalowana aplikacja mają osobne zapisy).
+
+| Klucz | Co |
+|---|---|
+| `snowcraft_monety` | liczba monet |
+| `snowcraft_zapas` | zapas bonusów (rodzaj → liczba sztuk) |
+| `snowcraft_pad_lewy` | joystick po lewej (`1`) albo po prawej |
+| `snowcraft_edytor_robocze` | wersje robocze map z edytora |
+| `snowcraft_mapa_do_gry` | mapa przekazana z edytora („Zagraj tę mapę”) |
