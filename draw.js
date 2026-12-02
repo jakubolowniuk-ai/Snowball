@@ -38,8 +38,9 @@ function rysujTlo(ctx, e) {
   const ekranW = e.x1 - e.x0;
   const ekranH = e.y1 - e.y0;
 
-  // Kolor pod spodem (widać go tylko przed wczytaniem grafik albo poza obrazkiem tła)
-  ctx.fillStyle = CONFIG.kolorBrzegu;
+  // Pod spodem: powtarzany śnieg z tła (widać go poza obrazkiem tła, np. przy oddalonym obrazie
+  // w aplikacji), a przed wczytaniem grafik zwykły kolor
+  ctx.fillStyle = wzorSniegu(ctx) || CONFIG.kolorBrzegu;
   ctx.fillRect(ekranX, ekranY, ekranW, ekranH);
 
   const obraz = OBRAZY[TLO];
@@ -746,8 +747,8 @@ function rysujChmurki(ctx, stan) {
 // Joystick: półprzezroczysta podstawa i gałka przesunięta o wychylenie
 function rysujPad(ctx) {
   const s = pozycjaPada();
-  const R = j(CONFIG.promienPadu);
-  const rg = j(CONFIG.promienGalki);
+  const R = jSterowania(CONFIG.promienPadu);
+  const rg = jSterowania(CONFIG.promienGalki);
   const gx = s.x + pad.wychylX * R;
   const gy = s.y + pad.wychylY * R;
   ctx.save();
@@ -771,7 +772,7 @@ function rysujPad(ctx) {
   ctx.stroke();
   // Ikona w drugim rogu: białe kółko z niebieską kropką (mały joystick); dotknięcie przenosi pad
   const ik = pozycjaIkonyPada();
-  const ri = j(CONFIG.promienIkonyPadu);
+  const ri = jSterowania(CONFIG.promienIkonyPadu);
   ctx.globalAlpha = CONFIG.przezroczystoscPaduAktywnego;
   ctx.fillStyle = "#ffffff";
   ctx.beginPath();

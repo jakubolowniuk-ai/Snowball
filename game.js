@@ -675,15 +675,15 @@ function wczytajStronePada() {
 
 // Środek pada: dolny róg WIDOCZNEGO ekranu (nie pola gry), z marginesem; prawy albo lewy
 function pozycjaPada() {
-  const odKrawedzi = j(CONFIG.marginesPadu) + j(CONFIG.promienPadu);
+  const odKrawedzi = jSterowania(CONFIG.marginesPadu) + jSterowania(CONFIG.promienPadu);
   const x = pad.lewy ? widoczny.x0 + odKrawedzi : widoczny.x1 - odKrawedzi;
   return { x, y: widoczny.y1 - odKrawedzi };
 }
 
 // Ikona w drugim dolnym rogu (tam, gdzie pada nie ma)
 function pozycjaIkonyPada() {
-  const r = j(CONFIG.promienIkonyPadu);
-  const odKrawedzi = j(CONFIG.marginesPadu) + r;
+  const r = jSterowania(CONFIG.promienIkonyPadu);
+  const odKrawedzi = jSterowania(CONFIG.marginesPadu) + r;
   const x = pad.lewy ? widoczny.x1 - odKrawedzi : widoczny.x0 + odKrawedzi;
   return { x, y: widoczny.y1 - odKrawedzi };
 }
@@ -691,7 +691,7 @@ function pozycjaIkonyPada() {
 // Czy punkt p (jednostki pola, okno ekranu) łapie ikonę? (zapas jak przy padzie)
 function naIkoniePada(p) {
   const s = pozycjaIkonyPada();
-  return odleglosc(p.x, p.y, s.x, s.y) <= j(CONFIG.promienIkonyPadu) + j(CONFIG.promienDotykuPadu);
+  return odleglosc(p.x, p.y, s.x, s.y) <= jSterowania(CONFIG.promienIkonyPadu) + jSterowania(CONFIG.promienDotykuPadu);
 }
 
 // Dotknięcie ikony: pad przenosi się na jej stronę, ikona na drugą
@@ -708,14 +708,14 @@ function przelaczStronePada() {
 // Czy punkt p (jednostki pola) łapie pad?
 function naPadzie(p) {
   const s = pozycjaPada();
-  return odleglosc(p.x, p.y, s.x, s.y) <= j(CONFIG.promienPadu) + j(CONFIG.promienDotykuPadu);
+  return odleglosc(p.x, p.y, s.x, s.y) <= jSterowania(CONFIG.promienPadu) + jSterowania(CONFIG.promienDotykuPadu);
 }
 
 // Ustawia wychylenie gałki według palca w punkcie p; gałka nie wychodzi poza podstawę
 function ustawWychylenie(p) {
   const s = pozycjaPada();
-  let wx = (p.x - s.x) / j(CONFIG.promienPadu);
-  let wy = (p.y - s.y) / j(CONFIG.promienPadu);
+  let wx = (p.x - s.x) / jSterowania(CONFIG.promienPadu);
+  let wy = (p.y - s.y) / jSterowania(CONFIG.promienPadu);
   const dl = Math.hypot(wx, wy);
   if (dl > 1) {
     wx /= dl;
@@ -745,8 +745,20 @@ function ruchZPada(z, dt) {
   if (!z.wiatr) wypchnijZPrzeszkod(z);
 }
 
+// Czy gra działa jako zainstalowana aplikacja (PWA: pełny ekran albo osobne okno bez paska adresu)
+function jestAplikacja() {
+  const m = (tryb) => window.matchMedia && window.matchMedia(`(display-mode: ${tryb})`).matches;
+  return m("fullscreen") || m("standalone") || navigator.standalone === true;
+}
+
 // --- Skalowanie pola gry do ekranu ---
 let skala = 1;
+let oddalenie = 1; // 1 w przeglądarce, skalaWidokuPWA w zainstalowanej aplikacji
+
+// Rozmiar elementu sterowania (pad, ikona) w jednostkach pola, bez oddalenia: na ekranie zawsze taki sam
+function jSterowania(ulamek) {
+  return j(ulamek) / oddalenie;
+}
 let przesuniecieX = 0;
 let przesuniecieY = 0;
 // Widoczny fragment ekranu w jednostkach pola (razem z marginesami poza polem)
@@ -764,8 +776,9 @@ function dopasujDoEkranu() {
   canvas.width = Math.round(w * dpr);
   canvas.height = Math.round(h * dpr);
 
-  // Całe pole ma się zmieścić, wyśrodkowane
-  skala = Math.min(w / SZEROKOSC_POLA, h / WYSOKOSC_POLA);
+  // Całe pole ma się zmieścić, wyśrodkowane; w zainstalowanej aplikacji trochę oddalone
+  oddalenie = jestAplikacja() ? CONFIG.skalaWidokuPWA : 1;
+  skala = Math.min(w / SZEROKOSC_POLA, h / WYSOKOSC_POLA) * oddalenie;
   przesuniecieX = (w - SZEROKOSC_POLA * skala) / 2;
   przesuniecieY = (h - WYSOKOSC_POLA * skala) / 2;
 

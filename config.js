@@ -413,6 +413,10 @@ const CONFIG = {
   // Płynność: najwyższa gęstość ekranu (pikseli płótna na piksel CSS). Telefony mają 2-3,
   // przy 2 różnicę w ostrości trudno zobaczyć, a pikseli do malowania jest dużo mniej.
   maxGestoscEkranu: 2,
+  // Zainstalowana aplikacja (PWA) na pełnym ekranie: pole gry zajmuje tylko tyle dostępnego miejsca
+  // (0.85 = obraz oddalony o 15%, wokół więcej tła; w Wielkiej arenie widać więcej świata).
+  // W zwykłej przeglądarce bez zmian (decyzja Jakuba 2.12).
+  skalaWidokuPWA: 0.85,
   // Największe płótno warstwy tła (w pikselach; iPhone ma limit ok. 16,7 mln na płótno)
   maxPikseliTla: 12000000,
 
