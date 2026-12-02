@@ -201,15 +201,13 @@ function pozycjePrzeciwnikowWielka(n) {
 
 // --- Przeciwnik w Wielkiej arenie ---
 
-// Rzuca tylko, gdy sam jest w widoku kamery (gracz go widzi), gracz jest w zasięgu
-// i między nimi nie ma przeszkody
+// Rzuca tylko, gdy sam jest w widoku kamery (gracz go widzi) i gracz jest w zasięgu
+// (także za przeszkodą: trafi, gdy gracz wychyla się do rzutu)
 function mozeRzucicWielka(stan, z) {
   const g = celPrzeciwnika(stan, z); // najbliższy z drużyny przeciwnej (niewidzialny: zapamiętane miejsce)
   if (!g) return false;
   if (!naEkranie(z.x, z.y, j(WA().marginesWidoku))) return false;
-  if (odleglosc(z.x, z.y, g.x, g.y) > j(WA().maxOdlegloscRzutuAI)) return false;
-  const stopy = PROMIEN_POSTACI * 0.85;
-  return !przeszkodaNaOdcinku(z.x, z.y + stopy, g.x, g.y + stopy);
+  return odleglosc(z.x, z.y, g.x, g.y) <= j(WA().maxOdlegloscRzutuAI);
 }
 
 // Idealna odległość od celu w Wielkiej arenie: z przedziału odległości rzutu typu

@@ -284,15 +284,15 @@ function podchodzenieWielka(stan, z, param, dt) {
   } else {
     ai.bezPostepu += dt;
   }
-  const naEkr = naEkranie(z.x, z.y, j(WAu.marginesWidoku));
   const stopy = PROMIEN_POSTACI * 0.85;
-  const czysta = !przeszkodaNaOdcinku(z.x, z.y + stopy, g.x, g.y + stopy);
+  const naEkr = naEkranie(z.x, z.y, j(WAu.marginesWidoku));
   const wZasiegu = d <= idealna;
   // Zasada awaryjna tylko, gdy włączona w config (domyślnie nie: w Wielkiej arenie zawsze może podejść)
   const awaryjnie = WAu.zasadaAwaryjna && ai.bezPostepu >= param.czasAwaryjny && d <= j(WAu.maxOdlegloscRzutuAI);
 
-  // Rzut: w zasięgu typu albo awaryjnie, na ekranie, z czystą linią, nie w trakcie kroku
-  if ((wZasiegu || awaryjnie) && naEkr && czysta && ai.przerwa <= 0 && z.przeladowanie <= 0 && !ai.cel) {
+  // Rzut: w zasięgu typu albo awaryjnie, na ekranie, nie w trakcie kroku. Także gdy cel stoi za
+  // przeszkodą (decyzja Jakuba 1.12): śnieżka trafi, jeśli cel akurat wychyla się do rzutu.
+  if ((wZasiegu || awaryjnie) && naEkr && ai.przerwa <= 0 && z.przeladowanie <= 0 && !ai.cel) {
     zacznijZamach(stan, z, param);
     return;
   }
