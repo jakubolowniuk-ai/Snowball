@@ -769,6 +769,21 @@ function rysujPad(ctx) {
   ctx.strokeStyle = "#ffffff";
   ctx.lineWidth = rg * 0.15;
   ctx.stroke();
+  // Ikona w drugim rogu: białe kółko z niebieską kropką (mały joystick); dotknięcie przenosi pad
+  const ik = pozycjaIkonyPada();
+  const ri = j(CONFIG.promienIkonyPadu);
+  ctx.globalAlpha = CONFIG.przezroczystoscPaduAktywnego;
+  ctx.fillStyle = "#ffffff";
+  ctx.beginPath();
+  ctx.arc(ik.x, ik.y, ri, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = CONFIG.kolorPadu;
+  ctx.lineWidth = ri * 0.18;
+  ctx.stroke();
+  ctx.fillStyle = CONFIG.kolorPadu;
+  ctx.beginPath();
+  ctx.arc(ik.x, ik.y, ri * 0.45, 0, Math.PI * 2);
+  ctx.fill();
   ctx.restore();
 }
 

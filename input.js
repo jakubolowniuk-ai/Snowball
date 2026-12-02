@@ -18,6 +18,11 @@ function podepnijSterowanie(canvas, stan, ekranNaPlansze) {
     if (stan.wMenu) return;
     const p = ekranNaPlansze(e.clientX, e.clientY);
 
+    // Ikona w drugim rogu: przenosi pad na tamtą stronę (gdy kciuk nie trzyma pada)
+    if (palecPada === null && naIkoniePada(p)) {
+      przelaczStronePada();
+      return;
+    }
     if (palecPada === null && naPadzie(p)) {
       // Pad można złapać zawsze, także przy ogłuszeniu (zawodnik ruszy, gdy minie)
       palecPada = e.pointerId;
@@ -25,6 +30,7 @@ function podepnijSterowanie(canvas, stan, ekranNaPlansze) {
       ustawWychylenie(p);
     } else if (
       !naPadzie(p) &&
+      !naIkoniePada(p) &&
       palecCelu === null &&
       graczMozeSterowac(stan) &&
       (stan.gracz.przeladowanie <= 0 || maEfekt(stan.gracz, "miotacz"))

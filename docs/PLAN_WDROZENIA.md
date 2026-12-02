@@ -165,7 +165,7 @@ Specyfikacja i ustalenia z Jakubem (1.12): `docs/walls-renderer.md`, obrazy `doc
 |---|---|---|
 | K1 | Rzucanie zza dekoracji (wychylenie w zamachu i po rzucie), przeciwnicy rzucają także w schowanego | ✅ |
 | K2 | Zaspy do rozbicia: 3 trafienia gracza, przeciwnicy nie rozbijają; docelowo osobna grafika | ✅ |
-| K3 | Joystick przenosi się na drugą stronę, gdy zawodnik jest po jego stronie; trochę mniejszy | ✅ |
+| K3 | Joystick: mniejszy, niżej, zawsze pełna prędkość; strona wybierana ikoną w drugim rogu (zamiast automatycznego przenoszenia, decyzja Jakuba 2.12) | ✅ |
 | K4 | Łupy z pokonanych: monety (zapis w telefonie, licznik w grze i w menu), zbieranie śnieżką, 5 s na zbieranie po wygranej, przycisk „Dalej” (`lupy.js`). Bonusy jako łup w K5 | ✅ |
 | K5 | Zapas bonusów (najwyżej 3 sztuki rodzaju, także bonusy z planszy; pełny = bonus działa od razu; Upicie od razu), pasek ikon, bonusy jako łup, zapis w telefonie | ✅ |
 
