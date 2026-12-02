@@ -7,6 +7,7 @@ Stan na 26.11.2026. Ten dokument opisuje **mechanizmy**. Dokładne liczby są ty
 - **Wygrana:** wyeliminowani wszyscy przeciwnicy, także ci czekający w kolejce. Gdy leżą łupy, najpierw `lupy.czasZbierania` s na zbieranie (napis „Zbierz łupy: N”, przycisk „Dalej ▶” kończy wcześniej, zebranie wszystkich też). **Przegrana:** wyeliminowany zawodnik gracza. Po końcu poziomu napis przez `czasNapisuKonca` s i automatyczny restart (wygrana = następny poziom, przegrana = ten sam).
 - Gra tylko w poziomie (w pionie komunikat „Obróć telefon”). Pole gry ma proporcje 2:1 (`ASPECT`), wszystkie rozmiary są ułamkami szerokości pola, w kodzie pole ma 1000 jednostek szerokości.
 - Gra i edytor map to jedna aplikacja do zainstalowania na telefonie (PWA): pełny ekran, działa bez internetu po pierwszym uruchomieniu. W zainstalowanej aplikacji obraz jest oddalony (`skalaWidokuPWA`), w przeglądarce bez zmian. Menu: „🛠️ Edytor map”; w edytorze (☰) „⬅️ Wróć do gry”.
+- **Edytor:** ostrzeżenia (znak na mapie, pytanie przed grą i eksportem), gdy start albo stanowisko leży poza światem, w przeszkodzie, na ścianie albo zaspie, po złej stronie przekątnej, albo start gracza jest za blisko przeciwników.
 - **Menu:** „Kampania” (wkrótce: poziomy po kolei, każdy na swojej mapie), „🗺️ Mapy testowe”, „🛠️ Edytor map”. Mapy testowe: lista wszystkich map (z plików `mapy/*.js` i wersje robocze z edytora w tym telefonie, oznaczone ✱) i wybór poziomu startowego (− / +). Tryb (Arena albo Wielka arena) wynika z mapy. Po wygranej gra idzie do następnego poziomu na tej samej mapie.
 
 ## Sterowanie
