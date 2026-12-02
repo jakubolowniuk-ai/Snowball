@@ -119,6 +119,21 @@ function wPrzeszkodzie(x, y) {
   return false;
 }
 
+// Czy punkt (x, y) z zapasem na stopy postaci leży na ścianie albo zaspie z warstwy ścian?
+function naScianie(x, y) {
+  const sc = edytor.mapa.sciany;
+  if (!sc || !sc.wiersze.length) return false;
+  const r = edytor.mapa.teren.rozmiarPola;
+  const rx = PROMIEN_POSTACI * 0.5;
+  const ry = PROMIEN_POSTACI * 0.25;
+  for (let w = Math.floor((y - ry) / r); w <= Math.floor((y + ry) / r); w++) {
+    const linia = sc.wiersze[w];
+    if (!linia) continue;
+    for (let k = Math.floor((x - rx) / r); k <= Math.floor((x + rx) / r); k++) if (linia[k] === "#" || linia[k] === "z") return true;
+  }
+  return false;
+}
+
 // Strona przekątnej Areny: dodatnia = strona czerwonych (prawy dolny trójkąt)
 function stronaPrzekatnej(x, y) {
   return x / SZEROKOSC_POLA + y / WYSOKOSC_POLA - 1;
@@ -140,6 +155,7 @@ function ostrzezeniaMapy() {
   const sprawdz = (nazwa, x, y, druzyna) => {
     if (x < 0 || y < 0 || x > w || y > h) wynik.push({ tekst: `${nazwa}: poza światem`, x, y });
     else if (wPrzeszkodzie(x, y)) wynik.push({ tekst: `${nazwa}: w przeszkodzie`, x, y });
+    else if (naScianie(x, y)) wynik.push({ tekst: `${nazwa}: na ścianie`, x, y });
     if (m.tryb === "arena" && druzyna) {
       const strona = stronaPrzekatnej(x, y);
       if ((druzyna === "czerwoni" && strona < 0) || (druzyna === "zieloni" && strona > 0)) {

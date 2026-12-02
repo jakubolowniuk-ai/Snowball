@@ -169,6 +169,13 @@ Specyfikacja i ustalenia z Jakubem (1.12): `docs/walls-renderer.md`, obrazy `doc
 | K4 | Łupy z pokonanych: monety (zapis w telefonie, licznik w grze i w menu), zbieranie śnieżką, 5 s na zbieranie po wygranej, przycisk „Dalej” (`lupy.js`). Bonusy jako łup w K5 | ✅ |
 | K5 | Zapas bonusów (najwyżej 3 sztuki rodzaju, także bonusy z planszy; pełny = bonus działa od razu; Upicie od razu), pasek ikon, bonusy jako łup, zapis w telefonie | ✅ |
 
+### Sterowanie, AI, lód (2.12)
+| Krok | Co | Status |
+|---|---|---|
+| P1 | Edytor ostrzega, gdy start albo stanowisko leży na ścianie | ✅ |
+| P2 | Przeciwnicy i sojusznik obchodzą ściany (trasa A*, `omijanie`) | ✅ |
+| P3 | Poślizg na lodzie dla wszystkich (`lod`), ubity śnieg bez działania | ✅ |
+
 ## Etapy 5–8
 - **5. Hurtowa produkcja grafik i map:** dopiero po edytorze, gdy widać rozmiary i styl na mapie.
 - **6. Kampania:** przycisk w menu już jest (wyłączony, „wkrótce”); tryb, w którym poziomy idą po kolei, każdy na swojej mapie. Kolejność poziomów, mapa kampanii odkrywana od prawej do lewej, zapis postępów w pamięci telefonu, bossowie, inne cele (flaga, fort, przetrwaj 60 s), gwiazdki, odblokowywanie skórek.

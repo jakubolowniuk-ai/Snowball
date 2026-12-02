@@ -623,23 +623,42 @@ function predkoscPostaci(z) {
 
 // Krok postaci w stronę punktu, z limitem prędkości. Zwraca true, gdy doszła.
 function idzDo(z, celX, celY, dt) {
+  // Postać z AI: gdy ściana zasłania drogę, idzie po trasie wokół (przeszkody.js)
+  if (z.ai) {
+    const t = z.ai.trasa;
+    if (!t || Math.hypot(t.celX - celX, t.celY - celY) > j(CONFIG.omijanie.zmianaCelu) || stan.czasPoziomu - t.czas > CONFIG.omijanie.coIle) {
+      z.ai.trasa = { celX, celY, czas: stan.czasPoziomu, punkty: trasaWokolScian(z, celX, celY) || [] };
+    }
+    const punkty = z.ai.trasa.punkty;
+    if (punkty.length > 1) {
+      // Punkt pośredni: po dojściu następny
+      if (idzProsto(z, punkty[0].x, punkty[0].y, dt)) punkty.shift();
+      return false;
+    }
+  }
+  return idzProsto(z, celX, celY, dt);
+}
+
+function idzProsto(z, celX, celY, dt) {
   const dx = celX - z.x;
   const dy = celY - z.y;
   const dystans = Math.hypot(dx, dy);
-  const krok = predkoscPostaci(z) * dt;
-  let doszla = false;
-  if (dystans <= krok) {
-    z.x = celX;
-    z.y = celY;
-    doszla = true;
-  } else {
-    const k = kierunekPoUpiciu(z, dx / dystans, dy / dystans); // upity idzie krzywo
-    z.x += k.dx * krok;
-    z.y += k.dy * krok;
+  const v = predkoscPostaci(z);
+  if (dystans <= v * dt) {
+    // Doszła: poza lodem staje dokładnie w punkcie, na lodzie sunie dalej (poslizgi)
+    if (!naLodzie(z)) {
+      z.x = celX;
+      z.y = celY;
+      z.vx = z.vy = 0;
+      ograniczDoSwojejStrony(z);
+      if (!z.wiatr) wypchnijZPrzeszkod(z); // przez przeszkody nie da się przejść (wiatr przenosi)
+      z.ruszonyW = stan.czasPoziomu;
+    }
+    return true;
   }
-  ograniczDoSwojejStrony(z);
-  if (!z.wiatr) wypchnijZPrzeszkod(z); // przez przeszkody nie da się przejść (wiatr przenosi)
-  return doszla;
+  const k = kierunekPoUpiciu(z, dx / dystans, dy / dystans); // upity idzie krzywo
+  ruszPostac(z, k.dx * v, k.dy * v, dt);
+  return false;
 }
 
 // Najwyższy punkt łuku: rośnie z długością lotu, ale nie ponad maxWysokoscLuku
@@ -736,13 +755,62 @@ function puscPad() {
 function ruchZPada(z, dt) {
   const m = Math.hypot(pad.wychylX, pad.wychylY);
   const martwa = CONFIG.strefaMartwaPadu;
-  if (m <= martwa) return;
-  const krok = predkoscPostaci(z) * dt; // zawsze pełna prędkość (z Laską też)
+  if (m <= martwa) return; // bez ruchu z pada: na lodzie postać sunie dalej (poslizgi)
+  const v = predkoscPostaci(z); // zawsze pełna prędkość (z Laską też)
   const k = kierunekPoUpiciu(z, pad.wychylX / m, pad.wychylY / m); // upity idzie krzywo
-  z.x += k.dx * krok;
-  z.y += k.dy * krok;
+  ruszPostac(z, k.dx * v, k.dy * v, dt);
+}
+
+// --- Poślizg na lodzie (krok P3) ---
+// Czy stopy postaci stoją na kratce lodu?
+function naLodzie(z) {
+  const t = stan.mapa && stan.mapa.teren;
+  if (!t || !t.wiersze.length) return false;
+  return materialPola(t, Math.floor(z.x / t.rozmiarPola), Math.floor(stopyY(z) / t.rozmiarPola)) === "lod";
+}
+
+// Ruch postaci z chcianą prędkością (vx, vy) jednostek na sekundę. Poza lodem od razu taka
+// prędkość; na lodzie prędkość dochodzi do chcianej płynnie (bezwładność). Kolizje jak dawniej.
+function ruszPostac(z, vx, vy, dt) {
+  const x0 = z.x;
+  const y0 = z.y;
+  const lod = naLodzie(z);
+  if (lod) {
+    const L = CONFIG.lod;
+    const czas = vx || vy ? L.rozpedzanie : L.hamowanie;
+    const k = Math.min(1, (3 * dt) / czas); // ok. 95% zmiany w "czas" sekund
+    z.vx = (z.vx || 0) + (vx - (z.vx || 0)) * k;
+    z.vy = (z.vy || 0) + (vy - (z.vy || 0)) * k;
+  } else {
+    z.vx = vx;
+    z.vy = vy;
+  }
+  z.x += z.vx * dt;
+  z.y += z.vy * dt;
   ograniczDoSwojejStrony(z);
   if (!z.wiatr) wypchnijZPrzeszkod(z);
+  // Na lodzie zderzenie (ściana, przeszkoda, przekątna) zabiera prędkość w tę stronę
+  if (lod && dt > 0) {
+    z.vx = (z.x - x0) / dt;
+    z.vy = (z.y - y0) / dt;
+  }
+  z.ruszonyW = stan.czasPoziomu; // ta klatka: postać już się ruszyła
+}
+
+// Po ruchu wszystkich: kto w tej klatce się nie ruszył (puścił pad, stoi, ogłuszony), a ma
+// prędkość, ten na lodzie sunie i hamuje; poza lodem staje od razu
+function poslizgi(stan, dt) {
+  for (const z of wszystkiePostacie(stan)) {
+    if (z.wyeliminowany || z.ruszonyW === stan.czasPoziomu) continue;
+    if (!z.vx && !z.vy) continue;
+    if (!naLodzie(z)) {
+      z.vx = 0;
+      z.vy = 0;
+      continue;
+    }
+    ruszPostac(z, 0, 0, dt);
+    if (Math.hypot(z.vx, z.vy) < 1) z.vx = z.vy = 0;
+  }
 }
 
 // Czy gra działa jako zainstalowana aplikacja (PWA: pełny ekran albo osobne okno bez paska adresu)
@@ -870,6 +938,7 @@ function aktualizuj(dt) {
 
   // Gracz: ruch z joysticka (ogłuszony stoi, ale kciuk może zostać na padzie)
   if (graczMozeSterowac(stan)) ruchZPada(stan.gracz, dt);
+  poslizgi(stan, dt); // na lodzie: kto się nie ruszył, sunie dalej
 
   // Kamera podąża za graczem (tylko w Wielkiej arenie)
   aktualizujKamere(stan, dt);
