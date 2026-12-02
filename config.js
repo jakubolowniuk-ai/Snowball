@@ -40,6 +40,10 @@ const CONFIG = {
   // "zasieg" od jej podstawy), ten się za nią chowa. W zamachu i przez "czasWychylenia" s po rzucie
   // wychyla się: jego śnieżka leci nad tą dekoracją, a śnieżki przeciwnika mogą go wtedy trafić.
   oslona: { zasieg: 0.03, czasWychylenia: 0.4 },
+  // Poślizg na lodzie (krok P3, wszyscy zawodnicy): na kratkach lodu ruch ma bezwładność.
+  // rozpedzanie = ok. ile sekund do pełnej prędkości (i do skrętu), hamowanie = ok. ile sekund
+  // sunie po puszczeniu. Poza lodem ruch bez zmian (pełna prędkość od razu, stop od razu).
+  lod: { rozpedzanie: 0.5, hamowanie: 1 },
   // Omijanie ścian przez przeciwników i sojusznika (trasa A*): kratki = bok kratki trasy w kratkach
   // terenu, maxKratek = najwięcej sprawdzonych kratek (dłużej = brak trasy, idzie prosto),
   // coIle = co ile sekund trasa liczy się od nowa, zmianaCelu = o ile (ułamek szerokości pola) musi
