@@ -3,7 +3,7 @@
 Stan na 26.11.2026. Skala, kotwice, pliki grafik w grze i umowa dla nowych grafik. Wszystkie grafiki są własne (nie kopiujemy z oryginału), wycięte, z przezroczystym tłem, bez wypalonych cieni.
 
 ## Skala
-- Pole gry ma 1000 x 500 jednostek (tyle co w `game.js`). **2 piksele pliku = 1 jednostka pola**, czyli pole to 2000 x 1000 px.
+- Pole gry ma 1000 x 500 jednostek (tyle co w `podstawy.js`). **2 piksele pliku = 1 jednostka pola**, czyli pole to 2000 x 1000 px.
 - Zawodnik stojący przodem ma ok. 72 jednostki wysokości, okrąg trafień ma średnicę 1/16 szerokości pola (`rozmiarPostaci`), śnieżka ok. 13 jednostek średnicy.
 - Gdy obiekty są za duże lub za małe, zmień mnożnik w `config.js` (`skalaGrafik`, `skalaSniezki`) zamiast grafik.
 - Rozmiary i kotwice: `sprites.json` (źródło) przepisany do `obrazy.js` (przeglądarka nie wczyta pliku JSON otwartego z dysku). Po zmianie `sprites.json` trzeba przepisać dane do `obrazy.js`.

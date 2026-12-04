@@ -21,10 +21,10 @@ Statusy: ✅ zrobione · 🔨 teraz · ⏳ później · ❓ do decyzji.
 | 7 | PWA (gra i edytor jako jedna aplikacja) | ✅ (1.12; do sprawdzenia na telefonie) |
 | 8 | Multiplayer | ⏳ |
 
-## Plan według briefu z 4.12 (propozycja, czeka na zgodę Jakuba)
-Źródło: `docs/BRIEF_DLA_AGENTA.md` (przy sprzeczności wygrywa brief). Kolejność kroków 0–8 jest z briefu. Każdy podkrok ma osobny plan, zgodę, commit i pull request. Liczby i szczegóły ustalamy przy podkroku. Po scaleniu podkroku wpisujemy tu ✅ i datę.
+## Plan według briefu z 4.12 (zaakceptowany 4.12)
+Źródło: `docs/BRIEF_DLA_AGENTA.md` (przy sprzeczności wygrywa brief). Kolejność kroków 0–8 jest z briefu. Każdy krok ma osobny plan, zgodę i pull request (krok 0 w całości jednym scaleniem, decyzja Jakuba 4.12). Liczby i szczegóły ustalamy przy podkroku. Po scaleniu podkroku wpisujemy tu ✅ i datę.
 
-### Krok 0: rdzeń pod serwer i multiplayer (gra wygląda i działa tak samo)
+### Krok 0: rdzeń pod serwer i multiplayer (gra wygląda i działa tak samo) ✅ 4.12
 | Podkrok | Co | Jak sprawdzić |
 |---|---|---|
 | 0a | **Losowość z ziarnem**: nowy plik `losowosc.js` z jednym generatorem (np. mulberry32: krótki wzór, który z liczby startowej, czyli ziarna, daje zawsze ten sam ciąg liczb). `los()` zamiast `Math.random()` w logice (`ai.js`, `bonusy.js`, `game.js`, `lupy.js`, `stanowiska.js`, `tryby.js`, `wiezyczki.js`; ok. 29 miejsc). Ziarno losowane na początku planszy, zapisane w `stan`. Edytor zostaje przy `Math.random()` | gra jak dziś; test: to samo ziarno = ten sam przebieg pierwszych sekund bez dotyku |
@@ -32,6 +32,8 @@ Statusy: ✅ zrobione · 🔨 teraz · ⏳ później · ❓ do decyzji.
 | 0c | **Lista graczy**: `stan.gracze` (tablica) i `stan.gracz` jako skrót na lokalnego. Miejsca, które szukają celu „drużyny gracza”, przechodzą po liście (ok. 27 miejsc w 8 plikach) | gra jak dziś |
 | 0d | **Podział `game.js`**: logika planszy do `rdzen.js` (stan, postacie, śnieżki, trafienia, `aktualizuj`), joystick do `input.js`, skala ekranu i pętla do `ekran.js`. `stan` bez obiektów przeglądarki: `JSON.stringify(stan)` działa | gra jak dziś; test zapisu stanu do JSON w konsoli |
 | 0e | **Moduł zapisu `zapis.js`**: jeden obiekt zapisu z numerem wersji formatu (monety, zapas, strona joysticka), funkcje `wczytaj`/`zapisz`. Stare klucze przenoszone przy pierwszym uruchomieniu, monety i zapas zostają. Przedrostek kluczy w jednej stałej (nazwa gry jest robocza). Mapy robocze edytora też przez ten moduł, ale pod osobnym kluczem (są duże) | monety i zapas z telefonu zostają po aktualizacji |
+
+**Wynik testu (4.12):** 38 przebiegów (3 mapy, poziomy 1, 6, 12, 20 i każdy bonus) identycznych z wersją sprzed zmian; zapis stanu do JSON i wczytanie w połowie gry daje ten sam dalszy przebieg; tempo gry 1,00 także przy spowolnionym procesorze. Uwaga: przy starcie z menu ziarno jest losowe, więc w grze przebieg i tak jest inny za każdym razem.
 
 **Test kroku 0:** poziomy 1–20 na wszystkich mapach po kilka sekund bez błędów w konsoli. Porównanie liczb: przed 0a podmieniamy w teście `Math.random` na generator z ziarnem, zapisujemy przebieg (pozycje, rzuty, trafienia) i porównujemy z przebiegiem po każdym podkroku. Po 0b liczby mogą się nieznacznie różnić (inny krok czasu), ale zachowanie ma być to samo.
 
@@ -53,7 +55,7 @@ Statusy: ✅ zrobione · 🔨 teraz · ⏳ później · ❓ do decyzji.
 - Strefa zasadzki: wejście gracza wywołuje grupę przeciwników z jej miejsca wejścia.
 - Pamięć terenu: bufory terenu tworzone tylko dla pól blisko kamery i zwalniane dla dalekich (dziś ok. 8 MB na pole gry, więc długa ścieżka zawsze w całości nie zmieści się w starszym telefonie).
 - Przycinanie świata do narysowanego śniegu.
-- **Edytor (przeniesione z kroku 8, propozycja):** stawianie stref zasadzek, miejsc grup, mety, przedmiotów i skrzyń. Bez tego Jakub nie zbuduje map pierwszego poziomu w kroku 4.
+- **Edytor (przeniesione z kroku 8, decyzja Jakuba 4.12):** stawianie stref zasadzek, miejsc grup, mety, przedmiotów i skrzyń. Bez tego Jakub nie zbuduje map pierwszego poziomu w kroku 4.
 
 ### Krok 4: pierwszy poziom kampanii (bez bossa)
 Zadania: „Wygrać z ekipą”, „Dojść do szkoły”, „Zebrać x rzeczy”, „Zdobyć przedmiot” (mapy robi Jakub w edytorze). Samouczek w pierwszym zadaniu (joystick, rzut; krótkie podpowiedzi na ekranie), gwiazdki, nagrody (monety, bonusy, odblokowanie zadania; ekwipunek i skrzynie dochodzą w kroku 7), napisy fabuły przed zadaniem. Monety według nowej reguły (`wartoscMonety` w typie).
@@ -78,11 +80,11 @@ Opcjonalna przekątna, rozmiar po narysowaniu, porządki w palecie; oddzielenie 
 
 ### Słabe punkty planu (do wiadomości Jakuba)
 - Krok 0 to ok. 5 pull requestów bez widocznej zmiany w grze. Dlatego każdy podkrok ma test porównania liczb, żeby nic się po cichu nie zepsuło.
-- Brief stawia edytor na końcu (krok 8), a mapy pierwszego poziomu robi Jakub w edytorze (krok 4). Propozycja: podstawy nowych elementów edytora w kroku 3.
+- Grafiki (boss, ikona Kolegi-cienia, przedmioty, skrzynie, moneta) Jakub wrzuca na prośbę, gdy krok ich potrzebuje.
+- Rdzeń dalej pyta o ekran gracza z tego telefonu (`stan.widok`: kogo przeciwnicy „widzą”, gdzie nie kłaść bonusu) i o jego celowanie (`stan.celowanie`). Przy multiplayerze każdy gracz będzie potrzebował własnego widoku.
 - „Raz dziennie” liczony z zegara telefonu da się obejść zmianą daty. Przy kontach (serwer) to się zmieni.
 - Przetrwanie bez limitu przeciwników: trasy A* wokół ścian kosztują do ok. 20 ms na telefonie, więc przy wielu przeciwnikach gra może zwolnić. Dlatego pomiar `?fps=1`.
 - GitHub Pages: wszystkie projekty z adresu `jakubolowniuk-ai.github.io` dzielą jedną pamięć `localStorage`, dlatego klucze zapisu mają przedrostek gry.
-- Grafiki do zrobienia po drodze: boss (atlas), ikona Kolegi-cienia, przedmioty i skrzynie, moneta.
 
 ## Etap 0: co jest zrobione
 Krótki zapis historii. Stare prompty kroków są w `docs/archiwum/`.

@@ -17,15 +17,17 @@ function zacznijStanowiska(stan) {
     const znak = druzyna === "czerwoni" ? 1 : -1; // miejsce stania lustrzanie dla zielonych
     const iloscStosu = Math.round(losuj(ST().stos.amunicjaMin - 0.49, ST().stos.amunicjaMax + 0.49));
     stan.stanowiska.push({
+      id: noweId(stan),
       typ: "stos",
       druzyna,
       x: j(poz.stos.x),
       y: j(poz.stos.y),
       amunicja: iloscStosu,
       amunicjaStart: iloscStosu,
-      zajety: null, // przeciwnik, który do niego idzie albo przy nim stoi
+      zajety: null, // numer (id) przeciwnika, który do niego idzie albo przy nim stoi
     });
     stan.stanowiska.push({
+      id: noweId(stan),
       typ: "armatka",
       druzyna,
       x: j(poz.armatka.x),
@@ -45,6 +47,7 @@ function zacznijStanowiskaNeutralne(stan) {
   const poz = stan.mapa.stanowiska.neutralne; // pozycje z mapy
   const iloscStosu = Math.round(losuj(ST().stos.amunicjaMin - 0.49, ST().stos.amunicjaMax + 0.49));
   stan.stanowiska.push({
+    id: noweId(stan),
     typ: "stos",
     druzyna: null,
     x: j(poz.stos.x),
@@ -54,6 +57,7 @@ function zacznijStanowiskaNeutralne(stan) {
     zajety: null,
   });
   stan.stanowiska.push({
+    id: noweId(stan),
     typ: "armatka",
     druzyna: null,
     x: j(poz.armatka.x),
@@ -110,7 +114,7 @@ function przeladowanieBezSpowolnienia(stan, z, normalne) {
       x: st.x,
       y: st.y - j(ST().stos.promien) * 0.3,
       czas: 0,
-      obloczek: `assets/efekty/obloczek_sniegu_${1 + Math.floor(Math.random() * 2)}.png`,
+      obloczek: `assets/efekty/obloczek_sniegu_${1 + Math.floor(los() * 2)}.png`,
       rozbryzg: null,
     });
   }
@@ -140,6 +144,6 @@ function wolneStanowiska(stan, z) {
     (st) =>
       stanowiskoDlaDruzyny(st, z) &&
       st.amunicja > 0 &&
-      (!st.zajety || st.zajety === z || st.zajety.wyeliminowany)
+      (!st.zajety || st.zajety === z.id || !obiektPoId(stan, st.zajety) || obiektPoId(stan, st.zajety).wyeliminowany)
   );
 }

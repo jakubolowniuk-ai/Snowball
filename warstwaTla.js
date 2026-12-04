@@ -50,8 +50,8 @@ function aktualizujWarstweTla() {
     _pozycjaTla = "";
   }
   // Warstwa leży tam, gdzie kamera pokazuje świat
-  const x = przesuniecieX + (_obszarTla.x0 - kamera.x) * skala;
-  const y = przesuniecieY + (_obszarTla.y0 - kamera.y) * skala;
+  const x = przesuniecieX + (_obszarTla.x0 - stan.kamera.x) * skala;
+  const y = przesuniecieY + (_obszarTla.y0 - stan.kamera.y) * skala;
   const pozycja = `translate3d(${x}px, ${y}px, 0)`;
   if (pozycja !== _pozycjaTla) {
     tloPlotno.style.transform = pozycja;

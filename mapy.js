@@ -76,20 +76,12 @@ function bledyMapy(mapa) {
 
 // Lista do menu "Mapy testowe": mapy z plików (mapy/*.js) i wersje robocze z edytora
 // (zapisane w pamięci tego telefonu, oznaczone ✱). Mapy z błędami pomijamy.
-const KLUCZ_ROBOCZYCH_EDYTORA = "snowcraft_edytor_robocze"; // ten sam klucz zapisuje edytorPlik.js
-
 function mapyTestowe() {
   const lista = [];
   for (const [id, m] of Object.entries(MAPY)) {
     if (id !== "robocza") lista.push({ id, nazwa: m.nazwa || id, tryb: m.tryb, mapa: m, robocza: false });
   }
-  let robocze = {};
-  try {
-    robocze = JSON.parse(localStorage.getItem(KLUCZ_ROBOCZYCH_EDYTORA)) || {};
-  } catch (e) {
-    robocze = {};
-  }
-  for (const [id, m] of Object.entries(robocze)) {
+  for (const [id, m] of Object.entries(wczytajRobocze())) { // zapis.js
     const mapa = przygotujMape(JSON.parse(JSON.stringify(m)));
     if (bledyMapy(mapa).length) continue;
     lista.push({ id, nazwa: mapa.nazwa || id, tryb: mapa.tryb, mapa, robocza: true });
@@ -110,12 +102,12 @@ for (const d of Object.values(DEKORACJE)) {
   SPRITY[d.plik] = { szer: d.szer, wys: d.wys, kotwicaX: d.kotwicaX, kotwicaY: d.kotwicaY };
 }
 
-// Mapa z edytora ("Zagraj tę mapę"): edytor zapisuje ją w pamięci strony (localStorage), a gra
-// wczytuje ją jako mapę "robocza", gdy adres ma ?mapa=robocza. Uszkodzona mapa = komunikat w konsoli.
-const KLUCZ_MAPY_Z_EDYTORA = "snowcraft_mapa_do_gry";
+// Mapa z edytora ("Zagraj tę mapę"): edytor zapisuje ją w pamięci strony (zapis.js, klucz
+// "mapa_do_gry"), a gra wczytuje ją jako mapę "robocza", gdy adres ma ?mapa=robocza.
+// Uszkodzona mapa = komunikat w konsoli.
 if (new URLSearchParams(location.search).get("mapa") === "robocza") {
   try {
-    const m = przygotujMape(JSON.parse(localStorage.getItem(KLUCZ_MAPY_Z_EDYTORA)));
+    const m = przygotujMape(czytajDane("mapa_do_gry"));
     const bledy = bledyMapy(m);
     if (bledy.length) console.error("Mapa z edytora ma błędy: " + bledy.join("; "));
     else MAPY.robocza = m;

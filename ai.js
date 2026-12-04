@@ -2,11 +2,6 @@
 // Przeciwnik ma te same reguły co gracz: ten sam limit prędkości, siła, zasięg,
 // przeładowanie i ogłuszenie. Różni się tylko tym, że decyzje podejmuje komputer.
 
-// Losowa liczba od a do b
-function losuj(a, b) {
-  return a + Math.random() * (b - a);
-}
-
 // Stan "myślenia" przeciwnika na początku poziomu
 function nowyStanAI(param) {
   return {
@@ -17,18 +12,24 @@ function nowyStanAI(param) {
     przerwa: CONFIG.czasNapisuLevel + losuj(0, CONFIG.opoznienieStartuMax),
     unoszenie: null, // { czas, calosc } gdy unosi śnieżkę nad głowę (ładuje siłę)
     unik: null, // { za, sn } zaplanowany unik przed śnieżką sn za "za" sekund
-    widziane: new Set(), // śnieżki, które już ocenił (każdą ocenia tylko raz)
-    stanowisko: null, // stanowisko, do którego idzie albo przy którym stoi
+    ocenioneDo: 0, // numer ostatniej ocenionej śnieżki (każdą ocenia tylko raz; nowe mają wyższe numery)
+    stanowisko: null, // numer (id) stanowiska, do którego idzie albo przy którym stoi
     // Przeciwnik z typem w Arenie (podchodzenie do gracza):
     odlRzutu: null, // z jakiej odległości rzuci (losowana przy każdej decyzji o rzucie)
-    najblizej: Infinity, // najmniejsza odległość od gracza od ostatniego postępu
+    najblizej: null, // najmniejsza odległość od gracza od ostatniego postępu (null = jeszcze nie liczona)
     bezPostepu: 0, // ile sekund nie podszedł bliżej (zasada awaryjna)
   };
 }
 
+// Stanowisko, do którego idzie albo przy którym stoi postać z (obiekt z stan.stanowiska), albo null
+function stanowiskoAI(z) {
+  return z.ai.stanowisko === null ? null : stan.stanowiska.find((st) => st.id === z.ai.stanowisko) || null;
+}
+
 // Przeciwnik odchodzi od stanowiska (koniec amunicji, ogłuszenie, nie da się dojść)
 function zwolnijStanowisko(z) {
-  if (z.ai.stanowisko) z.ai.stanowisko.zajety = null;
+  const st = stanowiskoAI(z);
+  if (st) st.zajety = null;
   z.ai.stanowisko = null;
 }
 
@@ -47,8 +48,9 @@ function aktualizujPrzeciwnika(stan, z, dt) {
   }
   // Stanowisko bez amunicji: odchodzi. W Wielkiej arenie odchodzi też, gdy cel jest od stanowiska
   // dalej niż odległość rzutu typu (wtedy znowu podchodzi krokami)
-  if (ai.stanowisko && ai.stanowisko.amunicja <= 0) zwolnijStanowisko(z);
-  if (ai.stanowisko && !stanowiskoBlisko(stan, z, ai.stanowisko, param)) zwolnijStanowisko(z);
+  if (ai.stanowisko !== null && !stanowiskoAI(z)) ai.stanowisko = null; // stanowisko zniknęło (zamieć)
+  if (stanowiskoAI(z) && stanowiskoAI(z).amunicja <= 0) zwolnijStanowisko(z);
+  if (stanowiskoAI(z) && !stanowiskoBlisko(stan, z, stanowiskoAI(z), param)) zwolnijStanowisko(z);
 
   zauwazSniezki(stan, z, param);
 
@@ -56,7 +58,7 @@ function aktualizujPrzeciwnika(stan, z, dt) {
   if (ai.unik) {
     ai.unik.za -= dt;
     if (ai.unik.za <= 0) {
-      odskocz(z, ai.unik.sn);
+      odskocz(z, ai.unik.tor);
       ai.unik = null;
     }
   }
@@ -83,8 +85,8 @@ function aktualizujPrzeciwnika(stan, z, dt) {
     ai.unoszenie.czas += dt;
     wybierzCelWZamachu(stan, z, param);
     if (ai.unoszenie.czas >= ai.unoszenie.calosc) {
-      const b = ai.unoszenie.bonus;
-      if (b && stan.bonusy.includes(b)) {
+      const b = stan.bonusy.find((x) => x.id === ai.unoszenie.bonus);
+      if (b) {
         // w bonus: dokładnie, bez rozrzutu
         wykonajRzut(stan, z, b.x, b.y, ai.unoszenie.czas, ai.unoszenie.sila);
       } else {
@@ -100,8 +102,8 @@ function aktualizujPrzeciwnika(stan, z, dt) {
   ai.przerwa -= dt;
 
   // Idzie do swojego stanowiska; w drodze nie rzuca
-  if (ai.stanowisko && !wStrefieStanowiska(z, ai.stanowisko)) {
-    const st = ai.stanowisko;
+  if (stanowiskoAI(z) && !wStrefieStanowiska(z, stanowiskoAI(z))) {
+    const st = stanowiskoAI(z);
     const celX = st.typ === "armatka" ? st.stoiX : st.x;
     const celY = (st.typ === "armatka" ? st.stoiY : st.y) - PROMIEN_POSTACI * 0.85; // stopy na miejscu
     const przedX = z.x;
@@ -114,12 +116,12 @@ function aktualizujPrzeciwnika(stan, z, dt) {
 
   // Przeciwnik z typem w zwykłej Arenie: podchodzi krótkimi krokami i rzuca z odległości typu.
   // Przy stanowisku stoi i rzuca niezależnie od odległości (jak dawniej, kod niżej).
-  if (z.typ && !jestWielka(stan) && !ai.stanowisko) {
+  if (z.typ && !jestWielka(stan) && ai.stanowisko === null) {
     podchodzenieWArenie(stan, z, param, dt);
     return;
   }
   // To samo w Wielkiej arenie (z daleka idzie bez postojów, rzuca tylko na ekranie gracza)
-  if (z.typ && jestWielka(stan) && !ai.stanowisko) {
+  if (z.typ && jestWielka(stan) && ai.stanowisko === null) {
     podchodzenieWielka(stan, z, param, dt);
     return;
   }
@@ -133,7 +135,7 @@ function aktualizujPrzeciwnika(stan, z, dt) {
   }
 
   // Przy stanowisku stoi w miejscu (nie chodzi losowo)
-  if (ai.stanowisko) return;
+  if (ai.stanowisko !== null) return;
 
   // Losowe chodzenie: idzie do punktu, stoi chwilę, wybiera następny
   if (ai.cel) {
@@ -153,7 +155,7 @@ function aktualizujPrzeciwnika(stan, z, dt) {
       const cel = celWielkiejAreny(stan, z);
       if (!stopyWPrzeszkodzie(cel.x, cel.y + PROMIEN_POSTACI * 0.85)) ai.cel = { x: cel.x, y: cel.y };
     } else if (ai.postoj <= 0) {
-      const kat = Math.random() * Math.PI * 2;
+      const kat = los() * Math.PI * 2;
       const odl = j(CONFIG.wedrowka) * losuj(0.3, 1);
       const cel = { druzyna: z.druzyna, x: z.x + Math.cos(kat) * odl, y: z.y + Math.sin(kat) * odl };
       ograniczDoSwojejStrony(cel); // cel też musi być po jego stronie przekątnej
@@ -181,7 +183,8 @@ function zacznijZamach(stan, z, param) {
   }
   const calosc = Math.max(param.zamachMin, silaTypu * CONFIG.MAX_CHARGE);
   // Z szansą szansaBonusu celuje w bonus zamiast w gracza
-  const bonus = Math.random() < param.szansaBonusu ? wybierzBonusDlaPrzeciwnika(stan, z) : null;
+  const wybrany = los() < param.szansaBonusu ? wybierzBonusDlaPrzeciwnika(stan, z) : null;
+  const bonus = wybrany ? wybrany.id : null; // numer bonusu, w który celuje
   // Cel (punkt rzutu) wybiera celPrzedRzutem sekund przed rzutem (losowo od-do); dłuższy czas
   // niż cały zamach = wybór na początku. Gracz ma tyle czasu, żeby zejść z miejsca.
   const celZa = Math.max(0, calosc - losuj(param.celPrzedRzutem[0], param.celPrzedRzutem[1]));
@@ -208,7 +211,7 @@ function podchodzenieWArenie(stan, z, param, dt) {
 
   // Postęp: podszedł bliżej niż dotąd (o więcej niż 1 jednostkę, drobne drgania się nie liczą).
   // Gdy gracz odszedł o więcej niż długość kroku, liczymy od nowa.
-  if (d < ai.najblizej - 1 || d > ai.najblizej + j(param.krokMax)) {
+  if (ai.najblizej === null || d < ai.najblizej - 1 || d > ai.najblizej + j(param.krokMax)) {
     ai.najblizej = d;
     ai.bezPostepu = 0;
   } else {
@@ -278,7 +281,7 @@ function podchodzenieWielka(stan, z, param, dt) {
   const d = odleglosc(z.x, z.y, g.x, g.y);
 
   // Postęp jak w Arenie: podszedł bliżej; gdy cel odszedł dalej niż o długość kroku, od nowa
-  if (d < ai.najblizej - 1 || d > ai.najblizej + j(param.krokMax)) {
+  if (ai.najblizej === null || d < ai.najblizej - 1 || d > ai.najblizej + j(param.krokMax)) {
     ai.najblizej = d;
     ai.bezPostepu = 0;
   } else {
@@ -339,21 +342,24 @@ function podchodzenieWielka(stan, z, param, dt) {
 // Ocenia nowe śnieżki lecące w jego stronę: z pewną szansą planuje unik
 function zauwazSniezki(stan, z, param) {
   const ai = z.ai;
+  let najnowsza = ai.ocenioneDo;
   for (const sn of stan.sniezki) {
-    if (sn.rzucajacy === z || ai.widziane.has(sn)) continue;
+    if (sn.rzucajacyId === z.id || sn.id <= ai.ocenioneDo) continue;
     // Śnieżek własnej drużyny nie unika (nie trafiają go, chyba że rzucił upity)
-    if (sn.rzucajacy.druzyna === z.druzyna && !CONFIG.trafianieSwoich && !sn.upita) continue;
-    ai.widziane.add(sn);
+    if (sn.druzyna === z.druzyna && !CONFIG.trafianieSwoich && !sn.upita) continue;
+    najnowsza = Math.max(najnowsza, sn.id);
     // Czy tor śnieżki w ogóle przechodzi blisko niego?
     const koniecX = sn.startX + sn.kierX * sn.dlugosc;
     const koniecY = sn.startY + sn.kierY * sn.dlugosc;
     const blisko = odlegloscOdOdcinka(z.x, z.y, sn.startX, sn.startY, koniecX, koniecY);
     if (blisko > PROMIEN_POSTACI * 1.5) continue;
     // Przy stanowisku nie robi uników (inaczej od razu by je zostawił)
-    if (!ai.stanowisko && Math.random() < param.szansaUniku) {
-      ai.unik = { za: param.czasReakcji, sn };
+    if (ai.stanowisko === null && los() < param.szansaUniku) {
+      // Tor śnieżki (kopia: start i kierunek się nie zmieniają)
+      ai.unik = { za: param.czasReakcji, tor: { startX: sn.startX, startY: sn.startY, kierX: sn.kierX, kierY: sn.kierY } };
     }
   }
+  ai.ocenioneDo = najnowsza;
 }
 
 // Odskok w bok, prostopadle do toru śnieżki, na stronę dalszą od toru
@@ -363,7 +369,7 @@ function odskocz(z, sn) {
   let py = sn.kierX;
   // Po której stronie toru stoi? Odskakuje dalej w tę samą stronę.
   const strona = (z.x - sn.startX) * px + (z.y - sn.startY) * py;
-  if (strona < 0 || (strona === 0 && Math.random() < 0.5)) {
+  if (strona < 0 || (strona === 0 && los() < 0.5)) {
     px = -px;
     py = -py;
   }
@@ -407,17 +413,17 @@ function przerwaBezSpowolnienia(stan, z, param) {
   const ai = z.ai;
   const bonus = mnoznikPrzeladowaniaBonusow(z);
   const zwykla = losuj(param.przerwaMin, param.przerwaMax);
-  const st = ai.stanowisko;
+  const st = stanowiskoAI(z);
   if (st && wStrefieStanowiska(z, st)) {
     if (st.typ === "armatka") return CONFIG.stanowiska.armatka.minOdstepStrzalow;
     return zwykla * Math.min(CONFIG.stanowiska.stos.mnoznikPrzeladowania, bonus);
   }
-  if (!st && Math.random() < param.szansaStanowiska) {
+  if (!st && los() < param.szansaStanowiska) {
     const wolne = wolneStanowiska(stan, z).filter((st) => stanowiskoBlisko(stan, z, st, param));
     if (wolne.length) {
-      const wybrane = wolne[Math.floor(Math.random() * wolne.length)];
-      wybrane.zajety = z;
-      ai.stanowisko = wybrane;
+      const wybrane = wolne[Math.floor(los() * wolne.length)];
+      wybrane.zajety = z.id; // numer postaci przy stanowisku
+      ai.stanowisko = wybrane.id;
       ai.cel = null;
     }
   }
@@ -462,8 +468,8 @@ function punktRzutuWGracza(stan, z, param) {
   const g = celPrzeciwnika(stan, z);
   if (!g) return null;
   const promien = g.niewidzialny ? j(typBonusu("niewidzialnosc").promienPoszukiwania) : j(param.rozrzut);
-  const kat = Math.random() * Math.PI * 2;
-  const blad = promien * Math.sqrt(Math.random()); // losowy punkt w kole
+  const kat = los() * Math.PI * 2;
+  const blad = promien * Math.sqrt(los()); // losowy punkt w kole
   return { x: g.x + Math.cos(kat) * blad, y: g.y + Math.sin(kat) * blad };
 }
 

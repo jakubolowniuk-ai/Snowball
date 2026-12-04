@@ -1,6 +1,6 @@
 # Snowcraft: instrukcja wdrażania
 
-Stan na 26.11.2026. Ten dokument mówi **jak pracujemy**: od pomysłu na czacie do działającej zmiany na telefonie. Dla agenta (Claude Code) i dla Jakuba.
+Stan na 4.12.2026. Ten dokument mówi **jak pracujemy**: od pomysłu na czacie do działającej zmiany na telefonie. Dla agenta (Claude Code) i dla Jakuba.
 
 ## Mapa dokumentów
 | Plik | Co zawiera | Kiedy czytać |
@@ -62,8 +62,10 @@ Stan na 26.11.2026. Ten dokument mówi **jak pracujemy**: od pomysłu na czacie 
 - Edytor map: `editor.html` (np. `editor.html?mapa=arena_2`). W edytorze ☰ → „Zagraj tę mapę” albo „Wróć do gry”; w grze menu → „Edytor map”. Mapy robocze z edytora są też na liście „Map testowych” (✱).
 - Adres z `?fps=1`: licznik płynności w rogu ekranu (klatki na sekundę, czas klatki, logiki i rysowania w ms, gęstość płótna). Czas rysowania to tylko wydanie poleceń, prawdziwy koszt malowania widać w czasie klatki. Można łączyć: `?mapa=arena_2&fps=1`.
 - Adres z `?mapa=nazwa` (np. `index.html?mapa=arena_2`): gra startuje od razu na tej mapie, w jej trybie.
-- Dane zapisane w telefonie (monety, zapas, strona joysticka, mapy robocze): klucze `localStorage` w `ZASADY_GRY.md`, „Dane zapisane w telefonie”. W teście można je czyścić `localStorage.clear()`.
+- Dane zapisane w telefonie (monety, zapas, strona joysticka, mapy robocze): tylko przez `zapis.js`, klucze w `ZASADY_GRY.md`, „Dane zapisane w telefonie”. Po zmianie formatu zapisu podbij `WERSJA_ZAPISU` i dopisz przeliczenie starego zapisu w `wczytajZapis`. W teście można je czyścić `localStorage.clear()`.
 - `tryby.wielkaArena.czasDoZwezania`: duża liczba wyłącza zamieć na czas testu długich poziomów.
+
+**Test porównawczy (agent, przy zmianach logiki, które nie mają zmieniać gry):** przebieg ze stałym ziarnem (`zacznijPoziom(stan, poziom, ziarno)`) i stałymi ruchami gracza, kroki `aktualizuj(1 / 60)` wywoływane w teście, zapis pozycji, trafień i liczby śnieżek po każdym kroku; ten sam przebieg przed zmianą i po niej ma dać identyczne liczby. Zapis stanu: `zapisStanu()` w połowie przebiegu, `wczytajStan()` i dalszy przebieg ma wyjść taki sam jak bez wczytania. Logika losuje tylko przez `los()` (`losowosc.js`), nigdy przez `Math.random()`.
 
 **Test w przeglądarce (agent):** Chromium z Playwright otwiera `index.html` z dysku (albo z `?mapa=nazwa`, albo przez „Mapy testowe”), sprawdza konsolę. Service worker (PWA) działa tylko przez https albo lokalny serwer (`python3 -m http.server`), nie z dysku. Zrzuty ekranu z testów zapisuj poza repozytorium. Przez `page.evaluate` można zmieniać `CONFIG` przed startem, sprawdzać `stan` (np. `stan.przeciwnicy`, `stan.sniezki`) i podmieniać funkcje, żeby zapisywać zdarzenia (np. każdy rzut z odległością). Przed oddaniem zmiany: wszystkie poziomy 1–20 w obu arenach po kilka sekund bez błędów w konsoli.
 

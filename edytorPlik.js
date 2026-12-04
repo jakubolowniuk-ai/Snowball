@@ -5,26 +5,14 @@
 // - Eksport: plik mapy .js (na telefonie przez "Udostępnij", na komputerze pobieranie), kopiowanie
 //   tekstu mapy; import pliku z eksportu. Pliki map do repozytorium wgrywa Claude Code.
 
-const KLUCZ_ROBOCZYCH = "snowcraft_edytor_robocze"; // { id: mapa } wersje robocze
 const MAPY_Z_PLIKOW = new Set(Object.keys(MAPY)); // mapy z repozytorium (mapy/*.js)
 
-// localStorage może nie działać (tryb prywatny, zablokowana pamięć): wtedy edytor działa bez zapisu
-function wczytajRobocze() {
-  try {
-    return JSON.parse(localStorage.getItem(KLUCZ_ROBOCZYCH)) || {};
-  } catch (e) {
-    return {};
-  }
-}
-
+// Wersje robocze { id: mapa } przez moduł zapisu (zapis.js: wczytajRobocze). Pamięć może nie działać
+// (tryb prywatny, zablokowana pamięć): wtedy edytor działa bez zapisu.
 function zapiszRobocze(robocze) {
-  try {
-    localStorage.setItem(KLUCZ_ROBOCZYCH, JSON.stringify(robocze));
-    return true;
-  } catch (e) {
-    console.error("Nie udało się zapisać wersji roboczej: " + e.message);
-    return false;
-  }
+  if (zapiszDane("edytor_robocze", robocze)) return true;
+  console.error("Nie udało się zapisać wersji roboczej.");
+  return false;
 }
 
 function robocza(id) {
@@ -76,13 +64,10 @@ function sprawdzPrzed(czynnosc) {
 }
 
 // --- Zagraj ---
-const KLUCZ_DO_GRY = "snowcraft_mapa_do_gry"; // ten sam klucz czyta mapy.js w grze
-
 function zagraj() {
   if (!sprawdzPrzed("zagrać")) return;
-  try {
-    localStorage.setItem(KLUCZ_DO_GRY, JSON.stringify(edytor.mapa));
-  } catch (e) {
+  // Klucz "mapa_do_gry" czyta mapy.js w grze
+  if (!zapiszDane("mapa_do_gry", edytor.mapa)) {
     window.alert("Nie udało się przekazać mapy do gry (pamięć przeglądarki jest zablokowana).");
     return;
   }

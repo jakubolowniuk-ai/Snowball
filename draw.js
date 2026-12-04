@@ -614,7 +614,8 @@ function rysujZawodnika(ctx, z, toGracz) {
 // Po trafieniu: obłoczek śniegu i rozbryzg. Rosną i znikają w czasie czasChmurki.
 // Serduszko po Pierniczku: unosi się nad głową postaci i znika
 function rysujSerduszko(ctx, ch) {
-  const z = ch.serce;
+  const z = obiektPoId(stan, ch.serce); // ch.serce: numer postaci
+  if (!z) return;
   const t = ch.czas / ch.trwa; // od 0 do 1
   const { wys } = rozmiarPostaci(z);
   const r = j(CONFIG.promienKropekZycia) * 1.6;
@@ -937,7 +938,7 @@ function rysujSniezki(ctx, stan) {
 function rysujScene(ctx, stan) {
   // Świat rysujemy przesunięty o kamerę; pad i napisy na końcu, bez przesunięcia
   ctx.save();
-  ctx.translate(-kamera.x, -kamera.y);
+  ctx.translate(-stan.kamera.x, -stan.kamera.y);
   rysujSwiat(ctx, stan);
   ctx.restore();
   rysujStrzalki(ctx, stan);
