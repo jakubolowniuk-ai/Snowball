@@ -1,6 +1,6 @@
 # Snowcraft: plan wdrożenia
 
-Stan na 26.11.2026. Ten dokument mówi **co i w jakiej kolejności robimy**. Dlaczego, jest w `STRATEGIA.md`. Jak, jest w `INSTRUKCJA_WDRAZANIA.md`.
+Stan na 4.12.2026. Ten dokument mówi **co i w jakiej kolejności robimy**. Dlaczego, jest w `STRATEGIA.md`. Jak, jest w `INSTRUKCJA_WDRAZANIA.md`.
 
 Statusy: ✅ zrobione · 🔨 teraz · ⏳ później · ❓ do decyzji.
 
@@ -14,12 +14,75 @@ Statusy: ✅ zrobione · 🔨 teraz · ⏳ później · ❓ do decyzji.
 | 3 | Edytor map (kroki E3–E7) | ✅ (29.11; do sprawdzenia na telefonie) |
 | 3a | Renderer terenu: miękkie brzegi lodu i ubitego śniegu, pęknięcia, ślady (kroki T1–T6) | ✅ (T1 29.11, T2–T5 30.11, T6 1.12) |
 | 3b | Ściany: pagórki ze śniegu z sopelkami i kryształami (kroki W1–W5) | ✅ (W1–W5 1.12) |
-| 4 | Poziomy jako dane i wybór mapy w menu (krok E8 i dalej) | 🔨 (E8 ✅ 1.12; dalej: każdy poziom ze swoją mapą w Kampanii) |
+| 4 | Poziomy jako dane i wybór mapy w menu (krok E8 i dalej) | ✅ E8 (1.12); dalej według briefu z 4.12 (niżej) |
 | 4a | Nowe mechaniki K1–K5 (osłony, zaspy do rozbicia, łupy, monety, zapas bonusów), sterowanie, AI wokół ścian, lód (P1–P3) | ✅ (2.12) |
 | 5 | Hurtowa produkcja grafik i map | ⏳ |
 | 6 | Kampania | ⏳ |
 | 7 | PWA (gra i edytor jako jedna aplikacja) | ✅ (1.12; do sprawdzenia na telefonie) |
 | 8 | Multiplayer | ⏳ |
+
+## Plan według briefu z 4.12 (propozycja, czeka na zgodę Jakuba)
+Źródło: `docs/BRIEF_DLA_AGENTA.md` (przy sprzeczności wygrywa brief). Kolejność kroków 0–8 jest z briefu. Każdy podkrok ma osobny plan, zgodę, commit i pull request. Liczby i szczegóły ustalamy przy podkroku. Po scaleniu podkroku wpisujemy tu ✅ i datę.
+
+### Krok 0: rdzeń pod serwer i multiplayer (gra wygląda i działa tak samo)
+| Podkrok | Co | Jak sprawdzić |
+|---|---|---|
+| 0a | **Losowość z ziarnem**: nowy plik `losowosc.js` z jednym generatorem (np. mulberry32: krótki wzór, który z liczby startowej, czyli ziarna, daje zawsze ten sam ciąg liczb). `los()` zamiast `Math.random()` w logice (`ai.js`, `bonusy.js`, `game.js`, `lupy.js`, `stanowiska.js`, `tryby.js`, `wiezyczki.js`; ok. 29 miejsc). Ziarno losowane na początku planszy, zapisane w `stan`. Edytor zostaje przy `Math.random()` | gra jak dziś; test: to samo ziarno = ten sam przebieg pierwszych sekund bez dotyku |
+| 0b | **Stały krok czasu** (`krokCzasu` w `config.js`, 1/60 s): pętla zbiera czas klatki i wykonuje tyle kroków logiki, ile się mieści (z górnym limitem kroków na klatkę). Rysowanie bez zmian | gra jak dziś; ta sama prędkość na ekranach 60 i 120 Hz |
+| 0c | **Lista graczy**: `stan.gracze` (tablica) i `stan.gracz` jako skrót na lokalnego. Miejsca, które szukają celu „drużyny gracza”, przechodzą po liście (ok. 27 miejsc w 8 plikach) | gra jak dziś |
+| 0d | **Podział `game.js`**: logika planszy do `rdzen.js` (stan, postacie, śnieżki, trafienia, `aktualizuj`), joystick do `input.js`, skala ekranu i pętla do `ekran.js`. `stan` bez obiektów przeglądarki: `JSON.stringify(stan)` działa | gra jak dziś; test zapisu stanu do JSON w konsoli |
+| 0e | **Moduł zapisu `zapis.js`**: jeden obiekt zapisu z numerem wersji formatu (monety, zapas, strona joysticka), funkcje `wczytaj`/`zapisz`. Stare klucze przenoszone przy pierwszym uruchomieniu, monety i zapas zostają. Przedrostek kluczy w jednej stałej (nazwa gry jest robocza). Mapy robocze edytora też przez ten moduł, ale pod osobnym kluczem (są duże) | monety i zapas z telefonu zostają po aktualizacji |
+
+**Test kroku 0:** poziomy 1–20 na wszystkich mapach po kilka sekund bez błędów w konsoli. Porównanie liczb: przed 0a podmieniamy w teście `Math.random` na generator z ziarnem, zapisujemy przebieg (pozycje, rzuty, trafienia) i porównujemy z przebiegiem po każdym podkroku. Po 0b liczby mogą się nieznacznie różnić (inny krok czasu), ale zachowanie ma być to samo.
+
+**Treści jako dane z identyfikatorami** (punkt 6 briefu): pliki `dane/zadania.js`, `dane/przedmioty.js`, `dane/skrzynie.js`, `dane/skorki.js` zakładamy w krokach, w których dostają treść (2, 4, 7), a nie puste w kroku 0.
+
+### Krok 1: zapis postępów i szkielet menu
+| Podkrok | Co |
+|---|---|
+| 1a | Menu główne: na środku bieżący poziom (lista zadań: wygaszone = niewykonane, podświetlone = wykonane; „Graj”). Po bokach: Ustawienia, Sklep, Ekwipunek, Szybka misja, Przetrwanie, Arena multiplayer (na razie nieaktywne, „wkrótce”, poza Ustawieniami). Flaga `?test=1`: Edytor, Mapy testowe, statystyki zadań. Na start jedno zadanie („Wygrać z ekipą” na obecnej mapie), żeby „Graj” działało |
+| 1b | Ustawienia: wibracja, jakość grafiki (`maxGestoscEkranu`), kod zapisu (eksport i import tekstu) |
+| 1c | Pauza (przycisk w rogu, automatycznie gdy aplikacja idzie w tło), powrót do tej samej planszy. Wyjście bez powrotu = przegrana. Zamknięcie aplikacji: zapis zapamiętuje „plansza w toku”, a przy następnym uruchomieniu liczy ją jako przegraną |
+| 1d | Ekran wyniku po planszy: gwiazdki (na razie stałe kryterium), monety, bonusy, „Jeszcze raz”, „Menu”. Statystyki zadań do menu testowego (przegrane, czas) |
+
+### Krok 2: system celów (zadania jako dane)
+`dane/zadania.js`: id, nazwa, mapa, cel, skład, grupy przeciwników, modyfikatory, nagrody (lista), kryteria gwiazdek, napisy fabuły. Cele: wyeliminuj wszystkich, dojdź do mety, zbierz x rzeczy, zdobądź przedmiot i wróć na start (boss w kroku 5). Modyfikatory: gubienie przedmiotu po trafieniu, spowolnienie z przedmiotem. Przedmioty i skrzynie podnosi się trafieniem (jak łupy w `lupy.js`). Zadania po kolei, powtórka raz dziennie na zadanie. Na obecnych mapach; pozycje mety i przedmiotów na razie wpisane w mapę ręcznie.
+
+### Krok 3: mapa-ścieżka i format mapy 2
+- `wersja: 2`: znika podział Arena / Wielka arena. Mapa ma rozmiar w jednostkach, kamerę (stała albo za graczem, wynika z rozmiaru), opcjonalną przekątną, strefy zasadzek, miejsca wejścia grup, start, metę, przedmioty i skrzynie. Stare mapy przeliczane przy wczytaniu. Zamieć staje się modyfikatorem zadania, a nie trybu.
+- Strefa zasadzki: wejście gracza wywołuje grupę przeciwników z jej miejsca wejścia.
+- Pamięć terenu: bufory terenu tworzone tylko dla pól blisko kamery i zwalniane dla dalekich (dziś ok. 8 MB na pole gry, więc długa ścieżka zawsze w całości nie zmieści się w starszym telefonie).
+- Przycinanie świata do narysowanego śniegu.
+- **Edytor (przeniesione z kroku 8, propozycja):** stawianie stref zasadzek, miejsc grup, mety, przedmiotów i skrzyń. Bez tego Jakub nie zbuduje map pierwszego poziomu w kroku 4.
+
+### Krok 4: pierwszy poziom kampanii (bez bossa)
+Zadania: „Wygrać z ekipą”, „Dojść do szkoły”, „Zebrać x rzeczy”, „Zdobyć przedmiot” (mapy robi Jakub w edytorze). Samouczek w pierwszym zadaniu (joystick, rzut; krótkie podpowiedzi na ekranie), gwiazdki, nagrody (monety, bonusy, odblokowanie zadania; ekwipunek i skrzynie dochodzą w kroku 7), napisy fabuły przed zadaniem. Monety według nowej reguły (`wartoscMonety` w typie).
+
+### Krok 5: boss Huligan Bartek
+Własny typ z paskiem życia, wachlarz śnieżek (mechanizm Gwiazdki) i odbicie z procentową szansą (mechanizm Bombki). Cel zadania „pokonaj bossa”. Potrzebna grafika (atlas jak u zawodników).
+
+### Krok 6: Przetrwanie
+Wielka mapa, przeciwnicy co 1–2 s, zamieć po 90 s, limit przeciwników naraz w `config.js` (domyślnie wyłączony) z pomiarem `?fps=1`, nagroda rosnąca z czasem, odczekanie po rozegraniu (zerowane po przejściu na kolejny poziom kampanii), trudność z poziomu kampanii. Szybka misja: jedno z zadań bieżącego poziomu.
+
+### Krok 7: ekwipunek, sklep, bonusy
+| Podkrok | Co |
+|---|---|
+| 7a | Sloty bonusów: przed planszą wybór 3 rodzajów; zwrot niewykorzystanych także po przegranej; bonus z planszy do slotu, przy pełnym działa od razu |
+| 7b | Kolega-cień (nowy bonus, ikona potrzebna) |
+| 7c | Ekwipunek: 8 miejsc, statystyki sumowane z limitem w `config.js` |
+| 7d | Sklep za monety (bonusy, skórki, skrzynie) i skrzynie (kupione, wylosowane, z nagród) |
+| 7e | Skórki: dane element → kolor, w wersji testowej tylko kolor kurtki z 16 atlasów |
+
+### Krok 8: edytor w nowej formie
+Opcjonalna przekątna, rozmiar po narysowaniu, porządki w palecie; oddzielenie edytora od gry na komendę Jakuba.
+
+### Słabe punkty planu (do wiadomości Jakuba)
+- Krok 0 to ok. 5 pull requestów bez widocznej zmiany w grze. Dlatego każdy podkrok ma test porównania liczb, żeby nic się po cichu nie zepsuło.
+- Brief stawia edytor na końcu (krok 8), a mapy pierwszego poziomu robi Jakub w edytorze (krok 4). Propozycja: podstawy nowych elementów edytora w kroku 3.
+- „Raz dziennie” liczony z zegara telefonu da się obejść zmianą daty. Przy kontach (serwer) to się zmieni.
+- Przetrwanie bez limitu przeciwników: trasy A* wokół ścian kosztują do ok. 20 ms na telefonie, więc przy wielu przeciwnikach gra może zwolnić. Dlatego pomiar `?fps=1`.
+- GitHub Pages: wszystkie projekty z adresu `jakubolowniuk-ai.github.io` dzielą jedną pamięć `localStorage`, dlatego klucze zapisu mają przedrostek gry.
+- Grafiki do zrobienia po drodze: boss (atlas), ikona Kolegi-cienia, przedmioty i skrzynie, moneta.
 
 ## Etap 0: co jest zrobione
 Krótki zapis historii. Stare prompty kroków są w `docs/archiwum/`.
