@@ -4,6 +4,7 @@
 Snowcraft (repozytorium Snowball) to gra na telefon w przeglądarce inspirowana klasyczną grą Flash z 1998 r. od Nicholson NY. Gracz (czerwony zawodnik) rzuca śnieżkami w drużynę przeciwników sterowaną przez komputer. Gra jest dla właściciela projektu (Jakub) i jego znajomych. **Gramy jednym zawodnikiem po stronie gracza** (wyjątek: bonus Sojusznik daje zawodnika sterowanego przez komputer).
 
 ## Dokumenty (przeczytaj, co dotyczy zadania)
+- `docs/BRIEF_DLA_AGENTA.md`: decyzje Jakuba z 2–4.12 (kampania, zadania, menu, ekwipunek, sklep, Przetrwanie, rdzeń pod multiplayer). **Czytaj przy każdym zadaniu.** Gdy jest sprzeczny z innymi dokumentami, wygrywa brief (m.in. zapis postępów jest już dozwolony). Plan kroków: `docs/PLAN_WDROZENIA.md`, sekcja „Plan według briefu z 4.12”.
 - `docs/ZASADY_GRY.md`: jak gra działa dziś (mechanizmy, typy przeciwników, bonusy, tryby). **Czytaj przy każdym zadaniu dotyczącym rozgrywki.**
 - `docs/INSTRUKCJA_WDRAZANIA.md`: jak pracujemy krok po kroku, testy, numer wersji, który dokument poprawić. **Czytaj przy każdym zadaniu z kodem.**
 - `docs/PLAN_WDROZENIA.md`: etapy ze statusem, kroki (edytor map), pytania otwarte.
