@@ -5,18 +5,16 @@
 // Ściany (mapa.sciany, krok W5): kratki "#" (ściana) i "z" (niska zaspa) blokują ruch i śnieżki
 // tak jak podstawy dekoracji. Kolizja liczona z kratek mapy, nie z grafiki.
 
-let _przeszkody = null;
-let _przeszkodyMapa = null;
-
-// Lista dekoracji mapy w jednostkach pola (liczona raz na mapę, przy pierwszym użyciu)
-function wszystkieDekoracje() {
-  if (_przeszkody && _przeszkodyMapa === stan.mapa) return _przeszkody;
-  _przeszkodyMapa = stan.mapa;
-  _przeszkody = stan.mapa.dekoracje
+// Na początku poziomu: dekoracje i ściany mapy od nowa (zamieć i rozbijanie zasp mogły je usunąć).
+// Są w stanie gry (stan.dekoracje, stan.sciany), bo zmieniają się w trakcie poziomu.
+function zacznijPrzeszkody(stan) {
+  // Lista dekoracji mapy w jednostkach pola; id: numer dekoracji (śnieżka pamięta numery osłon)
+  stan.dekoracje = stan.mapa.dekoracje
     .filter((d) => DEKORACJE[d.id])
-    .map((d) => {
+    .map((d, i) => {
       const opis = DEKORACJE[d.id];
       return {
+        id: i + 1,
         sciezka: opis.plik,
         x: j(d.x),
         y: j(d.y), // środek podstawy (tu stoi dekoracja)
@@ -29,7 +27,15 @@ function wszystkieDekoracje() {
         drzenie: 0, // ile sekund jeszcze drży po trafieniu
       };
     });
-  return _przeszkody;
+  // Ściany: kopia kratek na poziom (zamieć usuwa kratki poza granicą)
+  const m = stan.mapa;
+  const wiersze = m.sciany && m.sciany.wiersze.some((l) => /[#z]/.test(l)) ? m.sciany.wiersze.slice() : [];
+  stan.sciany = { wiersze, r: m.teren ? m.teren.rozmiarPola : 12.5, granica: null };
+}
+
+// Lista dekoracji obecnego poziomu
+function wszystkieDekoracje() {
+  return stan.dekoracje;
 }
 
 // Tylko dekoracje, które blokują ruch i śnieżki
@@ -37,22 +43,12 @@ function przeszkody() {
   return wszystkieDekoracje().filter((p) => p.kolizja);
 }
 
-// Nowy poziom: lista przeszkód od nowa (zamieć mogła część usunąć)
-function resetPrzeszkod() {
-  _przeszkody = null;
-  _sciany = null;
-}
-
 // --- Ściany z kratek mapy ---
 const ZNAKI_SCIAN = "#z";
-let _sciany = null; // { wiersze, r, mapa }: kopia na poziom (zamieć może kiedyś usuwać kratki)
 
+// Ściany obecnego poziomu: { wiersze, r (rozmiar kratki), granica }
 function scianyPoziomu() {
-  if (_sciany && _sciany.mapa === stan.mapa) return _sciany;
-  const m = stan.mapa;
-  const wiersze = m.sciany && m.sciany.wiersze.some((l) => /[#z]/.test(l)) ? m.sciany.wiersze.slice() : [];
-  _sciany = { wiersze, r: m.teren ? m.teren.rozmiarPola : 12.5, mapa: m };
-  return _sciany;
+  return stan.sciany;
 }
 
 // Zamieć: kratki ścian, których środek jest poza granicą, znikają (co kilka z chmurką). Sprawdzamy
@@ -184,10 +180,10 @@ function usunPrzeszkodyPoza(stan) {
   }
 }
 
-// Śnieżka drużyny gracza trafiła kruchą zaspę: liczymy trafienie, po ostatnim zaspa znika
+// Śnieżka drużyny gracza (druzyna: drużyna rzucającego) trafiła kruchą zaspę: liczymy trafienie, po ostatnim zaspa znika
 // z chmurką śniegu. Przeciwnicy zasp nie rozbijają (decyzja Jakuba 2.12). Zwraca true, gdy zniknęła.
-function trafKrucha(stan, p, rzucajacy) {
-  if (!p.kruche || !rzucajacy || rzucajacy.druzyna !== stan.gracz.druzyna) return false;
+function trafKrucha(stan, p, druzyna) {
+  if (!p.kruche || druzyna !== stan.gracz.druzyna) return false;
   const K = CONFIG.krucheZaspy;
   p.trafienia += 1;
   p.drzenie = K.czasDrzenia;

@@ -15,6 +15,7 @@ Snowcraft (repozytorium Snowball) to gra na telefon w przeglądarce inspirowana 
 - `mapy/*.js`, `dane/dekoracje.js`, `dane/teren.js` i `dane/sciany.js`: układ plansz (świat, teren, dekoracje, stanowiska, starty) i opis dekoracji (rozmiar, kolizja). Nowe mapy i dekoracje idą tam, nie do `config.js`.
 - `editor.html`, `edytor.js`, `edytorTeren.js` (narzędzia terenu), `edytorDekoracje.js` (dekoracje), `edytorStart.js` (stanowiska, starty, rozmiar świata, ostrzeżenia), `edytorPlik.js` (zapis roboczy, eksport, import, zagraj), `edytor.css`: edytor map (osobna strona, nie ładuje game.js). Wspólne stałe gry i edytora są w `podstawy.js`; edytor ma własny numer `?v=` w `editor.html`.
 - `manifest.webmanifest`, `sw.js` (service worker: pliki w pamięci telefonu, offline), `pwa.js` (rejestracja), `assets/ikony/`: PWA, czyli gra i edytor jako jedna aplikacja do zainstalowania (etap 7).
+- `rdzen.js` (stan gry, postacie, śnieżki, trafienia, ruch, krok logiki `aktualizuj`; zapis stanu do JSON), `losowosc.js` (losowość z ziarnem: `los()`), `zapis.js` (jedyne miejsce zapisu w telefonie), `ekran.js` (płótno, skalowanie, `stan.widok`), `input.js` (dotyk, pad, celowanie), `game.js` (pętla ze stałym krokiem i start).
 - `docs/archiwum/`: stare plany i wykonane prompty, nieaktualne, tylko historia.
 
 ## Jak ze mną pracować (Jakub)
@@ -34,11 +35,11 @@ Snowcraft (repozytorium Snowball) to gra na telefon w przeglądarce inspirowana 
 - Sterowanie dotykiem przez Pointer Events (jedno API na dotyk i mysz). **Obsługuj wiele dotknięć naraz** (każdy palec po `pointerId`), bo gracz używa dwóch palców naraz. Wyłącz przewijanie i powiększanie gestem na canvasie (`touch-action: none`).
 - Pole gry ma **stałe proporcje 2:1** (`ASPECT` w `config.js`) i jest skalowane tak, żeby mieściło się w ekranie telefonu w poziomie. Tło wychodzi poza pole gry i wypełnia resztę ekranu. Wszystkie rozmiary liczymy względem szerokości pola gry, nie pikseli ekranu. Uwzględnij `devicePixelRatio` (ostrość). Gra tylko w poziomie, w pionie komunikat "Obróć telefon".
 - Wszystkie liczby wpływające na rozgrywkę (czasy, prędkości, zasięgi, limity) trzymaj w `config.js`, z komentarzem po polsku. Dokumenty opisują mechanizmy i nazwy pól, nie przepisują wartości.
-- Struktura plików ma być prosta, kilka małych plików zamiast jednego wielkiego. Logika (`ai.js`, `bonusy.js`, `lupy.js`, `stanowiska.js`, `przeszkody.js`) nie używa canvasa ani dotyku.
+- Struktura plików ma być prosta, kilka małych plików zamiast jednego wielkiego. Logika (`rdzen.js`, `ai.js`, `bonusy.js`, `lupy.js`, `stanowiska.js`, `przeszkody.js`, `wiezyczki.js`) nie używa canvasa ani dotyku i losuje tylko przez `los()`, nigdy `Math.random()`. Stan gry ma dać się zapisać do JSON: obiekty wskazują się numerami (`id`), nie same sobą.
 - Grafiki rysujemy własne i nie kopiujemy grafik z oryginału.
 
 ## Czego nie robić bez prośby Jakuba
-- Dźwięku, multiplayera online, zapisu postępów (poza monetami i zapasem bonusów, o które Jakub prosił 2.12), drużyny kilku zawodników.
+- Dźwięku, multiplayera online, kont, prawdziwych płatności, drużyny kilku zawodników. Zapis postępów jest dozwolony (brief 4.12), zawsze przez `zapis.js`.
 - Typów elitarnych (kolory 11–15) i kroków z `docs/PLAN_WDROZENIA.md`, o które Jakub nie poprosił.
 - Odpowiedzi na pytania otwarte z planu: to decyzje Jakuba.
 

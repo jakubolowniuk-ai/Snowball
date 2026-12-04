@@ -27,7 +27,7 @@ function losujTypBonusu(stan) {
   if (B().wymusTyp) return typBonusu(B().wymusTyp); // tryb testowy: zawsze ten typ
   const typy = B().typy.filter((t) => t.id !== "sojusznik" || !maSojusznika(stan, "czerwoni"));
   const suma = typy.reduce((s, t) => s + t.waga, 0);
-  let r = Math.random() * suma;
+  let r = los() * suma;
   for (const t of typy) {
     r -= t.waga;
     if (r <= 0) return t;
@@ -55,8 +55,9 @@ function dobreMiejsceBonusu(stan, x, y) {
   // Nie na stanowisku (stos, armatka i miejsce stania)
   if (bliskoStanowiska(stan, x, y + stopy, r + j(B().zapasPrzeszkody))) return false;
   // Nie w strefie pada (pad liczony w jednostkach pola, dla obecnego ekranu)
-  const pad = oknoNaSwiat(pozycjaPada()); // pad jest na ekranie, przeliczamy na świat
-  if (odleglosc(x, y, pad.x, pad.y) < jSterowania(CONFIG.promienPadu) + jSterowania(CONFIG.promienDotykuPadu) + r) return false;
+  const pad = stan.widok.pad; // pad jest na ekranie (stan.widok z ekran.js), przeliczamy na świat
+  const padSwiat = oknoNaSwiat(pad);
+  if (odleglosc(x, y, padSwiat.x, padSwiat.y) < pad.r + r) return false;
   // Nie za blisko żadnej postaci
   for (const z of wszystkiePostacie(stan)) {
     if (odleglosc(x, y, z.x, z.y) < j(B().odstepOdPostaci)) return false;
@@ -81,13 +82,13 @@ function polozBonus(stan) {
   const ny = 1 / H / dl;
   const pol = j(B().pasPrzekatnej) / 2;
   for (let proba = 0; proba < 30; proba++) {
-    const t = Math.random(); // miejsce wzdłuż przekątnej
-    const o = (Math.random() * 2 - 1) * pol; // przesunięcie w poprzek
+    const t = los(); // miejsce wzdłuż przekątnej
+    const o = (los() * 2 - 1) * pol; // przesunięcie w poprzek
     const x = t * W + nx * o;
     const y = (1 - t) * H + ny * o;
     if (dobreMiejsceBonusu(stan, x, y)) {
       const typ = losujTypBonusu(stan);
-      stan.bonusy.push({ typ: typ.id, x, y, zostalo: B().czasZycia });
+      stan.bonusy.push({ id: noweId(stan), typ: typ.id, x, y, zostalo: B().czasZycia });
       return true;
     }
   }
@@ -101,7 +102,7 @@ function polozBonusWielka(stan) {
     const x = losuj(sw.x0, sw.x1);
     const y = losuj(sw.y0, sw.y1);
     if (dobreMiejsceBonusu(stan, x, y)) {
-      stan.bonusy.push({ typ: losujTypBonusu(stan).id, x, y, zostalo: B().czasZycia });
+      stan.bonusy.push({ id: noweId(stan), typ: losujTypBonusu(stan).id, x, y, zostalo: B().czasZycia });
       return true;
     }
   }
@@ -139,8 +140,8 @@ function aktualizujBonusy(stan, dt) {
 
 // Czy śnieżka może zebrać bonus? (w kroku B1 tylko śnieżki gracza)
 function sniezkaZbieraBonusy(stan, sn) {
-  if (sn.rzucajacy.wiezyczka) return false; // strzały wieżyczki przelatują przez bonusy
-  return sn.rzucajacy === stan.gracz || B().przeciwnicyZbierajaBonusy;
+  if (sn.zWiezyczki) return false; // strzały wieżyczki przelatują przez bonusy
+  return sn.odGracza || B().przeciwnicyZbierajaBonusy;
 }
 
 // Ile sekund trwa efekt danego typu (Upicie ma ustawienia we własnej sekcji)
@@ -180,7 +181,7 @@ function chmurkaSniegu(stan, x, y) {
     x,
     y,
     czas: 0,
-    obloczek: `assets/efekty/obloczek_sniegu_${1 + Math.floor(Math.random() * 2)}.png`,
+    obloczek: `assets/efekty/obloczek_sniegu_${1 + Math.floor(los() * 2)}.png`,
     rozbryzg: null,
   });
 }
@@ -239,7 +240,7 @@ function uzyjBonusu(stan, z, id, x, y) {
   // trafienia są ujemne, a nad głową widać "+N") i pokazuje serduszko
   if (typ.id === "pierniczek") {
     z.trafienia -= 1;
-    stan.chmurki.push({ serce: z, czas: 0, trwa: B().czasSerduszka });
+    stan.chmurki.push({ serce: z.id, czas: 0, trwa: B().czasSerduszka }); // numer postaci
     return;
   }
 
@@ -271,12 +272,12 @@ function dodajSojusznika(stan, z) {
   const ustawienia = typBonusu("sojusznik");
   const typy = Object.keys(CONFIG.typy);
   const s = nowaPostac(z.druzyna, { x: 0, y: 0 });
-  ustawTyp(s, typy[Math.floor(Math.random() * typy.length)]);
+  ustawTyp(s, typy[Math.floor(los() * typy.length)]);
   s.sojusznik = true;
   s.maxTrafien = ustawienia.zycia;
   if (z.druzyna === "czerwoni") s.kolor = CONFIG.kolorGracza;
   // Miejsce: obok zbierającego, w losową stronę
-  const kat = Math.random() * Math.PI * 2;
+  const kat = los() * Math.PI * 2;
   s.x = z.x + Math.cos(kat) * j(ustawienia.odleglosc);
   s.y = z.y + Math.sin(kat) * j(ustawienia.odleglosc);
   ograniczDoSwojejStrony(s);
@@ -329,12 +330,12 @@ function tarczaPochlania(stan, z, sn) {
   if (typBonusu("bombka").jednorazowa) z.bonusy = z.bonusy.filter((ab) => ab !== tarcza);
   // Śnieżka rozbija się o bańkę: chmurka śniegu na wysokości tułowia
   chmurkaSniegu(stan, z.x, stopyY(z) - rozmiarPostaci(z).wys * 0.45);
-  const r = sn && sn.rzucajacy;
+  const r = sn && obiektPoId(stan, sn.rzucajacyId);
   if (odbija && r && !r.wyeliminowany) {
     const d = odleglosc(z.x, z.y, r.x, r.y);
     if (d > 0) {
       stan.sniezki.push({
-        rzucajacy: z, // odbijającego nie trafia; bonus po drodze dostaje odbijający
+        ...nowaSniezka(stan, z), // odbijającego nie trafia; bonus po drodze dostaje odbijający
         startX: z.x,
         startY: z.y,
         kierX: (r.x - z.x) / d,
@@ -353,7 +354,7 @@ function tarczaPochlania(stan, z, sn) {
 // Mnożnik prędkości śnieżki sn: Spowolnienie śnieżek u kogoś żywego z drużyny przeciwnej
 // rzucającemu. Liczony co klatkę, więc działa też na śnieżki już w locie.
 function mnoznikPredkosciSniezki(stan, sn) {
-  const druzyna = sn.rzucajacy.druzyna;
+  const druzyna = sn.druzyna;
   const ktos = wszystkiePostacie(stan).some(
     (p) => !p.wyeliminowany && p.druzyna !== druzyna && maEfekt(p, "spowolnienieSniezek")
   );

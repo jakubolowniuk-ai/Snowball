@@ -77,6 +77,10 @@ const CONFIG = {
   // znajdą się bliżej siebie niż tyle (ułamek szerokości pola), obie znikają z rozbryzgiem
   promienZderzeniaSniezek: 0.015,
   czasChmurki: 0.5, // jak długo widać obłoczek i rozbryzg po trafieniu
+  // Stały krok logiki gry w sekundach (1/60 s): gra liczy ruch zawsze tymi samymi kawałkami
+  // czasu, niezależnie od szybkości telefonu (ten sam przebieg na każdym telefonie, potrzebne do
+  // serwera i multiplayera). Rysowanie dalej co klatkę ekranu.
+  krokCzasu: 1 / 60,
   czasNapisuKonca: 2, // ile sekund widać "Wygrana!"/"Przegrana" przed restartem
 
   // Typy przeciwników: każdy typ ma stałe parametry, a poziom to skład (ile i jakich typów

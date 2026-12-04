@@ -1,45 +1,28 @@
 // Łupy (krok K4): po eliminacji przeciwnika może zostać moneta albo bonus (szanse z config.js → lupy).
 // Gracz (i sojusznik) zbiera ją, trafiając śnieżką. Monety zapisujemy w pamięci telefonu
-// (localStorage), licznik widać w menu i w grze. Po wygranej jest chwila na zebranie łupów.
+// (zapis.js), licznik widać w menu i w grze. Po wygranej jest chwila na zebranie łupów.
 // Logika bez rysowania (rysowanie łupów: draw.js).
 
-const KLUCZ_MONET = "snowcraft_monety";
-
+// Monety i zapas bonusów są w zapisie gracza (zapis.js, obiekt ZAPIS)
 function monety() {
-  try {
-    return Number(localStorage.getItem(KLUCZ_MONET)) || 0;
-  } catch (e) {
-    return 0; // pamięć zablokowana (tryb prywatny): licznik od zera
-  }
+  return ZAPIS.monety;
 }
 
 function dodajMonety(ile) {
-  try {
-    localStorage.setItem(KLUCZ_MONET, String(monety() + ile));
-  } catch (e) {
-    // bez zapisu: monety tylko w tej grze nie zostaną zapamiętane
-  }
+  ZAPIS.monety += ile;
+  zapiszZapis();
 }
 
 // --- Zapas bonusów (krok K5) ---
 // Bonusy zebrane przez gracza czekają w zapasie (najwyżej lupy.maxZapasu sztuk rodzaju)
 // i działają dopiero po dotknięciu ikony na pasku. Zapis w telefonie.
-const KLUCZ_ZAPASU = "snowcraft_zapas";
-
 function zapas() {
-  try {
-    return JSON.parse(localStorage.getItem(KLUCZ_ZAPASU)) || {};
-  } catch (e) {
-    return {};
-  }
+  return ZAPIS.zapas;
 }
 
 function zapiszZapas(z) {
-  try {
-    localStorage.setItem(KLUCZ_ZAPASU, JSON.stringify(z));
-  } catch (e) {
-    // bez zapisu w pamięci telefonu
-  }
+  ZAPIS.zapas = z;
+  zapiszZapis();
   if (typeof odswiezPasekZapasu === "function") odswiezPasekZapasu(); // pasek w grze (tryby.js)
 }
 
@@ -73,13 +56,13 @@ function zacznijLupy(stan) {
 // (losowy, bez Upicia, które wybucha w miejscu)
 function zostawLup(stan, z) {
   if (z.druzyna === stan.gracz.druzyna) return;
-  const los = Math.random();
+  const traf = los(); // jedna liczba wybiera: moneta, bonus albo nic
   const L = CONFIG.lupy;
   const r = j(L.rozrzut);
-  const x = z.x + (Math.random() - 0.5) * 2 * r;
-  const y = z.y + Math.random() * r;
-  if (los < L.szansaMonety) stan.lupy.push({ typ: "moneta", wartosc: z.maxTrafien, x, y });
-  else if (los < L.szansaMonety + L.szansaBonusu) {
+  const x = z.x + (los() - 0.5) * 2 * r;
+  const y = z.y + los() * r;
+  if (traf < L.szansaMonety) stan.lupy.push({ typ: "moneta", wartosc: z.maxTrafien, x, y });
+  else if (traf < L.szansaMonety + L.szansaBonusu) {
     let typ = losujTypBonusu(stan);
     for (let i = 0; i < 10 && typ.id === "upicie"; i++) typ = losujTypBonusu(stan);
     if (typ.id !== "upicie") stan.lupy.push({ typ: "bonus", bonus: typ.id, x, y });
@@ -88,7 +71,7 @@ function zostawLup(stan, z) {
 
 // Śnieżka sn może zebrać łup? Tylko drużyna gracza (gracz, sojusznik)
 function sniezkaZbieraLupy(stan, sn) {
-  return sn.rzucajacy && sn.rzucajacy.druzyna === stan.gracz.druzyna;
+  return sn.druzyna === stan.gracz.druzyna;
 }
 
 function zbierzLup(stan, l) {

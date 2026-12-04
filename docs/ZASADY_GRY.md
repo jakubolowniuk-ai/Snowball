@@ -1,6 +1,6 @@
 # Snowcraft: zasady gry (jak gra działa dziś)
 
-Stan na 26.11.2026. Ten dokument opisuje **mechanizmy**. Dokładne liczby są tylko w `config.js` (w nawiasach podane są nazwy pól). Gdy zmieniasz zachowanie gry, popraw ten dokument. Gdy zmieniasz tylko liczbę w `config.js`, tego dokumentu nie trzeba ruszać.
+Stan na 4.12.2026. Ten dokument opisuje **mechanizmy**. Dokładne liczby są tylko w `config.js` (w nawiasach podane są nazwy pól). Gdy zmieniasz zachowanie gry, popraw ten dokument. Gdy zmieniasz tylko liczbę w `config.js`, tego dokumentu nie trzeba ruszać.
 
 ## Ogólnie
 - Gracz steruje jednym czerwonym zawodnikiem (zawsze zaznaczony niebieskim pierścieniem pod stopami). Przeciwnicy to drużyna sterowana przez komputer, w kurtkach w kolorze swojego typu. Wyjątek po stronie gracza: bonus Sojusznik.
@@ -81,8 +81,8 @@ Typy elitarne (kolory 11–15) są zaplanowane, ale niezrobione (`PLAN_WDROZENIA
 
 ## Łupy i monety (`lupy.js`)
 - Wyeliminowany przeciwnik z szansą `lupy.szansaMonety` zostawia monetę wartą tyle, ile miał żyć, a z szansą `lupy.szansaBonusu` bonus (losowy, bez Upicia). Leży do końca poziomu. Zbiera ją gracz albo sojusznik, trafiając śnieżką (przeciwnicy nie zbierają); po zebraniu „+N”.
-- Monety zapisują się w telefonie (`localStorage`, klucz `snowcraft_monety`). Licznik 🪙 w lewym górnym rogu w grze i w menu. Na razie tylko licznik.
-- **Zapas bonusów:** każdy bonus zebrany przez gracza (z planszy i z łupu) trafia do zapasu, najwyżej `lupy.maxZapasu` sztuk rodzaju; gdy zapas tego rodzaju jest pełny, bonus działa od razu. Upicie wybucha od razu jak dawniej. Pasek ikon z liczbą sztuk w lewym górnym rogu (pod monetami): dotknięcie włącza bonus (gdy gracz może sterować; Wieżyczka staje przy graczu). Zapas zapisuje się w telefonie (`snowcraft_zapas`), działa na wszystkich mapach. Przeciwnicy i sojusznik używają bonusów od razu.
+- Monety zapisują się w telefonie (zapis gracza, „Dane zapisane w telefonie” niżej). Licznik 🪙 w lewym górnym rogu w grze i w menu. Na razie tylko licznik.
+- **Zapas bonusów:** każdy bonus zebrany przez gracza (z planszy i z łupu) trafia do zapasu, najwyżej `lupy.maxZapasu` sztuk rodzaju; gdy zapas tego rodzaju jest pełny, bonus działa od razu. Upicie wybucha od razu jak dawniej. Pasek ikon z liczbą sztuk w lewym górnym rogu (pod monetami): dotknięcie włącza bonus (gdy gracz może sterować; Wieżyczka staje przy graczu). Zapas zapisuje się w telefonie (w zapisie gracza), działa na wszystkich mapach. Przeciwnicy i sojusznik używają bonusów od razu.
 
 ## Bonusy
 Ozdoby choinkowe na planszy (`bonusy.js`, ustawienia w `config.js` → `bonusy`). Zdobywa je ten, kto trafi je śnieżką (kosztuje to rzut). Przeciwnicy też je zbierają. Gracz odkłada je do zapasu (niżej, „Łupy i monety”).
@@ -132,12 +132,19 @@ Ikony: `assets/bonusy/`, przypisanie w polu `grafika` typu bonusu (opis w `GRAFI
 - Interfejs minimalny: napis „Level N” na początku poziomu, napis końca poziomu, ostrzeżenie o zamieci, strzałki do przeciwników poza ekranem, ikony bonusów i kropki żyć nad głowami.
 
 ## Dane zapisane w telefonie
-Pamięć strony (`localStorage`), osobna w każdej przeglądarce; wyczyszczenie danych przeglądarki je kasuje (na iPhonie Safari i zainstalowana aplikacja mają osobne zapisy).
+Pamięć strony (`localStorage`), osobna w każdej przeglądarce; wyczyszczenie danych przeglądarki je kasuje (na iPhonie Safari i zainstalowana aplikacja mają osobne zapisy). Gra i edytor zapisują tylko przez moduł `zapis.js`. Klucze mają przedrostek `snowball_` (wszystkie strony z adresu `jakubolowniuk-ai.github.io` dzielą jedną pamięć, a nazwa gry jest robocza).
 
 | Klucz | Co |
 |---|---|
-| `snowcraft_monety` | liczba monet |
-| `snowcraft_zapas` | zapas bonusów (rodzaj → liczba sztuk) |
-| `snowcraft_pad_lewy` | joystick po lewej (`1`) albo po prawej |
-| `snowcraft_edytor_robocze` | wersje robocze map z edytora |
-| `snowcraft_mapa_do_gry` | mapa przekazana z edytora („Zagraj tę mapę”) |
+| `snowball_zapis` | zapis gracza: `wersja` (format zapisu, `WERSJA_ZAPISU`), `monety`, `zapas` (rodzaj bonusu → liczba sztuk), `ustawienia.padLewy` (joystick po lewej) |
+| `snowball_edytor_robocze` | wersje robocze map z edytora |
+| `snowball_mapa_do_gry` | mapa przekazana z edytora („Zagraj tę mapę”) |
+
+Stare klucze sprzed 4.12 (`snowcraft_monety`, `snowcraft_zapas`, `snowcraft_pad_lewy`, `snowcraft_edytor_robocze`) są przenoszone do nowych przy pierwszym uruchomieniu i zostają w pamięci nieużywane.
+
+## Rdzeń gry (pod serwer i multiplayer)
+- **Stały krok czasu:** logika liczy się zawsze krokami `krokCzasu` (1/60 s), niezależnie od szybkości telefonu; rysowanie co klatkę ekranu (`game.js`).
+- **Losowość z ziarnem** (`losowosc.js`): logika losuje tylko przez `los()`. Ziarno losowane przy starcie gry z menu (`stan.ziarno`), kolejne poziomy idą dalej tym samym ciągiem. To samo ziarno i te same ruchy gracza dają ten sam przebieg.
+- **Stan gry da się zapisać do JSON** (`zapisStanu()`, `wczytajStan()` w `rdzen.js`): obiekty wskazują się numerami (`id`), np. śnieżka pamięta `rzucajacyId`, a nie samego rzucającego. Dekoracje i ściany poziomu też są w stanie (`stan.dekoracje`, `stan.sciany`), bo zamieć i rozbijanie zasp je zmieniają.
+- **Lista graczy:** `stan.gracze` (dziś jeden), `stan.gracz` to skrót do gracza z tego telefonu. Przegrana, gdy wyeliminowani są wszyscy gracze.
+- **Rdzeń nie czyta dotyku ani ekranu:** przed każdym krokiem `input.js` wpisuje kierunek z pada do `stan.gracz.ruch`, a `ekran.js` widok ekranu do `stan.widok` (z miejscem pada); kamera jest w `stan.kamera`.

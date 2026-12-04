@@ -1,6 +1,6 @@
 # Snowcraft: strategia
 
-Stan na 26.11.2026. Ten dokument mówi **dokąd zmierzamy i dlaczego**. Co i w jakiej kolejności robimy, jest w `PLAN_WDROZENIA.md`. Jak pracujemy, jest w `INSTRUKCJA_WDRAZANIA.md`. Jak gra działa dziś, jest w `ZASADY_GRY.md`.
+Stan na 4.12.2026. Ten dokument mówi **dokąd zmierzamy i dlaczego**. Co i w jakiej kolejności robimy, jest w `PLAN_WDROZENIA.md`. Jak pracujemy, jest w `INSTRUKCJA_WDRAZANIA.md`. Jak gra działa dziś, jest w `ZASADY_GRY.md`.
 
 ## Cel
 Gra na telefon w przeglądarce dla Jakuba i znajomych, inspirowana grą Snowcraft (Nicholson NY, 1998). Jedna aplikacja rośnie od prototypu do kampanii i multiplayera, bez przepisywania od zera.
@@ -14,7 +14,7 @@ Gra na telefon w przeglądarce dla Jakuba i znajomych, inspirowana grą Snowcraf
 
 ## Zasady architektury
 1. **Dane oddzielone od kodu.** Mapy, poziomy, typy przeciwników i bonusy to dane, nie liczby wpisane w kod. Dziś wszystkie są w `config.js`. Od etapu 2 mapy (a potem poziomy) przechodzą do osobnych plików z danymi.
-2. **Logika oddzielona od ekranu.** Jądro gry (`ai.js`, `bonusy.js`, `stanowiska.js`, `przeszkody.js`, logika w `game.js`) nie używa canvasa ani dotyku. To samo jądro działa w grze, w edytorze map i później na serwerze multiplayera.
+2. **Logika oddzielona od ekranu.** Jądro gry (`rdzen.js`, `ai.js`, `bonusy.js`, `stanowiska.js`, `przeszkody.js`, `lupy.js`, `wiezyczki.js`, `losowosc.js`) nie używa canvasa ani dotyku; sterowanie i widok ekranu dostaje w stanie gry (`stan.gracz.ruch`, `stan.widok`). To samo jądro działa w grze, w edytorze map i później na serwerze multiplayera.
 3. **Pliki danych to pliki `.js`, nie `.json`.** Przeglądarka blokuje wczytywanie plików JSON otwartych z dysku, a gra musi działać po otwarciu `index.html` bez konfiguracji. Dlatego dane mają postać `MAPY.arena_1 = { ... }` i wczytuje się je tagiem `<script>`. Tak już działają dane klatek (`sprites.json` przepisany do `obrazy.js`).
 
 ## Technologia (stała)
@@ -44,6 +44,7 @@ Gra na telefon w przeglądarce dla Jakuba i znajomych, inspirowana grą Snowcraf
 | 2.12 | Rzucanie zza dekoracji (wychylenie), zaspy do rozbicia, łupy (monety, bonusy), zapas bonusów (do 3 sztuk rodzaju) z zapisem w telefonie. |
 | 2.12 | Joystick: mały, zawsze pełna prędkość, strona wybierana ikoną; w aplikacji obraz oddalony o 15%. |
 | 2.12 | Przeciwnicy obchodzą ściany (A*); lód ślizga wszystkich; ubity śnieg tylko wygląd. |
+| 4.12 | Brief (`docs/BRIEF_DLA_AGENTA.md`): kampania z poziomami i zadaniami, zapis postępów dozwolony, docelowo Capacitor, logowanie (Firebase albo Supabase) i serwer w Node.js z tym samym rdzeniem; zadanie (nie poziom) ma mapę. Krok 0 (rdzeń) jednym scaleniem; nowe elementy edytora w kroku 3. |
 
 ## Kierunek rozwoju (etapy)
 Szczegóły i status każdego etapu: `PLAN_WDROZENIA.md`.
@@ -66,7 +67,7 @@ Szczegóły i status każdego etapu: `PLAN_WDROZENIA.md`.
 
 ## Multiplayer (późny etap)
 - Serwer uruchamia to samo jądro gry w JavaScripcie (kierunek: Cloudflare Workers z Durable Objects). Telefony wysyłają dotyk i rysują stan z serwera.
-- Wymaga wcześniej: stałego kroku czasu (np. 1/60 s) i własnego generatora losowości z ziarnem zamiast `Math.random` (dziś losowanie jest w wielu miejscach logiki).
+- Wymaga wcześniej: stałego kroku czasu i własnego generatora losowości z ziarnem zamiast `Math.random`. Zrobione 4.12 (krok 0): `krokCzasu`, `los()`, stan gry zapisywalny do JSON, lista graczy, moduł zapisu.
 - Najłatwiejszy krok pośredni: dwóch graczy na jednym telefonie.
 - Orientacyjny koszt (sprawdzone 24.11.2026, ceny mogą się zmienić):
 

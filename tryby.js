@@ -1,7 +1,7 @@
 // Tryby gry (Arena, Wielka arena), świat, kamera i menu.
 // Świat: obszar, po którym chodzą postacie (jednostki pola). W Arenie świat = pole gry.
 // Kamera: okno wielkości jednego pola, które pokazuje fragment świata.
-// kamera.x, kamera.y to lewy górny róg okna w świecie (w Arenie zawsze 0, 0).
+// stan.kamera.x, stan.kamera.y to lewy górny róg okna w świecie (w Arenie zawsze 0, 0).
 
 const WA = () => CONFIG.tryby.wielkaArena; // skrót do ustawień Wielkiej areny
 
@@ -37,7 +37,7 @@ function chmurkaZamieci(stan, x, y) {
     x,
     y,
     czas: 0,
-    obloczek: `assets/efekty/obloczek_sniegu_${1 + Math.floor(Math.random() * 2)}.png`,
+    obloczek: `assets/efekty/obloczek_sniegu_${1 + Math.floor(los() * 2)}.png`,
     rozbryzg: null,
   });
 }
@@ -132,7 +132,7 @@ function rysujZamiec(ctx, stan) {
 }
 
 // --- Kamera ---
-const kamera = { x: 0, y: 0 };
+// stan.kamera: { x, y } (w stanie gry, bo od niej zależy, kogo przeciwnicy "widzą" na ekranie gracza)
 
 // Gdzie kamera chce być: gracz na środku okna, ale okno nie wychodzi poza świat.
 // W trakcie zwężania trzyma się pełnego świata (żeby było widać zamieć),
@@ -150,13 +150,13 @@ function celKamery(stan) {
 // Kamera od razu na miejscu (start poziomu)
 function ustawKamere(stan) {
   if (!jestWielka(stan)) {
-    kamera.x = 0;
-    kamera.y = 0;
+    stan.kamera.x = 0;
+    stan.kamera.y = 0;
     return;
   }
   const c = celKamery(stan);
-  kamera.x = c.x;
-  kamera.y = c.y;
+  stan.kamera.x = c.x;
+  stan.kamera.y = c.y;
 }
 
 // Kamera łagodnie podąża za graczem (im większe wygladzanieKamery, tym szybciej)
@@ -164,18 +164,19 @@ function aktualizujKamere(stan, dt) {
   if (!jestWielka(stan)) return;
   const c = celKamery(stan);
   const k = 1 - Math.exp(-WA().wygladzanieKamery * dt);
-  kamera.x += (c.x - kamera.x) * k;
-  kamera.y += (c.y - kamera.y) * k;
+  stan.kamera.x += (c.x - stan.kamera.x) * k;
+  stan.kamera.y += (c.y - stan.kamera.y) * k;
 }
 
 // Punkt z okna ekranu (jednostki pola) na punkt w świecie
 function oknoNaSwiat(p) {
-  return { x: p.x + kamera.x, y: p.y + kamera.y };
+  return { x: p.x + stan.kamera.x, y: p.y + stan.kamera.y };
 }
 
 // Widoczny fragment świata (cały ekran, razem z marginesami)
 function widokSwiata() {
-  return { x0: widoczny.x0 + kamera.x, y0: widoczny.y0 + kamera.y, x1: widoczny.x1 + kamera.x, y1: widoczny.y1 + kamera.y };
+  const w = stan.widok; // widoczny fragment okna (ekran.js wpisuje go do stanu gry)
+  return { x0: w.x0 + stan.kamera.x, y0: w.y0 + stan.kamera.y, x1: w.x1 + stan.kamera.x, y1: w.y1 + stan.kamera.y };
 }
 
 // Czy punkt świata jest na ekranie (z zapasem)?
@@ -234,7 +235,7 @@ function celWielkiejAreny(stan, z) {
     x = g.x + kx * idealna - ky * bok;
     y = g.y + ky * idealna + kx * bok;
   } else {
-    const kat = Math.random() * Math.PI * 2;
+    const kat = los() * Math.PI * 2;
     const odl = j(CONFIG.wedrowka) * losuj(0.3, 1);
     x = z.x + Math.cos(kat) * odl;
     y = z.y + Math.sin(kat) * odl;
@@ -256,8 +257,8 @@ function rysujStrzalki(ctx, stan) {
   for (const z of stan.przeciwnicy) {
     if (z.wyeliminowany || naEkranie(z.x, z.y, 0)) continue;
     // Kierunek od środka ekranu do przeciwnika (w oknie ekranu)
-    const dx = z.x - kamera.x - srodekX;
-    const dy = z.y - kamera.y - srodekY;
+    const dx = z.x - stan.kamera.x - srodekX;
+    const dy = z.y - stan.kamera.y - srodekY;
     // Punkt na krawędzi ekranu (z marginesem) w tym kierunku
     const polW = (widoczny.x1 - widoczny.x0) / 2 - m;
     const polH = (widoczny.y1 - widoczny.y0) / 2 - m;
@@ -291,21 +292,22 @@ const przyciskMenu = document.getElementById("przyciskMenu");
 function pokazMenu(stan) {
   stan.wMenu = true;
   document.getElementById("monetyMenu").textContent = `🪙 ${monety()}`;
-  kamera.x = 0; // tło za menu bez przesunięcia
-  kamera.y = 0;
+  stan.kamera.x = 0; // tło za menu bez przesunięcia
+  stan.kamera.y = 0;
   menu.style.display = "flex";
   przyciskMenu.style.display = "none";
   puscPad();
   stan.celowanie = null;
 }
 
+// Start gry z menu: nowe losowe ziarno (każda rozgrywka inna; kolejne poziomy idą dalej tym ciągiem)
 function zacznijTryb(stan, tryb, poziom = CONFIG.poziomStartowy) {
   odswiezPasekZapasu();
   stan.tryb = tryb;
   stan.wMenu = false;
   menu.style.display = "none";
   okienkoMap.style.display = "none";
-  zacznijPoziom(stan, poziom);
+  zacznijPoziom(stan, poziom, losoweZiarno());
 }
 
 // --- Mapy testowe (krok E8): wszystkie mapy do wyboru, od wybranego poziomu ---

@@ -2,7 +2,7 @@
 // Sama strzela co odstepStrzalow w żywych z drużyny przeciwnej (najczęściej w najbliższego).
 // Ma życia (trafienie śnieżką drużyny przeciwnej odejmuje jedno) i gałki; bez gałek zostaje
 // jako dekoracja, aż ją zniszczą. Najwyżej jedna na drużynę. Nie blokuje ruchu.
-// Wieżyczka w stan.wiezyczki: { wiezyczka: true, druzyna, x, y, zycia, amunicja, doStrzalu, katLufy }
+// Wieżyczka w stan.wiezyczki: { id, wiezyczka: true, druzyna, x, y, zycia, amunicja, doStrzalu, katLufy }
 // (x, y to środek, jak u postaci; ziemia jest niżej o stopy)
 
 const WZ = () => typBonusu("wiezyczka"); // skrót do ustawień wieżyczki
@@ -11,6 +11,7 @@ const WZ = () => typBonusu("wiezyczka"); // skrót do ustawień wieżyczki
 function postawWiezyczke(stan, druzyna, x, y) {
   stan.wiezyczki = stan.wiezyczki.filter((w) => w.druzyna !== druzyna);
   stan.wiezyczki.push({
+    id: noweId(stan),
     wiezyczka: true, // po tym poznajemy, że śnieżkę rzuciła wieżyczka, a nie postać
     druzyna,
     x,
@@ -31,10 +32,10 @@ function celWiezyczki(stan, w) {
     .map((z) => widocznyCel(stan, z))
     .filter((p) => !jestWielka(stan) || odleglosc(w.x, w.y, p.x, p.y) <= j(CONFIG.tryby.wielkaArena.zasiegSniezki));
   if (!cele.length) return null;
-  if (Math.random() < WZ().szansaNajblizszego) {
+  if (los() < WZ().szansaNajblizszego) {
     return cele.reduce((a, b) => (odleglosc(w.x, w.y, a.x, a.y) <= odleglosc(w.x, w.y, b.x, b.y) ? a : b));
   }
-  return cele[Math.floor(Math.random() * cele.length)];
+  return cele[Math.floor(los() * cele.length)];
 }
 
 // Co klatkę: wieżyczki z gałkami strzelają co odstepStrzalow
@@ -47,8 +48,8 @@ function aktualizujWiezyczki(stan, dt) {
     const cel = celWiezyczki(stan, w);
     if (!cel) continue;
     // Losowy błąd w kole o promieniu rozrzut
-    const kat = Math.random() * Math.PI * 2;
-    const blad = j(WZ().rozrzut) * Math.sqrt(Math.random());
+    const kat = los() * Math.PI * 2;
+    const blad = j(WZ().rozrzut) * Math.sqrt(los());
     const cx = cel.x + Math.cos(kat) * blad;
     const cy = cel.y + Math.sin(kat) * blad;
     const d = odleglosc(w.x, w.y, cx, cy);
@@ -56,7 +57,7 @@ function aktualizujWiezyczki(stan, dt) {
     w.katLufy = Math.atan2(cy - w.y, cx - w.x);
     w.amunicja -= 1;
     stan.sniezki.push({
-      rzucajacy: w,
+      ...nowaSniezka(stan, w),
       startX: w.x,
       startY: w.y,
       kierX: (cx - w.x) / d,
