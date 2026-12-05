@@ -173,3 +173,9 @@ Do czasu dodania gra rysuje kształty zastępcze (białe kule, szara armatka). P
 
 ## Stanowiska: stan 2.12
 - Grafiki armatki i stosu z 27.11 są na czarnym tle z niebieską poświatą. Do gry potrzebne z przezroczystym tłem (albo wycięcie tła; poświata utrudnia czyste brzegi). Do czasu podpięcia gra rysuje kształty zastępcze.
+
+## Krok 2: grafiki do zadań (do zrobienia)
+Do czasu dodania gra rysuje znaczki zastępcze. Przezroczysty PNG, bez cienia, ciemnogranatowy obrys jak u ikon bonusów. Kotwica: środek podstawy (meta) albo środek obrazka (rzeczy, przedmiot).
+- **Meta „szkoła”** (cel „dojdź do mety”, 2b): wejście do szkoły albo brama, ok. 160 × 120 jednostek pola (320 × 240 px).
+- **Rzeczy do zebrania** (2c): drobne przedmioty, np. zeszyt, piórnik, rękawiczka, ok. 24 jednostki (ok. 64 × 64 px).
+- **Przedmiot do zdobycia** (2d): np. plecak, ok. 30 jednostek (ok. 80 × 80 px); ten sam obrazek, gdy gracz go niesie (rysowany nad głową).

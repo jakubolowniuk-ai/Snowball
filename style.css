@@ -442,6 +442,30 @@ html, body {
   min-width: 0;
 }
 
+#tekstFabuly {
+  max-width: 420px;
+  margin: 0 0 4px;
+  color: #2a4a66;
+  font-size: 17px;
+  text-align: center;
+}
+
+#nagrodaWyniku,
+#listaNagrody {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 12px;
+  font-weight: 600;
+  font-size: 15px;
+  color: #5a7a96;
+}
+
+#listaNagrody {
+  color: #2a6fd6;
+}
+
 #opisWyniku {
   color: #5a7a96;
   font-size: 15px;

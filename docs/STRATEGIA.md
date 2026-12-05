@@ -46,6 +46,7 @@ Gra na telefon w przeglądarce dla Jakuba i znajomych, inspirowana grą Snowcraf
 | 2.12 | Przeciwnicy obchodzą ściany (A*); lód ślizga wszystkich; ubity śnieg tylko wygląd. |
 | 4.12 | Brief (`docs/BRIEF_DLA_AGENTA.md`): kampania z poziomami i zadaniami, zapis postępów dozwolony, docelowo Capacitor, logowanie (Firebase albo Supabase) i serwer w Node.js z tym samym rdzeniem; zadanie (nie poziom) ma mapę. Krok 0 (rdzeń) jednym scaleniem; nowe elementy edytora w kroku 3. |
 | 5.12 | Krok 1 w dwóch częściach (menu i ustawienia; pauza i ekran wyniku). Tryb testowy przez `?test=1`, zapamiętany w telefonie. Gwiazdki tymczasowo za utracone życia. |
+| 5.12 | Krok 2: gwiazdki zostają za liczbę trafień (kryteria w zadaniu), nagrody z listy tylko za pierwsze wykonanie, powtórka raz dziennie liczona od startu (także przegrana). |
 
 ## Kierunek rozwoju (etapy)
 Szczegóły i status każdego etapu: `PLAN_WDROZENIA.md`.

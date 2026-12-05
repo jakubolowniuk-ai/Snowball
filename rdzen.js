@@ -483,12 +483,12 @@ function zbijSniezki(stan) {
   if (zbite.size) stan.sniezki = lista.filter((sn) => !zbite.has(sn));
 }
 
-// Wygrana: wszyscy przeciwnicy wyeliminowani. Przegrana: gracz wyeliminowany.
+// Wygrana: cel planszy spełniony (cele.js). Przegrana: gracz wyeliminowany.
 function sprawdzKoniec(stan) {
   if (stan.koniec) return;
   if (stan.gracze.every((g) => g.wyeliminowany)) {
     stan.koniec = { wynik: "przegrana", czas: 0 };
-  } else if (stan.przeciwnicy.every((p) => p.wyeliminowany) && !stan.kolejka.length) {
+  } else if (celSpelniony(stan)) { // cele.js
     if (trwaZbieranie(stan)) return; // najpierw chwila na zebranie łupów (lupy.js)
     stan.koniec = { wynik: "wygrana", czas: 0 };
   }

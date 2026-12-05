@@ -18,7 +18,8 @@ function odswiezMenu() {
     b.className = wykonane ? "wykonane" : id === nastepne ? "nastepne" : "";
     const znak = wykonane ? "✓" : id === nastepne ? "▶" : "•";
     const gwiazdki = wykonane ? " " + "★".repeat(gwiazdkiZadania(id)) + "☆".repeat(3 - gwiazdkiZadania(id)) : "";
-    b.textContent = `${znak} ${ZADANIA[id].nazwa}${gwiazdki}${zadanieGotowe(id) ? "" : " (wkrótce)"}`;
+    const dopisek = !zadanieGotowe(id) ? " (wkrótce)" : wykonane && powtorkaZuzyta(id) ? " (jutro)" : "";
+    b.textContent = `${znak} ${ZADANIA[id].nazwa}${gwiazdki}${dopisek}`;
     b.disabled = !moznaZagrac(id);
     b.addEventListener("click", () => zacznijZadanie(stan, id));
     lista.appendChild(b);
@@ -28,12 +29,30 @@ function odswiezMenu() {
   graj.textContent = graj.disabled ? "Kolejne zadania wkrótce" : "Graj ▶";
 }
 
-// Start zadania kampanii: tryb wynika z mapy zadania
-function zacznijZadanie(stan, id) {
+// Start zadania kampanii: najpierw karta z napisem fabuły i "Start" (przy "Jeszcze raz" bez karty).
+// Tryb wynika z mapy zadania.
+const kartaFabuly = document.getElementById("kartaFabuly");
+let zadanieNaKarcie = null;
+
+function zacznijZadanie(stan, id, bezFabuly = false) {
   if (!moznaZagrac(id)) return;
+  if (!bezFabuly && ZADANIA[id].fabula) {
+    zadanieNaKarcie = id;
+    document.getElementById("tytulFabuly").textContent = ZADANIA[id].nazwa;
+    document.getElementById("tekstFabuly").textContent = ZADANIA[id].fabula;
+    kartaFabuly.style.display = "flex";
+    return;
+  }
+  zuzyjPowtorke(id); // powtórka wykonanego zadania: raz dziennie (kampania.js)
   zacznijZadanieWToku(id);
   zacznijTryb(stan, MAPY[ZADANIA[id].mapa].tryb, 1, id);
 }
+
+document.getElementById("przyciskStartFabuly").addEventListener("click", () => {
+  kartaFabuly.style.display = "none";
+  zacznijZadanie(stan, zadanieNaKarcie, true);
+});
+document.getElementById("przyciskWrocFabuly").addEventListener("click", () => (kartaFabuly.style.display = "none"));
 
 // Zadanie w toku przy poprzednim zamknięciu aplikacji liczy się jako przegrane (kampania.js)
 rozliczZadanieWToku();

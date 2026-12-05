@@ -20,17 +20,35 @@ function nastepneZadanie() {
   return biezacyPoziom().zadania.find((id) => !zadanieWykonane(id)) || null;
 }
 
-// Czy zadanie można teraz zagrać: następne w kolejce albo już wykonane (powtórka), i gotowe.
-// Limit powtórek (raz dziennie na zadanie) dojdzie w kroku 2.
-function moznaZagrac(id) {
-  return zadanieGotowe(id) && (zadanieWykonane(id) || id === nastepneZadanie());
+// Dzisiejsza data w telefonie ("2026-12-05"); nowy dzień zaczyna się o północy
+function dzisiaj() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 
-// Gwiazdki za wygraną planszę (tymczasowe kryterium: ile razy trafiono gracza, CONFIG.gwiazdki)
+// Czy powtórka wykonanego zadania już była dziś? (tryb testowy: bez limitu)
+function powtorkaZuzyta(id) {
+  return !ZAPIS.ustawienia.test && ZAPIS.kampania.powtorki[id] === dzisiaj();
+}
+
+// Czy zadanie można teraz zagrać: następne w kolejce albo wykonane z niezużytą dzisiejszą powtórką
+function moznaZagrac(id) {
+  if (!zadanieGotowe(id)) return false;
+  if (zadanieWykonane(id)) return !powtorkaZuzyta(id);
+  return id === nastepneZadanie();
+}
+
+// Start zadania: powtórka wykonanego zadania zużywa dzisiejszą próbę (także przegrana)
+function zuzyjPowtorke(id) {
+  if (zadanieWykonane(id)) ZAPIS.kampania.powtorki[id] = dzisiaj();
+}
+
+// Gwiazdki za wygraną planszę: ile razy trafiono gracza (kryteria w zadaniu albo CONFIG.gwiazdki)
 function gwiazdkiZaWynik(stan) {
   const t = stan.gracz.trafienia;
-  if (t <= CONFIG.gwiazdki.trzyMaxTrafien) return 3;
-  if (t <= CONFIG.gwiazdki.dwieMaxTrafien) return 2;
+  const k = ZADANIA[stan.zadanie].gwiazdki || CONFIG.gwiazdki; // kryteria zadania albo domyślne
+  if (t <= k.trzyMaxTrafien) return 3;
+  if (t <= k.dwieMaxTrafien) return 2;
   return 1;
 }
 
@@ -40,15 +58,37 @@ function gwiazdkiZadania(id) {
 }
 
 // Zadanie wykonane (wygrana): zapis i najlepsze gwiazdki; gdy wszystkie zadania poziomu są wykonane,
-// przejście na następny poziom
+// przejście na następny poziom. Za pierwsze wykonanie nagrody z listy zadania; zwraca przyznane nagrody.
 function zaliczZadanie(id, gwiazdki) {
-  if (!zadanieWykonane(id)) ZAPIS.kampania.wykonane.push(id);
+  let nagrody = [];
+  if (!zadanieWykonane(id)) {
+    ZAPIS.kampania.wykonane.push(id);
+    nagrody = przyznajNagrody(id);
+  }
   ZAPIS.kampania.gwiazdki[id] = Math.max(gwiazdkiZadania(id), gwiazdki);
   const poziom = biezacyPoziom();
   ZAPIS.kampania.poziom = poziom.id;
   const i = KAMPANIA.indexOf(poziom);
   if (poziom.zadania.every(zadanieWykonane) && KAMPANIA[i + 1]) ZAPIS.kampania.poziom = KAMPANIA[i + 1].id;
   zapiszZapis();
+  return nagrody;
+}
+
+// Nagrody z listy zadania: monety i bonusy do zapasu (ekwipunek, skrzynie i skórki w kroku 7).
+// Bonus ponad limit zapasu (lupy.maxZapasu) przepada.
+function przyznajNagrody(id) {
+  const przyznane = [];
+  for (const n of ZADANIA[id].nagrody || []) {
+    if (n.typ === "monety") {
+      dodajMonety(n.ile);
+      przyznane.push(n);
+    } else if (n.typ === "bonus") {
+      let ile = 0;
+      for (let k = 0; k < n.ile; k++) if (dodajDoZapasu(n.id)) ile++;
+      if (ile) przyznane.push({ typ: "bonus", id: n.id, ile });
+    }
+  }
+  return przyznane;
 }
 
 // --- Zadanie w toku i statystyki (tryb testowy) ---
