@@ -50,6 +50,8 @@ Część 1 (1a, 1b) i część 2 (1c, 1d) zrobione 5.12. Ustalenia Jakuba z 5.12
 | 1d ✅ | Ekran wyniku po planszy: gwiazdki (na razie stałe kryterium), monety, bonusy, „Jeszcze raz”, „Menu”, w Mapach testowych „Następny poziom”. Statystyki zadań do menu testowego (przegrane, czas; w okienku Map testowych) |
 
 ### Krok 2: system celów (zadania jako dane)
+Ustalenia Jakuba z 5.12: krok 2 w czterech częściach. 2a ✅ (5.12): zadanie jako pełny opis w danych, karta fabuły, nagrody, kryteria gwiazdek, powtórka raz dziennie. 2b: cel „dojdź do mety” (Wielka arena 1). 2c: cel „zbierz x rzeczy”. 2d: cel „zdobądź przedmiot i wróć” z modyfikatorami gubienia i spowolnienia. Przegrana powtórka też zużywa dzisiejszą próbę; nagrody z listy zadania tylko za pierwsze wykonanie; gwiazdki za liczbę trafień gracza (osobno dla zadania); dzień = data w telefonie.
+
 `dane/zadania.js`: id, nazwa, mapa, cel, skład, grupy przeciwników, modyfikatory, nagrody (lista), kryteria gwiazdek, napisy fabuły. Cele: wyeliminuj wszystkich, dojdź do mety, zbierz x rzeczy, zdobądź przedmiot i wróć na start (boss w kroku 5). Modyfikatory: gubienie przedmiotu po trafieniu, spowolnienie z przedmiotem. Przedmioty i skrzynie podnosi się trafieniem (jak łupy w `lupy.js`). Zadania po kolei, powtórka raz dziennie na zadanie. Na obecnych mapach; pozycje mety i przedmiotów na razie wpisane w mapę ręcznie.
 
 ### Krok 3: mapa-ścieżka i format mapy 2

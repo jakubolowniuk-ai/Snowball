@@ -16,10 +16,11 @@ function pokazWynik(stan) {
   stan.celowanie = null;
   const wygrana = stan.koniec.wynik === "wygrana";
   let gwiazdki = 0;
+  let nagrody = [];
   if (stan.zadanie) {
     if (wygrana) {
       gwiazdki = gwiazdkiZaWynik(stan);
-      zaliczZadanie(stan.zadanie, gwiazdki);
+      nagrody = zaliczZadanie(stan.zadanie, gwiazdki); // nagrody tylko za pierwsze wykonanie
     }
     zapiszStatystyke(stan.zadanie, stan.koniec.wynik, czasDoKonca(stan));
   }
@@ -39,12 +40,30 @@ function pokazWynik(stan) {
     g.appendChild(s);
   }
   // Zebrane na tej planszy: monety i bonusy, które trafiły do zapasu
-  const lista = document.getElementById("zdobyteWyniku");
+  pokazZdobycze(document.getElementById("zdobyteWyniku"), stan.zdobyte.monety, stan.zdobyte.bonusy, true);
+  // Nagroda za pierwsze wykonanie zadania
+  const wierszNagrody = document.getElementById("nagrodaWyniku");
+  wierszNagrody.style.display = nagrody.length ? "" : "none";
+  const monetyNagrody = nagrody.filter((n) => n.typ === "monety").reduce((a, n) => a + n.ile, 0);
+  const bonusyNagrody = {};
+  for (const n of nagrody) if (n.typ === "bonus") bonusyNagrody[n.id] = n.ile;
+  pokazZdobycze(document.getElementById("listaNagrody"), monetyNagrody, bonusyNagrody, false);
+
+  document.getElementById("przyciskNastepny").style.display = !stan.zadanie && wygrana ? "" : "none";
+  // Powtórka wykonanego zadania tylko raz dziennie (kampania.js)
+  document.getElementById("przyciskJeszczeRaz").style.display = !stan.zadanie || moznaZagrac(stan.zadanie) ? "" : "none";
+  ekranWyniku.style.display = "flex";
+}
+
+// Monety i bonusy (rodzaj → liczba) jako ikony z liczbą; zawszeMonety: pokaż też "+0"
+function pokazZdobycze(lista, monety, bonusy, zawszeMonety) {
   lista.innerHTML = "";
-  const m = document.createElement("span");
-  m.textContent = `🪙 +${stan.zdobyte.monety}`;
-  lista.appendChild(m);
-  for (const [id, ile] of Object.entries(stan.zdobyte.bonusy)) {
+  if (monety || zawszeMonety) {
+    const m = document.createElement("span");
+    m.textContent = `🪙 +${monety}`;
+    lista.appendChild(m);
+  }
+  for (const [id, ile] of Object.entries(bonusy)) {
     const t = CONFIG.bonusy.typy.find((b) => b.id === id);
     if (!t) continue;
     const s = document.createElement("span");
@@ -58,9 +77,6 @@ function pokazWynik(stan) {
     s.append(`${t.nazwa} ×${ile}`);
     lista.appendChild(s);
   }
-
-  document.getElementById("przyciskNastepny").style.display = !stan.zadanie && wygrana ? "" : "none";
-  ekranWyniku.style.display = "flex";
 }
 
 function schowajWynik() {
@@ -71,7 +87,7 @@ function schowajWynik() {
 // Zadanie: od nowa (nowe losowanie). Mapy testowe: ten sam poziom.
 document.getElementById("przyciskJeszczeRaz").addEventListener("click", () => {
   schowajWynik();
-  if (stan.zadanie) zacznijZadanie(stan, stan.zadanie);
+  if (stan.zadanie) zacznijZadanie(stan, stan.zadanie, true);
   else zacznijPoziom(stan, stan.poziom);
 });
 document.getElementById("przyciskNastepny").addEventListener("click", () => {

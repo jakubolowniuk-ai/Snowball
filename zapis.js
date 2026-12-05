@@ -17,8 +17,9 @@ function nowyZapis() {
     // Ustawienia: joystick po lewej, tryb testowy (?test=1), wibracja, jakość grafiki (niska, srednia, wysoka)
     ustawienia: { padLewy: false, test: false, wibracja: true, jakosc: "wysoka" },
     // Kampania: id bieżącego poziomu (dane/zadania.js), lista id wykonanych zadań, najlepsze gwiazdki
-    // (id → 1-3) i zadanie w toku (zamknięcie aplikacji w trakcie = przegrana przy następnym starcie)
-    kampania: { poziom: null, wykonane: [], gwiazdki: {}, wToku: null },
+    // (id → 1-3), zadanie w toku (zamknięcie aplikacji w trakcie = przegrana przy następnym starcie)
+    // i dzień ostatniej powtórki wykonanego zadania (id → "2026-12-05", powtórka raz dziennie)
+    kampania: { poziom: null, wykonane: [], gwiazdki: {}, wToku: null, powtorki: {} },
     // Statystyki zadań do trybu testowego: id → { wygrane, przegrane, czasyPrzegranych (s, null = zamknięta) }
     statystyki: {},
   };
