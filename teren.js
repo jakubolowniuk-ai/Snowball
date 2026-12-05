@@ -37,10 +37,10 @@ function materialPola(teren, kol, wiersz) {
   return MATERIALY[teren.domyslny] ? teren.domyslny : null; // poza wpisanymi wierszami: domyślny
 }
 
-// Bufor terenu: teren rysujemy RAZ do osobnych płócien (po jednym na pole gry, 1000 x 500
-// jednostek), a w każdej klatce tylko je kopiujemy (jak obrazek tła). Rysowanie tekstur co klatkę
-// było dla telefonu za wolne. Pola bez materiału zostają przezroczyste (widać pod nimi tło).
-let _bufor = null;
+// Bufor terenu: teren rysujemy RAZ do osobnych płócien (kawałki CONFIG.kawalekMapy, kawalki.js),
+// a potem tylko je kopiujemy (jak obrazek tła). Rysowanie tekstur co klatkę było dla telefonu
+// za wolne. Kawałki powstają tylko blisko kamery, dalekie wyrzucamy z pamięci (krok 3d).
+let _bufor = null; // pamięć kawałków (kawalki.js)
 let _buforMapa = null;
 
 // Czy mapa ma jakikolwiek materiał (bez materiałów nie budujemy bufora, rysuje się samo tło)
@@ -57,7 +57,7 @@ function rysujPodkladTla(c, x0, y0) {
   if (!obraz) return;
   if (bezPrzekatnej(stan)) {
     c.fillStyle = wzorSniegu(c, true);
-    c.fillRect(x0, y0, SZEROKOSC_POLA, WYSOKOSC_POLA);
+    c.fillRect(x0, y0, SZEROKOSC_POLA, WYSOKOSC_POLA); // kawałek jest mniejszy, nadmiar się przycina
   } else {
     const s = SPRITY[TLO];
     c.drawImage(obraz, -s.poleX, -s.poleY, s.szer, s.wys);
@@ -172,7 +172,8 @@ function zasiegMiekkichBrzegow() {
 // Rysuje materiały terenu z miękkimi brzegami w prostokącie świata (x0, y0, W, H) na płótnie c
 // (c rysuje we współrzędnych świata, R = pikseli na jednostkę). Kawałki liczone osobno łączą się
 // bez szwów, bo maska i szum biorą też kratki spoza prostokąta.
-function rysujTerenMiekki(c, mapa, x0, y0, W, H, R) {
+// tylko: id jednego materiału (budowa kawałka po kawałku w kolejnych klatkach) albo brak = wszystkie
+function rysujTerenMiekki(c, mapa, x0, y0, W, H, R, tylko = null) {
   const teren = mapa.teren;
   const r = teren.rozmiarPola;
   const S = KSZTALT_TERENU.krok;
@@ -181,6 +182,7 @@ function rysujTerenMiekki(c, mapa, x0, y0, W, H, R) {
   const ziarno = teren.ziarno || 0;
   const doPiksela = (x, x0p) => x0p + Math.floor((x - x0p) * R) / R; // na całe piksele płótna c
   for (const [id, m] of Object.entries(MATERIALY)) {
+    if (tylko && id !== tylko) continue;
     const k = m.ksztalt;
     const M = Math.ceil((3 * k.rozmycie + 2) / S) * S; // margines na rozmycie
     // Kratki z tym materiałem w pobliżu prostokąta: liczymy tylko wokół nich (krok T5)
@@ -400,26 +402,20 @@ function warstwaWariantu(id, x0, y0, W, H, szer, wys, ziarno) {
   return plotno;
 }
 
-function zbudujBufor(mapa) {
+// Jeden kawałek bufora (prostokąt świata x0, y0, W, H): płótno i kroki rysowania (kawalki.js
+// robi je w kolejnych klatkach): zwykłe tło, potem po jednym materiale
+function zbudujKawalekTerenu(mapa, x0, y0, W, H) {
   const R = CONFIG.rozdzielczoscTerenu; // pikseli bufora na jednostkę pola
-  const kawalki = [];
-  for (let py = 0; py < Math.ceil(polaWys(mapa)); py++) {
-    for (let px = 0; px < Math.ceil(polaSzer(mapa)); px++) {
-      const x0 = px * SZEROKOSC_POLA;
-      const y0 = py * WYSOKOSC_POLA;
-      const plotno = document.createElement("canvas");
-      plotno.width = Math.round(SZEROKOSC_POLA * R);
-      plotno.height = Math.round(WYSOKOSC_POLA * R);
-      const c = plotno.getContext("2d");
-      c.scale(R, R);
-      c.translate(-x0, -y0);
-      // Najpierw zwykłe tło (pod polami bez materiału), żeby w grze nie rysować go drugi raz
-      rysujPodkladTla(c, x0, y0);
-      rysujTerenMiekki(c, mapa, x0, y0, SZEROKOSC_POLA, WYSOKOSC_POLA, R);
-      kawalki.push({ x: x0, y: y0, plotno });
-    }
-  }
-  return kawalki;
+  const plotno = document.createElement("canvas");
+  plotno.width = Math.round(W * R);
+  plotno.height = Math.round(H * R);
+  const c = plotno.getContext("2d");
+  c.scale(R, R);
+  c.translate(-x0, -y0);
+  // Najpierw zwykłe tło (pod polami bez materiału), żeby w grze nie rysować go drugi raz
+  const kroki = [() => rysujPodkladTla(c, x0, y0)];
+  for (const id of Object.keys(MATERIALY)) kroki.push(() => rysujTerenMiekki(c, mapa, x0, y0, W, H, R, id));
+  return { plotno, kroki };
 }
 
 // Gotowy bufor terenu tej mapy albo null (mapa bez materiałów albo tekstury jeszcze się wczytują)
@@ -430,17 +426,23 @@ function buforTerenu() {
     if (!mapaMaTeren(mapa)) return null;
     // Bufor budujemy dopiero, gdy tekstury i tło są wczytane (inaczej zostałby pusty)
     if (!OBRAZY[TLO] || Object.values(MATERIALY).some((m) => !OBRAZY[m.plik])) return null;
-    _bufor = zbudujBufor(mapa);
+    zwolnijKawalki(_bufor); // kawalki.js: płótna poprzedniej mapy
+    _bufor = nowaPamiecKawalkow(mapa, (x0, y0, W, H) => zbudujKawalekTerenu(mapa, x0, y0, W, H), CONFIG.kawalekMapy);
     _buforMapa = mapa;
   }
   return _bufor;
 }
 
-// Rysuje teren razem z tłem pod nim (we współrzędnych świata): kopiuje gotowe kawałki bufora
-function rysujTeren(ctx) {
+// Rysuje teren razem z tłem pod nim (we współrzędnych świata) w prostokącie o: kopiuje kawałki
+// bufora, brakujące buduje od razu. Przycięte do świata (poza nim nic nie rysujemy).
+function rysujTeren(ctx, o) {
   const bufor = buforTerenu();
   if (!bufor) return;
-  for (const k of bufor) {
-    ctx.drawImage(k.plotno, k.x, k.y, SZEROKOSC_POLA, WYSOKOSC_POLA);
-  }
+  const sw = bufor.mapa.swiat;
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(0, 0, sw.szerokosc, sw.wysokosc);
+  ctx.clip();
+  for (const k of kawalkiWObszarze(bufor, o)) ctx.drawImage(k.plotno, k.x, k.y, k.w, k.h);
+  ctx.restore();
 }

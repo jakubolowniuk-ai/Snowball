@@ -5,19 +5,23 @@ const TLO = "assets/tlo/tlo_plansza.png";
 
 // Wzór śniegu do kafelkowania dużego świata: fragment tła z samym polem gry
 let _wzorSniegu = null;
+let _wycinekSniegu = null; // wycięty fragment tła (wycinanie przy każdym kawałku terenu było wolne)
 function wzorSniegu(ctx, nowy = false) {
   if (_wzorSniegu && !nowy) return _wzorSniegu;
   const obraz = OBRAZY[TLO];
   if (!obraz) return null;
   const s = SPRITY[TLO];
   const px = obraz.width / s.szer; // pikseli obrazka na jednostkę
-  const wycinek = document.createElement("canvas");
-  wycinek.width = Math.round(SZEROKOSC_POLA * px);
-  wycinek.height = Math.round(WYSOKOSC_POLA * px);
-  wycinek
-    .getContext("2d")
-    .drawImage(obraz, s.poleX * px, s.poleY * px, wycinek.width, wycinek.height, 0, 0, wycinek.width, wycinek.height);
-  const wzor = ctx.createPattern(wycinek, "repeat");
+  if (!_wycinekSniegu) {
+    const wycinek = document.createElement("canvas");
+    wycinek.width = Math.round(SZEROKOSC_POLA * px);
+    wycinek.height = Math.round(WYSOKOSC_POLA * px);
+    wycinek
+      .getContext("2d")
+      .drawImage(obraz, s.poleX * px, s.poleY * px, wycinek.width, wycinek.height, 0, 0, wycinek.width, wycinek.height);
+    _wycinekSniegu = wycinek;
+  }
+  const wzor = ctx.createPattern(_wycinekSniegu, "repeat");
   wzor.setTransform(new DOMMatrix().scale(1 / px)); // piksele obrazka -> jednostki pola
   if (!nowy) _wzorSniegu = wzor;
   return wzor;
@@ -38,9 +42,11 @@ function rysujTlo(ctx, e) {
   const ekranW = e.x1 - e.x0;
   const ekranH = e.y1 - e.y0;
 
-  // Pod spodem: powtarzany śnieg z tła (widać go poza obrazkiem tła, np. przy oddalonym obrazie
-  // w aplikacji), a przed wczytaniem grafik zwykły kolor
-  ctx.fillStyle = wzorSniegu(ctx) || CONFIG.kolorBrzegu;
+  // Pod spodem: w arenie powtarzany śnieg z tła (widać go poza obrazkiem tła, np. przy oddalonym
+  // obrazie w aplikacji). Mapa bez przekątnej: poza światem jednolity kolor, bez dodatkowego śniegu
+  // (decyzja Jakuba 5.12: gra pokazuje dokładnie to, co narysowano w edytorze).
+  const arena = !bezPrzekatnej(stan);
+  ctx.fillStyle = (arena && wzorSniegu(ctx)) || CONFIG.kolorBrzegu;
   ctx.fillRect(ekranX, ekranY, ekranW, ekranH);
 
   const obraz = OBRAZY[TLO];
@@ -54,21 +60,23 @@ function rysujTlo(ctx, e) {
     ctx.rect(X0, Y0, W, H);
     ctx.clip("evenodd");
   }
-  if (obraz && !bezPrzekatnej(stan)) {
+  if (obraz && arena) {
     // Arena: obrazek tła tak, żeby pole gry leżało dokładnie w miejscu z sprites.json
     const s = SPRITY[TLO];
     ctx.drawImage(obraz, -s.poleX, -s.poleY, s.szer, s.wys);
   } else if (obraz) {
-    // Wielka arena: śnieg z tła powtórzony jak kafelki na cały ekran
-    ctx.fillStyle = wzorSniegu(ctx);
-    ctx.fillRect(ekranX, ekranY, ekranW, ekranH);
+    // Bez przekątnej i bez terenu: śnieg z tła powtórzony jak kafelki, tylko w świecie
+    if (!zTerenem) {
+      ctx.fillStyle = wzorSniegu(ctx);
+      ctx.fillRect(X0, Y0, W, H);
+    }
   } else {
     ctx.fillStyle = CONFIG.kolorSniegu;
     ctx.fillRect(X0, Y0, W, H);
   }
   if (zTerenem) ctx.restore();
 
-  rysujTeren(ctx); // podłoże mapy (materiały z dane/teren.js), pod przyciemnieniem brzegów
+  rysujTeren(ctx, e); // podłoże mapy (materiały z dane/teren.js), pod przyciemnieniem brzegów
 
   // Przyciemnienie: poza światem półprzezroczysty niebieskawy kolor,
   // a przy jego brzegach płynne przejście do przezroczystości
