@@ -81,7 +81,10 @@ const CONFIG = {
   // czasu, niezależnie od szybkości telefonu (ten sam przebieg na każdym telefonie, potrzebne do
   // serwera i multiplayera). Rysowanie dalej co klatkę ekranu.
   krokCzasu: 1 / 60,
-  czasNapisuKonca: 2, // ile sekund widać "Wygrana!"/"Przegrana" przed restartem
+  czasNapisuKonca: 2, // ile sekund widać "Wygrana!"/"Przegrana" przed ekranem wyniku
+  // Gwiazdki za wygraną (tymczasowe kryterium, krok 1): najwięcej trafień gracza dla 3 i dla 2 gwiazdek, więcej = 1
+  gwiazdki: { trzyMaxTrafien: 0, dwieMaxTrafien: 1 },
+  statystykiCzasow: 10, // tryb testowy: ile ostatnich czasów przegranych pamiętać dla każdego zadania
 
   // Typy przeciwników: każdy typ ma stałe parametry, a poziom to skład (ile i jakich typów
   // oraz ile żyć). Życia nie są parametrem typu, tylko wpisu w składzie poziomu.

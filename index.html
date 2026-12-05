@@ -14,7 +14,7 @@
   <meta name="apple-mobile-web-app-title" content="Snowcraft">
   <link rel="apple-touch-icon" href="assets/ikony/apple-touch-icon.png">
   <link rel="icon" type="image/png" sizes="192x192" href="assets/ikony/ikona-192.png">
-  <link rel="stylesheet" href="style.css?v=63">
+  <link rel="stylesheet" href="style.css?v=64">
 </head>
 <body>
   <!-- Warstwa tła pod grą (rysowana tylko po zmianie) i płótno gry nad nią -->
@@ -78,12 +78,42 @@
         <b id="poziomTestowy">1</b>
         <button id="poziomWiecej" title="Wyższy poziom">+</button>
       </span>
+      <button id="przyciskStatystyki">📊 Statystyki</button>
       <button id="zamknijMapy" title="Zamknij">✕</button>
     </div>
     <div id="listaMap"></div>
   </div>
-  <!-- Mały przycisk na ekranie końca poziomu -->
-  <button id="przyciskMenu">Menu</button>
+  <!-- Okienko statystyk zadań (tryb testowy, menu.js) -->
+  <div id="okienkoStatystyk">
+    <div class="naglowekOkienka">
+      <h2>Statystyki zadań</h2>
+      <button id="zamknijStatystyki" title="Zamknij">✕</button>
+    </div>
+    <table id="tabelaStatystyk"></table>
+  </div>
+  <!-- Pauza (pauza.js): przycisk w prawym górnym rogu i okienko -->
+  <button id="przyciskPauza" title="Pauza">⏸</button>
+  <div id="okienkoPauzy" class="nakladka">
+    <div class="kartaNakladki">
+      <h2>Pauza</h2>
+      <button id="przyciskWroc">▶ Wróć do gry</button>
+      <button id="przyciskWyjdz">Wyjdź (przegrana)</button>
+    </div>
+  </div>
+  <!-- Ekran wyniku po planszy (wynik.js) -->
+  <div id="ekranWyniku" class="nakladka">
+    <div class="kartaNakladki">
+      <h2 id="tytulWyniku">Wygrana!</h2>
+      <div id="opisWyniku"></div>
+      <div id="gwiazdkiWyniku"></div>
+      <div id="zdobyteWyniku"></div>
+      <div class="przyciskiWyniku">
+        <button id="przyciskNastepny">Następny poziom ▶</button>
+        <button id="przyciskJeszczeRaz">↻ Jeszcze raz</button>
+        <button id="przyciskWynikMenu">Menu</button>
+      </div>
+    </div>
+  </div>
   <!-- Zapas bonusów: ikony z liczbą sztuk (tryby.js), dotknięcie włącza bonus -->
   <div id="pasekZapasu"></div>
   <!-- W czasie zbierania łupów po wygranej: przejście do następnego poziomu od razu -->
@@ -91,37 +121,39 @@
 
   <!-- Kolejność ma znaczenie: config jako pierwszy, game na końcu.
        ?v=... to numer wersji: zmień go przy każdym kroku, żeby telefon pobrał nowe pliki. -->
-  <script src="config.js?v=63"></script>
-  <script src="podstawy.js?v=63"></script>
-  <script src="zapis.js?v=63"></script>
-  <script src="dane/dekoracje.js?v=63"></script>
-  <script src="dane/teren.js?v=63"></script>
-  <script src="dane/sciany.js?v=63"></script>
-  <script src="obrazy.js?v=63"></script>
-  <script src="mapy.js?v=63"></script>
-  <script src="mapy/arena_1.js?v=63"></script>
-  <script src="mapy/wielka_1.js?v=63"></script>
-  <script src="mapy/arena_2.js?v=63"></script>
-  <script src="dane/zadania.js?v=63"></script>
-  <script src="draw.js?v=63"></script>
-  <script src="teren.js?v=63"></script>
-  <script src="sciany.js?v=63"></script>
-  <script src="losowosc.js?v=63"></script>
-  <script src="ai.js?v=63"></script>
-  <script src="przeszkody.js?v=63"></script>
-  <script src="bonusy.js?v=63"></script>
-  <script src="lupy.js?v=63"></script>
-  <script src="stanowiska.js?v=63"></script>
-  <script src="wiezyczki.js?v=63"></script>
-  <script src="tryby.js?v=63"></script>
-  <script src="warstwaTla.js?v=63"></script>
-  <script src="animacje.js?v=63"></script>
-  <script src="kampania.js?v=63"></script>
-  <script src="rdzen.js?v=63"></script>
-  <script src="ekran.js?v=63"></script>
-  <script src="input.js?v=63"></script>
-  <script src="menu.js?v=63"></script>
-  <script src="game.js?v=63"></script>
-  <script src="pwa.js?v=63"></script>
+  <script src="config.js?v=64"></script>
+  <script src="podstawy.js?v=64"></script>
+  <script src="zapis.js?v=64"></script>
+  <script src="dane/dekoracje.js?v=64"></script>
+  <script src="dane/teren.js?v=64"></script>
+  <script src="dane/sciany.js?v=64"></script>
+  <script src="obrazy.js?v=64"></script>
+  <script src="mapy.js?v=64"></script>
+  <script src="mapy/arena_1.js?v=64"></script>
+  <script src="mapy/wielka_1.js?v=64"></script>
+  <script src="mapy/arena_2.js?v=64"></script>
+  <script src="dane/zadania.js?v=64"></script>
+  <script src="draw.js?v=64"></script>
+  <script src="teren.js?v=64"></script>
+  <script src="sciany.js?v=64"></script>
+  <script src="losowosc.js?v=64"></script>
+  <script src="ai.js?v=64"></script>
+  <script src="przeszkody.js?v=64"></script>
+  <script src="bonusy.js?v=64"></script>
+  <script src="lupy.js?v=64"></script>
+  <script src="stanowiska.js?v=64"></script>
+  <script src="wiezyczki.js?v=64"></script>
+  <script src="tryby.js?v=64"></script>
+  <script src="warstwaTla.js?v=64"></script>
+  <script src="animacje.js?v=64"></script>
+  <script src="kampania.js?v=64"></script>
+  <script src="rdzen.js?v=64"></script>
+  <script src="ekran.js?v=64"></script>
+  <script src="input.js?v=64"></script>
+  <script src="menu.js?v=64"></script>
+  <script src="wynik.js?v=64"></script>
+  <script src="pauza.js?v=64"></script>
+  <script src="game.js?v=64"></script>
+  <script src="pwa.js?v=64"></script>
 </body>
 </html>

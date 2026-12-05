@@ -287,7 +287,6 @@ function rysujStrzalki(ctx, stan) {
 // --- Menu ---
 
 const menu = document.getElementById("menu");
-const przyciskMenu = document.getElementById("przyciskMenu");
 
 function pokazMenu(stan) {
   stan.wMenu = true;
@@ -295,7 +294,6 @@ function pokazMenu(stan) {
   stan.kamera.x = 0; // tło za menu bez przesunięcia
   stan.kamera.y = 0;
   menu.style.display = "flex";
-  przyciskMenu.style.display = "none";
   puscPad();
   stan.celowanie = null;
 }
@@ -351,12 +349,10 @@ document.getElementById("przyciskMapyTestowe").addEventListener("click", pokazMa
 document.getElementById("zamknijMapy").addEventListener("click", () => (okienkoMap.style.display = "none"));
 document.getElementById("poziomMniej").addEventListener("click", () => zmienPoziomTestowy(-1));
 document.getElementById("poziomWiecej").addEventListener("click", () => zmienPoziomTestowy(1));
-przyciskMenu.addEventListener("click", () => pokazMenu(stan));
 
-// Mały przycisk "Menu" widać tylko na ekranie końca poziomu
-function aktualizujPrzyciskMenu(stan) {
-  const pokaz = !stan.wMenu && !!stan.koniec;
-  przyciskMenu.style.display = pokaz ? "block" : "none";
+// Przyciski nad grą: pauza (pauza.js), "Dalej" i pasek zapasu
+function aktualizujPrzyciski(stan) {
+  aktualizujPrzyciskPauzy(stan);
   // "Dalej" w czasie zbierania łupów po wygranej
   przyciskDalej.style.display = !stan.wMenu && stan.zbieranie && !stan.koniec ? "block" : "none";
   pasekZapasu.style.display = stan.wMenu ? "none" : "flex";

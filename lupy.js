@@ -35,6 +35,11 @@ function dodajDoZapasu(id) {
   return true;
 }
 
+// Bonus trafił do zapasu: liczymy go do ekranu wyniku (stan.zdobyte)
+function policzZdobyty(stan, id) {
+  stan.zdobyte.bonusy[id] = (stan.zdobyte.bonusy[id] || 0) + 1;
+}
+
 // Gracz używa bonusu z zapasu (dotknięcie ikony)
 function uzyjZZapasu(stan, id) {
   const z = zapas();
@@ -78,11 +83,15 @@ function zbierzLup(stan, l) {
   stan.lupy = stan.lupy.filter((x) => x !== l);
   if (l.typ === "bonus") {
     // Do zapasu; gdy pełny, bonus działa od razu (u gracza)
-    if (dodajDoZapasu(l.bonus)) chmurkaSniegu(stan, l.x, l.y);
+    if (dodajDoZapasu(l.bonus)) {
+      policzZdobyty(stan, l.bonus);
+      chmurkaSniegu(stan, l.x, l.y);
+    }
     else uzyjBonusu(stan, stan.gracz, l.bonus, l.x, l.y);
     return;
   }
   dodajMonety(l.wartosc);
+  stan.zdobyte.monety += l.wartosc;
   stan.chmurki.push({ napis: `+${l.wartosc}`, x: l.x, y: l.y, czas: 0, trwa: CONFIG.lupy.czasNapisu });
 }
 

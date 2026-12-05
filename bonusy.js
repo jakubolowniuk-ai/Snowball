@@ -210,6 +210,7 @@ function zdobadzBonus(stan, z, b) {
   }
 
   if (z === stan.gracz && dodajDoZapasu(typ.id)) {
+    policzZdobyty(stan, typ.id); // lupy.js
     chmurkaSniegu(stan, b.x, b.y);
     return;
   }
