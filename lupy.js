@@ -61,6 +61,11 @@ function zacznijLupy(stan) {
 // (losowy, bez Upicia, które wybucha w miejscu)
 function zostawLup(stan, z) {
   if (z.druzyna === stan.gracz.druzyna) return;
+  // Niesiona rzecz (cel "zbieranie") zawsze spada w miejscu przeciwnika
+  if (z.niesieRzecz) {
+    z.niesieRzecz = false;
+    stan.lupy.push({ typ: "rzecz", x: z.x, y: z.y });
+  }
   const traf = los(); // jedna liczba wybiera: moneta, bonus albo nic
   const L = CONFIG.lupy;
   const r = j(L.rozrzut);
@@ -81,6 +86,12 @@ function sniezkaZbieraLupy(stan, sn) {
 
 function zbierzLup(stan, l) {
   stan.lupy = stan.lupy.filter((x) => x !== l);
+  if (l.typ === "rzecz") {
+    // Cel "zbieranie": licznik rzeczy (cele.js)
+    stan.zebrane += 1;
+    stan.chmurki.push({ napis: "+1", x: l.x, y: l.y, czas: 0, trwa: CONFIG.lupy.czasNapisu });
+    return;
+  }
   if (l.typ === "bonus") {
     // Do zapasu; gdy pełny, bonus działa od razu (u gracza)
     if (dodajDoZapasu(l.bonus)) {

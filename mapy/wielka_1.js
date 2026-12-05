@@ -117,6 +117,14 @@ MAPY.wielka_1 = {
       }
     }
   },
+  // Rzeczy do zebrania (cel "zbieranie", krok 2c): ułamki szerokości pola; w Mapach testowych ich nie ma
+  rzeczy: [
+    { x: 0.55, y: 0.3 },
+    { x: 1.0, y: 0.2 },
+    { x: 1.7, y: 0.3 },
+    { x: 0.2, y: 0.82 },
+    { x: 1.35, y: 0.85 }
+  ],
   // Meta (cel "dojdź do mety", krok 2b): ułamki szerokości pola jak start; w Mapach testowych niewidoczna
   meta: {
     x: 0.25,

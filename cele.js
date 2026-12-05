@@ -12,10 +12,21 @@ function metaPlanszy(stan) {
   return { x: j(m.x), y: j(m.y) };
 }
 
+// Start planszy: przygotowanie celu. "zbieranie": rzeczy z mapy leżą na ziemi jako łupy typu "rzecz",
+// a pierwszych cel.zPrzeciwnikow przeciwników (wszyscy, także z kolejki) niesie po jednej rzeczy.
+function zacznijCel(stan, wszyscy) {
+  stan.zebrane = 0;
+  const cel = celPlanszy(stan);
+  if (cel.typ !== "zbieranie") return;
+  for (const r of stan.mapa.rzeczy || []) stan.lupy.push({ typ: "rzecz", x: j(r.x), y: j(r.y) });
+  wszyscy.slice(0, cel.zPrzeciwnikow || 0).forEach((p) => (p.niesieRzecz = true));
+}
+
 // Czy cel planszy jest spełniony?
 function celSpelniony(stan) {
   const cel = celPlanszy(stan);
   if (cel.typ === "eliminacja") return stan.przeciwnicy.every((p) => p.wyeliminowany) && !stan.kolejka.length;
+  if (cel.typ === "zbieranie") return stan.zebrane >= cel.ile;
   if (cel.typ === "meta") {
     // Dojdź do mety: wystarczy, że jeden z graczy (żywy) stanie na mecie; przeciwników można ominąć
     const m = metaPlanszy(stan);

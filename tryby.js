@@ -260,6 +260,10 @@ function rysujStrzalki(ctx, stan) {
     if (z.wyeliminowany || naEkranie(z.x, z.y, 0)) continue;
     rysujStrzalke(ctx, stan, z.x, z.y, CONFIG.kolorZielony, 1);
   }
+  // Niebieskie strzałki do leżących rzeczy (cel "zbieranie")
+  for (const l of stan.lupy) {
+    if (l.typ === "rzecz" && !naEkranie(l.x, l.y, 0)) rysujStrzalke(ctx, stan, l.x, l.y, CONFIG.rzeczy.kolor, 0.8);
+  }
   const m = metaPlanszy(stan); // cele.js
   if (m && CONFIG.meta.strzalka && !naEkranie(m.x, m.y, 0)) rysujStrzalke(ctx, stan, m.x, m.y, CONFIG.meta.kolor, 1.5);
 }
