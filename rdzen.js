@@ -489,7 +489,8 @@ function sprawdzKoniec(stan) {
   if (stan.gracze.every((g) => g.wyeliminowany)) {
     stan.koniec = { wynik: "przegrana", czas: 0 };
   } else if (celSpelniony(stan)) { // cele.js
-    if (trwaZbieranie(stan)) return; // najpierw chwila na zebranie łupów (lupy.js)
+    // Po eliminacji wszystkich najpierw chwila na zebranie łupów (lupy.js); na mecie od razu koniec
+    if (celPlanszy(stan).typ === "eliminacja" && trwaZbieranie(stan)) return;
     stan.koniec = { wynik: "wygrana", czas: 0 };
   }
   if (stan.koniec) {

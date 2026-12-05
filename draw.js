@@ -935,6 +935,42 @@ function rysujSniezki(ctx, stan) {
   }
 }
 
+// Meta (cel "dojdź do mety"): znak zastępczy do czasu grafiki szkoły (docs/GRAFIKI.md):
+// pulsujący złoty krąg na ziemi i flaga z napisem "Meta"
+function rysujMete(ctx, stan, m) {
+  const r = j(CONFIG.meta.promien);
+  const puls = 1 + 0.08 * Math.sin(stan.czasPoziomu * 4);
+  ctx.save();
+  ctx.fillStyle = "rgba(242, 185, 0, 0.25)";
+  ctx.strokeStyle = CONFIG.meta.kolor;
+  ctx.lineWidth = r * 0.12;
+  ctx.beginPath();
+  ctx.ellipse(m.x, m.y, r * puls, r * 0.5 * puls, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  // Maszt i flaga
+  const h = r * 2.2;
+  ctx.strokeStyle = "#2a3a55";
+  ctx.lineWidth = r * 0.08;
+  ctx.beginPath();
+  ctx.moveTo(m.x, m.y);
+  ctx.lineTo(m.x, m.y - h);
+  ctx.stroke();
+  ctx.fillStyle = CONFIG.meta.kolor;
+  ctx.beginPath();
+  ctx.moveTo(m.x, m.y - h);
+  ctx.lineTo(m.x + r * 1.1, m.y - h + r * 0.35);
+  ctx.lineTo(m.x, m.y - h + r * 0.7);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  ctx.font = `bold ${r * 0.5}px sans-serif`;
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#2a3a55";
+  ctx.fillText("Meta", m.x, m.y + r * 0.9);
+  ctx.restore();
+}
+
 function rysujScene(ctx, stan) {
   // Świat rysujemy przesunięty o kamerę; pad i napisy na końcu, bez przesunięcia
   ctx.save();
@@ -984,6 +1020,7 @@ function rysujSwiat(ctx, stan) {
     ...stan.bonusy.map((b) => ({ x: b.x, y: b.y + PROMIEN_POSTACI * 0.85, rysuj: () => rysujBonusNaPlanszy(ctx, stan, b) })),
     ...stan.lupy.map((l) => ({ x: l.x, y: l.y + PROMIEN_POSTACI * 0.85, rysuj: () => rysujLup(ctx, stan, l) })),
     ...stan.wiezyczki.map((w) => ({ x: w.x, y: w.y + PROMIEN_POSTACI * 0.85, rysuj: () => rysujWiezyczke(ctx, w) })),
+    ...[metaPlanszy(stan)].filter(Boolean).map((m) => ({ x: m.x, y: m.y, rysuj: () => rysujMete(ctx, stan, m) })),
   ]
     .filter((o) => widac(o.x, o.y))
     .sort((a, b) => a.y - b.y);

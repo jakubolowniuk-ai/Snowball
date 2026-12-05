@@ -117,6 +117,11 @@ MAPY.wielka_1 = {
       }
     }
   },
+  // Meta (cel "dojdź do mety", krok 2b): ułamki szerokości pola jak start; w Mapach testowych niewidoczna
+  meta: {
+    x: 0.25,
+    y: 0.2
+  },
   start: {
     gracz: {
       x: 1.6,
