@@ -448,6 +448,12 @@ const CONFIG = {
   skalaWidokuPWA: 0.85,
   // Największe płótno warstwy tła (w pikselach; iPhone ma limit ok. 16,7 mln na płótno)
   maxPikseliTla: 12000000,
+  // Warstwa tła obejmuje ekran plus taki zapas z każdej strony (ułamek szerokości i wysokości
+  // ekranu). Gdy kamera dojedzie do brzegu warstwy, rysujemy ją od nowa (warstwaTla.js).
+  zapasTla: 0.25,
+  // Kawałek terenu (ułamek pola gry w każdą stronę, kawalki.js). Mniejszy kawałek = krótsza
+  // przerwa przy budowaniu w trakcie gry i mniej pamięci, ale więcej kawałków do skopiowania.
+  kawalekMapy: 0.25,
 
   // Siatka terenu map: stały rozmiar kratki (jednostki pola; 12,5 = 1/4 dawnej kratki 50).
   // Starsze mapy z inną kratką gra i edytor przeliczają przy wczytaniu (mapy.js, przygotujMape).
