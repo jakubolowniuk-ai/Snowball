@@ -55,7 +55,7 @@ Ustalenia Jakuba z 5.12: krok 2 w czterech częściach. 2a ✅ (5.12): zadanie j
 `dane/zadania.js`: id, nazwa, mapa, cel, skład, grupy przeciwników, modyfikatory, nagrody (lista), kryteria gwiazdek, napisy fabuły. Cele: wyeliminuj wszystkich, dojdź do mety, zbierz x rzeczy, zdobądź przedmiot i wróć na start (boss w kroku 5). Modyfikatory: gubienie przedmiotu po trafieniu, spowolnienie z przedmiotem. Przedmioty i skrzynie podnosi się trafieniem (jak łupy w `lupy.js`). Zadania po kolei, powtórka raz dziennie na zadanie. Na obecnych mapach; pozycje mety i przedmiotów na razie wpisane w mapę ręcznie.
 
 ### Krok 3: mapa-ścieżka i format mapy 2
-Plan z 5.12 w czterech częściach: 3a ✅ (5.12) format mapy 2 bez trybów; 3b ✅ (5.12) strefy zasadzek i grupy w grze; 3c edytor (rozmiar świata, przekątna, meta, przedmiot, rzeczy, strefy, miejsca grup); 3d długie mapy (teren i tło w kawałkach blisko kamery). Odpowiedzi Jakuba z 5.12: gra pokazuje dokładnie to, co narysowano w edytorze (świat bez zapasu dookoła); ścieżka do 8 pól; na powrocie z przedmiotem działają osobne, kolejne strefy (po ich przekroczeniu wychodzą zawodnicy w innych składach); skrzynie w kroku 7.
+Plan z 5.12 w czterech częściach: 3a ✅ (5.12) format mapy 2 bez trybów; 3b ✅ (5.12) strefy zasadzek i grupy w grze; 3c ✅ (5.12) edytor: zakładka Cele (meta, przedmiot, rzeczy, strefy, miejsca wejścia grup; `edytorCele.js`), w zakładce Start przełącznik przekątnej i rozmiar świata co ćwierć pola, najwyżej 8 pól powierzchni; 3d długie mapy (teren i tło w kawałkach blisko kamery). Odpowiedzi Jakuba z 5.12: gra pokazuje dokładnie to, co narysowano w edytorze (świat bez zapasu dookoła); ścieżka do 8 pól; na powrocie z przedmiotem działają osobne, kolejne strefy (po ich przekroczeniu wychodzą zawodnicy w innych składach); skrzynie w kroku 7.
 
 - `wersja: 2`: znika podział Arena / Wielka arena. Mapa ma rozmiar w jednostkach, kamerę (stała albo za graczem, wynika z rozmiaru), opcjonalną przekątną, strefy zasadzek, miejsca wejścia grup, start, metę, przedmioty i skrzynie. Stare mapy przeliczane przy wczytaniu. Zamieć staje się modyfikatorem zadania, a nie trybu.
 - Strefa zasadzki: wejście gracza wywołuje grupę przeciwników z jej miejsca wejścia.
@@ -187,7 +187,7 @@ MAPY.arena_1 = {
 - Brak przejść między podłożami w wersji 1 (od T2 miękkie, nieregularne brzegi lodu i ubitego śniegu). Tło poza mapą zostaje (`tlo_plansza.png`).
 
 ### Interfejs edytora
-- W poziomie jak gra. Płótno mapy na środku, narzędzia po lewej, paleta po prawej (zakładki: Teren, Dekoracje, Stanowiska), u góry: cofnij, ponów, siatka, zapisz, eksport, zagraj.
+- W poziomie jak gra. Płótno mapy na środku, narzędzia po lewej, paleta po prawej (zakładki: Teren, Dekoracje, Start, Cele), u góry: cofnij, ponów, siatka, zapisz, eksport, zagraj.
 - Jeden palec używa narzędzia, dwa palce przesuwają i powiększają mapę.
 - Narzędzia terenu: pędzel (okrągły, 4 rozmiary u góry: 2, 4, 7, 12 kratek; mniejsza plama znika po wygładzeniu brzegów), wypełnienie, prostokąt, gumka (też okrągła), pipeta.
 - Dekoracje przyciągają się do siatki pół kafelka (25 jednostek), da się to wyłączyć. Zaznaczona dekoracja: usuń, duplikuj, następny wariant, przesuń o 1 jednostkę strzałkami.

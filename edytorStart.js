@@ -6,7 +6,8 @@
 const PROMIEN_UCHWYTU = 26; // pikseli ekranu: jak daleko od uchwytu można go złapać palcem
 const MIN_ODLEGLOSC_STARTU = 0.2; // ułamek szerokości pola: start gracza bliżej linii wrogów = ostrzeżenie
 const SWIAT_MIN = 1;
-const SWIAT_MAX = 4;
+const SWIAT_MAX = 8; // największa powierzchnia świata w polach gry (szerokość × wysokość)
+const KROK_SWIATA = 0.25; // zmiana rozmiaru o ćwierć pola
 const NAZWY_DRUZYN = { czerwoni: "czerwonych", zieloni: "zielonych", neutralne: "wspólna" };
 
 edytor.chwyt = null; // trwające przeciąganie uchwytu albo przesuwanie mapy
@@ -208,13 +209,20 @@ function rysujUchwytyStartu(c, piksel) {
 function zmienSwiat(os, zmiana) {
   const m = edytor.mapa;
   if (m.przekatna) return; // mapa z przekątną ma zawsze jedno pole (przekątna dzieli je na dwie drużyny)
-  // Rozmiar w jednostkach, zmiana o całe pole gry (swobodny rozmiar w kroku 3c)
+  // Rozmiar w jednostkach, zmiana o ćwierć pola; powierzchnia najwyżej SWIAT_MAX pól
   const pole = os === "szer" ? "szerokosc" : "wysokosc";
   const jednoPole = os === "szer" ? SZEROKOSC_POLA : WYSOKOSC_POLA;
-  const nowy = Math.round(m.swiat[pole] / jednoPole) + zmiana;
-  if (nowy < SWIAT_MIN || nowy > SWIAT_MAX) return;
+  const nowy = Math.round((m.swiat[pole] / jednoPole) / KROK_SWIATA) * KROK_SWIATA + zmiana * KROK_SWIATA;
+  const drugi = os === "szer" ? polaWys(m) : polaSzer(m);
+  if (nowy < SWIAT_MIN || nowy * drugi > SWIAT_MAX + 1e-9) {
+    const el = document.getElementById("info");
+    el.textContent = nowy < SWIAT_MIN ? "Świat ma co najmniej 1 pole w każdą stronę" : `Świat może mieć najwyżej ${SWIAT_MAX} pól (szerokość × wysokość)`;
+    el.className = "uwaga";
+    return;
+  }
   const przed = migawka();
-  m.swiat[pole] = nowy * jednoPole;
+  m.swiat[pole] = Math.round(nowy * jednoPole);
+  przytnijCele(m);
   uzupelnijSiatke(); // nowe kratki terenu dostają materiał domyślny, nadmiarowe znikają
   zbudujBuforEdytora();
   zapiszKrok(przed);
@@ -223,10 +231,62 @@ function zmienSwiat(os, zmiana) {
   edytor.doNarysowania = true;
 }
 
+// Przekątna (arena 1 pole, czerwoni kontra zieloni) albo mapa bez przekątnej (dowolny świat,
+// wspólny stos i armatka). Włączenie zmniejsza świat do 1 pola; elementy poza nim trafiają na jego brzeg.
+function przelaczPrzekatna() {
+  const m = edytor.mapa;
+  const przed = migawka();
+  if (!m.przekatna) {
+    const duzy = m.swiat.szerokosc > SZEROKOSC_POLA || m.swiat.wysokosc > WYSOKOSC_POLA;
+    if (duzy && !confirm("Mapa z przekątną ma 1 pole. Zmniejszyć świat? Teren poza polem zniknie.")) return;
+    m.przekatna = true;
+    m.swiat = { szerokosc: SZEROKOSC_POLA, wysokosc: WYSOKOSC_POLA };
+    // Stanowiska czerwonych z dawnych wspólnych, zielonych lustrzanie (obrót o pół pola)
+    // Co było poza polem, dostaje pozycję domyślną na stronie czerwonych (jak arena_1)
+    const n = m.stanowiska.neutralne || m.stanowiska.czerwoni;
+    const wPolu = (p, domyslna) => (p.x > 0 && p.x < 1 && p.y > 0 && p.y < 0.5 ? { ...p } : domyslna);
+    const lustro = (p) => ({ x: Math.round((1 - p.x) * 1000) / 1000, y: Math.round((0.5 - p.y) * 1000) / 1000 });
+    const czerwoni = { stos: wPolu(n.stos, { x: 0.54, y: 0.4 }), armatka: wPolu(n.armatka, { x: 0.3, y: 0.42 }) };
+    m.stanowiska = { czerwoni, zieloni: { stos: lustro(czerwoni.stos), armatka: lustro(czerwoni.armatka) } };
+    m.start.gracz = wPolu(m.start.gracz, { x: 0.62, y: 0.42 });
+    przytnijCele(m);
+  } else {
+    m.przekatna = false;
+    const c = m.stanowiska.czerwoni;
+    m.stanowiska = { neutralne: { stos: { ...c.stos }, armatka: { ...c.armatka } } };
+  }
+  uzupelnijSiatke();
+  zbudujBuforEdytora();
+  zapiszKrok(przed);
+  odswiezSwiat();
+  pokazInfo();
+  edytor.doNarysowania = true;
+}
+
+// Cele (edytorCele.js) z powrotem w świecie po jego zmniejszeniu
+function przytnijCele(m) {
+  const W = polaSzer(m);
+  const H = polaWys(m) * WYSOKOSC_POLA / SZEROKOSC_POLA;
+  const wSwiecie = (p) => Object.assign(p, { x: Math.min(W, p.x), y: Math.min(H, p.y) });
+  if (m.meta) wSwiecie(m.meta);
+  if (m.przedmiot) wSwiecie(m.przedmiot);
+  for (const r of m.rzeczy || []) wSwiecie(r);
+  for (const w of m.wejscia || []) wSwiecie(w);
+  for (const s of m.strefy || []) {
+    s.x = Math.max(0, Math.min(s.x, W - s.szer));
+    s.y = Math.max(0, Math.min(s.y, H - s.wys));
+    s.szer = Math.min(s.szer, W);
+    s.wys = Math.min(s.wys, H);
+  }
+}
+
 function odswiezSwiat() {
   const m = edytor.mapa;
   if (!m) return;
   const arena = m.przekatna;
+  const przycisk = document.getElementById("przyciskPrzekatna");
+  przycisk.classList.toggle("wlaczony", !!arena);
+  przycisk.textContent = arena ? "Przekątna: tak" : "Przekątna: nie";
   document.getElementById("opisSwiata").textContent = arena ? "Z przekątną: zawsze 1 pole" : "Świat (pól gry)";
   for (const id of ["swiatSzer", "swiatWys"]) document.getElementById(id).style.display = arena ? "none" : "";
   document.getElementById("wartoscSzer").textContent = +polaSzer(m).toFixed(2);
@@ -238,4 +298,5 @@ function przygotujPaskiStartu() {
   document.getElementById("szerWiecej").addEventListener("click", () => zmienSwiat("szer", 1));
   document.getElementById("wysMniej").addEventListener("click", () => zmienSwiat("wys", -1));
   document.getElementById("wysWiecej").addEventListener("click", () => zmienSwiat("wys", 1));
+  document.getElementById("przyciskPrzekatna").addEventListener("click", przelaczPrzekatna);
 }

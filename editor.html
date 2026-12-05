@@ -14,7 +14,7 @@
   <meta name="apple-mobile-web-app-title" content="Snowcraft">
   <link rel="apple-touch-icon" href="assets/ikony/apple-touch-icon.png">
   <link rel="icon" type="image/png" sizes="192x192" href="assets/ikony/ikona-192.png">
-  <link rel="stylesheet" href="edytor.css?v=23">
+  <link rel="stylesheet" href="edytor.css?v=24">
 </head>
 <body>
   <!-- Widok mapy na cały ekran; pasek u góry z przyciskami -->
@@ -39,6 +39,7 @@
       <button data-tryb="teren">Teren</button>
       <button data-tryb="dekoracje">Dekor.</button>
       <button data-tryb="start">Start</button>
+      <button data-tryb="cele">Cele</button>
     </div>
     <div id="paletaTeren"></div>
     <div id="paletaDekoracje"></div>
@@ -47,7 +48,19 @@
       <div class="kategoria" id="opisSwiata"></div>
       <div id="swiatSzer" class="liczba"><span>Szer.</span><button id="szerMniej">−</button><b id="wartoscSzer"></b><button id="szerWiecej">+</button></div>
       <div id="swiatWys" class="liczba"><span>Wys.</span><button id="wysMniej">−</button><b id="wartoscWys"></b><button id="wysWiecej">+</button></div>
+      <button id="przyciskPrzekatna" class="przelacznik">Przekątna</button>
       <div class="kategoria pomoc">Przeciągnij palcem: stos, armatkę, start gracza i środek zielonej linii.</div>
+    </div>
+    <!-- Zakładka Cele (edytorCele.js): dodawanie, przeciąganie na mapie, usuwanie zaznaczonego -->
+    <div id="paletaCele">
+      <button id="dodajMete" title="Meta (cel: dojdź do mety)">🏁 Meta</button>
+      <button id="dodajPrzedmiot" title="Przedmiot (cel: zdobądź i wróć na start)">🎒 Przedm.</button>
+      <button id="dodajRzecz" title="Rzecz do zebrania (cel: zbierz rzeczy)">📒 Rzecz</button>
+      <button id="dodajStrefe" title="Strefa zasadzki: wejście gracza wywołuje grupę z zadania">⬚ Strefa</button>
+      <button id="dodajWejscie" title="Miejsce wejścia grupy przeciwników">🚪 Wejście</button>
+      <div class="kategoria">Zaznaczone: <span id="zaznaczonyCel">nic</span></div>
+      <button id="usunCel" title="Usuń zaznaczone">🗑️</button>
+      <div class="kategoria pomoc">Przeciągnij palcem. Róg strefy zmienia jej wielkość. W grze strefy i wejścia są niewidoczne.</div>
     </div>
   </div>
   <!-- Panel "Plik" (przycisk ☰): zagraj, eksport, import, przywróć oryginał -->
@@ -93,11 +106,12 @@
   <script src="mapy/arena_2.js?v=70"></script>
   <script src="teren.js?v=70"></script>
   <script src="sciany.js?v=70"></script>
-  <script src="edytor.js?v=23"></script>
-  <script src="edytorTeren.js?v=23"></script>
-  <script src="edytorDekoracje.js?v=23"></script>
-  <script src="edytorStart.js?v=23"></script>
-  <script src="edytorPlik.js?v=23"></script>
+  <script src="edytor.js?v=24"></script>
+  <script src="edytorTeren.js?v=24"></script>
+  <script src="edytorDekoracje.js?v=24"></script>
+  <script src="edytorStart.js?v=24"></script>
+  <script src="edytorPlik.js?v=24"></script>
+  <script src="edytorCele.js?v=24"></script>
   <script src="pwa.js?v=70"></script>
 </body>
 </html>

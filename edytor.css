@@ -145,7 +145,8 @@ html, body {
 }
 
 #paletaDekoracje .kategoria,
-#paletaStart .kategoria {
+#paletaStart .kategoria,
+#paletaCele .kategoria {
   width: 64px;
   text-align: center;
   color: #ffffff;
@@ -193,7 +194,37 @@ html, body {
   font-size: 18px;
 }
 
-#paletaStart .pomoc {
+#paletaCele {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 64px;
+}
+
+#paletaCele button,
+#paletaStart .przelacznik {
+  width: 64px;
+  min-height: 40px;
+  padding: 2px;
+  border: 2px solid #2a6fd6;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #2a6fd6;
+  font: 700 11px "Helvetica Neue", Roboto, "Segoe UI", sans-serif;
+}
+
+#paletaCele button:disabled {
+  border-color: #b8c4d0;
+  color: #b8c4d0;
+}
+
+#paletaStart .przelacznik.wlaczony {
+  background: #2a6fd6;
+  color: #ffffff;
+}
+
+#paletaStart .pomoc,
+#paletaCele .pomoc {
   font-weight: 400;
 }
 

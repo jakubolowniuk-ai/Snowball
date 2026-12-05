@@ -227,13 +227,15 @@ function wybierzTryb(tryb) {
   document.getElementById("paletaTeren").style.display = tryb === "teren" ? "" : "none";
   document.getElementById("paletaDekoracje").style.display = tryb === "dekoracje" ? "" : "none";
   document.getElementById("paletaStart").style.display = tryb === "start" ? "" : "none";
+  document.getElementById("paletaCele").style.display = tryb === "cele" ? "" : "none";
   if (tryb === "start") odswiezSwiat();
+  if (tryb === "cele") odswiezCele();
   for (const b of document.querySelectorAll("#narzedzia button")) {
     const t = b.dataset.tryb;
-    b.style.display = (t === "oba" && tryb !== "start") || t === tryb ? "" : "none";
+    b.style.display = (t === "oba" && tryb !== "start" && tryb !== "cele") || t === tryb ? "" : "none";
   }
-  // Start: palec łapie uchwyty, a poza nimi przesuwa mapę (bez osobnej rączki)
-  wybierzNarzedzie(tryb === "dekoracje" ? "zaznacz" : tryb === "start" ? "uchwyty" : "raczka");
+  // Start i Cele: palec łapie uchwyty, a poza nimi przesuwa mapę (bez osobnej rączki)
+  wybierzNarzedzie(tryb === "dekoracje" ? "zaznacz" : tryb === "start" || tryb === "cele" ? "uchwyty" : "raczka");
   zamknijKategorie();
   zaznaczDekoracje(tryb === "dekoracje" ? edytor.zaznaczona : null);
   edytor.doNarysowania = true;
