@@ -291,7 +291,7 @@ const przyciskMenu = document.getElementById("przyciskMenu");
 
 function pokazMenu(stan) {
   stan.wMenu = true;
-  document.getElementById("monetyMenu").textContent = `🪙 ${monety()}`;
+  odswiezMenu(); // poziom kampanii, zadania, monety (menu.js)
   stan.kamera.x = 0; // tło za menu bez przesunięcia
   stan.kamera.y = 0;
   menu.style.display = "flex";
@@ -300,9 +300,11 @@ function pokazMenu(stan) {
   stan.celowanie = null;
 }
 
-// Start gry z menu: nowe losowe ziarno (każda rozgrywka inna; kolejne poziomy idą dalej tym ciągiem)
-function zacznijTryb(stan, tryb, poziom = CONFIG.poziomStartowy) {
+// Start gry z menu: nowe losowe ziarno (każda rozgrywka inna; kolejne poziomy idą dalej tym ciągiem).
+// zadanie: id zadania kampanii (menu.js) albo null (Mapy testowe, adres z ?mapa=)
+function zacznijTryb(stan, tryb, poziom = CONFIG.poziomStartowy, zadanie = null) {
   odswiezPasekZapasu();
+  stan.zadanie = zadanie;
   stan.tryb = tryb;
   stan.wMenu = false;
   menu.style.display = "none";
