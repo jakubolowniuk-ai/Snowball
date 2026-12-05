@@ -162,7 +162,7 @@ function zacznijPoziom(stan, poziom, ziarno) {
   stan.lokalny = 0;
   stan.sojusznicy = []; // sojusznicy gracza (bonus Sojusznik), nowy poziom ich usuwa
   const typy = typyZeSkladu(skladPlanszy(stan));
-  const ilu = wielka ? Math.max(1, Math.round(typy.length * CONFIG.tryby.wielkaArena.mnoznikPrzeciwnikow)) : typy.length;
+  const ilu = !typy.length ? 0 : wielka ? Math.max(1, Math.round(typy.length * CONFIG.tryby.wielkaArena.mnoznikPrzeciwnikow)) : typy.length;
   const pozycje = wielka ? pozycjePrzeciwnikowWielka(ilu) : pozycjePrzeciwnikow(ilu);
   // Wszyscy przeciwnicy poziomu; pierwszych maxNaraz wchodzi od razu, reszta czeka w kolejce
   const wszyscy = pozycje.map((p, i) => nowyPrzeciwnik(stan, typy[i % typy.length], p));
@@ -822,8 +822,9 @@ function aktualizuj(dt) {
   // Bonusy: pojawianie, znikanie, odliczanie (stoją w trakcie napisu i po końcu poziomu)
   aktualizujBonusy(stan, dt);
 
-  // Kolejka przeciwników (gdy ustawiony maxNaraz)
+  // Kolejka przeciwników (gdy ustawiony maxNaraz) i grupy ze stref zasadzek (strefy.js)
   aktualizujKolejke(stan, dt);
+  aktualizujStrefy(stan);
 
   // Przeciwnicy (ruch, uniki, rzuty) - logika w ai.js
   for (const p of stan.przeciwnicy) aktualizujPrzeciwnika(stan, p, dt);
