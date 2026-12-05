@@ -56,8 +56,8 @@ function klatka(teraz) {
   wyczyscPlansze();
   if (!stan.wMenu) {
     const t0 = performance.now();
-    krokiLogiki(dt);
-    if (stan.koniec && stan.koniec.zakonczona) koniecZadania(stan); // zadanie kampanii (menu.js)
+    if (!graWstrzymana()) krokiLogiki(dt); // pauza albo ekran wyniku: plansza stoi (pauza.js)
+    if (stan.koniec && stan.koniec.zakonczona && !wynikPokazany) pokazWynik(stan); // wynik.js
     const t1 = performance.now();
     rysujScene(ctx, stan);
     if (pokazFps) {
@@ -66,7 +66,7 @@ function klatka(teraz) {
     }
   }
   if (pokazFps) rysujPomiar();
-  aktualizujPrzyciskMenu(stan);
+  aktualizujPrzyciski(stan);
   requestAnimationFrame(klatka);
 }
 

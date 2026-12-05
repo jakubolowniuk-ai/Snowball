@@ -17,7 +17,8 @@ function odswiezMenu() {
     const wykonane = zadanieWykonane(id);
     b.className = wykonane ? "wykonane" : id === nastepne ? "nastepne" : "";
     const znak = wykonane ? "✓" : id === nastepne ? "▶" : "•";
-    b.textContent = `${znak} ${ZADANIA[id].nazwa}${zadanieGotowe(id) ? "" : " (wkrótce)"}`;
+    const gwiazdki = wykonane ? " " + "★".repeat(gwiazdkiZadania(id)) + "☆".repeat(3 - gwiazdkiZadania(id)) : "";
+    b.textContent = `${znak} ${ZADANIA[id].nazwa}${gwiazdki}${zadanieGotowe(id) ? "" : " (wkrótce)"}`;
     b.disabled = !moznaZagrac(id);
     b.addEventListener("click", () => zacznijZadanie(stan, id));
     lista.appendChild(b);
@@ -30,19 +31,12 @@ function odswiezMenu() {
 // Start zadania kampanii: tryb wynika z mapy zadania
 function zacznijZadanie(stan, id) {
   if (!moznaZagrac(id)) return;
+  zacznijZadanieWToku(id);
   zacznijTryb(stan, MAPY[ZADANIA[id].mapa].tryb, 1, id);
 }
 
-// Koniec planszy zadania (po napisie "Wygrana!"/"Przegrana"): wygrana = zadanie wykonane i powrót
-// do menu, przegrana = to samo zadanie od nowa. W części 2 kroku 1 zastąpi to ekran wyniku.
-function koniecZadania(stan) {
-  if (stan.koniec.wynik === "wygrana") {
-    zaliczZadanie(stan.zadanie);
-    pokazMenu(stan);
-  } else {
-    zacznijPoziom(stan, stan.poziom);
-  }
-}
+// Zadanie w toku przy poprzednim zamknięciu aplikacji liczy się jako przegrane (kampania.js)
+rozliczZadanieWToku();
 
 document.getElementById("przyciskGraj").addEventListener("click", () => {
   const id = nastepneZadanie();
@@ -116,3 +110,30 @@ document.getElementById("przyciskWczytajKod").addEventListener("click", () => {
   }
   location.reload(); // wszystko od nowa z nowym zapisem (joystick, menu, jakość)
 });
+
+// --- Statystyki zadań (tryb testowy, okienko Map testowych): wygrane, przegrane i ich czasy ---
+const okienkoStatystyk = document.getElementById("okienkoStatystyk");
+
+function pokazStatystyki() {
+  const tabela = document.getElementById("tabelaStatystyk");
+  tabela.innerHTML = "<tr><th>Zadanie</th><th>Wygrane</th><th>Przegrane</th><th>Czasy przegranych (s)</th></tr>";
+  for (const poziom of KAMPANIA) {
+    for (const id of poziom.zadania) {
+      const s = ZAPIS.statystyki[id];
+      if (!s) continue;
+      const w = document.createElement("tr");
+      const czasy = s.czasyPrzegranych.map((c) => (c === null ? "zamknięta" : c)).join(", ");
+      for (const tekst of [ZADANIA[id].nazwa, s.wygrane, s.przegrane, czasy || "-"]) {
+        const k = document.createElement("td");
+        k.textContent = tekst;
+        w.appendChild(k);
+      }
+      tabela.appendChild(w);
+    }
+  }
+  if (tabela.rows.length === 1) tabela.insertAdjacentHTML("beforeend", "<tr><td colspan='4'>Brak rozegranych zadań</td></tr>");
+  okienkoStatystyk.style.display = "flex";
+}
+
+document.getElementById("przyciskStatystyki").addEventListener("click", pokazStatystyki);
+document.getElementById("zamknijStatystyki").addEventListener("click", () => (okienkoStatystyk.style.display = "none"));

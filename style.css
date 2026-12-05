@@ -133,8 +133,7 @@ html, body {
   font-size: 16px;
 }
 
-#menu button,
-#przyciskMenu {
+#menu button {
   min-width: 170px;
   min-height: 44px;
   padding: 8px 16px;
@@ -156,7 +155,8 @@ html, body {
 }
 
 /* Okienko Ustawień: nad menu, jak okienko Map testowych */
-#okienkoUstawien {
+#okienkoUstawien,
+#okienkoStatystyk {
   display: none;
   position: fixed;
   inset: 0;
@@ -200,7 +200,8 @@ html, body {
   gap: 8px;
 }
 
-#okienkoUstawien button {
+#okienkoUstawien button,
+#okienkoStatystyk button {
   min-width: 44px;
   min-height: 44px;
   padding: 6px 14px;
@@ -372,16 +373,122 @@ html, body {
   z-index: 10;
 }
 
-/* Przycisk "Menu" na ekranie końca poziomu: mały, na dole na środku */
-#przyciskMenu {
+/* Pauza: okrągły przycisk w prawym górnym rogu */
+#przyciskPauza {
   display: none;
   position: fixed;
-  left: 50%;
-  bottom: 16px;
-  transform: translateX(-50%);
+  top: calc(env(safe-area-inset-top) + 8px);
+  right: calc(env(safe-area-inset-right) + 10px);
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 2px solid #2a6fd6;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.85);
+  color: #2a6fd6;
+  font: 600 18px sans-serif;
+  z-index: 10;
+}
+
+/* Nakładka nad planszą (pauza, ekran wyniku): przyciemnienie i karta na środku */
+.nakladka {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  align-items: center;
+  justify-content: center;
+  background: rgba(20, 40, 60, 0.45);
+  font-family: "Helvetica Neue", Roboto, "Segoe UI", sans-serif;
+}
+
+.kartaNakladki {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  max-height: 100%;
+  overflow-y: auto;
+  padding: 12px 28px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.96);
+  color: #2a6fd6;
+}
+
+.kartaNakladki h2 {
+  margin: 0;
+  font-size: 28px;
+}
+
+.kartaNakladki button {
+  min-width: 200px;
+  min-height: 44px;
+  padding: 6px 16px;
+  border: 2px solid #2a6fd6;
+  border-radius: 22px;
+  background: #ffffff;
+  color: #2a6fd6;
+  font: 600 17px "Helvetica Neue", Roboto, "Segoe UI", sans-serif;
+}
+
+.przyciskiWyniku {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.przyciskiWyniku button {
   min-width: 0;
-  padding: 8px 20px;
-  font-size: 16px;
+}
+
+#opisWyniku {
+  color: #5a7a96;
+  font-size: 15px;
+}
+
+#gwiazdkiWyniku {
+  font-size: 40px;
+  line-height: 1;
+  color: #c8d4e0;
+}
+
+#gwiazdkiWyniku .zdobyta {
+  color: #f2b900;
+}
+
+#zdobyteWyniku {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 14px;
+  font-weight: 600;
+  font-size: 17px;
+}
+
+.bonusWyniku {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.bonusWyniku img {
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+}
+
+/* Statystyki zadań (tryb testowy) */
+#tabelaStatystyk {
+  border-collapse: collapse;
+  font-size: 15px;
+}
+
+#tabelaStatystyk th,
+#tabelaStatystyk td {
+  padding: 4px 10px;
+  border-bottom: 1px solid #b8c4d0;
+  text-align: left;
 }
 
 /* Napis widoczny tylko przy pionowym telefonie */

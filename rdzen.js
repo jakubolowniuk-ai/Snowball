@@ -175,6 +175,7 @@ function zacznijPoziom(stan, poziom, ziarno) {
   stan.sniezki = []; // śnieżki w locie
   stan.chmurki = []; // białe chmurki po trafieniach
   stan.koniec = null; // { wynik: "wygrana" | "przegrana", czas } po końcu poziomu
+  stan.zdobyte = { monety: 0, bonusy: {} }; // co gracz zebrał na tej planszy (ekran wyniku)
   zacznijStanowiska(stan); // stos i armatka z pełną amunicją
   zacznijBonusy(stan); // bonusy na planszy znikają, licznik od nowa
   zacznijLupy(stan); // łupy z poprzedniego poziomu znikają
@@ -802,18 +803,12 @@ function aktualizuj(dt) {
   // Animacje zawodników (także po końcu poziomu, żeby upadek wyeliminowanego się odegrał)
   aktualizujAnimacje(stan, dt);
 
-  // Koniec poziomu: napis, a po chwili automatyczny restart
+  // Koniec poziomu: napis, a po chwili ekran wyniku (wynik.js)
   aktualizujLupy(stan, dt);
   sprawdzKoniec(stan);
   if (stan.koniec) {
     stan.koniec.czas += dt;
-    if (stan.koniec.czas >= CONFIG.czasNapisuKonca && stan.zadanie) {
-      stan.koniec.zakonczona = true; // zadanie kampanii: dalej decyduje menu (kampania.js)
-    } else if (stan.koniec.czas >= CONFIG.czasNapisuKonca) {
-      // Mapy testowe. Wygrana: następny poziom. Przegrana: ten sam poziom od nowa.
-      const nastepny = stan.koniec.wynik === "wygrana" ? stan.poziom + 1 : stan.poziom;
-      zacznijPoziom(stan, nastepny);
-    }
+    if (stan.koniec.czas >= CONFIG.czasNapisuKonca) stan.koniec.zakonczona = true; // dalej decyduje ekran wyniku
     return;
   }
 
