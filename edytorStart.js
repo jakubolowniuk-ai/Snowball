@@ -33,9 +33,9 @@ function punktStanowiska(druzyna, typ) {
 function liniaPrzeciwnikow() {
   const m = edytor.mapa;
   const a = m.start.przeciwnicy.wartosc;
-  if (m.tryb === "arena") return { p1: { x: 0, y: j(a / CONFIG.ASPECT) }, p2: { x: j(a), y: 0 } };
-  const W = m.swiat.szerokoscPol;
-  const H = m.swiat.wysokoscPol / CONFIG.ASPECT;
+  if (m.przekatna) return { p1: { x: 0, y: j(a / CONFIG.ASPECT) }, p2: { x: j(a), y: 0 } };
+  const W = polaSzer(m);
+  const H = polaWys(m) / CONFIG.ASPECT;
   return { p1: { x: 0, y: j(a * H) }, p2: { x: j(a * W), y: 0 } };
 }
 
@@ -44,7 +44,7 @@ function wartoscLinii(x, y) {
   const m = edytor.mapa;
   const px = x / SZEROKOSC_POLA;
   const py = y / SZEROKOSC_POLA;
-  const a = m.tryb === "arena" ? px + py * CONFIG.ASPECT : px / m.swiat.szerokoscPol + py / (m.swiat.wysokoscPol / CONFIG.ASPECT);
+  const a = m.przekatna ? px + py * CONFIG.ASPECT : px / polaSzer(m) + py / (polaWys(m) / CONFIG.ASPECT);
   return Math.round(Math.min(0.95, Math.max(0.1, a)) * 1000) / 1000;
 }
 
@@ -156,7 +156,7 @@ function ostrzezeniaMapy() {
     if (x < 0 || y < 0 || x > w || y > h) wynik.push({ tekst: `${nazwa}: poza światem`, x, y });
     else if (wPrzeszkodzie(x, y)) wynik.push({ tekst: `${nazwa}: w przeszkodzie`, x, y });
     else if (naScianie(x, y)) wynik.push({ tekst: `${nazwa}: na ścianie`, x, y });
-    if (m.tryb === "arena" && druzyna) {
+    if (m.przekatna && druzyna) {
       const strona = stronaPrzekatnej(x, y);
       if ((druzyna === "czerwoni" && strona < 0) || (druzyna === "zieloni" && strona > 0)) {
         wynik.push({ tekst: `${nazwa}: po złej stronie przekątnej`, x, y });
@@ -207,12 +207,14 @@ function rysujUchwytyStartu(c, piksel) {
 // --- Rozmiar świata ---
 function zmienSwiat(os, zmiana) {
   const m = edytor.mapa;
-  if (m.tryb === "arena") return; // Arena ma zawsze jedno pole (przekątna dzieli je na dwie drużyny)
-  const pole = os === "szer" ? "szerokoscPol" : "wysokoscPol";
-  const nowy = m.swiat[pole] + zmiana;
+  if (m.przekatna) return; // mapa z przekątną ma zawsze jedno pole (przekątna dzieli je na dwie drużyny)
+  // Rozmiar w jednostkach, zmiana o całe pole gry (swobodny rozmiar w kroku 3c)
+  const pole = os === "szer" ? "szerokosc" : "wysokosc";
+  const jednoPole = os === "szer" ? SZEROKOSC_POLA : WYSOKOSC_POLA;
+  const nowy = Math.round(m.swiat[pole] / jednoPole) + zmiana;
   if (nowy < SWIAT_MIN || nowy > SWIAT_MAX) return;
   const przed = migawka();
-  m.swiat[pole] = nowy;
+  m.swiat[pole] = nowy * jednoPole;
   uzupelnijSiatke(); // nowe kratki terenu dostają materiał domyślny, nadmiarowe znikają
   zbudujBuforEdytora();
   zapiszKrok(przed);
@@ -224,11 +226,11 @@ function zmienSwiat(os, zmiana) {
 function odswiezSwiat() {
   const m = edytor.mapa;
   if (!m) return;
-  const arena = m.tryb === "arena";
-  document.getElementById("opisSwiata").textContent = arena ? "Arena: zawsze 1 pole (przekątna)" : "Świat (pól gry)";
+  const arena = m.przekatna;
+  document.getElementById("opisSwiata").textContent = arena ? "Z przekątną: zawsze 1 pole" : "Świat (pól gry)";
   for (const id of ["swiatSzer", "swiatWys"]) document.getElementById(id).style.display = arena ? "none" : "";
-  document.getElementById("wartoscSzer").textContent = m.swiat.szerokoscPol;
-  document.getElementById("wartoscWys").textContent = m.swiat.wysokoscPol;
+  document.getElementById("wartoscSzer").textContent = +polaSzer(m).toFixed(2);
+  document.getElementById("wartoscWys").textContent = +polaWys(m).toFixed(2);
 }
 
 function przygotujPaskiStartu() {

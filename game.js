@@ -80,9 +80,9 @@ zacznijPoziom(stan, 1);
 aktualizujWarstweTla();
 rysujNapis(ctx, "Ładowanie...");
 wczytajObrazy(() => {
-  // Adres z ?mapa=nazwa (np. z edytora): gra startuje od razu w trybie tej mapy, bez menu
+  // Adres z ?mapa=nazwa (np. z edytora): gra startuje od razu na tej mapie, bez menu
   const mapaZAdresu = MAPY[new URLSearchParams(location.search).get("mapa")];
-  if (mapaZAdresu) zacznijTryb(stan, mapaZAdresu.tryb);
+  if (mapaZAdresu) zacznijMape(stan);
   else pokazMenu(stan); // po wczytaniu: menu z wyborem trybu
   poprzedniCzas = performance.now();
   requestAnimationFrame(klatka);

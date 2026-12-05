@@ -91,11 +91,11 @@ function jestGraczem(z) {
   return !!z.gracz;
 }
 
-// Stan gry (wypełnia go zacznijPoziom). tryb: "arena" albo "wielkaArena"; wMenu: widać menu.
+// Stan gry (wypełnia go zacznijPoziom). wMenu: widać menu.
 // gracze: lista graczy (dziś jeden), lokalny: numer na liście gracza z tego telefonu.
 // Cały stan da się zapisać do JSON: zapisStanu() i wczytajStan() (bez obiektów przeglądarki).
 // zadanie: id zadania kampanii (dane/zadania.js) albo null (Mapy testowe).
-const stan = { tryb: "arena", wMenu: true, zadanie: null, gracze: [], lokalny: 0, kamera: { x: 0, y: 0 } };
+const stan = { wMenu: true, zadanie: null, gracze: [], lokalny: 0, kamera: { x: 0, y: 0 } };
 // stan.gracz: skrót do gracza z tego telefonu (nie zapisuje się w JSON, bo to ten sam obiekt co w liście)
 Object.defineProperty(stan, "gracz", { get: () => stan.gracze[stan.lokalny], enumerable: false });
 
@@ -150,12 +150,12 @@ function zacznijPoziom(stan, poziom, ziarno) {
   if (ziarno !== undefined || stan.los === undefined) ustawZiarno(stan, ziarno);
   stan.poziom = poziom;
   // Układ planszy z pliku mapy (mapy/*.js): mapa zadania kampanii albo mapa wybrana w Mapach testowych
-  stan.mapa = stan.zadanie ? przygotujMape(MAPY[ZADANIA[stan.zadanie].mapa]) : mapaDlaTrybu(stan.tryb);
+  stan.mapa = stan.zadanie ? przygotujMape(MAPY[ZADANIA[stan.zadanie].mapa]) : mapaTestowa(); // mapy.js
   const bledy = bledyMapy(stan.mapa);
   if (bledy.length) console.error("Błędy mapy: " + bledy.join("; "));
   ustawSwiat(stan); // Arena: świat = pole; Wielka arena: większy świat
   zacznijPrzeszkody(stan); // wszystkie dekoracje i ściany z powrotem (zamieć mogła je usunąć)
-  const wielka = jestWielka(stan);
+  const wielka = bezPrzekatnej(stan);
   const gracz = nowaPostac("czerwoni", stan.mapa.start.gracz);
   gracz.gracz = true;
   stan.gracze = [gracz];
@@ -568,7 +568,7 @@ function wykonajRzut(stan, z, celX, celY, czasLadowania, silaTypu, miotacz = fal
       // w Wielkiej arenie najwyżej na szerokość widoku
       dlugosc: Math.min(
         CONFIG.zasiegZalezyOdSily ? Math.min(d, zasieg(s)) : d,
-        jestWielka(stan) ? j(CONFIG.tryby.wielkaArena.zasiegSniezki) : Infinity
+        bezPrzekatnej(stan) ? j(CONFIG.tryby.wielkaArena.zasiegSniezki) : Infinity
       ),
       predkosc: j(pomiedzy(CONFIG.predkoscSniezkiMin, CONFIG.predkoscSniezkiMax, s)),
       przebyte: 0,
@@ -621,7 +621,7 @@ function ograniczDoSwojejStrony(z) {
     z.y = Math.min(Math.max(z.y, s.y0 + r), s.y1 - r);
   };
   wPolu();
-  if (jestWielka(stan)) return;
+  if (bezPrzekatnej(stan)) return;
   // Strona: czerwoni co najmniej r za przekątną (+), zieloni co najmniej r przed nią (-)
   const znak = z.druzyna === "czerwoni" ? 1 : -1;
   const d = odlegloscOdPrzekatnej(z.x, z.y) * znak;

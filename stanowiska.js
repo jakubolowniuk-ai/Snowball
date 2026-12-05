@@ -8,7 +8,7 @@ const ST = () => CONFIG.stanowiska; // skrót do ustawień stanowisk
 // Na początku poziomu: nowe stanowiska z pełną amunicją
 function zacznijStanowiska(stan) {
   stan.stanowiska = [];
-  if (jestWielka(stan)) {
+  if (bezPrzekatnej(stan)) {
     zacznijStanowiskaNeutralne(stan);
     return;
   }

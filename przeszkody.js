@@ -344,7 +344,7 @@ function trasaWokolScian(z, celX, celY) {
     if (wolne.has(i)) return wolne.get(i);
     const p = punkt(i);
     let ok = !stopyWScianie(p.x, p.y);
-    if (ok && !jestWielka(stan)) ok = odlegloscOdPrzekatnej(p.x, p.y - st) * znak >= PROMIEN_POSTACI;
+    if (ok && !bezPrzekatnej(stan)) ok = odlegloscOdPrzekatnej(p.x, p.y - st) * znak >= PROMIEN_POSTACI;
     wolne.set(i, ok);
     return ok;
   };

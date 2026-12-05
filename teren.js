@@ -47,7 +47,7 @@ let _buforMapa = null;
 function mapaMaTeren(mapa) {
   const t = mapa.teren;
   if (!t) return false;
-  if (MATERIALY[t.domyslny] && t.wiersze.length * t.rozmiarPola < mapa.swiat.wysokoscPol * WYSOKOSC_POLA) return true;
+  if (MATERIALY[t.domyslny] && t.wiersze.length * t.rozmiarPola < mapa.swiat.wysokosc) return true;
   return t.wiersze.some((linia) => [...linia].some((z) => _materialPoZnaku[z]));
 }
 
@@ -55,7 +55,7 @@ function mapaMaTeren(mapa) {
 function rysujPodkladTla(c, x0, y0) {
   const obraz = OBRAZY[TLO];
   if (!obraz) return;
-  if (jestWielka(stan)) {
+  if (bezPrzekatnej(stan)) {
     c.fillStyle = wzorSniegu(c, true);
     c.fillRect(x0, y0, SZEROKOSC_POLA, WYSOKOSC_POLA);
   } else {
@@ -176,8 +176,8 @@ function rysujTerenMiekki(c, mapa, x0, y0, W, H, R) {
   const teren = mapa.teren;
   const r = teren.rozmiarPola;
   const S = KSZTALT_TERENU.krok;
-  const kolumn = Math.ceil((mapa.swiat.szerokoscPol * SZEROKOSC_POLA) / r);
-  const wierszy = Math.ceil((mapa.swiat.wysokoscPol * WYSOKOSC_POLA) / r);
+  const kolumn = Math.ceil((mapa.swiat.szerokosc) / r);
+  const wierszy = Math.ceil((mapa.swiat.wysokosc) / r);
   const ziarno = teren.ziarno || 0;
   const doPiksela = (x, x0p) => x0p + Math.floor((x - x0p) * R) / R; // na całe piksele płótna c
   for (const [id, m] of Object.entries(MATERIALY)) {
@@ -403,8 +403,8 @@ function warstwaWariantu(id, x0, y0, W, H, szer, wys, ziarno) {
 function zbudujBufor(mapa) {
   const R = CONFIG.rozdzielczoscTerenu; // pikseli bufora na jednostkę pola
   const kawalki = [];
-  for (let py = 0; py < mapa.swiat.wysokoscPol; py++) {
-    for (let px = 0; px < mapa.swiat.szerokoscPol; px++) {
+  for (let py = 0; py < Math.ceil(polaWys(mapa)); py++) {
+    for (let px = 0; px < Math.ceil(polaSzer(mapa)); px++) {
       const x0 = px * SZEROKOSC_POLA;
       const y0 = py * WYSOKOSC_POLA;
       const plotno = document.createElement("canvas");

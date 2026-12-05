@@ -4,12 +4,36 @@
 // Liczby rozgrywki zostają w config.js, w mapie jest tylko układ.
 
 const MAPY = {};
-const WERSJA_MAPY = 1; // najnowsza wersja formatu mapy
+const WERSJA_MAPY = 2; // najnowsza wersja formatu mapy
+
+// Wersja 2 (krok 3a): bez trybów Arena / Wielka arena. Świat ma rozmiar w jednostkach
+// (swiat.szerokosc, swiat.wysokosc), a mapa własność przekatna (true: granica drużyn jak w Arenie,
+// stała kamera i stanowiska drużyn; false: kamera za graczem, stanowiska neutralne, zamieć w Mapach
+// testowych). Mapę wersji 1 przeliczamy w miejscu: Arena = przekątna, Wielka arena = bez niej.
+function naWersje2(mapa) {
+  if (!mapa || mapa.wersja >= 2) return mapa;
+  if (mapa.swiat && mapa.swiat.szerokoscPol !== undefined) {
+    mapa.swiat = { szerokosc: mapa.swiat.szerokoscPol * SZEROKOSC_POLA, wysokosc: mapa.swiat.wysokoscPol * WYSOKOSC_POLA };
+  }
+  mapa.przekatna = mapa.tryb === "arena";
+  delete mapa.tryb;
+  mapa.wersja = 2;
+  return mapa;
+}
+
+// Rozmiar świata w polach gry (np. 2 × 2); może być ułamkiem
+function polaSzer(mapa) {
+  return mapa.swiat.szerokosc / SZEROKOSC_POLA;
+}
+function polaWys(mapa) {
+  return mapa.swiat.wysokosc / WYSOKOSC_POLA;
+}
 
 // Teren mapy na stałą drobną siatkę (CONFIG.rozmiarKratkiTerenu), śnieg = tło. Starsze mapy
 // (inna kratka, materiał "snieg", znak "s") przeliczamy przy wczytaniu: każda nowa kratka bierze
 // materiał starej kratki, w którą wypada jej środek. Zmienia mapę w miejscu i ją zwraca.
 function przygotujMape(mapa) {
+  naWersje2(mapa);
   // Ściany (od kroku W1): osobna warstwa w tej samej siatce co teren, "#" = ściana, "." = brak
   if (mapa && !mapa.sciany) mapa.sciany = { wiersze: [] };
   const t = mapa && mapa.teren;
@@ -21,8 +45,8 @@ function przygotujMape(mapa) {
   const znakDomyslny = MATERIALY[t.domyslny] ? MATERIALY[t.domyslny].znak : ".";
   const gotowa = t.rozmiarPola === r && t.domyslny === "tlo" && !t.wiersze.some((l) => l.includes("s"));
   if (gotowa) return mapa;
-  const w = mapa.swiat.szerokoscPol * SZEROKOSC_POLA;
-  const h = mapa.swiat.wysokoscPol * WYSOKOSC_POLA;
+  const w = mapa.swiat.szerokosc;
+  const h = mapa.swiat.wysokosc;
   const nowe = [];
   for (let wiersz = 0; wiersz < Math.ceil(h / r); wiersz++) {
     let linia = "";
@@ -43,15 +67,14 @@ function przygotujMape(mapa) {
 // Mapa wybrana w menu "Mapy testowe" (obiekt mapy) albo null
 let wybranaMapa = null;
 
-// Mapa dla trybu (każdy poziom dostanie swoją mapę w etapie 4; na razie jedna na tryb)
-// Do testów: adres z ?mapa=nazwa (np. index.html?mapa=arena_2) wybiera inną mapę tego trybu.
-function mapaDlaTrybu(tryb) {
-  if (wybranaMapa && wybranaMapa.tryb === tryb) return przygotujMape(wybranaMapa);
-  const zAdresu = new URLSearchParams(location.search).get("mapa");
-  if (zAdresu && MAPY[zAdresu] && MAPY[zAdresu].tryb === tryb) return przygotujMape(MAPY[zAdresu]);
-  const id = CONFIG.tryby.mapy[tryb];
-  const mapa = MAPY[id];
-  if (!mapa) throw new Error(`Brak mapy "${id}" dla trybu "${tryb}" (czy plik mapy/${id}.js jest w index.html?)`);
+// Mapa planszy spoza kampanii: wybrana w "Mapach testowych", z adresu ?mapa=nazwa
+// (np. index.html?mapa=arena_2) albo domyślna (CONFIG.mapaDomyslna, tło pod menu)
+function mapaTestowa() {
+  if (wybranaMapa) return przygotujMape(wybranaMapa);
+  const zAdresu = MAPY[new URLSearchParams(location.search).get("mapa")];
+  if (zAdresu) return przygotujMape(zAdresu);
+  const mapa = MAPY[CONFIG.mapaDomyslna];
+  if (!mapa) throw new Error(`Brak mapy "${CONFIG.mapaDomyslna}" (czy plik mapy/${CONFIG.mapaDomyslna}.js jest w index.html?)`);
   return przygotujMape(mapa);
 }
 
@@ -60,13 +83,13 @@ function bledyMapy(mapa) {
   const bledy = [];
   if (!mapa || typeof mapa !== "object") return ["mapa jest pusta"];
   if (mapa.wersja !== WERSJA_MAPY) bledy.push(`nieznana wersja mapy: ${mapa.wersja} (gra zna ${WERSJA_MAPY})`);
-  if (!mapa.swiat || !(mapa.swiat.szerokoscPol > 0) || !(mapa.swiat.wysokoscPol > 0)) bledy.push("zły rozmiar świata");
+  if (!mapa.swiat || !(mapa.swiat.szerokosc > 0) || !(mapa.swiat.wysokosc > 0)) bledy.push("zły rozmiar świata");
   for (const d of mapa.dekoracje || []) {
     if (!DEKORACJE[d.id]) bledy.push(`nieznana dekoracja "${d.id}"`);
   }
   const st = mapa.stanowiska || {};
-  if (mapa.tryb === "arena" && !(st.czerwoni && st.zieloni)) bledy.push("Arena potrzebuje stanowisk obu drużyn");
-  if (mapa.tryb === "wielkaArena" && !st.neutralne) bledy.push("Wielka arena potrzebuje stanowisk neutralnych");
+  if (mapa.przekatna && !(st.czerwoni && st.zieloni)) bledy.push("mapa z przekątną potrzebuje stanowisk obu drużyn");
+  if (!mapa.przekatna && !st.neutralne) bledy.push("mapa bez przekątnej potrzebuje stanowisk neutralnych");
   if (!mapa.start || !mapa.start.gracz || !mapa.start.przeciwnicy) bledy.push("brak miejsc startu");
   const t = mapa.teren;
   if (!t || !(t.rozmiarPola > 0)) bledy.push("zły rozmiar pola terenu");
@@ -79,12 +102,12 @@ function bledyMapy(mapa) {
 function mapyTestowe() {
   const lista = [];
   for (const [id, m] of Object.entries(MAPY)) {
-    if (id !== "robocza") lista.push({ id, nazwa: m.nazwa || id, tryb: m.tryb, mapa: m, robocza: false });
+    if (id !== "robocza") lista.push({ id, nazwa: m.nazwa || id, mapa: przygotujMape(m), robocza: false });
   }
   for (const [id, m] of Object.entries(wczytajRobocze())) { // zapis.js
     const mapa = przygotujMape(JSON.parse(JSON.stringify(m)));
     if (bledyMapy(mapa).length) continue;
-    lista.push({ id, nazwa: mapa.nazwa || id, tryb: mapa.tryb, mapa, robocza: true });
+    lista.push({ id, nazwa: mapa.nazwa || id, mapa, robocza: true });
   }
   return lista;
 }

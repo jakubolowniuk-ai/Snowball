@@ -30,7 +30,6 @@ function odswiezMenu() {
 }
 
 // Start zadania kampanii: najpierw karta z napisem fabuły i "Start" (przy "Jeszcze raz" bez karty).
-// Tryb wynika z mapy zadania.
 const kartaFabuly = document.getElementById("kartaFabuly");
 let zadanieNaKarcie = null;
 
@@ -45,7 +44,7 @@ function zacznijZadanie(stan, id, bezFabuly = false) {
   }
   zuzyjPowtorke(id); // powtórka wykonanego zadania: raz dziennie (kampania.js)
   zacznijZadanieWToku(id);
-  zacznijTryb(stan, MAPY[ZADANIA[id].mapa].tryb, 1, id);
+  zacznijMape(stan, 1, id);
 }
 
 document.getElementById("przyciskStartFabuly").addEventListener("click", () => {

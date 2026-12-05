@@ -1,12 +1,12 @@
 // Mapa "Wielka arena 1" (format: docs/PLAN_WDROZENIA.md, sekcja "Format mapy").
 // Pozycje to ułamki szerokości pola gry. Dekoracje po id z dane/dekoracje.js.
 MAPY.wielka_1 = {
-  wersja: 1,
+  wersja: 2,
   nazwa: "Wielka arena 1",
-  tryb: "wielkaArena",
+  przekatna: false,
   swiat: {
-    szerokoscPol: 2,
-    wysokoscPol: 2
+    szerokosc: 2000,
+    wysokosc: 1000
   },
   teren: {
     rozmiarPola: 50,

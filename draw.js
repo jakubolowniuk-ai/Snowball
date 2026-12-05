@@ -54,7 +54,7 @@ function rysujTlo(ctx, e) {
     ctx.rect(X0, Y0, W, H);
     ctx.clip("evenodd");
   }
-  if (obraz && !jestWielka(stan)) {
+  if (obraz && !bezPrzekatnej(stan)) {
     // Arena: obrazek tła tak, żeby pole gry leżało dokładnie w miejscu z sprites.json
     const s = SPRITY[TLO];
     ctx.drawImage(obraz, -s.poleX, -s.poleY, s.szer, s.wys);

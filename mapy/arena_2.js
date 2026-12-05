@@ -1,14 +1,14 @@
 // Mapa "Arena 2: Zimowy ogród" (format: docs/PLAN_WDROZENIA.md, sekcja "Format mapy").
 // Mapa testowa terenu (krok E2): lodowisko, ścieżka z ubitego śniegu, nowe przeszkody.
-// Do sprawdzenia: index.html?mapa=arena_2, potem "Arena".
+// Do sprawdzenia: index.html?mapa=arena_2.
 // Teren: drobna siatka po 12,5 jednostki (80 kolumn x 40 wierszy), "." = śnieg (tło), u = ubity, l = lód.
 MAPY.arena_2 = {
-  "wersja": 1,
+  "wersja": 2,
   "nazwa": "Arena 2: Zimowy ogród",
-  "tryb": "arena",
+  "przekatna": true,
   "swiat": {
-    "szerokoscPol": 1,
-    "wysokoscPol": 1
+    "szerokosc": 1000,
+    "wysokosc": 500
   },
   "teren": {
     "rozmiarPola": 12.5,

@@ -1,18 +1,20 @@
-// Tryby gry (Arena, Wielka arena), świat, kamera i menu.
-// Świat: obszar, po którym chodzą postacie (jednostki pola). W Arenie świat = pole gry.
+// Świat, kamera, zamieć, strzałki i menu. Mapa z przekątną (dawna Arena) albo bez (dawna Wielka arena).
+// Świat: obszar, po którym chodzą postacie (jednostki pola). Na mapie z przekątną świat = pole gry.
 // Kamera: okno wielkości jednego pola, które pokazuje fragment świata.
 // stan.kamera.x, stan.kamera.y to lewy górny róg okna w świecie (w Arenie zawsze 0, 0).
 
-const WA = () => CONFIG.tryby.wielkaArena; // skrót do ustawień Wielkiej areny
+const WA = () => CONFIG.tryby.wielkaArena; // skrót do ustawień map bez przekątnej (dawna Wielka arena)
 
-function jestWielka(stan) {
-  return stan.tryb === "wielkaArena";
+// Mapa bez przekątnej (dawna Wielka arena): kamera za graczem, przeciwnicy podchodzą,
+// stanowiska neutralne, zamieć (w Mapach testowych)
+function bezPrzekatnej(stan) {
+  return !!stan.mapa && !stan.mapa.przekatna;
 }
 
 // Granice świata dla obecnego trybu
 function ustawSwiat(stan) {
   // Rozmiar świata z mapy (Arena: jedno pole, Wielka arena: kilka pól)
-  stan.swiat = { x0: 0, y0: 0, x1: SZEROKOSC_POLA * stan.mapa.swiat.szerokoscPol, y1: WYSOKOSC_POLA * stan.mapa.swiat.wysokoscPol };
+  stan.swiat = { x0: 0, y0: 0, x1: stan.mapa.swiat.szerokosc, y1: stan.mapa.swiat.wysokosc };
   // Pełny świat na starcie (zamieć zwęża stan.swiat, a ten zostaje bez zmian)
   stan.swiatPelny = { ...stan.swiat };
 }
@@ -49,7 +51,7 @@ function chmurkaZamieci(stan, x, y) {
 }
 
 function aktualizujZamiec(stan, dt) {
-  if (!jestWielka(stan)) return;
+  if (!bezPrzekatnej(stan)) return;
   // Nowe granice: liniowo od pełnego świata do jednego pola wokół środka
   const p = postepZamieci(stan);
   const P = stan.swiatPelny;
@@ -89,14 +91,14 @@ function aktualizujZamiec(stan, dt) {
 
 // Ostrzeżenie: ostatnie sekundy przed zwężaniem
 function ostrzezenieZamieci(stan) {
-  if (!jestWielka(stan) || !zamiecWlaczona(stan)) return false;
+  if (!bezPrzekatnej(stan) || !zamiecWlaczona(stan)) return false;
   const doZwezania = WA().czasDoZwezania - stan.czasPoziomu;
   return doZwezania > 0 && doZwezania <= WA().ostrzezenieZamieci;
 }
 
 // Zamieć na brzegu: poza granicą biała mgła, przy granicy płynne przejście
 function rysujZamiec(ctx, stan) {
-  if (!jestWielka(stan) || postepZamieci(stan) <= 0) return;
+  if (!bezPrzekatnej(stan) || postepZamieci(stan) <= 0) return;
   const s = stan.swiat;
   const e = widokSwiata();
   const g = j(WA().szerokoscZamieci);
@@ -144,7 +146,7 @@ function rysujZamiec(ctx, stan) {
 // W trakcie zwężania trzyma się pełnego świata (żeby było widać zamieć),
 // po zwężeniu do jednego pola staje w miejscu.
 function celKamery(stan) {
-  const s = jestWielka(stan) && postepZamieci(stan) < 1 ? stan.swiatPelny : stan.swiat;
+  const s = bezPrzekatnej(stan) && postepZamieci(stan) < 1 ? stan.swiatPelny : stan.swiat;
   const x = stan.gracz.x - SZEROKOSC_POLA / 2;
   const y = stan.gracz.y - WYSOKOSC_POLA / 2;
   return {
@@ -155,7 +157,7 @@ function celKamery(stan) {
 
 // Kamera od razu na miejscu (start poziomu)
 function ustawKamere(stan) {
-  if (!jestWielka(stan)) {
+  if (!bezPrzekatnej(stan)) {
     stan.kamera.x = 0;
     stan.kamera.y = 0;
     return;
@@ -167,7 +169,7 @@ function ustawKamere(stan) {
 
 // Kamera łagodnie podąża za graczem (im większe wygladzanieKamery, tym szybciej)
 function aktualizujKamere(stan, dt) {
-  if (!jestWielka(stan)) return;
+  if (!bezPrzekatnej(stan)) return;
   const c = celKamery(stan);
   const k = 1 - Math.exp(-WA().wygladzanieKamery * dt);
   stan.kamera.x += (c.x - stan.kamera.x) * k;
@@ -196,8 +198,8 @@ function naEkranie(x, y, zapas) {
 // Przeciwnicy na linii w lewej górnej części świata (jak w Arenie, ale w większym świecie)
 function pozycjePrzeciwnikowWielka(n) {
   const a = stan.mapa.start.przeciwnicy.wartosc; // linia startu z mapy (0 = róg)
-  const W = stan.mapa.swiat.szerokoscPol; // w ułamkach szerokości pola
-  const H = stan.mapa.swiat.wysokoscPol / CONFIG.ASPECT;
+  const W = polaSzer(stan.mapa); // w ułamkach szerokości pola
+  const H = polaWys(stan.mapa) / CONFIG.ASPECT;
   const pozycje = [];
   for (let i = 0; i < n; i++) {
     const t = (i + 0.5) / n;
@@ -255,7 +257,7 @@ function celWielkiejAreny(stan, z) {
 
 // Rysowane w oknie ekranu (bez kamery): przy krawędzi, w stronę przeciwnika; złota strzałka do mety
 function rysujStrzalki(ctx, stan) {
-  if (!jestWielka(stan)) return;
+  if (!bezPrzekatnej(stan)) return;
   for (const z of stan.przeciwnicy) {
     if (z.wyeliminowany || naEkranie(z.x, z.y, 0)) continue;
     rysujStrzalke(ctx, stan, z.x, z.y, CONFIG.kolorZielony, 1);
@@ -314,11 +316,11 @@ function pokazMenu(stan) {
 }
 
 // Start gry z menu: nowe losowe ziarno (każda rozgrywka inna; kolejne poziomy idą dalej tym ciągiem).
-// zadanie: id zadania kampanii (menu.js) albo null (Mapy testowe, adres z ?mapa=)
-function zacznijTryb(stan, tryb, poziom = CONFIG.poziomStartowy, zadanie = null) {
+// zadanie: id zadania kampanii (menu.js; mapa z zadania) albo null (mapa z Map testowych
+// albo z adresu ?mapa=, mapy.js)
+function zacznijMape(stan, poziom = CONFIG.poziomStartowy, zadanie = null) {
   odswiezPasekZapasu();
   stan.zadanie = zadanie;
-  stan.tryb = tryb;
   stan.wMenu = false;
   menu.style.display = "none";
   okienkoMap.style.display = "none";
@@ -327,7 +329,6 @@ function zacznijTryb(stan, tryb, poziom = CONFIG.poziomStartowy, zadanie = null)
 
 // --- Mapy testowe (krok E8): wszystkie mapy do wyboru, od wybranego poziomu ---
 const okienkoMap = document.getElementById("okienkoMap");
-const NAZWY_TRYBOW = { arena: "Arena", wielkaArena: "Wielka arena" };
 let poziomTestowy = CONFIG.poziomStartowy;
 
 function pokazMapyTestowe() {
@@ -337,12 +338,14 @@ function pokazMapyTestowe() {
     const b = document.createElement("button");
     const nazwa = document.createElement("b");
     nazwa.textContent = (m.robocza ? "✱ " : "") + m.nazwa;
-    const tryb = document.createElement("span");
-    tryb.textContent = (NAZWY_TRYBOW[m.tryb] || m.tryb) + (m.robocza ? " · z edytora" : "");
-    b.append(nazwa, tryb);
+    // Opis: rozmiar w polach gry i przekątna (dawniej Arena / Wielka arena)
+    const opis = document.createElement("span");
+    const rozmiar = `${+polaSzer(m.mapa).toFixed(2)}×${+polaWys(m.mapa).toFixed(2)} pola`;
+    opis.textContent = rozmiar + (m.mapa.przekatna ? " · przekątna" : "") + (m.robocza ? " · z edytora" : "");
+    b.append(nazwa, opis);
     b.addEventListener("click", () => {
       wybranaMapa = m.mapa;
-      zacznijTryb(stan, m.tryb, poziomTestowy);
+      zacznijMape(stan, poziomTestowy);
     });
     lista.appendChild(b);
   }
