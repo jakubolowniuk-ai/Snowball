@@ -4,8 +4,10 @@
 // - nazwa, mapa (id z mapy/*.js); zadanie bez mapy jest jeszcze niegotowe (w menu "wkrótce"),
 // - fabula: krótki napis na karcie przed zadaniem,
 // - cel: { typ } ("eliminacja": wyeliminuj wszystkich, "meta": dojdź do mety z mapy,
-//   "zbieranie": zbierz cel.ile rzeczy z mapy; cel.zPrzeciwnikow przeciwników niesie po jednej; kolejne w 2d),
-// - modyfikatory: np. "zamiec" (zamieć jak w Wielkiej arenie; bez niego w zadaniu zamieci nie ma),
+//   "zbieranie": zbierz cel.ile rzeczy z mapy; cel.zPrzeciwnikow przeciwników niesie po jednej,
+//   "przedmiot": zdobądź przedmiot z mapy (trafieniem) i wróć z nim na start gracza),
+// - modyfikatory: "zamiec" (zamieć jak w Wielkiej arenie; bez niego w zadaniu zamieci nie ma),
+//   "gubienie" (trafiony gracz upuszcza przedmiot), "spowolnienie" (z przedmiotem wolniej),
 // - sklad: przeciwnicy ({ typ, ile, zycia } jak skladPoziomow w config.js),
 // - nagrody: za pierwsze wykonanie, lista { typ: "monety", ile } albo { typ: "bonus", id, ile },
 // - gwiazdki: najwięcej trafień gracza dla 3 i dla 2 gwiazdek (brak = CONFIG.gwiazdki).
@@ -56,7 +58,22 @@ const ZADANIA = {
     ],
     gwiazdki: { trzyMaxTrafien: 0, dwieMaxTrafien: 1 },
   },
-  zdobyc_przedmiot: { nazwa: "Zdobyć przedmiot" },
+  zdobyc_przedmiot: {
+    nazwa: "Zdobyć przedmiot",
+    mapa: "wielka_1",
+    fabula: "Ekipa ukradła ci plecak i schowała go na drugim końcu osiedla. Odzyskaj go (trafienie śnieżką) i wróć na start. Z plecakiem biegniesz wolniej, a trafiony go gubisz!",
+    cel: { typ: "przedmiot" },
+    sklad: [
+      { typ: "zielony", ile: 3, zycia: 1 },
+      { typ: "limonkowy", ile: 3, zycia: 1 },
+    ],
+    modyfikatory: ["gubienie", "spowolnienie"],
+    nagrody: [
+      { typ: "monety", ile: 25 },
+      { typ: "bonus", id: "pierniczek", ile: 1 },
+    ],
+    gwiazdki: { trzyMaxTrafien: 0, dwieMaxTrafien: 1 },
+  },
   huligan_bartek: { nazwa: "Osiedlowy huligan Bartek" },
 };
 

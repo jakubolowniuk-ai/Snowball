@@ -23,7 +23,7 @@ function ustawSwiat(stan) {
 
 // Zamieć w zadaniu kampanii tylko z modyfikatorem "zamiec" (meta w rogu znikłaby w mgle)
 function zamiecWlaczona(stan) {
-  return !stan.zadanie || (ZADANIA[stan.zadanie].modyfikatory || []).includes("zamiec");
+  return !stan.zadanie || maModyfikator(stan, "zamiec"); // cele.js
 }
 
 function postepZamieci(stan) {
@@ -263,6 +263,7 @@ function rysujStrzalki(ctx, stan) {
   // Niebieskie strzałki do leżących rzeczy (cel "zbieranie")
   for (const l of stan.lupy) {
     if (l.typ === "rzecz" && !naEkranie(l.x, l.y, 0)) rysujStrzalke(ctx, stan, l.x, l.y, CONFIG.rzeczy.kolor, 0.8);
+    if (l.typ === "przedmiot" && !naEkranie(l.x, l.y, 0)) rysujStrzalke(ctx, stan, l.x, l.y, CONFIG.przedmiot.kolor, 1.5);
   }
   const m = metaPlanszy(stan); // cele.js
   if (m && CONFIG.meta.strzalka && !naEkranie(m.x, m.y, 0)) rysujStrzalke(ctx, stan, m.x, m.y, CONFIG.meta.kolor, 1.5);

@@ -295,6 +295,7 @@ function trafienie(stan, z, sn) {
   } else {
     z.ogluszenie = z.czasOgluszenia;
   }
+  if (z.gracz) poTrafieniuGracza(stan, z); // niesiony przedmiot może spaść (cele.js)
   zacznijAnimacjeTrafienia(z, z.wyeliminowany); // ogłuszenie albo upadek
   // Obłoczek i rozbryzg na wysokości tułowia, losowo wybrane grafiki
   const tulow = stopyY(z) - rozmiarPostaci(z).wys * 0.45;
@@ -385,7 +386,7 @@ function lotSniezki(stan, sn, dt) {
   let lup = null;
   if (sniezkaZbieraLupy(stan, sn)) {
     for (const l of stan.lupy) {
-      const promien = l.typ === "bonus" ? CONFIG.bonusy.promienTrafienia : l.typ === "rzecz" ? CONFIG.rzeczy.promien : CONFIG.lupy.promien;
+      const promien = l.typ === "bonus" ? CONFIG.bonusy.promienTrafienia : l.typ === "rzecz" ? CONFIG.rzeczy.promien : l.typ === "przedmiot" ? CONFIG.przedmiot.promien : CONFIG.lupy.promien;
       if (odlegloscOdOdcinka(l.x, l.y, przed.x, przed.y, po.x, po.y) > j(promien) + j(CONFIG.promienSniezki)) continue;
       const d = Math.hypot(l.x - przed.x, l.y - przed.y);
       if (d < najblizej) {
@@ -639,7 +640,8 @@ function ograniczDoSwojejStrony(z) {
 function predkoscPostaci(z) {
   const laska = maEfekt(z, "laska") ? typBonusu("laska").mnoznikPredkosci : 1;
   const wolno = maEfekt(z, "spowolnieniePrzeciwnikow") ? typBonusu("spowolnieniePrzeciwnikow").mnoznikPredkosci : 1;
-  return j(CONFIG.predkoscZawodnika) * z.mnoznikPredkosci * laska * wolno; // z.mnoznikPredkosci: z typu
+  const ciezar = z.mnoznikNiesienia || 1; // niesiony przedmiot z modyfikatorem "spowolnienie" (cele.js)
+  return j(CONFIG.predkoscZawodnika) * z.mnoznikPredkosci * laska * wolno * ciezar; // z.mnoznikPredkosci: z typu
 }
 
 // Krok postaci w stronę punktu, z limitem prędkości. Zwraca true, gdy doszła.

@@ -125,6 +125,11 @@ MAPY.wielka_1 = {
     { x: 0.2, y: 0.82 },
     { x: 1.35, y: 0.85 }
   ],
+  // Przedmiot do zdobycia (cel "przedmiot", krok 2d); powrót na start gracza
+  przedmiot: {
+    x: 0.62,
+    y: 0.14
+  },
   // Meta (cel "dojdź do mety", krok 2b): ułamki szerokości pola jak start; w Mapach testowych niewidoczna
   meta: {
     x: 0.25,

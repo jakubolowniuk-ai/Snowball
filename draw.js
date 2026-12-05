@@ -656,6 +656,16 @@ function rysujWybuchUpicia(ctx, ch) {
 // Moneta (łup, krok K4): złote kółko ze śnieżynką, lekko podskakuje; cień na ziemi.
 // Na razie rysowana kodem (docelowo grafika).
 function rysujLup(ctx, stan, l) {
+  if (l.typ === "przedmiot") {
+    const r = j(CONFIG.przedmiot.promien);
+    const ziemia = l.y + PROMIEN_POSTACI * 0.85;
+    ctx.fillStyle = "rgba(60, 80, 120, 0.25)";
+    ctx.beginPath();
+    ctx.ellipse(l.x, ziemia, r * 1.1, r * 0.4, 0, 0, Math.PI * 2);
+    ctx.fill();
+    rysujPrzedmiot(ctx, l.x, ziemia - r * 1.4 - Math.abs(Math.sin(stan.czasPoziomu * 3 + l.x)) * r * 0.4, r);
+    return;
+  }
   if (l.typ === "rzecz") {
     const r = j(CONFIG.rzeczy.promien);
     const ziemia = l.y + PROMIEN_POSTACI * 0.85;
@@ -825,11 +835,14 @@ function rysujNapisy(ctx, stan) {
 }
 
 // Cel "zbieranie": licznik "📒 2/5" na górze ekranu, na środku
+// Cel "przedmiot": podpowiedź "🎒 Zdobądź plecak" albo "🎒 Wróć na start!"
 function rysujLicznikRzeczy(ctx, stan) {
   const cel = celPlanszy(stan);
-  if (cel.typ !== "zbieranie") return;
+  let tekst;
+  if (cel.typ === "zbieranie") tekst = `📒 ${stan.zebrane}/${cel.ile}`;
+  else if (cel.typ === "przedmiot") tekst = stan.gracz.niesiePrzedmiot ? "🎒 Wróć na start!" : "🎒 Zdobądź plecak";
+  else return;
   const rozmiar = j(0.03);
-  const tekst = `📒 ${stan.zebrane}/${cel.ile}`;
   ctx.save();
   ctx.font = `600 ${rozmiar}px "Helvetica Neue", Roboto, "Segoe UI", sans-serif`;
   ctx.textAlign = "center";
@@ -982,8 +995,26 @@ function rysujRzecz(ctx, x, y, r) {
   ctx.restore();
 }
 
+// Przedmiot (cel "przedmiot"): znak zastępczy do czasu grafiki: pomarańczowy plecak. (x, y): środek
+function rysujPrzedmiot(ctx, x, y, r) {
+  ctx.save();
+  ctx.lineWidth = r * 0.14;
+  ctx.strokeStyle = "#1c2f52";
+  ctx.fillStyle = CONFIG.przedmiot.kolor;
+  ctx.beginPath();
+  ctx.roundRect(x - r * 0.8, y - r, r * 1.6, r * 2, r * 0.5);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = "#f6b27a";
+  ctx.beginPath();
+  ctx.roundRect(x - r * 0.5, y + r * 0.05, r, r * 0.6, r * 0.2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.restore();
+}
+
 // Meta (cel "dojdź do mety"): znak zastępczy do czasu grafiki szkoły (docs/GRAFIKI.md):
-// pulsujący złoty krąg na ziemi i flaga z napisem "Meta"
+// pulsujący złoty krąg na ziemi i flaga z napisem "Meta" (albo "Start" przy powrocie z przedmiotem)
 function rysujMete(ctx, stan, m) {
   const r = j(CONFIG.meta.promien);
   const puls = 1 + 0.08 * Math.sin(stan.czasPoziomu * 4);
@@ -1014,7 +1045,7 @@ function rysujMete(ctx, stan, m) {
   ctx.font = `bold ${r * 0.5}px sans-serif`;
   ctx.textAlign = "center";
   ctx.fillStyle = "#2a3a55";
-  ctx.fillText("Meta", m.x, m.y + r * 0.9);
+  ctx.fillText(m.napis, m.x, m.y + r * 0.9);
   ctx.restore();
 }
 
@@ -1075,6 +1106,7 @@ function rysujSwiat(ctx, stan) {
   // Kropki z trafieniami na końcu, żeby żadna postać ich nie zasłoniła
   for (const z of stojacy) rysujZycia(ctx, z);
   // Przeciwnik niesie rzecz (cel "zbieranie"): mały zeszyt nad kropkami żyć
+  for (const z of stojacy) if (z.niesiePrzedmiot) rysujPrzedmiot(ctx, z.x, z.y - PROMIEN_POSTACI * 3.6, j(CONFIG.przedmiot.promien) * 0.8);
   for (const z of stojacy) if (z.niesieRzecz) rysujRzecz(ctx, z.x, z.y - PROMIEN_POSTACI * 3.4, j(CONFIG.rzeczy.promien) * 0.7);
 
   rysujCelowanie(ctx, stan); // nad postaciami, żeby cel na przeciwniku był widoczny

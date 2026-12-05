@@ -5,11 +5,42 @@ function celPlanszy(stan) {
   return (stan.zadanie && ZADANIA[stan.zadanie].cel) || { typ: "eliminacja" };
 }
 
-// Meta z mapy w jednostkach świata (albo null, gdy cel planszy jej nie używa albo mapa jej nie ma)
+// Czy zadanie ma modyfikator (np. "gubienie", "spowolnienie", "zamiec")?
+function maModyfikator(stan, id) {
+  return !!stan.zadanie && (ZADANIA[stan.zadanie].modyfikatory || []).includes(id);
+}
+
+// Meta w jednostkach świata (albo null). Cel "meta": meta z mapy. Cel "przedmiot": start gracza,
+// ale tylko gdy gracz niesie przedmiot (wtedy z napisem "Start").
 function metaPlanszy(stan) {
-  const m = stan.mapa.meta;
-  if (celPlanszy(stan).typ !== "meta" || !m) return null;
-  return { x: j(m.x), y: j(m.y) };
+  const typ = celPlanszy(stan).typ;
+  if (typ === "meta" && stan.mapa.meta) return { x: j(stan.mapa.meta.x), y: j(stan.mapa.meta.y), napis: "Meta" };
+  if (typ === "przedmiot" && stan.gracz.niesiePrzedmiot) {
+    return { x: j(stan.mapa.start.gracz.x), y: j(stan.mapa.start.gracz.y), napis: "Start" };
+  }
+  return null;
+}
+
+// --- Przedmiot (cel "przedmiot") ---
+
+// Gracz podniósł przedmiot (trafienie śnieżką, lupy.js); z modyfikatorem "spowolnienie" biega wolniej
+function podniesPrzedmiot(stan) {
+  const g = stan.gracz;
+  g.niesiePrzedmiot = true;
+  g.mnoznikNiesienia = maModyfikator(stan, "spowolnienie") ? CONFIG.przedmiot.mnoznikPredkosci : 1;
+}
+
+// Gracz trafiony (rdzen.js): z modyfikatorem "gubienie" (albo przy eliminacji) przedmiot spada obok
+function poTrafieniuGracza(stan, z) {
+  if (!z.niesiePrzedmiot || (!maModyfikator(stan, "gubienie") && !z.wyeliminowany)) return;
+  z.niesiePrzedmiot = false;
+  z.mnoznikNiesienia = 1;
+  const kat = los() * Math.PI * 2;
+  const d = j(CONFIG.przedmiot.odrzut);
+  const s = stan.swiat;
+  const x = Math.min(Math.max(z.x + Math.cos(kat) * d, s.x0), s.x1);
+  const y = Math.min(Math.max(z.y + Math.sin(kat) * d, s.y0), s.y1);
+  stan.lupy.push({ typ: "przedmiot", x, y });
 }
 
 // Start planszy: przygotowanie celu. "zbieranie": rzeczy z mapy leżą na ziemi jako łupy typu "rzecz",
@@ -17,6 +48,9 @@ function metaPlanszy(stan) {
 function zacznijCel(stan, wszyscy) {
   stan.zebrane = 0;
   const cel = celPlanszy(stan);
+  if (cel.typ === "przedmiot" && stan.mapa.przedmiot) {
+    stan.lupy.push({ typ: "przedmiot", x: j(stan.mapa.przedmiot.x), y: j(stan.mapa.przedmiot.y) });
+  }
   if (cel.typ !== "zbieranie") return;
   for (const r of stan.mapa.rzeczy || []) stan.lupy.push({ typ: "rzecz", x: j(r.x), y: j(r.y) });
   wszyscy.slice(0, cel.zPrzeciwnikow || 0).forEach((p) => (p.niesieRzecz = true));
@@ -27,8 +61,8 @@ function celSpelniony(stan) {
   const cel = celPlanszy(stan);
   if (cel.typ === "eliminacja") return stan.przeciwnicy.every((p) => p.wyeliminowany) && !stan.kolejka.length;
   if (cel.typ === "zbieranie") return stan.zebrane >= cel.ile;
-  if (cel.typ === "meta") {
-    // Dojdź do mety: wystarczy, że jeden z graczy (żywy) stanie na mecie; przeciwników można ominąć
+  if (cel.typ === "meta" || cel.typ === "przedmiot") {
+    // Dojdź do mety (albo z przedmiotem na start): wystarczy, że jeden z graczy (żywy) stanie na mecie
     const m = metaPlanszy(stan);
     return !!m && stan.gracze.some((g) => !g.wyeliminowany && odleglosc(g.x, g.y, m.x, m.y) <= j(CONFIG.meta.promien));
   }
