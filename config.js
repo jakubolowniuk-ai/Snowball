@@ -92,6 +92,8 @@ const CONFIG = {
   // Modyfikator "spowolnienie": z przedmiotem gracz biega z mnoznikPredkosci; "gubienie": trafiony
   // gracz upuszcza przedmiot w odległości odrzut (w losowym kierunku)
   przedmiot: { promien: 0.02, kolor: "#e8742a", mnoznikPredkosci: 0.75, odrzut: 0.08 },
+  // Strefy zasadzek (strefy.js): grupa wychodzi w kółku o tym promieniu wokół miejsca wejścia
+  strefy: { rozrzutGrupy: 0.03 },
   statystykiCzasow: 10, // tryb testowy: ile ostatnich czasów przegranych pamiętać dla każdego zadania
 
   // Typy przeciwników: każdy typ ma stałe parametry, a poziom to skład (ile i jakich typów

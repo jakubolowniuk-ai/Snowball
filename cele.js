@@ -47,6 +47,7 @@ function poTrafieniuGracza(stan, z) {
 // a pierwszych cel.zPrzeciwnikow przeciwników (wszyscy, także z kolejki) niesie po jednej rzeczy.
 function zacznijCel(stan, wszyscy) {
   stan.zebrane = 0;
+  zacznijStrefy(stan); // strefy zasadzek (strefy.js)
   const cel = celPlanszy(stan);
   if (cel.typ === "przedmiot" && stan.mapa.przedmiot) {
     stan.lupy.push({ typ: "przedmiot", x: j(stan.mapa.przedmiot.x), y: j(stan.mapa.przedmiot.y) });

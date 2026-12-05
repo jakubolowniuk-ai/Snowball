@@ -125,6 +125,21 @@ MAPY.wielka_1 = {
     { x: 0.2, y: 0.82 },
     { x: 1.35, y: 0.85 }
   ],
+  // Strefy zasadzek i miejsca wejścia grup (krok 3b, wpisane ręcznie do czasu edytora w 3c):
+  // ułamki szerokości pola, strefa od lewego górnego rogu. W grze niewidoczne.
+  // S1, S2: droga tam (pasy przez całą wysokość), S3, S4: droga powrotna (tylko z przedmiotem).
+  strefy: [
+    { id: "S1", x: 1.1, y: 0, szer: 0.12, wys: 1 },
+    { id: "S2", x: 0.6, y: 0, szer: 0.12, wys: 1 },
+    { id: "S3", x: 0.85, y: 0, szer: 0.12, wys: 1 },
+    { id: "S4", x: 1.3, y: 0, szer: 0.12, wys: 1 }
+  ],
+  wejscia: [
+    { id: "W1", x: 0.9, y: 0.06 },
+    { id: "W2", x: 0.45, y: 0.94 },
+    { id: "W3", x: 1.0, y: 0.94 },
+    { id: "W4", x: 1.75, y: 0.06 }
+  ],
   // Przedmiot do zdobycia (cel "przedmiot", krok 2d); powrót na start gracza
   przedmiot: {
     x: 0.62,

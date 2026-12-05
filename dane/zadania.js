@@ -8,7 +8,8 @@
 //   "przedmiot": zdobądź przedmiot z mapy (trafieniem) i wróć z nim na start gracza),
 // - modyfikatory: "zamiec" (zamieć jak w Wielkiej arenie; bez niego w zadaniu zamieci nie ma),
 //   "gubienie" (trafiony gracz upuszcza przedmiot), "spowolnienie" (z przedmiotem wolniej),
-// - sklad: przeciwnicy ({ typ, ile, zycia } jak skladPoziomow w config.js),
+// - sklad: przeciwnicy na start ({ typ, ile, zycia } jak skladPoziomow w config.js; może być pusty),
+// - grupy: zasadzki (strefy.js): { strefa, wejscie (id z mapy), sklad, powrot (tylko z przedmiotem) },
 // - nagrody: za pierwsze wykonanie, lista { typ: "monety", ile } albo { typ: "bonus", id, ile },
 // - gwiazdki: najwięcej trafień gracza dla 3 i dla 2 gwiazdek (brak = CONFIG.gwiazdki).
 
@@ -34,9 +35,10 @@ const ZADANIA = {
     mapa: "wielka_1",
     fabula: "Dzwonek za pięć minut! Przebiegnij przez osiedle do szkoły (złota flaga), zanim ekipa cię zatrzyma.",
     cel: { typ: "meta" },
-    sklad: [
-      { typ: "zielony", ile: 3, zycia: 1 },
-      { typ: "limonkowy", ile: 2, zycia: 1 },
+    sklad: [{ typ: "zielony", ile: 1, zycia: 1 }],
+    grupy: [
+      { strefa: "S1", wejscie: "W1", sklad: [{ typ: "zielony", ile: 2, zycia: 1 }] },
+      { strefa: "S2", wejscie: "W2", sklad: [{ typ: "limonkowy", ile: 2, zycia: 1 }] },
     ],
     modyfikatory: [],
     nagrody: [{ typ: "monety", ile: 15 }],
@@ -64,8 +66,14 @@ const ZADANIA = {
     fabula: "Ekipa ukradła ci plecak i schowała go na drugim końcu osiedla. Odzyskaj go (trafienie śnieżką) i wróć na start. Z plecakiem biegniesz wolniej, a trafiony go gubisz!",
     cel: { typ: "przedmiot" },
     sklad: [
-      { typ: "zielony", ile: 3, zycia: 1 },
-      { typ: "limonkowy", ile: 3, zycia: 1 },
+      { typ: "zielony", ile: 2, zycia: 1 },
+      { typ: "limonkowy", ile: 1, zycia: 1 },
+    ],
+    grupy: [
+      { strefa: "S1", wejscie: "W1", sklad: [{ typ: "zielony", ile: 2, zycia: 1 }] },
+      // Droga powrotna: inne strefy, mocniejsze składy
+      { strefa: "S3", wejscie: "W2", sklad: [{ typ: "zielony", ile: 1, zycia: 1 }, { typ: "limonkowy", ile: 2, zycia: 1 }], powrot: true },
+      { strefa: "S4", wejscie: "W4", sklad: [{ typ: "limonkowy", ile: 2, zycia: 2 }], powrot: true },
     ],
     modyfikatory: ["gubienie", "spowolnienie"],
     nagrody: [
