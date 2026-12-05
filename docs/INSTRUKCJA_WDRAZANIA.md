@@ -54,6 +54,8 @@ Stan na 4.12.2026. Ten dokument mówi **jak pracujemy**: od pomysłu na czacie d
 - Agent nie scala sam i nie wypycha do `main`.
 
 ## Testowanie
+**Tryb testowy:** otwórz raz `index.html?test=1` (telefon zapamięta), wtedy w menu są „Mapy testowe” i „Edytor map”. `?test=0` wyłącza.
+
 **Narzędzia w `config.js`:**
 - `poziomStartowy`: poziom domyślnie ustawiony w „Mapach testowych” (po testach wróć do 1). W grze poziom wybiera się też przyciskami − / + w okienku.
 - `bonusy.wymusTyp`: id bonusu, każdy nowy bonus jest tego typu (po testach `null`).

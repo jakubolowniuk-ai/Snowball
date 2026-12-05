@@ -807,7 +807,7 @@ function rysujNapisy(ctx, stan) {
   } else if (stan.zbieranie) {
     rysujNapis(ctx, `Zbierz łupy: ${Math.max(0, Math.ceil(stan.zbieranie.zostalo))}`);
   } else if (stan.czasPoziomu <= CONFIG.czasNapisuLevel) {
-    rysujNapis(ctx, `Level ${stan.poziom}`);
+    rysujNapis(ctx, stan.zadanie ? ZADANIA[stan.zadanie].nazwa : `Level ${stan.poziom}`); // zadanie kampanii: jego nazwa
   } else if (ostrzezenieZamieci(stan)) {
     rysujNapis(ctx, "Zamieć się zbliża!");
   }

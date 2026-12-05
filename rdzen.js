@@ -51,11 +51,16 @@ function parametryPrzeciwnika(stan, z) {
   return CONFIG.typy[z.typ];
 }
 
-// Lista przeciwników na poziomie: { typ, zycia } (np. [{ typ: "zielony", zycia: 1 }, ...]).
-// Poziom bez wpisu w skladPoziomow bierze skład najbliższego niższego.
-function typyPoziomu(poziom) {
-  const numery = Object.keys(CONFIG.skladPoziomow).map(Number).filter((n) => n <= poziom);
-  const sklad = CONFIG.skladPoziomow[Math.max(...numery)];
+// Skład przeciwników planszy: z zadania kampanii (dane/zadania.js) albo, w Mapach testowych,
+// skład poziomu testowego z config.js. Poziom bez wpisu w skladPoziomow bierze skład najbliższego niższego.
+function skladPlanszy(stan) {
+  if (stan.zadanie) return ZADANIA[stan.zadanie].sklad;
+  const numery = Object.keys(CONFIG.skladPoziomow).map(Number).filter((n) => n <= stan.poziom);
+  return CONFIG.skladPoziomow[Math.max(...numery)];
+}
+
+// Lista przeciwników ze składu: { typ, zycia } (np. [{ typ: "zielony", zycia: 1 }, ...])
+function typyZeSkladu(sklad) {
   // Wpisy przeplatane, od ostatniego wpisu (najnowszy kolor) do pierwszego, żeby przy limicie
   // maxNaraz najnowsze kolory były na planszy od startu, a w kolejce czekały Zielone (decyzja Jakuba 27.11)
   const lista = [];
@@ -89,7 +94,8 @@ function jestGraczem(z) {
 // Stan gry (wypełnia go zacznijPoziom). tryb: "arena" albo "wielkaArena"; wMenu: widać menu.
 // gracze: lista graczy (dziś jeden), lokalny: numer na liście gracza z tego telefonu.
 // Cały stan da się zapisać do JSON: zapisStanu() i wczytajStan() (bez obiektów przeglądarki).
-const stan = { tryb: "arena", wMenu: true, gracze: [], lokalny: 0, kamera: { x: 0, y: 0 } };
+// zadanie: id zadania kampanii (dane/zadania.js) albo null (Mapy testowe).
+const stan = { tryb: "arena", wMenu: true, zadanie: null, gracze: [], lokalny: 0, kamera: { x: 0, y: 0 } };
 // stan.gracz: skrót do gracza z tego telefonu (nie zapisuje się w JSON, bo to ten sam obiekt co w liście)
 Object.defineProperty(stan, "gracz", { get: () => stan.gracze[stan.lokalny], enumerable: false });
 
@@ -143,7 +149,8 @@ function pozycjePrzeciwnikow(n) {
 function zacznijPoziom(stan, poziom, ziarno) {
   if (ziarno !== undefined || stan.los === undefined) ustawZiarno(stan, ziarno);
   stan.poziom = poziom;
-  stan.mapa = mapaDlaTrybu(stan.tryb); // układ planszy z pliku mapy (mapy/*.js)
+  // Układ planszy z pliku mapy (mapy/*.js): mapa zadania kampanii albo mapa wybrana w Mapach testowych
+  stan.mapa = stan.zadanie ? przygotujMape(MAPY[ZADANIA[stan.zadanie].mapa]) : mapaDlaTrybu(stan.tryb);
   const bledy = bledyMapy(stan.mapa);
   if (bledy.length) console.error("Błędy mapy: " + bledy.join("; "));
   ustawSwiat(stan); // Arena: świat = pole; Wielka arena: większy świat
@@ -154,7 +161,7 @@ function zacznijPoziom(stan, poziom, ziarno) {
   stan.gracze = [gracz];
   stan.lokalny = 0;
   stan.sojusznicy = []; // sojusznicy gracza (bonus Sojusznik), nowy poziom ich usuwa
-  const typy = typyPoziomu(poziom);
+  const typy = typyZeSkladu(skladPlanszy(stan));
   const ilu = wielka ? Math.max(1, Math.round(typy.length * CONFIG.tryby.wielkaArena.mnoznikPrzeciwnikow)) : typy.length;
   const pozycje = wielka ? pozycjePrzeciwnikowWielka(ilu) : pozycjePrzeciwnikow(ilu);
   // Wszyscy przeciwnicy poziomu; pierwszych maxNaraz wchodzi od razu, reszta czeka w kolejce
@@ -800,8 +807,10 @@ function aktualizuj(dt) {
   sprawdzKoniec(stan);
   if (stan.koniec) {
     stan.koniec.czas += dt;
-    if (stan.koniec.czas >= CONFIG.czasNapisuKonca) {
-      // Wygrana: następny poziom. Przegrana: ten sam poziom od nowa.
+    if (stan.koniec.czas >= CONFIG.czasNapisuKonca && stan.zadanie) {
+      stan.koniec.zakonczona = true; // zadanie kampanii: dalej decyduje menu (kampania.js)
+    } else if (stan.koniec.czas >= CONFIG.czasNapisuKonca) {
+      // Mapy testowe. Wygrana: następny poziom. Przegrana: ten sam poziom od nowa.
       const nastepny = stan.koniec.wynik === "wygrana" ? stan.poziom + 1 : stan.poziom;
       zacznijPoziom(stan, nastepny);
     }

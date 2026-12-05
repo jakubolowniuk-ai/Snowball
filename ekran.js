@@ -27,10 +27,16 @@ const widoczny = { x0: 0, y0: 0, x1: SZEROKOSC_POLA, y1: WYSOKOSC_POLA };
 
 let gestoscEkranu = 1; // ile pikseli płótna na jeden piksel CSS (z limitem z config.js)
 
+// Najwyższa gęstość płótna dla jakości grafiki z Ustawień (wysoka = maxGestoscEkranu)
+function gestoscJakosci() {
+  const jakosc = ZAPIS.ustawienia.jakosc;
+  return (jakosc !== "wysoka" && CONFIG.gestoscJakosci[jakosc]) || CONFIG.maxGestoscEkranu;
+}
+
 function dopasujDoEkranu() {
   // Gęstość ekranu (devicePixelRatio): ile pikseli ekranu na jeden piksel CSS. Ograniczona,
   // bo przy gęstości 3 płótno ma 2,25 razy więcej pikseli niż przy 2, a różnicę trudno zobaczyć.
-  const dpr = Math.min(window.devicePixelRatio || 1, CONFIG.maxGestoscEkranu);
+  const dpr = Math.min(window.devicePixelRatio || 1, gestoscJakosci());
   gestoscEkranu = dpr;
   const w = canvas.clientWidth;
   const h = canvas.clientHeight;
@@ -74,9 +80,10 @@ function aktualizujWidok() {
   };
 }
 
-// Krótka wibracja przy trafieniu (działa na Androidzie; iPhone tego nie obsługuje)
+// Krótka wibracja przy trafieniu (działa na Androidzie; iPhone tego nie obsługuje).
+// Wyłączana w Ustawieniach.
 function wibracja(ms) {
-  if (navigator.vibrate) navigator.vibrate(ms);
+  if (navigator.vibrate && ZAPIS.ustawienia.wibracja) navigator.vibrate(ms);
 }
 
 window.addEventListener("resize", () => {

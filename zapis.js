@@ -14,7 +14,10 @@ function nowyZapis() {
     wersja: WERSJA_ZAPISU,
     monety: 0,
     zapas: {}, // zapas bonusów: rodzaj → liczba sztuk
-    ustawienia: { padLewy: false }, // joystick po lewej
+    // Ustawienia: joystick po lewej, tryb testowy (?test=1), wibracja, jakość grafiki (niska, srednia, wysoka)
+    ustawienia: { padLewy: false, test: false, wibracja: true, jakosc: "wysoka" },
+    // Kampania: id bieżącego poziomu (dane/zadania.js) i lista id wykonanych zadań
+    kampania: { poziom: null, wykonane: [] },
   };
 }
 
@@ -69,13 +72,43 @@ function wczytajZapis() {
     zapiszDane("zapis", z);
   }
   const pusty = nowyZapis();
-  ZAPIS = { ...pusty, ...z, ustawienia: { ...pusty.ustawienia, ...z.ustawienia }, wersja: WERSJA_ZAPISU };
+  ZAPIS = {
+    ...pusty,
+    ...z,
+    ustawienia: { ...pusty.ustawienia, ...z.ustawienia },
+    kampania: { ...pusty.kampania, ...z.kampania },
+    wersja: WERSJA_ZAPISU,
+  };
   return ZAPIS;
 }
 
 // Zapisuje obecny ZAPIS w telefonie
 function zapiszZapis() {
   zapiszDane("zapis", ZAPIS);
+}
+
+// --- Kod zapisu (Ustawienia): cały zapis gracza jako tekst do skopiowania i wklejenia ---
+// np. przeniesienie postępów z Safari do zainstalowanej aplikacji albo na inny telefon.
+const POCZATEK_KODU = "SB1:"; // znacznik kodu tej gry (1 = wersja kodu)
+
+function kodZapisu() {
+  // btoa koduje tylko znaki łacińskie: tekst najpierw zamieniamy na bajty UTF-8
+  return POCZATEK_KODU + btoa(unescape(encodeURIComponent(JSON.stringify(ZAPIS))));
+}
+
+// Wczytuje kod; zwraca true, gdy kod był poprawny (zapis podmieniony i zapisany w telefonie)
+function wczytajKodZapisu(kod) {
+  try {
+    kod = kod.trim();
+    if (!kod.startsWith(POCZATEK_KODU)) return false;
+    const z = JSON.parse(decodeURIComponent(escape(atob(kod.slice(POCZATEK_KODU.length)))));
+    if (!z || typeof z !== "object" || typeof z.monety !== "number") return false;
+    zapiszDane("zapis", z);
+    wczytajZapis();
+    return true;
+  } catch (e) {
+    return false;
+  }
 }
 
 // Mapy z edytora: wersje robocze (id → mapa) i mapa przekazana do gry („Zagraj tę mapę”).
@@ -94,3 +127,13 @@ function wczytajRobocze() {
 }
 
 wczytajZapis();
+
+// Tryb testowy: ?test=1 włącza go na stałe w tym telefonie (także w zainstalowanej aplikacji,
+// która startuje bez dopisków w adresie), ?test=0 wyłącza
+{
+  const t = new URLSearchParams(location.search).get("test");
+  if (t === "1" || t === "0") {
+    ZAPIS.ustawienia.test = t === "1";
+    zapiszZapis();
+  }
+}

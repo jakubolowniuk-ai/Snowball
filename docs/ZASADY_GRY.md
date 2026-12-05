@@ -1,6 +1,6 @@
 # Snowcraft: zasady gry (jak gra działa dziś)
 
-Stan na 4.12.2026. Ten dokument opisuje **mechanizmy**. Dokładne liczby są tylko w `config.js` (w nawiasach podane są nazwy pól). Gdy zmieniasz zachowanie gry, popraw ten dokument. Gdy zmieniasz tylko liczbę w `config.js`, tego dokumentu nie trzeba ruszać.
+Stan na 5.12.2026. Ten dokument opisuje **mechanizmy**. Dokładne liczby są tylko w `config.js` (w nawiasach podane są nazwy pól). Gdy zmieniasz zachowanie gry, popraw ten dokument. Gdy zmieniasz tylko liczbę w `config.js`, tego dokumentu nie trzeba ruszać.
 
 ## Ogólnie
 - Gracz steruje jednym czerwonym zawodnikiem (zawsze zaznaczony niebieskim pierścieniem pod stopami). Przeciwnicy to drużyna sterowana przez komputer, w kurtkach w kolorze swojego typu. Wyjątek po stronie gracza: bonus Sojusznik.
@@ -8,7 +8,10 @@ Stan na 4.12.2026. Ten dokument opisuje **mechanizmy**. Dokładne liczby są tyl
 - Gra tylko w poziomie (w pionie komunikat „Obróć telefon”). Pole gry ma proporcje 2:1 (`ASPECT`), wszystkie rozmiary są ułamkami szerokości pola, w kodzie pole ma 1000 jednostek szerokości.
 - Gra i edytor map to jedna aplikacja do zainstalowania na telefonie (PWA): pełny ekran, działa bez internetu po pierwszym uruchomieniu. W zainstalowanej aplikacji obraz jest oddalony (`skalaWidokuPWA`), w przeglądarce bez zmian. Menu: „🛠️ Edytor map”; w edytorze (☰) „⬅️ Wróć do gry”.
 - **Edytor:** ostrzeżenia (znak na mapie, pytanie przed grą i eksportem), gdy start albo stanowisko leży poza światem, w przeszkodzie, na ścianie albo zaspie, po złej stronie przekątnej, albo start gracza jest za blisko przeciwników.
-- **Menu:** „Kampania” (wkrótce: poziomy po kolei, każdy na swojej mapie), „🗺️ Mapy testowe”, „🛠️ Edytor map”. Mapy testowe: lista wszystkich map (z plików `mapy/*.js` i wersje robocze z edytora w tym telefonie, oznaczone ✱) i wybór poziomu startowego (− / +). Tryb (Arena albo Wielka arena) wynika z mapy. Po wygranej gra idzie do następnego poziomu na tej samej mapie.
+- **Menu:** na środku karta bieżącego poziomu kampanii z listą zadań (✓ wykonane, podświetlone następne, „wkrótce” bez treści) i przyciskiem „Graj” (następne zadanie). Po lewej Ustawienia, Ekwipunek i Sklep, po prawej Szybka misja, Przetrwanie i Multiplayer (te z 🔒 na razie nieaktywne). Monety w nagłówku.
+- **Kampania** (`dane/zadania.js`, `kampania.js`): `KAMPANIA` to lista poziomów, każdy z listą zadań. Zadanie ma nazwę, mapę i skład przeciwników (`sklad`, jak wpis `skladPoziomow`). Zadania robi się po kolei, wykonane można powtarzać. Wygrane zadanie wraca do menu i zostaje zaliczone, przegrane startuje od nowa (do czasu ekranu wyniku w kroku 1, część 2). Po zaliczeniu wszystkich zadań poziomu odblokowuje się następny poziom.
+- **Ustawienia:** wibracja (wł./wył.), jakość grafiki (niska, średnia, wysoka: ostrość płótna, `gestoscJakosci`, wysoka = `maxGestoscEkranu`), kod zapisu: „Pokaż mój kod” kopiuje cały zapis jako tekst (`SB1:…`), „Wczytaj kod” zastępuje zapis w tym telefonie (po pytaniu). Kodem można przenieść postępy np. z Safari do zainstalowanej aplikacji.
+- **Tryb testowy:** adres z `?test=1` włącza go i telefon to zapamiętuje (`?test=0` wyłącza). Pokazuje w menu „🗺️ Mapy testowe” i „🛠️ Edytor map”. Mapy testowe: lista wszystkich map (z plików `mapy/*.js` i wersje robocze z edytora w tym telefonie, oznaczone ✱) i wybór poziomu startowego (− / +). Tryb (Arena albo Wielka arena) wynika z mapy. Po wygranej gra idzie do następnego poziomu na tej samej mapie.
 
 ## Sterowanie
 - **Ruch: joystick (pad)** w prawym albo lewym dolnym rogu ekranu. W drugim rogu mała ikona: jej dotknięcie przenosi pad na tę stronę, a ikona przechodzi na drugą (wybór zapamiętany w telefonie). Dotyk ikony nie celuje. Gałka idzie za kciukiem (nie wychodzi poza podstawę, palec może). Pad wybiera tylko kierunek: po przekroczeniu strefy martwej (`strefaMartwaPadu`) zawodnik idzie zawsze z pełną prędkością `predkoscZawodnika`. Puszczenie zatrzymuje zawodnika. W strefie pada dotyk steruje ruchem, nie celuje.
@@ -136,7 +139,7 @@ Pamięć strony (`localStorage`), osobna w każdej przeglądarce; wyczyszczenie 
 
 | Klucz | Co |
 |---|---|
-| `snowball_zapis` | zapis gracza: `wersja` (format zapisu, `WERSJA_ZAPISU`), `monety`, `zapas` (rodzaj bonusu → liczba sztuk), `ustawienia.padLewy` (joystick po lewej) |
+| `snowball_zapis` | zapis gracza: `wersja` (format zapisu, `WERSJA_ZAPISU`), `monety`, `zapas` (rodzaj bonusu → liczba sztuk), `ustawienia` (`padLewy`: joystick po lewej, `test`: tryb testowy, `wibracja`, `jakosc`), `kampania` (`poziom`: id bieżącego poziomu, `wykonane`: id zaliczonych zadań) |
 | `snowball_edytor_robocze` | wersje robocze map z edytora |
 | `snowball_mapa_do_gry` | mapa przekazana z edytora („Zagraj tę mapę”) |
 

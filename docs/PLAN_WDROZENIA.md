@@ -40,12 +40,14 @@ Statusy: ✅ zrobione · 🔨 teraz · ⏳ później · ❓ do decyzji.
 **Treści jako dane z identyfikatorami** (punkt 6 briefu): pliki `dane/zadania.js`, `dane/przedmioty.js`, `dane/skrzynie.js`, `dane/skorki.js` zakładamy w krokach, w których dostają treść (2, 4, 7), a nie puste w kroku 0.
 
 ### Krok 1: zapis postępów i szkielet menu
+Część 1 (1a, 1b) zrobiona 5.12. Część 2 (1c, 1d) czeka. Ustalenia Jakuba z 5.12: tryb testowy włącza adres `?test=1` i telefon go pamięta (`?test=0` wyłącza); zadanie „Wygrać z ekipą” ma skład dawnego poziomu 3 na Arenie 1; gwiazdki tymczasowo: 3★ wygrana bez trafienia, 2★ strata jednego życia, 1★ inna wygrana.
+
 | Podkrok | Co |
 |---|---|
-| 1a | Menu główne: na środku bieżący poziom (lista zadań: wygaszone = niewykonane, podświetlone = wykonane; „Graj”). Po bokach: Ustawienia, Sklep, Ekwipunek, Szybka misja, Przetrwanie, Arena multiplayer (na razie nieaktywne, „wkrótce”, poza Ustawieniami). Flaga `?test=1`: Edytor, Mapy testowe, statystyki zadań. Na start jedno zadanie („Wygrać z ekipą” na obecnej mapie), żeby „Graj” działało |
-| 1b | Ustawienia: wibracja, jakość grafiki (`maxGestoscEkranu`), kod zapisu (eksport i import tekstu) |
+| 1a ✅ | Menu główne: na środku bieżący poziom (lista zadań: wygaszone = niewykonane, podświetlone = wykonane; „Graj”). Po bokach: Ustawienia, Sklep, Ekwipunek, Szybka misja, Przetrwanie, Arena multiplayer (na razie nieaktywne, „wkrótce”, poza Ustawieniami). Flaga `?test=1`: Edytor, Mapy testowe, statystyki zadań. Na start jedno zadanie („Wygrać z ekipą” na obecnej mapie), żeby „Graj” działało |
+| 1b ✅ | Ustawienia: wibracja, jakość grafiki (`maxGestoscEkranu`), kod zapisu (eksport i import tekstu) |
 | 1c | Pauza (przycisk w rogu, automatycznie gdy aplikacja idzie w tło), powrót do tej samej planszy. Wyjście bez powrotu = przegrana. Zamknięcie aplikacji: zapis zapamiętuje „plansza w toku”, a przy następnym uruchomieniu liczy ją jako przegraną |
-| 1d | Ekran wyniku po planszy: gwiazdki (na razie stałe kryterium), monety, bonusy, „Jeszcze raz”, „Menu”. Statystyki zadań do menu testowego (przegrane, czas) |
+| 1d | Ekran wyniku po planszy: gwiazdki (na razie stałe kryterium), monety, bonusy, „Jeszcze raz”, „Menu”, w Mapach testowych „Następny poziom”. Statystyki zadań do menu testowego (przegrane, czas). Do tego czasu: wygrane zadanie wraca do menu, przegrane startuje od nowa |
 
 ### Krok 2: system celów (zadania jako dane)
 `dane/zadania.js`: id, nazwa, mapa, cel, skład, grupy przeciwników, modyfikatory, nagrody (lista), kryteria gwiazdek, napisy fabuły. Cele: wyeliminuj wszystkich, dojdź do mety, zbierz x rzeczy, zdobądź przedmiot i wróć na start (boss w kroku 5). Modyfikatory: gubienie przedmiotu po trafieniu, spowolnienie z przedmiotem. Przedmioty i skrzynie podnosi się trafieniem (jak łupy w `lupy.js`). Zadania po kolei, powtórka raz dziennie na zadanie. Na obecnych mapach; pozycje mety i przedmiotów na razie wpisane w mapę ręcznie.

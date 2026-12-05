@@ -57,6 +57,7 @@ function klatka(teraz) {
   if (!stan.wMenu) {
     const t0 = performance.now();
     krokiLogiki(dt);
+    if (stan.koniec && stan.koniec.zakonczona) koniecZadania(stan); // zadanie kampanii (menu.js)
     const t1 = performance.now();
     rysujScene(ctx, stan);
     if (pokazFps) {
