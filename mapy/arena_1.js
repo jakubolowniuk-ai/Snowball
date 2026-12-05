@@ -1,12 +1,12 @@
 // Mapa "Arena 1" (format: docs/PLAN_WDROZENIA.md, sekcja "Format mapy").
 // Pozycje to ułamki szerokości pola gry. Dekoracje po id z dane/dekoracje.js.
 MAPY.arena_1 = {
-  wersja: 1,
+  wersja: 2,
   nazwa: "Arena 1",
-  tryb: "arena",
+  przekatna: true,
   swiat: {
-    szerokoscPol: 1,
-    wysokoscPol: 1
+    szerokosc: 1000,
+    wysokosc: 500
   },
   teren: {
     rozmiarPola: 50,

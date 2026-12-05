@@ -116,19 +116,19 @@ function aktualizujPrzeciwnika(stan, z, dt) {
 
   // Przeciwnik z typem w zwykłej Arenie: podchodzi krótkimi krokami i rzuca z odległości typu.
   // Przy stanowisku stoi i rzuca niezależnie od odległości (jak dawniej, kod niżej).
-  if (z.typ && !jestWielka(stan) && ai.stanowisko === null) {
+  if (z.typ && !bezPrzekatnej(stan) && ai.stanowisko === null) {
     podchodzenieWArenie(stan, z, param, dt);
     return;
   }
   // To samo w Wielkiej arenie (z daleka idzie bez postojów, rzuca tylko na ekranie gracza)
-  if (z.typ && jestWielka(stan) && ai.stanowisko === null) {
+  if (z.typ && bezPrzekatnej(stan) && ai.stanowisko === null) {
     podchodzenieWielka(stan, z, param, dt);
     return;
   }
 
   // Czy pora zacząć rzut? (jest w kogo: celPrzeciwnika nie jest pusty)
   // W Wielkiej arenie rzuca tylko, gdy jest na ekranie gracza, w zasięgu i z czystą linią
-  const wolnoRzucic = !jestWielka(stan) || mozeRzucicWielka(stan, z);
+  const wolnoRzucic = !bezPrzekatnej(stan) || mozeRzucicWielka(stan, z);
   if (ai.przerwa <= 0 && z.przeladowanie <= 0 && celPrzeciwnika(stan, z) && !ai.cel && wolnoRzucic) {
     zacznijZamach(stan, z, param);
     return;
@@ -150,7 +150,7 @@ function aktualizujPrzeciwnika(stan, z, dt) {
     }
   } else {
     ai.postoj -= dt;
-    if (ai.postoj <= 0 && jestWielka(stan)) {
+    if (ai.postoj <= 0 && bezPrzekatnej(stan)) {
       // Wielka arena: podchodzi do gracza na odległość rzutu i trzyma dystans
       const cel = celWielkiejAreny(stan, z);
       if (!stopyWPrzeszkodzie(cel.x, cel.y + PROMIEN_POSTACI * 0.85)) ai.cel = { x: cel.x, y: cel.y };
@@ -433,7 +433,7 @@ function przerwaBezSpowolnienia(stan, z, param) {
 // Wielka arena: przeciwnik z typem używa stanowiska tylko, gdy jego cel jest od miejsca stania
 // przy stanowisku najwyżej w odległości rzutu typu (odlegloscRzutuMax). W Arenie zawsze można.
 function stanowiskoBlisko(stan, z, st, param) {
-  if (!jestWielka(stan) || !z.typ) return true;
+  if (!bezPrzekatnej(stan) || !z.typ) return true;
   const g = celPrzeciwnika(stan, z);
   if (!g) return false;
   const x = st.typ === "armatka" ? st.stoiX : st.x;
@@ -456,7 +456,7 @@ function celPrzeciwnika(stan, z) {
 // Czy z może obrać c za cel? W Wielkiej arenie przeciwnicy rzucają w sojusznika gracza tylko
 // wtedy, gdy jest na ekranie (tak jak w gracza: rzucają tylko, gdy gracz to widzi).
 function celWidoczny(stan, z, c) {
-  if (jestWielka(stan) && c.sojusznik && c.druzyna === "czerwoni") {
+  if (bezPrzekatnej(stan) && c.sojusznik && c.druzyna === "czerwoni") {
     return naEkranie(c.x, c.y, j(CONFIG.tryby.wielkaArena.marginesWidoku));
   }
   return true;

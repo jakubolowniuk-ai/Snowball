@@ -30,7 +30,7 @@ function celWiezyczki(stan, w) {
   const cele = wszystkiePostacie(stan)
     .filter((z) => !z.wyeliminowany && z.druzyna !== w.druzyna)
     .map((z) => widocznyCel(stan, z))
-    .filter((p) => !jestWielka(stan) || odleglosc(w.x, w.y, p.x, p.y) <= j(CONFIG.tryby.wielkaArena.zasiegSniezki));
+    .filter((p) => !bezPrzekatnej(stan) || odleglosc(w.x, w.y, p.x, p.y) <= j(CONFIG.tryby.wielkaArena.zasiegSniezki));
   if (!cele.length) return null;
   if (los() < WZ().szansaNajblizszego) {
     return cele.reduce((a, b) => (odleglosc(w.x, w.y, a.x, a.y) <= odleglosc(w.x, w.y, b.x, b.y) ? a : b));

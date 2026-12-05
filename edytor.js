@@ -41,7 +41,7 @@ function wczytajGrafikiEdytora(gotowe) {
 
 // --- Mapa ---
 function rozmiarSwiata(mapa) {
-  return { w: mapa.swiat.szerokoscPol * SZEROKOSC_POLA, h: mapa.swiat.wysokoscPol * WYSOKOSC_POLA };
+  return { w: mapa.swiat.szerokosc, h: mapa.swiat.wysokosc };
 }
 
 function wczytajMape(id) {
@@ -153,7 +153,7 @@ function pokazInfo() {
   const el = document.getElementById("info");
   // Krótko, żeby zmieściło się w jednej linii na telefonie (nazwa mapy jest na liście)
   el.textContent =
-    `${m.tryb === "arena" ? "Arena" : "Wielka arena"} ${m.swiat.szerokoscPol}×${m.swiat.wysokoscPol} · ${Math.ceil(w / r)}×${Math.ceil(h / r)} kratek · ${m.dekoracje.length} dekoracji` +
+    `${m.przekatna ? "Z przekątną" : "Bez przekątnej"} ${+polaSzer(m).toFixed(2)}×${+polaWys(m).toFixed(2)} pola · ${Math.ceil(w / r)}×${Math.ceil(h / r)} kratek · ${m.dekoracje.length} dekoracji` +
     (bledy.length ? ` · BŁĘDY: ${bledy.join("; ")}` : "") +
     (uwagi.length ? ` · ⚠ ${uwagi.join("; ")}` : "");
   el.className = bledy.length ? "blad" : uwagi.length ? "uwaga" : "";
@@ -328,8 +328,8 @@ function rysujEdytor() {
 
   rysujPodgladTerenu(wctx, piksel); // np. ramka prostokąta w trakcie przeciągania
 
-  // Arena: przekątna, czyli granica drużyn
-  if (mapa.tryb === "arena") {
+  // Przekątna, czyli granica drużyn (mapa z przekątną, dawna Arena)
+  if (mapa.przekatna) {
     wctx.save();
     wctx.setLineDash([8 * piksel, 6 * piksel]);
     wctx.strokeStyle = "rgba(42, 111, 214, 0.7)";
@@ -416,9 +416,9 @@ function rysujStartyEdytora(mapa, piksel) {
 
   // Linia startu przeciwników (reguła "linia", jak w grze: od lewej krawędzi do górnej)
   const a = mapa.start.przeciwnicy.wartosc;
-  const W = mapa.swiat.szerokoscPol;
-  const H = mapa.swiat.wysokoscPol / CONFIG.ASPECT;
-  const naArenie = mapa.tryb === "arena";
+  const W = polaSzer(mapa);
+  const H = polaWys(mapa) / CONFIG.ASPECT;
+  const naArenie = mapa.przekatna;
   const p1 = naArenie ? { x: 0, y: j(a / CONFIG.ASPECT) } : { x: 0, y: j(a * H) };
   const p2 = naArenie ? { x: j(a), y: 0 } : { x: j(a * W), y: 0 };
   wctx.save();

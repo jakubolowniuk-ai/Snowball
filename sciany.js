@@ -93,8 +93,8 @@ function rysujRodzajScian(c, mapa, znak, HH, x0, y0, W, H, wysoka, glebia) {
   const wiersze = mapa.sciany.wiersze;
   const r = mapa.teren.rozmiarPola;
   const S = KSZTALT_TERENU.krok;
-  const kolumn = Math.ceil((mapa.swiat.szerokoscPol * SZEROKOSC_POLA) / r);
-  const wierszy = Math.ceil((mapa.swiat.wysokoscPol * WYSOKOSC_POLA) / r);
+  const kolumn = Math.ceil((mapa.swiat.szerokosc) / r);
+  const wierszy = Math.ceil((mapa.swiat.wysokosc) / r);
   const ziarno = (mapa.teren.ziarno || 0) + 31;
   const M = Math.ceil((3 * k.rozmycie + 2) / S) * S; // margines na rozmycie
   const Mc = Math.ceil(G.cien.x + G.cien.y + 3 * G.cien.rozmycie + G.kontur.grubosc); // margines na cień i kontur
@@ -304,8 +304,8 @@ function warstwaScian() {
 function zbudujWarstweScian(mapa) {
   const R = CONFIG.rozdzielczoscTerenu;
   const r = mapa.teren.rozmiarPola;
-  const sw = mapa.swiat.szerokoscPol * SZEROKOSC_POLA;
-  const sh = mapa.swiat.wysokoscPol * WYSOKOSC_POLA;
+  const sw = mapa.swiat.szerokosc;
+  const sh = mapa.swiat.wysokosc;
   const glebia = { w: Math.ceil(sw), h: Math.ceil(sh), dane: null };
   glebia.dane = new Float32Array(glebia.w * glebia.h).fill(-1);
   // Prostokąt wokół wszystkich ścian (z zapasem na wysokość, cień i ozdoby)
@@ -324,8 +324,8 @@ function zbudujWarstweScian(mapa) {
   const by0 = Math.max(0, Math.floor(w0 * r - z));
   const by1 = Math.min(sh, Math.ceil((w1 + 1) * r + z));
   const kawalki = [];
-  for (let py = 0; py < mapa.swiat.wysokoscPol; py++) {
-    for (let px = 0; px < mapa.swiat.szerokoscPol; px++) {
+  for (let py = 0; py < Math.ceil(polaWys(mapa)); py++) {
+    for (let px = 0; px < Math.ceil(polaSzer(mapa)); px++) {
       const x0 = Math.max(bx0, px * SZEROKOSC_POLA);
       const y0 = Math.max(by0, py * WYSOKOSC_POLA);
       const x1 = Math.min(bx1, (px + 1) * SZEROKOSC_POLA);

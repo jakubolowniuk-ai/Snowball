@@ -11,7 +11,7 @@ function typBonusu(id) {
 
 // Ile bonusów naraz może leżeć na planszy na tym poziomie
 function maxBonusowNaraz(stan) {
-  const lista = jestWielka(stan) ? CONFIG.tryby.wielkaArena.bonusyMaxNaraz : B().maxNaraz;
+  const lista = bezPrzekatnej(stan) ? CONFIG.tryby.wielkaArena.bonusyMaxNaraz : B().maxNaraz;
   return lista[Math.min(stan.poziom, lista.length) - 1];
 }
 
@@ -74,7 +74,7 @@ function dobreMiejsceBonusu(stan, x, y) {
 
 // Próbuje położyć nowy bonus w pasie wokół przekątnej. Zwraca true, gdy się udało.
 function polozBonus(stan) {
-  if (jestWielka(stan)) return polozBonusWielka(stan);
+  if (bezPrzekatnej(stan)) return polozBonusWielka(stan);
   const W = SZEROKOSC_POLA;
   const H = WYSOKOSC_POLA;
   const dl = Math.hypot(1 / W, 1 / H);
@@ -121,7 +121,7 @@ function aktualizujBonusy(stan, dt) {
   if (stan.doBonusu <= 0 && stan.bonusy.length < maxBonusowNaraz(stan)) {
     if (polozBonus(stan)) {
       const wa = CONFIG.tryby.wielkaArena;
-      stan.doBonusu = jestWielka(stan)
+      stan.doBonusu = bezPrzekatnej(stan)
         ? losuj(wa.bonusyOdstepMin, wa.bonusyOdstepMax)
         : losuj(B().odstepMin, B().odstepMax);
     } else {

@@ -55,6 +55,8 @@ Ustalenia Jakuba z 5.12: krok 2 w czterech częściach. 2a ✅ (5.12): zadanie j
 `dane/zadania.js`: id, nazwa, mapa, cel, skład, grupy przeciwników, modyfikatory, nagrody (lista), kryteria gwiazdek, napisy fabuły. Cele: wyeliminuj wszystkich, dojdź do mety, zbierz x rzeczy, zdobądź przedmiot i wróć na start (boss w kroku 5). Modyfikatory: gubienie przedmiotu po trafieniu, spowolnienie z przedmiotem. Przedmioty i skrzynie podnosi się trafieniem (jak łupy w `lupy.js`). Zadania po kolei, powtórka raz dziennie na zadanie. Na obecnych mapach; pozycje mety i przedmiotów na razie wpisane w mapę ręcznie.
 
 ### Krok 3: mapa-ścieżka i format mapy 2
+Plan z 5.12 w czterech częściach: 3a ✅ (5.12) format mapy 2 bez trybów; 3b strefy zasadzek i grupy w grze (przy powrocie z przedmiotem strefy budzą się drugi raz z mocniejszym składem z zadania); 3c edytor (rozmiar świata, przekątna, meta, przedmiot, rzeczy, strefy, miejsca grup); 3d długie mapy (teren i tło w kawałkach blisko kamery). Przyjęte do odwołania przez Jakuba: przycinanie = świat dokładnie w rozmiarze z edytora (bez zapasu), ścieżka na razie do 8 pól, skrzynie w kroku 7.
+
 - `wersja: 2`: znika podział Arena / Wielka arena. Mapa ma rozmiar w jednostkach, kamerę (stała albo za graczem, wynika z rozmiaru), opcjonalną przekątną, strefy zasadzek, miejsca wejścia grup, start, metę, przedmioty i skrzynie. Stare mapy przeliczane przy wczytaniu. Zamieć staje się modyfikatorem zadania, a nie trybu.
 - Strefa zasadzki: wejście gracza wywołuje grupę przeciwników z jej miejsca wejścia.
 - Pamięć terenu: bufory terenu tworzone tylko dla pól blisko kamery i zwalniane dla dalekich (dziś ok. 8 MB na pole gry, więc długa ścieżka zawsze w całości nie zmieści się w starszym telefonie).
@@ -156,10 +158,10 @@ Plik `mapy/<nazwa>.js` z jedną linią `MAPY.<nazwa> = { ... }` (powód: `STRATE
 
 ```js
 MAPY.arena_1 = {
-  wersja: 1,
+  wersja: 2,
   nazwa: "Arena 1",
-  tryb: "arena",
-  swiat: { szerokoscPol: 1, wysokoscPol: 1 },
+  przekatna: true,
+  swiat: { szerokosc: 1000, wysokosc: 500 },
   teren: { rozmiarPola: 12.5, domyslny: "tlo", ziarno: 0, wiersze: ["....llll....", "...lllll..uu"] },
   dekoracje: [{ id: "choinka_1", x: 0.06, y: 0.105 }],
   stanowiska: {
@@ -171,7 +173,8 @@ MAPY.arena_1 = {
 ```
 
 - Pozycje to ułamki szerokości pola, jak w `config.js`.
-- Stanowiska Areny są per drużyna, Wielkiej areny neutralne. Format obsługuje oba.
+- Wersja 2 (krok 3a, 5.12): bez `tryb`; `przekatna` (true = granica drużyn, stała kamera, stanowiska drużyn; false = kamera za graczem, stanowiska neutralne), rozmiar świata w jednostkach (pole gry = 1000 × 500). Mapy w wersji 1 przeliczane przy wczytaniu.
+- Opcjonalnie (krok 2): `meta`, `rzeczy`, `przedmiot` (ułamki szerokości pola).
 - Dekoracje odwołują się po `id` do opisu dekoracji `dane/dekoracje.js` (kategoria, rozmiar, typ kolizji). Paleta edytora czyta ten plik, więc nowa grafika pojawia się po dodaniu jednego wpisu.
 - Znaki w `wiersze`: `.` = śnieg (zwykłe tło), `l` = lód, `u` = ubity (udeptany) śnieg (`dane/teren.js`). Siatka jest stała: `rozmiarPola` = `CONFIG.rozmiarKratkiTerenu` (od T1, 29.11). Starsze mapy (kratka 50, znak `s`, `domyslny: "snieg"`) gra i edytor przeliczają przy wczytaniu (`przygotujMape` w `mapy.js`). Puste `wiersze` = sam śnieg. `sciany: { wiersze: [...] }` (od W1): osobna warstwa w tej samej siatce, `#` = ściana, `z` = niska ściana (zaspa), `.` = brak; brak pola = bez ścian. `ziarno` (liczba całkowita, od T6) ustala wygląd fal brzegu, połysków i plam tekstur; brak = 0. W edytorze: Plik → „🎲 Inny wygląd brzegów”.
 

@@ -546,11 +546,11 @@ const CONFIG = {
     },
   },
 
-  // Tryby gry. Arena: świat = jedno pole. Wielka arena: większy świat i kamera.
-  // Układ planszy (rozmiar świata, dekoracje, stanowiska, starty) jest w plikach map (mapy/*.js).
+  // Mapa planszy spoza kampanii, gdy nie wybrano innej (Mapy testowe albo ?mapa= w adresie); tło pod menu
+  mapaDomyslna: "arena_1",
+  // Ustawienia map. Układ planszy (rozmiar świata, przekątna, dekoracje, stanowiska, starty) jest
+  // w plikach map (mapy/*.js). "wielkaArena": mapy bez przekątnej (dawna Wielka arena): kamera, AI, zamieć.
   tryby: {
-    // Mapa trybu, gdy nie wybrano innej (menu "Mapy testowe" albo ?mapa= w adresie)
-    mapy: { arena: "arena_1", wielkaArena: "wielka_1" },
     wielkaArena: {
       wygladzanieKamery: 4, // jak szybko kamera dogania gracza (większe = szybciej)
       mnoznikPrzeciwnikow: 1, // liczba przeciwników = suma ze składu poziomu razy to

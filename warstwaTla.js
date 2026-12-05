@@ -25,7 +25,7 @@ function aktualizujWarstweTla() {
   const o = obszarTla();
   const klucz = [
     stan.mapa && stan.mapa.nazwa,
-    stan.tryb,
+    stan.mapa && stan.mapa.przekatna,
     canvas.width,
     canvas.height,
     o.x0, o.y0, o.x1, o.y1,
