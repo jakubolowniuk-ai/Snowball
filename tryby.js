@@ -21,7 +21,13 @@ function ustawSwiat(stan) {
 // Po czasDoZwezania sekundach granice świata (stan.swiat) zwężają się liniowo
 // przez czasZwezania sekund do rozmiaru jednego pola, w stronę środka świata.
 
+// Zamieć w zadaniu kampanii tylko z modyfikatorem "zamiec" (meta w rogu znikłaby w mgle)
+function zamiecWlaczona(stan) {
+  return !stan.zadanie || (ZADANIA[stan.zadanie].modyfikatory || []).includes("zamiec");
+}
+
 function postepZamieci(stan) {
+  if (!zamiecWlaczona(stan)) return 0;
   const t = stan.czasPoziomu - WA().czasDoZwezania;
   return Math.min(Math.max(t / WA().czasZwezania, 0), 1); // 0 = pełny świat, 1 = jedno pole
 }
@@ -83,7 +89,7 @@ function aktualizujZamiec(stan, dt) {
 
 // Ostrzeżenie: ostatnie sekundy przed zwężaniem
 function ostrzezenieZamieci(stan) {
-  if (!jestWielka(stan)) return false;
+  if (!jestWielka(stan) || !zamiecWlaczona(stan)) return false;
   const doZwezania = WA().czasDoZwezania - stan.czasPoziomu;
   return doZwezania > 0 && doZwezania <= WA().ostrzezenieZamieci;
 }
@@ -247,41 +253,45 @@ function celWielkiejAreny(stan, z) {
 
 // --- Strzałki do przeciwników poza ekranem ---
 
-// Rysowane w oknie ekranu (bez kamery): przy krawędzi, w stronę przeciwnika
+// Rysowane w oknie ekranu (bez kamery): przy krawędzi, w stronę przeciwnika; złota strzałka do mety
 function rysujStrzalki(ctx, stan) {
   if (!jestWielka(stan)) return;
-  const m = j(WA().strzalkaMargines);
-  const r = j(WA().strzalkaRozmiar);
-  const srodekX = (widoczny.x0 + widoczny.x1) / 2;
-  const srodekY = (widoczny.y0 + widoczny.y1) / 2;
   for (const z of stan.przeciwnicy) {
     if (z.wyeliminowany || naEkranie(z.x, z.y, 0)) continue;
-    // Kierunek od środka ekranu do przeciwnika (w oknie ekranu)
-    const dx = z.x - stan.kamera.x - srodekX;
-    const dy = z.y - stan.kamera.y - srodekY;
-    // Punkt na krawędzi ekranu (z marginesem) w tym kierunku
-    const polW = (widoczny.x1 - widoczny.x0) / 2 - m;
-    const polH = (widoczny.y1 - widoczny.y0) / 2 - m;
-    const k = Math.min(polW / Math.abs(dx || 1e-6), polH / Math.abs(dy || 1e-6));
-    const x = srodekX + dx * k;
-    const y = srodekY + dy * k;
-    const kat = Math.atan2(dy, dx);
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.rotate(kat);
-    ctx.fillStyle = CONFIG.kolorZielony;
-    ctx.strokeStyle = "#ffffff";
-    ctx.lineWidth = r * 0.25;
-    ctx.beginPath();
-    ctx.moveTo(r * 1.2, 0);
-    ctx.lineTo(-r * 0.8, -r * 0.9);
-    ctx.lineTo(-r * 0.4, 0);
-    ctx.lineTo(-r * 0.8, r * 0.9);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-    ctx.restore();
+    rysujStrzalke(ctx, stan, z.x, z.y, CONFIG.kolorZielony, 1);
   }
+  const m = metaPlanszy(stan); // cele.js
+  if (m && CONFIG.meta.strzalka && !naEkranie(m.x, m.y, 0)) rysujStrzalke(ctx, stan, m.x, m.y, CONFIG.meta.kolor, 1.5);
+}
+
+// Jedna strzałka przy krawędzi ekranu w stronę punktu świata (x, y); wielkosc: mnożnik rozmiaru
+function rysujStrzalke(ctx, stan, wx, wy, kolor, wielkosc) {
+  const m = j(WA().strzalkaMargines);
+  const r = j(WA().strzalkaRozmiar) * wielkosc;
+  const srodekX = (widoczny.x0 + widoczny.x1) / 2;
+  const srodekY = (widoczny.y0 + widoczny.y1) / 2;
+  // Kierunek od środka ekranu do punktu (w oknie ekranu)
+  const dx = wx - stan.kamera.x - srodekX;
+  const dy = wy - stan.kamera.y - srodekY;
+  // Punkt na krawędzi ekranu (z marginesem) w tym kierunku
+  const polW = (widoczny.x1 - widoczny.x0) / 2 - m;
+  const polH = (widoczny.y1 - widoczny.y0) / 2 - m;
+  const k = Math.min(polW / Math.abs(dx || 1e-6), polH / Math.abs(dy || 1e-6));
+  ctx.save();
+  ctx.translate(srodekX + dx * k, srodekY + dy * k);
+  ctx.rotate(Math.atan2(dy, dx));
+  ctx.fillStyle = kolor;
+  ctx.strokeStyle = "#ffffff";
+  ctx.lineWidth = r * 0.25;
+  ctx.beginPath();
+  ctx.moveTo(r * 1.2, 0);
+  ctx.lineTo(-r * 0.8, -r * 0.9);
+  ctx.lineTo(-r * 0.4, 0);
+  ctx.lineTo(-r * 0.8, r * 0.9);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  ctx.restore();
 }
 
 // --- Menu ---

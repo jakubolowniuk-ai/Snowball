@@ -84,6 +84,8 @@ const CONFIG = {
   czasNapisuKonca: 2, // ile sekund widać "Wygrana!"/"Przegrana" przed ekranem wyniku
   // Gwiazdki za wygraną (tymczasowe kryterium, krok 1): najwięcej trafień gracza dla 3 i dla 2 gwiazdek, więcej = 1
   gwiazdki: { trzyMaxTrafien: 0, dwieMaxTrafien: 1 },
+  // Meta (cel "dojdź do mety"): gracz wygrywa, gdy jego środek jest bliżej mety niż promien
+  meta: { promien: 0.04, kolor: "#f2b900", strzalka: true },
   statystykiCzasow: 10, // tryb testowy: ile ostatnich czasów przegranych pamiętać dla każdego zadania
 
   // Typy przeciwników: każdy typ ma stałe parametry, a poziom to skład (ile i jakich typów
