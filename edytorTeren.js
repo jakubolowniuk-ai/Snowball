@@ -115,7 +115,10 @@ function przywroc(m) {
   edytor.mapa = JSON.parse(m);
   zapiszRobocza();
   zaznaczDekoracje(null); // po cofnięciu zaznaczona dekoracja mogła zniknąć
+  edytor.cel = null; // tak samo zaznaczony cel (edytorCele.js)
   zbudujBuforEdytora();
+  odswiezSwiat(); // edytorStart.js: rozmiar i przekątna mogły się zmienić
+  odswiezCele();
   pokazInfo();
   odswiezPrzyciski();
   edytor.doNarysowania = true;
