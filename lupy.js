@@ -86,6 +86,11 @@ function sniezkaZbieraLupy(stan, sn) {
 
 function zbierzLup(stan, l) {
   stan.lupy = stan.lupy.filter((x) => x !== l);
+  if (l.typ === "przedmiot") {
+    podniesPrzedmiot(stan); // cel "przedmiot" (cele.js)
+    chmurkaSniegu(stan, l.x, l.y);
+    return;
+  }
   if (l.typ === "rzecz") {
     // Cel "zbieranie": licznik rzeczy (cele.js)
     stan.zebrane += 1;
