@@ -86,6 +86,8 @@ const CONFIG = {
   gwiazdki: { trzyMaxTrafien: 0, dwieMaxTrafien: 1 },
   // Meta (cel "dojdź do mety"): gracz wygrywa, gdy jego środek jest bliżej mety niż promien
   meta: { promien: 0.04, kolor: "#f2b900", strzalka: true },
+  // Rzeczy do zebrania (cel "zbieranie"): podnosi się je trafieniem śnieżką, jak łupy
+  rzeczy: { promien: 0.016, kolor: "#2a6fd6" },
   statystykiCzasow: 10, // tryb testowy: ile ostatnich czasów przegranych pamiętać dla każdego zadania
 
   // Typy przeciwników: każdy typ ma stałe parametry, a poziom to skład (ile i jakich typów

@@ -656,6 +656,16 @@ function rysujWybuchUpicia(ctx, ch) {
 // Moneta (łup, krok K4): złote kółko ze śnieżynką, lekko podskakuje; cień na ziemi.
 // Na razie rysowana kodem (docelowo grafika).
 function rysujLup(ctx, stan, l) {
+  if (l.typ === "rzecz") {
+    const r = j(CONFIG.rzeczy.promien);
+    const ziemia = l.y + PROMIEN_POSTACI * 0.85;
+    ctx.fillStyle = "rgba(60, 80, 120, 0.25)";
+    ctx.beginPath();
+    ctx.ellipse(l.x, ziemia, r * 1.1, r * 0.4, 0, 0, Math.PI * 2);
+    ctx.fill();
+    rysujRzecz(ctx, l.x, ziemia - r * 1.8 - Math.abs(Math.sin(stan.czasPoziomu * 3 + l.x)) * r * 0.5, r);
+    return;
+  }
   if (l.typ === "bonus") {
     // Bonus jako łup: jak bonus na planszy, tylko bez znikania
     const rb = j(CONFIG.bonusy.promienTrafienia);
@@ -802,6 +812,7 @@ function rysujNapis(ctx, tekst) {
 // "Level N" na początku poziomu, "Wygrana!"/"Przegrana" na końcu
 function rysujNapisy(ctx, stan) {
   rysujLicznikMonet(ctx);
+  rysujLicznikRzeczy(ctx, stan);
   if (stan.koniec) {
     rysujNapis(ctx, stan.koniec.wynik === "wygrana" ? "Wygrana!" : "Przegrana");
   } else if (stan.zbieranie) {
@@ -811,6 +822,26 @@ function rysujNapisy(ctx, stan) {
   } else if (ostrzezenieZamieci(stan)) {
     rysujNapis(ctx, "Zamieć się zbliża!");
   }
+}
+
+// Cel "zbieranie": licznik "📒 2/5" na górze ekranu, na środku
+function rysujLicznikRzeczy(ctx, stan) {
+  const cel = celPlanszy(stan);
+  if (cel.typ !== "zbieranie") return;
+  const rozmiar = j(0.03);
+  const tekst = `📒 ${stan.zebrane}/${cel.ile}`;
+  ctx.save();
+  ctx.font = `600 ${rozmiar}px "Helvetica Neue", Roboto, "Segoe UI", sans-serif`;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "top";
+  ctx.lineWidth = rozmiar * 0.2;
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.85)";
+  ctx.fillStyle = "#1c4fa0";
+  const x = (widoczny.x0 + widoczny.x1) / 2;
+  const y = widoczny.y0 + j(0.015);
+  ctx.strokeText(tekst, x, y);
+  ctx.fillText(tekst, x, y);
+  ctx.restore();
 }
 
 // Licznik monet w lewym górnym rogu widocznego ekranu
@@ -935,6 +966,22 @@ function rysujSniezki(ctx, stan) {
   }
 }
 
+// Rzecz do zebrania: znak zastępczy do czasu grafiki (docs/GRAFIKI.md): niebieski zeszyt z kartkami.
+// (x, y): środek, r: promień
+function rysujRzecz(ctx, x, y, r) {
+  ctx.save();
+  ctx.lineWidth = r * 0.16;
+  ctx.strokeStyle = "#1c2f52";
+  ctx.fillStyle = CONFIG.rzeczy.kolor;
+  ctx.beginPath();
+  ctx.rect(x - r * 0.8, y - r, r * 1.6, r * 2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(x - r * 0.45, y - r * 0.6, r * 0.9, r * 0.5);
+  ctx.restore();
+}
+
 // Meta (cel "dojdź do mety"): znak zastępczy do czasu grafiki szkoły (docs/GRAFIKI.md):
 // pulsujący złoty krąg na ziemi i flaga z napisem "Meta"
 function rysujMete(ctx, stan, m) {
@@ -1027,6 +1074,8 @@ function rysujSwiat(ctx, stan) {
   for (const o of obiekty) o.rysuj();
   // Kropki z trafieniami na końcu, żeby żadna postać ich nie zasłoniła
   for (const z of stojacy) rysujZycia(ctx, z);
+  // Przeciwnik niesie rzecz (cel "zbieranie"): mały zeszyt nad kropkami żyć
+  for (const z of stojacy) if (z.niesieRzecz) rysujRzecz(ctx, z.x, z.y - PROMIEN_POSTACI * 3.4, j(CONFIG.rzeczy.promien) * 0.7);
 
   rysujCelowanie(ctx, stan); // nad postaciami, żeby cel na przeciwniku był widoczny
   rysujSniezki(ctx, stan); // śnieżki są w powietrzu, więc nad postaciami

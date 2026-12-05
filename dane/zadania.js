@@ -3,7 +3,8 @@
 // Zadanie:
 // - nazwa, mapa (id z mapy/*.js); zadanie bez mapy jest jeszcze niegotowe (w menu "wkrótce"),
 // - fabula: krótki napis na karcie przed zadaniem,
-// - cel: { typ } ("eliminacja": wyeliminuj wszystkich, "meta": dojdź do mety z mapy; kolejne w 2c, 2d),
+// - cel: { typ } ("eliminacja": wyeliminuj wszystkich, "meta": dojdź do mety z mapy,
+//   "zbieranie": zbierz cel.ile rzeczy z mapy; cel.zPrzeciwnikow przeciwników niesie po jednej; kolejne w 2d),
 // - modyfikatory: np. "zamiec" (zamieć jak w Wielkiej arenie; bez niego w zadaniu zamieci nie ma),
 // - sklad: przeciwnicy ({ typ, ile, zycia } jak skladPoziomow w config.js),
 // - nagrody: za pierwsze wykonanie, lista { typ: "monety", ile } albo { typ: "bonus", id, ile },
@@ -39,7 +40,22 @@ const ZADANIA = {
     nagrody: [{ typ: "monety", ile: 15 }],
     gwiazdki: { trzyMaxTrafien: 0, dwieMaxTrafien: 1 },
   },
-  zebrac_rzeczy: { nazwa: "Zebrać rzeczy" },
+  zebrac_rzeczy: {
+    nazwa: "Zebrać rzeczy",
+    mapa: "wielka_1",
+    fabula: "Plecak pękł i zeszyty rozsypały się po osiedlu, a dwa porwała ekipa! Zbierz 5 zeszytów: trafiaj je śnieżką.",
+    cel: { typ: "zbieranie", ile: 5, zPrzeciwnikow: 2 },
+    sklad: [
+      { typ: "zielony", ile: 3, zycia: 1 },
+      { typ: "limonkowy", ile: 2, zycia: 2 },
+    ],
+    modyfikatory: [],
+    nagrody: [
+      { typ: "monety", ile: 20 },
+      { typ: "bonus", id: "gwiazdka", ile: 1 },
+    ],
+    gwiazdki: { trzyMaxTrafien: 0, dwieMaxTrafien: 1 },
+  },
   zdobyc_przedmiot: { nazwa: "Zdobyć przedmiot" },
   huligan_bartek: { nazwa: "Osiedlowy huligan Bartek" },
 };
