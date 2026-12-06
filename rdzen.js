@@ -149,6 +149,7 @@ function pozycjePrzeciwnikow(n) {
 function zacznijPoziom(stan, poziom, ziarno) {
   if (ziarno !== undefined || stan.los === undefined) ustawZiarno(stan, ziarno);
   stan.poziom = poziom;
+  stan.samouczek = null; // samouczek włącza tryby.js (zacznijMape) dla zadania z samouczkiem
   // Układ planszy z pliku mapy (mapy/*.js): mapa zadania kampanii albo mapa wybrana w Mapach testowych
   stan.mapa = stan.zadanie ? przygotujMape(MAPY[ZADANIA[stan.zadanie].mapa]) : mapaTestowa(); // mapy.js
   const bledy = bledyMapy(stan.mapa);
@@ -548,6 +549,7 @@ function wykonajRzut(stan, z, celX, celY, czasLadowania, silaTypu, miotacz = fal
   const ky = (celY - z.y) / d;
 
   zacznijAnimacjeRzutu(z); // rzut, przedłużenie, powrót (śnieżka wylatuje teraz)
+  if (z === stan.gracz && stan.samouczek) stan.samouczek.rzut = true;
   // Rzut zza przeszkody: śnieżka leci nad dekoracją, przy której stoi rzucający; przez chwilę
   // po rzucie rzucający jest wychylony (można go trafić mimo tej dekoracji)
   const oslony = oslonyStop(z.x, stopyY(z));
@@ -777,6 +779,15 @@ function poslizgi(stan, dt) {
   }
 }
 
+// Samouczek: stan.samouczek = { ruch, rzut, startX, startY, zrobiony } (albo null). Ruch zaliczony,
+// gdy gracz odejdzie od startu o samouczek.odlegloscRuchu; rzut zaznacza wykonajRzut.
+function postepSamouczka(stan) {
+  const s = stan.samouczek;
+  if (!s || s.zrobiony) return;
+  if (!s.ruch && odleglosc(stan.gracz.x, stan.gracz.y, s.startX, s.startY) >= j(CONFIG.samouczek.odlegloscRuchu)) s.ruch = true;
+  if (s.ruch && s.rzut) s.zrobiony = true;
+}
+
 // --- Aktualizacja świata ---
 function aktualizuj(dt) {
   stan.czasPoziomu += dt;
@@ -826,8 +837,10 @@ function aktualizuj(dt) {
   aktualizujKolejke(stan, dt);
   aktualizujStrefy(stan);
 
-  // Przeciwnicy (ruch, uniki, rzuty) - logika w ai.js
-  for (const p of stan.przeciwnicy) aktualizujPrzeciwnika(stan, p, dt);
+  // Przeciwnicy (ruch, uniki, rzuty) - logika w ai.js. W samouczku czekają, aż gracz się
+  // ruszy i rzuci (samouczek.js)
+  const samouczekTrwa = stan.samouczek && !stan.samouczek.zrobiony;
+  if (!samouczekTrwa) for (const p of stan.przeciwnicy) aktualizujPrzeciwnika(stan, p, dt);
   for (const s of stan.sojusznicy) aktualizujPrzeciwnika(stan, s, dt); // ten sam kod AI, druga strona
 
   // Wieżyczki z bonusu strzelają same
@@ -838,6 +851,7 @@ function aktualizuj(dt) {
 
   // Gracz: ruch z joysticka (ogłuszony stoi, ale kciuk może zostać na padzie)
   if (graczMozeSterowac(stan)) ruchGracza(stan.gracz, dt);
+  postepSamouczka(stan);
   poslizgi(stan, dt); // na lodzie: kto się nie ruszył, sunie dalej
 
   // Kamera podąża za graczem (tylko w Wielkiej arenie)

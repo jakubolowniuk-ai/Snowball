@@ -64,6 +64,7 @@ Plan z 5.12 w czterech częściach: 3a ✅ (5.12) format mapy 2 bez trybów; 3b 
 - **Edytor (przeniesione z kroku 8, decyzja Jakuba 4.12):** stawianie stref zasadzek, miejsc grup, mety, przedmiotów i skrzyń. Bez tego Jakub nie zbuduje map pierwszego poziomu w kroku 4.
 
 ### Krok 4: pierwszy poziom kampanii (bez bossa)
+4a ✅ (6.12) monety według `wartoscMonety` w typie; 4b ✅ (6.12) samouczek (przeciwnicy czekają, tylko za pierwszym razem, „Pokaż od nowa” w Ustawieniach); 4c: mapy Jakuba z edytora podpięte pod zadania (czeka na mapy).
 Zadania: „Wygrać z ekipą”, „Dojść do szkoły”, „Zebrać x rzeczy”, „Zdobyć przedmiot” (mapy robi Jakub w edytorze). Samouczek w pierwszym zadaniu (joystick, rzut; krótkie podpowiedzi na ekranie), gwiazdki, nagrody (monety, bonusy, odblokowanie zadania; ekwipunek i skrzynie dochodzą w kroku 7), napisy fabuły przed zadaniem. Monety według nowej reguły (`wartoscMonety` w typie).
 
 ### Krok 5: boss Huligan Bartek

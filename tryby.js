@@ -325,6 +325,7 @@ function zacznijMape(stan, poziom = CONFIG.poziomStartowy, zadanie = null) {
   menu.style.display = "none";
   okienkoMap.style.display = "none";
   zacznijPoziom(stan, poziom, losoweZiarno());
+  if (czySamouczek(zadanie)) zacznijSamouczek(stan); // samouczek.js
 }
 
 // --- Mapy testowe (krok E8): wszystkie mapy do wyboru, od wybranego poziomu ---

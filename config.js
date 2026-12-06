@@ -52,8 +52,8 @@ const CONFIG = {
   // Zaspy do rozbicia (dekoracje z kruche: true): tyle trafień śnieżkami gracza (i sojusznika),
   // potem znikają. Przeciwnicy ich nie rozbijają. Po trafieniu zaspa drży (czasDrzenia s) i maleje.
   krucheZaspy: { zycia: 3, czasDrzenia: 0.25, zmniejszenie: 0.15 },
-  // Łupy z pokonanych przeciwników (krok K4): szansaMonety = prawdopodobieństwo monety (wartość =
-  // liczba żyć przeciwnika), rozrzut = jak daleko od leżącego, promien = wielkość i okrąg trafienia,
+  // Łupy z pokonanych przeciwników (krok K4): szansaMonety = prawdopodobieństwo monety (wartość
+  // losowa od 1 do życia × wartoscMonety typu, krok 4a), rozrzut = jak daleko od leżącego, promien = wielkość i okrąg trafienia,
   // czasZbierania = sekundy na zbieranie po wygranej (przycisk "Dalej" kończy wcześniej),
   // czasNapisu = jak długo widać "+N" po zebraniu
   // szansaBonusu = prawdopodobieństwo bonusu zamiast monety (do zapasu); maxZapasu = najwięcej sztuk
@@ -106,6 +106,7 @@ const CONFIG = {
     zielony: {
       nazwa: "Zielony (Rekrut)",
       kolor: "zielony", // atlas assets/gracze/atlasy/<kolor>.webp
+      wartoscMonety: 1, // moneta z tego przeciwnika warta losowo od 1 do (życia × wartoscMonety)
       czasOgluszenia: 1.5,
       mnoznikPredkosci: 0.7, // chodzi wolniej niż gracz
       // Ruch w Arenie: krótkie kroki w stronę gracza, kierunek z losowym odchyleniem
@@ -138,6 +139,7 @@ const CONFIG = {
     limonkowy: {
       nazwa: "Limonkowy (Standard)",
       kolor: "limonkowy",
+      wartoscMonety: 2,
       czasOgluszenia: 1.2,
       mnoznikPredkosci: 1.0,
       krokMin: 0.08,
@@ -166,6 +168,7 @@ const CONFIG = {
     zolty: {
       nazwa: "Żółty (Biegacz)",
       kolor: "zolty",
+      wartoscMonety: 3,
       czasOgluszenia: 1.0,
       mnoznikPredkosci: 1.4,
       krokMin: 0.1,
@@ -194,6 +197,7 @@ const CONFIG = {
     pomaranczowy: {
       nazwa: "Pomarańczowy (Snajper)",
       kolor: "pomaranczowy",
+      wartoscMonety: 4,
       czasOgluszenia: 1.2,
       mnoznikPredkosci: 0.8,
       krokMin: 0.06,
@@ -222,6 +226,7 @@ const CONFIG = {
     turkusowy: {
       nazwa: "Turkusowy (Szybkostrzelec)",
       kolor: "turkusowy",
+      wartoscMonety: 5,
       czasOgluszenia: 1.2,
       mnoznikPredkosci: 0.9,
       krokMin: 0.06,
@@ -250,6 +255,7 @@ const CONFIG = {
     blekitny: {
       nazwa: "Błękitny (Unikacz)",
       kolor: "blekitny",
+      wartoscMonety: 6,
       czasOgluszenia: 1.0,
       mnoznikPredkosci: 1.0,
       krokMin: 0.08,
@@ -280,6 +286,7 @@ const CONFIG = {
     szary: {
       nazwa: "Szary (Wytrwały)",
       kolor: "szary",
+      wartoscMonety: 7,
       czasOgluszenia: 0.4, // krótkie: po trafieniu prawie od razu wraca do gry
       mnoznikPredkosci: 0.5,
       krokMin: 0.04,
@@ -308,6 +315,7 @@ const CONFIG = {
     fioletowy: {
       nazwa: "Fioletowy (Siłacz)",
       kolor: "fioletowy",
+      wartoscMonety: 8,
       czasOgluszenia: 1.2,
       mnoznikPredkosci: 0.6,
       krokMin: 0.05,
@@ -336,6 +344,7 @@ const CONFIG = {
     brazowy: {
       nazwa: "Brązowy (od stanowisk)",
       kolor: "brazowy",
+      wartoscMonety: 9,
       czasOgluszenia: 1.2,
       mnoznikPredkosci: 0.9,
       krokMin: 0.06,
@@ -364,6 +373,7 @@ const CONFIG = {
     magenta: {
       nazwa: "Magenta (od bonusów)",
       kolor: "magenta",
+      wartoscMonety: 10,
       czasOgluszenia: 1.0,
       mnoznikPredkosci: 1.1,
       krokMin: 0.08,
@@ -469,6 +479,9 @@ const CONFIG = {
 
   // Napis "Level N" na początku poziomu
   czasNapisuLevel: 1.5,
+  // Samouczek w pierwszym zadaniu (samouczek.js): gracz ma przejść tyle (ułamek szerokości pola),
+  // żeby podpowiedź o joysticku zniknęła
+  samouczek: { odlegloscRuchu: 0.05 },
   rozmiarNapisuLevel: 0.07,
 
   // Bonusy: ozdoby choinkowe przy przekątnej; trafienie śnieżką daje bonus rzucającemu
