@@ -20,7 +20,7 @@ const CONFIG = {
   promienPadu: 0.05, // promień podstawy (bez jasnej obwódki, decyzja Jakuba 2.12; było 0.1)
   promienGalki: 0.025, // promień gałki
   marginesPadu: 0.03, // odstęp podstawy od bocznej i dolnej krawędzi ekranu
-  promienIkonyPadu: 0.016, // ikona w drugim rogu, która przenosi tam pad
+  promienIkonyPadu: 0.016, // ikona w drugim rogu, która przenosi tam pad (na wysokości środka pada)
   promienDotykuPadu: 0.04, // zapas: dotyk tyle poza podstawą też łapie pad (mały pad: większy zapas)
   strefaMartwaPadu: 0.12, // wychylenie mniejsze niż to (0-1) nie rusza zawodnika; większe = pełna prędkość
   przezroczystoscPadu: 0.35, // gdy nikt go nie dotyka

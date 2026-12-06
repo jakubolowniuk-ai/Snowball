@@ -121,12 +121,13 @@ function pozycjaPada() {
   return { x, y: widoczny.y1 - odKrawedzi };
 }
 
-// Ikona w drugim dolnym rogu (tam, gdzie pada nie ma)
+// Ikona w drugim dolnym rogu (tam, gdzie pada nie ma), na wysokości środka pada
+// (tuż przy dolnej krawędzi bywała schowana za zaokrąglonym rogiem ekranu, uwaga Jakuba 6.12)
 function pozycjaIkonyPada() {
   const r = jSterowania(CONFIG.promienIkonyPadu);
   const odKrawedzi = jSterowania(CONFIG.marginesPadu) + r;
   const x = pad.lewy ? widoczny.x1 - odKrawedzi : widoczny.x0 + odKrawedzi;
-  return { x, y: widoczny.y1 - odKrawedzi };
+  return { x, y: widoczny.y1 - jSterowania(CONFIG.marginesPadu + CONFIG.promienPadu) };
 }
 
 // Czy punkt p (jednostki pola, okno ekranu) łapie ikonę? (zapas jak przy padzie)
