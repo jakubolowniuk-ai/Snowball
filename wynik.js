@@ -46,7 +46,7 @@ function pokazWynik(stan) {
   wierszNagrody.style.display = nagrody.length ? "" : "none";
   const monetyNagrody = nagrody.filter((n) => n.typ === "monety").reduce((a, n) => a + n.ile, 0);
   const bonusyNagrody = {};
-  for (const n of nagrody) if (n.typ === "bonus") bonusyNagrody[n.id] = n.ile;
+  for (const n of nagrody) if (n.typ === "bonus") bonusyNagrody[n.id] = (bonusyNagrody[n.id] || 0) + n.ile;
   pokazZdobycze(document.getElementById("listaNagrody"), monetyNagrody, bonusyNagrody, false);
 
   document.getElementById("przyciskNastepny").style.display = !stan.zadanie && wygrana ? "" : "none";
