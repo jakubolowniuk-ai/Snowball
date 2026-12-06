@@ -18,7 +18,9 @@ function nowyZapis() {
     ustawienia: { padLewy: false, test: false, wibracja: true, jakosc: "wysoka" },
     // Kampania: id bieżącego poziomu (dane/zadania.js), lista id wykonanych zadań, najlepsze gwiazdki
     // (id → 1-3), zadanie w toku (zamknięcie aplikacji w trakcie = przegrana przy następnym starcie)
-    // i dzień ostatniej powtórki wykonanego zadania (id → "2026-12-05", powtórka raz dziennie)
+    // i dzień ostatniej powtórki wykonanego zadania (id → "2026-12-05", powtórka raz dziennie);
+    // samouczek (dopisywany przez samouczek.js): true = przerobiony, false = do pokazania; brak = zapis
+    // sprzed samouczka (kto wykonał jakieś zadanie, temu się nie pokazuje)
     kampania: { poziom: null, wykonane: [], gwiazdki: {}, wToku: null, powtorki: {} },
     // Statystyki zadań do trybu testowego: id → { wygrane, przegrane, czasyPrzegranych (s, null = zamknięta) }
     statystyki: {},

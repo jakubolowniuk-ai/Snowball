@@ -1065,6 +1065,7 @@ function rysujScene(ctx, stan) {
   ctx.restore();
   rysujStrzalki(ctx, stan);
   rysujPad(ctx);
+  rysujSamouczek(ctx, stan); // samouczek.js: podpowiedzi nad padem i przy przeciwniku
   rysujNapisy(ctx, stan);
 }
 

@@ -57,7 +57,7 @@ function zacznijLupy(stan) {
   stan.zbieranie = null;
 }
 
-// Przeciwnik z właśnie odpadł: z szansą zostawia monetę (wartą tyle, ile miał żyć) albo bonus
+// Przeciwnik z właśnie odpadł: z szansą zostawia monetę (wartość losowa, patrz niżej) albo bonus
 // (losowy, bez Upicia, które wybucha w miejscu)
 function zostawLup(stan, z) {
   if (z.druzyna === stan.gracz.druzyna) return;
@@ -71,7 +71,12 @@ function zostawLup(stan, z) {
   const r = j(L.rozrzut);
   const x = z.x + (los() - 0.5) * 2 * r;
   const y = z.y + los() * r;
-  if (traf < L.szansaMonety) stan.lupy.push({ typ: "moneta", wartosc: z.maxTrafien, x, y });
+  if (traf < L.szansaMonety) {
+    // Wartość losowa od 1 do (życia × wartoscMonety typu); kolejne kolory są cenniejsze (brief 4.12)
+    const typ = CONFIG.typy[z.typ];
+    const max = z.maxTrafien * ((typ && typ.wartoscMonety) || 1);
+    stan.lupy.push({ typ: "moneta", wartosc: 1 + Math.floor(los() * max), x, y });
+  }
   else if (traf < L.szansaMonety + L.szansaBonusu) {
     let typ = losujTypBonusu(stan);
     for (let i = 0; i < 10 && typ.id === "upicie"; i++) typ = losujTypBonusu(stan);

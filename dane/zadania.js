@@ -18,6 +18,7 @@ const ZADANIA = {
     nazwa: "Wygrać z ekipą",
     mapa: "arena_1",
     fabula: "Ekipa z sąsiedniego bloku zajęła nasze podwórko. Pokaż im, czyje to boisko!",
+    samouczek: true, // podpowiedzi: joystick i rzut (samouczek.js), tylko za pierwszym razem
     cel: { typ: "eliminacja" },
     sklad: [
       { typ: "zielony", ile: 2, zycia: 1 },

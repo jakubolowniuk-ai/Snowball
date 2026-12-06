@@ -1,7 +1,7 @@
 // Menu główne (krok 1): na środku bieżący poziom kampanii z listą zadań i przyciskiem "Graj",
 // po bokach Ustawienia i opcje na później. Tryb testowy (?test=1, zapis.js): Mapy testowe i Edytor
 // (na dole bocznych kolumn).
-// Okno Ustawień: wibracja, jakość grafiki, kod zapisu.
+// Okno Ustawień: wibracja, jakość grafiki, samouczek od nowa, kod zapisu.
 
 // Lista zadań i przycisk "Graj" według postępu (kampania.js)
 function odswiezMenu() {
@@ -75,6 +75,7 @@ function pokazUstawienia() {
 function odswiezUstawienia() {
   const u = ZAPIS.ustawienia;
   document.getElementById("przyciskWibracja").textContent = u.wibracja ? "Włączona" : "Wyłączona";
+  document.getElementById("przyciskSamouczek").textContent = ZAPIS.kampania.samouczek === false ? "Pokaże się" : "Pokaż od nowa";
   const jakosci = document.getElementById("wyborJakosci");
   jakosci.innerHTML = "";
   for (const [id, nazwa] of Object.entries(NAZWY_JAKOSCI)) {
@@ -94,6 +95,12 @@ function odswiezUstawienia() {
 
 document.getElementById("przyciskUstawienia").addEventListener("click", pokazUstawienia);
 document.getElementById("zamknijUstawienia").addEventListener("click", () => (okienkoUstawien.style.display = "none"));
+// Samouczek od nowa: pokaże się przy następnym starcie pierwszego zadania (samouczek.js)
+document.getElementById("przyciskSamouczek").addEventListener("click", () => {
+  ZAPIS.kampania.samouczek = false;
+  zapiszZapis();
+  odswiezUstawienia();
+});
 document.getElementById("przyciskWibracja").addEventListener("click", () => {
   ZAPIS.ustawienia.wibracja = !ZAPIS.ustawienia.wibracja;
   zapiszZapis();
