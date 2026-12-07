@@ -51,15 +51,17 @@ function obszarTla() {
   return { ...przytnij(poszerzObszar(v, z.x, z.y)), pelny: JSON.stringify(pelny) }; // kawalki.js
 }
 
-// Teren: kawałki na zapas wokół warstwy tła (zanim kamera tam dojedzie), dalsze wyrzucamy.
-// Ściany zostają w całości od startu planszy (sciany.js): ich kawałek buduje się za długo,
-// żeby robić to w trakcie gry, a dzielenie ich na mniejsze zmienia wygląd przy szwach.
+// Teren i ściany: kawałki na zapas wokół warstwy tła (zanim kamera tam dojedzie), dalsze wyrzucamy.
+// Kawałek ścian ma wielkość pola gry (krok L3b; mniejszy zmieniałby wygląd ozdób przy szwach) i buduje
+// się w kilku klatkach: jeden rodzaj ściany albo ćwiartka lasu na klatkę.
 function przygotujKawalkiMapy(o) {
   const z = zapasTla();
   const naZapas = poszerzObszar(o, z.x, z.y);
   const trzymaj = poszerzObszar(naZapas, z.x / 2, z.y / 2); // trochę dalej: kamera wraca, kawałek zostaje
   const teren = buforTerenu(); // teren.js
   if (teren) przygotujKawalki(teren, naZapas, trzymaj);
+  const sciany = warstwaScian(); // sciany.js
+  if (sciany) przygotujKawalki(sciany.pamiec, naZapas, poszerzObszar(trzymaj, SZEROKOSC_POLA / 4, WYSOKOSC_POLA / 4));
 }
 
 // Co klatkę: rysuje tło od nowa tylko po zmianie, potem ustawia warstwę pod kamerą
