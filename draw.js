@@ -852,23 +852,25 @@ function rysujNapisy(ctx, stan) {
   rysujLicznikRzeczy(ctx, stan);
   rysujPasekBossa(ctx, stan);
   if (stan.koniec) {
-    rysujNapis(ctx, stan.koniec.wynik === "wygrana" ? "Wygrana!" : "Przegrana");
+    rysujNapis(ctx, stan.przetrwanie ? "Koniec" : stan.koniec.wynik === "wygrana" ? "Wygrana!" : "Przegrana");
   } else if (stan.zbieranie) {
     rysujNapis(ctx, `Zbierz łupy: ${Math.max(0, Math.ceil(stan.zbieranie.zostalo))}`);
   } else if (stan.czasPoziomu <= CONFIG.czasNapisuLevel) {
-    rysujNapis(ctx, stan.zadanie ? ZADANIA[stan.zadanie].nazwa : `Level ${stan.poziom}`); // zadanie kampanii: jego nazwa
+    // Zadanie kampanii: jego nazwa; Przetrwanie: "Przetrwanie"
+    rysujNapis(ctx, stan.zadanie ? ZADANIA[stan.zadanie].nazwa : stan.przetrwanie ? "Przetrwanie" : `Level ${stan.poziom}`);
   } else if (ostrzezenieZamieci(stan)) {
     rysujNapis(ctx, "Zamieć się zbliża!");
   }
 }
 
 // Cel "zbieranie": licznik "📒 2/5" na górze ekranu, na środku
-// Cel "przedmiot": podpowiedź "🎒 Zdobądź plecak" albo "🎒 Wróć na start!"
+// Cel "przedmiot": podpowiedź "🎒 Zdobądź plecak" albo "🎒 Wróć na start!"; Przetrwanie: czas "⏱️ 1:05"
 function rysujLicznikRzeczy(ctx, stan) {
   const cel = celPlanszy(stan);
   let tekst;
   if (cel.typ === "zbieranie") tekst = `📒 ${stan.zebrane}/${cel.ile}`;
   else if (cel.typ === "przedmiot") tekst = stan.gracz.niesiePrzedmiot ? "🎒 Wróć na start!" : "🎒 Zdobądź plecak";
+  else if (cel.typ === "przetrwanie") tekst = `⏱️ ${czasMinuty(stan.czasPoziomu - (stan.koniec ? stan.koniec.czas : 0))}`;
   else return;
   const rozmiar = j(0.03);
   ctx.save();

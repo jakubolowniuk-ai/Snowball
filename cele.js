@@ -8,6 +8,7 @@ function czyBoss(z) {
 }
 
 function celPlanszy(stan) {
+  if (stan.przetrwanie) return { typ: "przetrwanie" }; // bez wygranej: gra do upadku gracza
   return (stan.zadanie && ZADANIA[stan.zadanie].cel) || { typ: "eliminacja" };
 }
 

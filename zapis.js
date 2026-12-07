@@ -22,6 +22,10 @@ function nowyZapis() {
     // samouczek (dopisywany przez samouczek.js): true = przerobiony, false = do pokazania; brak = zapis
     // sprzed samouczka (kto wykonał jakieś zadanie, temu się nie pokazuje)
     kampania: { poziom: null, wykonane: [], gwiazdki: {}, wToku: null, powtorki: {} },
+    // Przetrwanie: kiedy ostatnio zaczęte (ms od 1970, do odczekania), na którym poziomie kampanii,
+    // najlepszy czas (s). Szybka misja: dzień ostatniej nagrody ("2026-12-07")
+    przetrwanie: { ostatnio: null, poziom: null, najlepszy: 0 },
+    szybkaMisja: { dzien: null },
     // Statystyki zadań do trybu testowego: id → { wygrane, przegrane, czasyPrzegranych (s, null = zamknięta) }
     statystyki: {},
   };
@@ -83,6 +87,8 @@ function wczytajZapis() {
     ...z,
     ustawienia: { ...pusty.ustawienia, ...z.ustawienia },
     kampania: { ...pusty.kampania, ...z.kampania },
+    przetrwanie: { ...pusty.przetrwanie, ...z.przetrwanie },
+    szybkaMisja: { ...pusty.szybkaMisja, ...z.szybkaMisja },
     wersja: WERSJA_ZAPISU,
   };
   return ZAPIS;

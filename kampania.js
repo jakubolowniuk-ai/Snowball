@@ -139,3 +139,63 @@ function rozliczZadanieWToku() {
   const id = ZAPIS.kampania.wToku;
   if (id) zapiszStatystyke(id, "przegrana", null);
 }
+
+// --- Przetrwanie i Szybka misja (krok 6) ---
+
+// Ile ms trzeba jeszcze czekać na Przetrwanie (0 = można grać). Przejście na kolejny poziom
+// kampanii zeruje czekanie; w trybie testowym bez czekania.
+function czekanieNaPrzetrwanie() {
+  const p = ZAPIS.przetrwanie;
+  if (ZAPIS.ustawienia.test || !p.ostatnio || p.poziom !== biezacyPoziom().id) return 0;
+  return Math.max(0, p.ostatnio + CONFIG.przetrwanie.odczekanieMinut * 60000 - Date.now());
+}
+
+// Typy przeciwników Przetrwania według bieżącego poziomu kampanii
+function typyPrzetrwania() {
+  const t = CONFIG.przetrwanie.typyPoziomow;
+  return t[biezacyPoziom().id] || t.domyslne;
+}
+
+// Start Przetrwania: zapamiętujemy czas (zamknięcie aplikacji w trakcie nie omija czekania)
+function zapiszStartPrzetrwania() {
+  ZAPIS.przetrwanie.ostatnio = Date.now();
+  ZAPIS.przetrwanie.poziom = biezacyPoziom().id;
+  zapiszZapis();
+}
+
+// Koniec Przetrwania: nagroda w monetach i rekord; zwraca { monety, rekord (true = nowy) }
+function zakonczPrzetrwanie(czas) {
+  const monety = nagrodaPrzetrwania(czas); // przetrwanie.js
+  if (monety) dodajMonety(monety);
+  const rekord = czas > ZAPIS.przetrwanie.najlepszy;
+  if (rekord) ZAPIS.przetrwanie.najlepszy = czas;
+  zapiszZapis();
+  return { monety, rekord };
+}
+
+// Zadania do Szybkiej misji: wykonane zadania bieżącego poziomu (z mapą)
+function zadaniaSzybkiejMisji() {
+  return biezacyPoziom().zadania.filter((id) => zadanieGotowe(id) && zadanieWykonane(id));
+}
+
+// Szybka misja raz dziennie (tryb testowy: bez limitu)
+function szybkaMisjaDostepna() {
+  if (!zadaniaSzybkiejMisji().length) return false;
+  return ZAPIS.ustawienia.test || ZAPIS.szybkaMisja.dzien !== dzisiaj();
+}
+
+// Losowe zadanie Szybkiej misji; zużywa dzisiejszą Szybką misję
+function wylosujSzybkaMisje() {
+  const lista = zadaniaSzybkiejMisji();
+  ZAPIS.szybkaMisja.dzien = dzisiaj();
+  zapiszZapis();
+  return lista[Math.floor(Math.random() * lista.length)]; // wybór w menu, poza logiką planszy
+}
+
+// Wygrana Szybka misja: monety z nagród zadania razy mnoznikNagrody (bonusy z nagród nie)
+function nagrodaSzybkiejMisji(id) {
+  const suma = (ZADANIA[id].nagrody || []).filter((n) => n.typ === "monety").reduce((a, n) => a + n.ile, 0);
+  const monety = Math.round(suma * CONFIG.szybkaMisja.mnoznikNagrody);
+  if (monety) dodajMonety(monety);
+  return monety;
+}

@@ -17,7 +17,22 @@ function pokazWynik(stan) {
   const wygrana = stan.koniec.wynik === "wygrana";
   let gwiazdki = 0;
   let nagrody = [];
-  if (stan.zadanie) {
+  let opis = null;
+  if (stan.przetrwanie) {
+    // Przetrwanie: nagroda za czas i rekord (kampania.js)
+    const czas = czasDoKonca(stan);
+    const w = zakonczPrzetrwanie(czas);
+    if (w.monety) nagrody = [{ typ: "monety", ile: w.monety }];
+    opis = `Przetrwanie: ${czasMinuty(czas)}` + (w.rekord ? " · nowy rekord!" : ` · rekord ${czasMinuty(ZAPIS.przetrwanie.najlepszy)}`);
+  } else if (stan.szybkaMisja) {
+    // Szybka misja: bez gwiazdek i postępu, monety z nagród zadania (kampania.js)
+    if (wygrana) {
+      const m = nagrodaSzybkiejMisji(stan.zadanie);
+      if (m) nagrody = [{ typ: "monety", ile: m }];
+    }
+    zapiszStatystyke(stan.zadanie, stan.koniec.wynik, czasDoKonca(stan));
+    opis = "Szybka misja: " + ZADANIA[stan.zadanie].nazwa;
+  } else if (stan.zadanie) {
     if (wygrana) {
       gwiazdki = gwiazdkiZaWynik(stan);
       nagrody = zaliczZadanie(stan.zadanie, gwiazdki); // nagrody tylko za pierwsze wykonanie
@@ -25,13 +40,15 @@ function pokazWynik(stan) {
     zapiszStatystyke(stan.zadanie, stan.koniec.wynik, czasDoKonca(stan));
   }
 
-  document.getElementById("tytulWyniku").textContent = wygrana ? "Wygrana!" : "Przegrana";
-  document.getElementById("opisWyniku").textContent = stan.zadanie
+  document.getElementById("tytulWyniku").textContent = stan.przetrwanie ? "Koniec" : wygrana ? "Wygrana!" : "Przegrana";
+  document.getElementById("opisWyniku").textContent = opis
+    ? opis
+    : stan.zadanie
     ? ZADANIA[stan.zadanie].nazwa
     : `${stan.mapa.nazwa} · poziom ${stan.poziom}`;
   // Gwiazdki tylko za wygrane zadanie kampanii
   const g = document.getElementById("gwiazdkiWyniku");
-  g.style.display = stan.zadanie && wygrana ? "" : "none";
+  g.style.display = stan.zadanie && wygrana && !stan.szybkaMisja ? "" : "none";
   g.innerHTML = "";
   for (let i = 1; i <= 3; i++) {
     const s = document.createElement("span");
@@ -49,9 +66,15 @@ function pokazWynik(stan) {
   for (const n of nagrody) if (n.typ === "bonus") bonusyNagrody[n.id] = (bonusyNagrody[n.id] || 0) + n.ile;
   pokazZdobycze(document.getElementById("listaNagrody"), monetyNagrody, bonusyNagrody, false);
 
-  document.getElementById("przyciskNastepny").style.display = !stan.zadanie && wygrana ? "" : "none";
-  // Powtórka wykonanego zadania tylko raz dziennie (kampania.js)
-  document.getElementById("przyciskJeszczeRaz").style.display = !stan.zadanie || moznaZagrac(stan.zadanie) ? "" : "none";
+  document.getElementById("przyciskNastepny").style.display = !stan.zadanie && !stan.przetrwanie && wygrana ? "" : "none";
+  // Powtórka wykonanego zadania tylko raz dziennie (kampania.js); Przetrwanie po odczekaniu;
+  // Szybka misja bez powtórki
+  const jeszczeRaz = stan.przetrwanie
+    ? czekanieNaPrzetrwanie() === 0
+    : stan.szybkaMisja
+      ? false
+      : !stan.zadanie || moznaZagrac(stan.zadanie);
+  document.getElementById("przyciskJeszczeRaz").style.display = jeszczeRaz ? "" : "none";
   ekranWyniku.style.display = "flex";
 }
 
@@ -87,7 +110,8 @@ function schowajWynik() {
 // Zadanie: od nowa (nowe losowanie). Mapy testowe: ten sam poziom.
 document.getElementById("przyciskJeszczeRaz").addEventListener("click", () => {
   schowajWynik();
-  if (stan.zadanie) zacznijZadanie(stan, stan.zadanie, true);
+  if (stan.przetrwanie) zacznijPrzetrwanie(stan); // menu.js
+  else if (stan.zadanie) zacznijZadanie(stan, stan.zadanie, true);
   else zacznijPoziom(stan, stan.poziom);
 });
 document.getElementById("przyciskNastepny").addEventListener("click", () => {

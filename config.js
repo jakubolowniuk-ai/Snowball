@@ -604,6 +604,32 @@ const CONFIG = {
     },
   },
 
+  // Przetrwanie (krok 6, brief 4.12; przetrwanie.js). Liczby nagrody i odczekania są robocze (do decyzji Jakuba).
+  przetrwanie: {
+    mapa: "wielka_1", // mapa zastępcza; zamieć jak w mapach bez przekątnej (tryby.wielkaArena.czasDoZwezania)
+    naStart: 3, // tylu przeciwników na start
+    odstepMin: 1, // nowy przeciwnik co odstepMin-odstepMax s
+    odstepMax: 2,
+    zycia: 1, // życia każdego przeciwnika
+    maxNaraz: 0, // limit żywych przeciwników naraz; 0 = bez limitu (sprawdź płynność z ?fps=1)
+    maxLezacych: 12, // tylu wyeliminowanych leży na planszy, starsi znikają
+    odlegloscWejscia: [0.75, 0.95], // nowy wchodzi tak daleko od gracza (poza ekranem)
+    // Trudność: typy przeciwników według poziomu kampanii (id z dane/zadania.js), losowane po równo
+    typyPoziomow: {
+      domyslne: ["zielony", "limonkowy"],
+      poziom_1: ["zielony", "limonkowy"],
+    },
+    // Nagroda: minuty × monetyNaMinute × (1 + wzrostNagrody × minuty), np. 1 min = 5, 3 min = 21, 5 min = 45
+    monetyNaMinute: 4,
+    wzrostNagrody: 0.25,
+    // Po rozegraniu czekamy tyle minut; przejście na kolejny poziom kampanii zeruje czekanie
+    // (w trybie testowym bez czekania)
+    odczekanieMinut: 30,
+  },
+  // Szybka misja (krok 6): losowe wykonane zadanie bieżącego poziomu; nagroda raz dziennie:
+  // monety z nagród zadania razy mnoznikNagrody (robocze, do decyzji Jakuba)
+  szybkaMisja: { mnoznikNagrody: 0.5 },
+
   // Mapa planszy spoza kampanii, gdy nie wybrano innej (Mapy testowe albo ?mapa= w adresie); tło pod menu
   mapaDomyslna: "arena_1",
   // Ustawienia map. Układ planszy (rozmiar świata, przekątna, dekoracje, stanowiska, starty) jest

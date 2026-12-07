@@ -37,6 +37,11 @@ przyciskPauza.addEventListener("click", () => wlaczPauze(stan));
 document.getElementById("przyciskWroc").addEventListener("click", wylaczPauze);
 document.getElementById("przyciskWyjdz").addEventListener("click", () => {
   wylaczPauze();
+  // Przetrwanie: wyjście kończy grę jak upadek (nagroda za przetrwany czas, ekran wyniku)
+  if (stan.przetrwanie) {
+    stan.koniec = { wynik: "przegrana", czas: 0, zakonczona: true };
+    return;
+  }
   if (stan.zadanie) zapiszStatystyke(stan.zadanie, "przegrana", stan.czasPoziomu); // wyjście = przegrana
   pokazMenu(stan);
 });
