@@ -131,12 +131,41 @@ function takieSame(a, b) {
   return a === b;
 }
 
+// Które kratki terenu i ścian różnią się między mapami a i b: { k0, w0, k1, w1 } (prostokąt),
+// null (żadna) albo "wszystko" (inny rozmiar świata lub ustawienia terenu: trzeba całego bufora)
+function zmienioneKratki(a, b) {
+  const ra = rozmiarSwiata(a), rb = rozmiarSwiata(b);
+  if (ra.w !== rb.w || ra.h !== rb.h) return "wszystko";
+  const bezWierszy = (o) => JSON.stringify({ ...(o || {}), wiersze: null });
+  if (bezWierszy(a.teren) !== bezWierszy(b.teren) || bezWierszy(a.sciany) !== bezWierszy(b.sciany)) return "wszystko";
+  let o = null;
+  const porownaj = (wa, wb) => {
+    for (let w = 0; w < Math.max(wa.length, wb.length); w++) {
+      const la = wa[w] || "", lb = wb[w] || "";
+      if (la === lb) continue;
+      let k0 = 0;
+      while (la[k0] === lb[k0]) k0++;
+      let k1 = Math.max(la.length, lb.length) - 1;
+      while (k1 > k0 && la[k1] === lb[k1]) k1--;
+      if (!o) o = { k0, w0: w, k1, w1: w };
+      else o = { k0: Math.min(o.k0, k0), w0: Math.min(o.w0, w), k1: Math.max(o.k1, k1), w1: Math.max(o.w1, w) };
+    }
+  };
+  porownaj(a.teren.wiersze, b.teren.wiersze);
+  porownaj((a.sciany && a.sciany.wiersze) || [], (b.sciany && b.sciany.wiersze) || []);
+  return o;
+}
+
 function przywroc(m) {
+  const stara = edytor.mapa;
   edytor.mapa = JSON.parse(m);
   zapiszRobocza();
   zaznaczDekoracje(null); // po cofnięciu zaznaczona dekoracja mogła zniknąć
   edytor.cel = null; // tak samo zaznaczony cel (edytorCele.js)
-  zbudujBuforEdytora();
+  // Bufor terenu tylko tam, gdzie zmieniły się kratki (cała przebudowa mapy z lasem trwa sekundy)
+  const o = zmienioneKratki(stara, edytor.mapa);
+  if (o === "wszystko") zbudujBuforEdytora();
+  else if (o) przerysujTerenObszaru(o.k0, o.w0, o.k1, o.w1);
   odswiezSwiat(); // edytorStart.js: rozmiar i przekątna mogły się zmienić
   odswiezCele();
   pokazInfo();

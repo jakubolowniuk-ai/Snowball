@@ -5,7 +5,8 @@
 // - fabula: krótki napis na karcie przed zadaniem,
 // - cel: { typ } ("eliminacja": wyeliminuj wszystkich, "meta": dojdź do mety z mapy,
 //   "zbieranie": zbierz cel.ile rzeczy z mapy; cel.zPrzeciwnikow przeciwników niesie po jednej,
-//   "przedmiot": zdobądź przedmiot z mapy (trafieniem) i wróć z nim na start gracza),
+//   "przedmiot": zdobądź przedmiot z mapy (trafieniem) i wróć z nim na start gracza,
+//   "boss": pokonaj bossa; boss to wpis składu z typem bossa, np. { typ: "bartek", ile: 1, zycia: 12 }),
 // - modyfikatory: "zamiec" (zamieć jak w Wielkiej arenie; bez niego w zadaniu zamieci nie ma),
 //   "gubienie" (trafiony gracz upuszcza przedmiot), "spowolnienie" (z przedmiotem wolniej),
 // - sklad: przeciwnicy na start ({ typ, ile, zycia } jak skladPoziomow w config.js; może być pusty),
@@ -83,7 +84,23 @@ const ZADANIA = {
     ],
     gwiazdki: { trzyMaxTrafien: 0, dwieMaxTrafien: 1 },
   },
-  huligan_bartek: { nazwa: "Osiedlowy huligan Bartek" },
+  // Mapa zastępcza (arena_1): Jakub zrobi własną
+  huligan_bartek: {
+    nazwa: "Osiedlowy huligan Bartek",
+    mapa: "arena_1",
+    fabula: "Bartek, osiedlowy huligan, rzuca po trzy śnieżki naraz, a czasem odbija twoje. Pokonaj go, a jego kumple sami uciekną!",
+    cel: { typ: "boss" },
+    sklad: [
+      { typ: "bartek", ile: 1, zycia: 12 },
+      { typ: "zielony", ile: 2, zycia: 1 },
+    ],
+    modyfikatory: [],
+    nagrody: [
+      { typ: "monety", ile: 40 },
+      { typ: "bonus", id: "bombka", ile: 1 },
+    ],
+    gwiazdki: { trzyMaxTrafien: 1, dwieMaxTrafien: 3 },
+  },
 
   // --- Rozdział Testy ---
   test_lod: {
@@ -120,13 +137,25 @@ const ZADANIA = {
     ],
     modyfikatory: [],
     nagrody: [],
+  },  test_boss: {
+    nazwa: "Test: boss Bartek",
+    mapa: "arena_1",
+    fabula: "Test bossa: pasek życia u góry, wachlarz trzech śnieżek, czasem odbija twoją śnieżkę. Wygrywasz, gdy Bartek padnie (zielony może zostać).",
+    cel: { typ: "boss" },
+    sklad: [
+      { typ: "bartek", ile: 1, zycia: 5 },
+      { typ: "zielony", ile: 1, zycia: 1 },
+    ],
+    modyfikatory: [],
+    nagrody: [],
   },
+
 
 };
 
 // Rozdział Testy (decyzja Jakuba 7.12): zadania na mapach testowych agenta, do sprawdzania nowych
 // rzeczy przed mapami Jakuba. W trybie testowym w okienku "Mapy testowe"; bez nagród i postępu.
-const ZADANIA_TESTOWE = ["test_lod", "test_las", "test_oslony"];
+const ZADANIA_TESTOWE = ["test_lod", "test_las", "test_oslony", "test_boss"];
 
 // Poziomy kampanii po kolei; zadania w poziomie też po kolei
 const KAMPANIA = [

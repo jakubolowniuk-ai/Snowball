@@ -182,3 +182,6 @@ Do czasu dodania gra rysuje znaczki zastępcze. Przezroczysty PNG, bez cienia, c
 - **Meta „szkoła”** (cel „dojdź do mety”, 2b): wejście do szkoły albo brama, ok. 160 × 120 jednostek pola (320 × 240 px).
 - **Rzeczy do zebrania** (2c): drobne przedmioty, np. zeszyt, piórnik, rękawiczka, ok. 24 jednostki (ok. 64 × 64 px).
 - **Przedmiot do zdobycia** (2d): np. plecak, ok. 30 jednostek (ok. 80 × 80 px); ten sam obrazek, gdy gracz go niesie (rysowany nad głową).
+
+## Boss Huligan Bartek (krok 5, 7.12)
+Na razie grafika zastępcza: atlas `granatowy` rysowany 1,3× większy (`skala` w typie `bartek`). Docelowo Bartek ma własny atlas, w tym samym układzie klatek co zawodnicy: wpisz jego nazwę w `kolor` typu `bartek` i dobierz `skala`.

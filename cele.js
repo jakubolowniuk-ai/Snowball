@@ -1,6 +1,12 @@
 // Cele zadań (krok 2): kiedy plansza jest wygrana. Cel jest w danych zadania (dane/zadania.js),
 // plansza spoza kampanii (Mapy testowe) ma cel "eliminacja". Logika bez rysowania.
 
+// Czy postać to boss (typ z "boss: true" w config.js)
+function czyBoss(z) {
+  const typ = z.typ && CONFIG.typy[z.typ];
+  return !!(typ && typ.boss);
+}
+
 function celPlanszy(stan) {
   return (stan.zadanie && ZADANIA[stan.zadanie].cel) || { typ: "eliminacja" };
 }
@@ -62,6 +68,11 @@ function celSpelniony(stan) {
   const cel = celPlanszy(stan);
   if (cel.typ === "eliminacja") return stan.przeciwnicy.every((p) => p.wyeliminowany) && !stan.kolejka.length;
   if (cel.typ === "zbieranie") return stan.zebrane >= cel.ile;
+  if (cel.typ === "boss") {
+    // Pokonaj bossa: wszyscy bossowie (na planszy i w kolejce) wyeliminowani, reszta może zostać
+    const bossowie = [...stan.przeciwnicy, ...stan.kolejka].filter(czyBoss);
+    return bossowie.length > 0 && bossowie.every((p) => p.wyeliminowany);
+  }
   if (cel.typ === "meta" || cel.typ === "przedmiot") {
     // Dojdź do mety (albo z przedmiotem na start): wystarczy, że jeden z graczy (żywy) stanie na mecie
     const m = metaPlanszy(stan);
