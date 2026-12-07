@@ -319,12 +319,14 @@ function pokazMenu(stan) {
 // zadanie: id zadania kampanii (menu.js; mapa z zadania) albo null (mapa z Map testowych
 // albo z adresu ?mapa=, mapy.js)
 // tryb (opcjonalnie): { przetrwanie: typy przeciwników } albo { szybkaMisja: true } (krok 6)
-// Najpierw wybór slotów bonusów (sloty.js), potem plansza
+// Najpierw wybór slotów bonusów (sloty.js), potem plansza. tryb.naStart (opcjonalnie): co zapisać
+// przy starcie (zużycie powtórki, odliczanie Przetrwania); "Wróć" w wyborze bonusów tego nie robi.
 function zacznijMape(stan, poziom = CONFIG.poziomStartowy, zadanie = null, tryb = {}) {
   wybierzSloty((sloty) => zacznijMapeZeSlotami(stan, poziom, zadanie, tryb, sloty));
 }
 
 function zacznijMapeZeSlotami(stan, poziom, zadanie, tryb, sloty) {
+  if (tryb.naStart) tryb.naStart();
   stan.sloty = sloty; // rodzaje bonusów na pasku (zebrane na planszy dochodzą, lupy.js)
   odswiezPasekZapasu();
   stan.zadanie = zadanie;

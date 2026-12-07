@@ -184,11 +184,15 @@ function szybkaMisjaDostepna() {
   return ZAPIS.ustawienia.test || ZAPIS.szybkaMisja.dzien !== dzisiaj();
 }
 
-// Losowe zadanie Szybkiej misji; zużywa dzisiejszą Szybką misję
-function wylosujSzybkaMisje() {
-  const lista = zadaniaSzybkiejMisji();
+// Start Szybkiej misji zużywa dzisiejszą
+function zuzyjSzybkaMisje() {
   ZAPIS.szybkaMisja.dzien = dzisiaj();
   zapiszZapis();
+}
+
+// Losowe zadanie Szybkiej misji
+function wylosujSzybkaMisje() {
+  const lista = zadaniaSzybkiejMisji();
   return lista[Math.floor(Math.random() * lista.length)]; // wybór w menu, poza logiką planszy
 }
 
