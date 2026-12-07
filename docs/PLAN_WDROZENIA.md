@@ -67,7 +67,8 @@ Plan z 5.12 w czterech częściach: 3a ✅ (5.12) format mapy 2 bez trybów; 3b 
 4a ✅ (6.12) monety według `wartoscMonety` w typie; 4b ✅ (6.12) samouczek (przeciwnicy czekają, tylko za pierwszym razem, „Pokaż od nowa” w Ustawieniach); 4c: mapy Jakuba z edytora podpięte pod zadania (czeka na mapy).
 Zadania: „Wygrać z ekipą”, „Dojść do szkoły”, „Zebrać x rzeczy”, „Zdobyć przedmiot” (mapy robi Jakub w edytorze). Samouczek w pierwszym zadaniu (joystick, rzut; krótkie podpowiedzi na ekranie), gwiazdki, nagrody (monety, bonusy, odblokowanie zadania; ekwipunek i skrzynie dochodzą w kroku 7), napisy fabuły przed zadaniem. Monety według nowej reguły (`wartoscMonety` w typie).
 
-### Krok 5: boss Huligan Bartek
+### Krok 5: boss Huligan Bartek ✅ (7.12, grafika zastępcza)
+Zrobione: typ `bartek` w `config.js`, pasek życia, wachlarz, odbicie z szansą, cel `boss`, zadanie kampanii `huligan_bartek` na mapie zastępczej `arena_1` i zadanie `test_boss` w Testach. Czeka na Jakuba: grafika (atlas), mapa, liczba żyć.
 Własny typ z paskiem życia, wachlarz śnieżek (mechanizm Gwiazdki) i odbicie z procentową szansą (mechanizm Bombki). Cel zadania „pokonaj bossa”. Potrzebna grafika (atlas jak u zawodników).
 
 ### Krok 6: Przetrwanie

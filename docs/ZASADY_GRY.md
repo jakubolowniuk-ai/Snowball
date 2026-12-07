@@ -89,6 +89,14 @@ Każdy kolor kurtki to profil kompromisów: lepszy w jednym, słabszy w czymś i
 
 Typy elitarne (kolory 11–15) są zaplanowane, ale niezrobione (`PLAN_WDROZENIA.md`).
 
+**Boss Huligan Bartek** (typ `bartek`, `boss: true`; krok 5):
+- Bez faz. Życia ustawia wpis składu zadania. Zamiast kropek nad głową ma pasek życia u góry ekranu.
+- Każdy jego rzut to wachlarz (`katyWachlarza`, jak Gwiazdka).
+- Trafiony z szansą `szansaOdbicia` odbija śnieżkę w rzucającego, jak Bombka, bez utraty życia. Odbitej śnieżki nie odbija drugi raz.
+- Cel zadania `boss`: wygrana, gdy wszyscy bossowie padną; zwykli przeciwnicy mogą zostać.
+- Sojusznik nigdy nie bywa bossem.
+- Grafika zastępcza: atlas `granatowy` rysowany większy (`skala`, sam wygląd: trafia się go jak każdego zawodnika).
+
 ## Łupy i monety (`lupy.js`)
 - Wyeliminowany przeciwnik z szansą `lupy.szansaMonety` zostawia monetę o wartości losowej od 1 do (życia × `wartoscMonety` jego typu; Zielony 1, Limonkowy 2, każdy kolejny kolor +1), a z szansą `lupy.szansaBonusu` bonus (losowy, bez Upicia). Leży do końca poziomu. Zbiera ją gracz albo sojusznik, trafiając śnieżką (przeciwnicy nie zbierają); po zebraniu „+N”.
 - Monety zapisują się w telefonie (zapis gracza, „Dane zapisane w telefonie” niżej). Licznik 🪙 w lewym górnym rogu w grze i w menu. Na razie tylko licznik.

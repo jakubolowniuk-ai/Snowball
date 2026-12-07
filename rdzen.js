@@ -304,6 +304,7 @@ function nadOslonaKratki(stan, sn) {
 function trafienie(stan, z, sn) {
   // Bombka (tarcza) zatrzymuje trafienie (odbija albo pochłania): bez zliczenia i ogłuszenia
   if (tarczaPochlania(stan, z, sn)) return;
+  if (odbicieTypu(stan, z, sn)) return; // boss: odbicie z szansą (bonusy.js)
   z.trafienia += 1;
   if (z.trafienia >= z.maxTrafien) {
     z.wyeliminowany = true;
@@ -574,8 +575,10 @@ function wykonajRzut(stan, z, celX, celY, czasLadowania, silaTypu, miotacz = fal
   z.wychylonyDo = stan.czasPoziomu + CONFIG.oslona.czasWychylenia;
 
   // Gwiazdka: wachlarz śnieżek (kąty z config.js), bez niej jedna śnieżka prosto
+  // Typ z wachlarzem (boss) rzuca wachlarzem zawsze
   const gwiazdka = z.bonusy.find((ab) => ab.typ === "gwiazdka");
-  const katy = gwiazdka ? typBonusu("gwiazdka").katyWachlarza : [0];
+  const typ = z.typ && CONFIG.typy[z.typ];
+  const katy = gwiazdka ? typBonusu("gwiazdka").katyWachlarza : (typ && typ.katyWachlarza) || [0];
   for (const katStopnie of katy) {
     const a = (katStopnie * Math.PI) / 180;
     stan.sniezki.push({

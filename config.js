@@ -400,6 +400,41 @@ const CONFIG = {
       szansaBonusu: 0.8,
       szansaStanowiska: 0.1,
     },
+    // Boss Huligan Bartek (krok 5, brief 4.12): bez faz, pasek życia (życia w składzie zadania),
+    // wachlarz śnieżek przy każdym rzucie i odbicie śnieżki z szansą (jak Bombka).
+    // Grafika zastępcza: atlas "granatowy", rysowany większy ("skala", tylko wygląd; kolizja jak u innych).
+    bartek: {
+      nazwa: "Huligan Bartek (boss)",
+      boss: true, // pasek życia u góry ekranu zamiast kropek, cel zadania "boss"
+      kolor: "granatowy",
+      skala: 1.3,
+      wartoscMonety: 3,
+      czasOgluszenia: 0.6,
+      mnoznikPredkosci: 0.9,
+      krokMin: 0.06,
+      krokMax: 0.1,
+      odchylenieKroku: 30,
+      postojMin: 0.6,
+      postojMax: 1.0,
+      odlegloscRzutuMin: 0.35,
+      odlegloscRzutuMax: 0.45,
+      czasAwaryjny: 4,
+      przerwaMin: 2.2,
+      przerwaMax: 3.2,
+      silaMin: 0.25,
+      silaMax: 0.45,
+      zamachMin: 0.6,
+      celPrzedRzutem: [0.3, 0.5],
+      zbijaSniezki: false,
+      rozrzut: 0.05,
+      szansaUniku: 0.1,
+      czasReakcji: 0.6,
+      mnoznikPrzeladowania: 1,
+      szansaBonusu: 0,
+      szansaStanowiska: 0,
+      katyWachlarza: [-12, 0, 12], // każdy rzut to wachlarz (stopnie, jak Gwiazdka)
+      szansaOdbicia: 0.3, // trafienie: z tą szansą odbija śnieżkę w rzucającego (bez utraty życia)
+    },
   },
   // Skład poziomu: lista { typ, ile, zycia } (zycia = ile trafień eliminuje; 1 = od razu,
   // bez ogłuszenia). Ten sam typ może mieć kilka wpisów z różnymi życiami.

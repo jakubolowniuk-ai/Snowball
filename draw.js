@@ -262,6 +262,8 @@ function stopyY(z) {
 // i lekko spłaszczona (widok skośnie z góry). Docelowo dojdzie osobna grafika.
 function rysujLezacego(ctx, z) {
   const y = stopyY(z);
+  ctx.save();
+  skalujPostac(ctx, z, y);
   const { dane, odbicie } = klatkaPostaci(z);
   // Cień pod leżącym (szerszy, gdy już leży)
   const szer = dane.szer * CONFIG.skalaGrafik;
@@ -270,6 +272,20 @@ function rysujLezacego(ctx, z) {
   ctx.ellipse(z.x, y, szer * 0.5, szer * 0.18, 0, 0, Math.PI * 2);
   ctx.fill();
   rysujKlatke(ctx, atlasPostaci(z), dane, z.x, y, odbicie);
+  ctx.restore();
+}
+
+// Większa postać (typ ze "skala", np. boss): powiększenie wokół punktu stóp. Tylko wygląd.
+function skalaPostaci(z) {
+  const typ = z.typ && CONFIG.typy[z.typ];
+  return (typ && typ.skala) || 1;
+}
+function skalujPostac(ctx, z, y) {
+  const s = skalaPostaci(z);
+  if (s === 1) return;
+  ctx.translate(z.x, y);
+  ctx.scale(s, s);
+  ctx.translate(-z.x, -y);
 }
 
 // Z tyłu nie ma klatek trafienia: drżenie w poziomie (przesunięcie) i czerwony błysk
@@ -522,6 +538,7 @@ function rysujIkonyBonusow(ctx, z, yKropek) {
 // Trzy małe kropki nad głową: pełne = trafienia, które zostały. Życia ponad limit (Pierniczek)
 // jako napis "+N" obok kropek.
 function rysujZycia(ctx, z) {
+  if (czyBoss(z)) return; // boss ma pasek życia u góry ekranu (rysujPasekBossa)
   const ile = z.maxTrafien; // liczba żyć tej postaci
   const zostalo = ile - z.trafienia;
   const ponad = zostalo - ile;
@@ -567,6 +584,7 @@ function rysujZawodnika(ctx, z, toGracz) {
   const y = stopyY(z);
 
   ctx.save();
+  skalujPostac(ctx, z, y); // boss większy
 
   // Cień: spłaszczony owal pod postacią
   ctx.fillStyle = "rgba(60, 90, 130, 0.25)";
@@ -613,6 +631,7 @@ function rysujZawodnika(ctx, z, toGracz) {
   ctx.restore();
 
   ctx.save();
+  skalujPostac(ctx, z, y);
   ctx.globalAlpha *= alfa;
   rysujBanke(ctx, z);
   ctx.restore();
@@ -831,6 +850,7 @@ function rysujNapis(ctx, tekst) {
 function rysujNapisy(ctx, stan) {
   rysujLicznikMonet(ctx);
   rysujLicznikRzeczy(ctx, stan);
+  rysujPasekBossa(ctx, stan);
   if (stan.koniec) {
     rysujNapis(ctx, stan.koniec.wynik === "wygrana" ? "Wygrana!" : "Przegrana");
   } else if (stan.zbieranie) {
@@ -862,6 +882,36 @@ function rysujLicznikRzeczy(ctx, stan) {
   const y = widoczny.y0 + j(0.015);
   ctx.strokeText(tekst, x, y);
   ctx.fillText(tekst, x, y);
+  ctx.restore();
+}
+
+// Pasek życia bossa u góry ekranu, na środku: imię i pasek (zostało żyć / wszystkie)
+function rysujPasekBossa(ctx, stan) {
+  const b = stan.przeciwnicy.find((p) => czyBoss(p) && !p.wyeliminowany);
+  if (!b) return;
+  const czesc = Math.max(0, b.maxTrafien - b.trafienia) / b.maxTrafien;
+  const szer = j(0.34);
+  const wys = j(0.018);
+  const x = (widoczny.x0 + widoczny.x1) / 2 - szer / 2;
+  const rozmiar = j(0.024);
+  const y = widoczny.y0 + j(0.012) + rozmiar * 1.15;
+  ctx.save();
+  ctx.font = `600 ${rozmiar}px "Helvetica Neue", Roboto, "Segoe UI", sans-serif`;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "bottom";
+  ctx.lineWidth = rozmiar * 0.2;
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.85)";
+  ctx.fillStyle = "#1c2f5a";
+  const nazwa = CONFIG.typy[b.typ].nazwa.replace(/ \(boss\)$/, "");
+  ctx.strokeText(nazwa, x + szer / 2, y - wys * 0.2);
+  ctx.fillText(nazwa, x + szer / 2, y - wys * 0.2);
+  ctx.fillStyle = "rgba(255, 255, 255, 0.8)";
+  ctx.fillRect(x, y, szer, wys);
+  ctx.fillStyle = CONFIG.kolorZielony;
+  ctx.fillRect(x, y, szer * czesc, wys);
+  ctx.strokeStyle = "#1c2f5a";
+  ctx.lineWidth = wys * 0.15;
+  ctx.strokeRect(x, y, szer, wys);
   ctx.restore();
 }
 

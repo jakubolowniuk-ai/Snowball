@@ -271,7 +271,7 @@ function maSojusznika(stan, druzyna) {
 // sojusznik przeciwników to zwykły dodatkowy przeciwnik (trzeba go wyeliminować).
 function dodajSojusznika(stan, z) {
   const ustawienia = typBonusu("sojusznik");
-  const typy = Object.keys(CONFIG.typy);
+  const typy = Object.keys(CONFIG.typy).filter((t) => !CONFIG.typy[t].boss); // sojusznik nie bywa bossem
   const s = nowaPostac(z.druzyna, { x: 0, y: 0 });
   ustawTyp(s, typy[Math.floor(los() * typy.length)]);
   s.sojusznik = true;
@@ -331,24 +331,38 @@ function tarczaPochlania(stan, z, sn) {
   if (typBonusu("bombka").jednorazowa) z.bonusy = z.bonusy.filter((ab) => ab !== tarcza);
   // Śnieżka rozbija się o bańkę: chmurka śniegu na wysokości tułowia
   chmurkaSniegu(stan, z.x, stopyY(z) - rozmiarPostaci(z).wys * 0.45);
+  if (odbija) odbijSniezke(stan, z, sn);
+  return true;
+}
+
+// Śnieżka sn wraca od postaci z do rzucającego (Bombka, odbicie bossa)
+function odbijSniezke(stan, z, sn) {
   const r = sn && obiektPoId(stan, sn.rzucajacyId);
-  if (odbija && r && !r.wyeliminowany) {
-    const d = odleglosc(z.x, z.y, r.x, r.y);
-    if (d > 0) {
-      stan.sniezki.push({
-        ...nowaSniezka(stan, z), // odbijającego nie trafia; bonus po drodze dostaje odbijający
-        startX: z.x,
-        startY: z.y,
-        kierX: (r.x - z.x) / d,
-        kierY: (r.y - z.y) / d,
-        dlugosc: d,
-        predkosc: sn.predkosc,
-        przebyte: 0,
-        odbita: true,
-        upita: maEfekt(z, "upicie"), // odbił upity: może trafić swoich
-      });
-    }
-  }
+  if (!r || r.wyeliminowany) return;
+  const d = odleglosc(z.x, z.y, r.x, r.y);
+  if (d <= 0) return;
+  stan.sniezki.push({
+    ...nowaSniezka(stan, z), // odbijającego nie trafia; bonus po drodze dostaje odbijający
+    startX: z.x,
+    startY: z.y,
+    kierX: (r.x - z.x) / d,
+    kierY: (r.y - z.y) / d,
+    dlugosc: d,
+    predkosc: sn.predkosc,
+    przebyte: 0,
+    odbita: true,
+    upita: maEfekt(z, "upicie"), // odbił upity: może trafić swoich
+  });
+}
+
+// Typ z szansaOdbicia (boss): trafienie z tą szansą odbija śnieżkę (bez utraty życia).
+// Odbitej śnieżki drugi raz nie odbija. Zwraca true, gdy odbił.
+function odbicieTypu(stan, z, sn) {
+  const typ = z.typ && CONFIG.typy[z.typ];
+  if (!typ || !typ.szansaOdbicia || !sn || sn.odbita) return false;
+  if (los() >= typ.szansaOdbicia) return false;
+  chmurkaSniegu(stan, z.x, stopyY(z) - rozmiarPostaci(z).wys * 0.45);
+  odbijSniezke(stan, z, sn);
   return true;
 }
 
