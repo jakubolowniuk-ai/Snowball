@@ -90,8 +90,8 @@ Kolejność: L1–L4, potem kroki 5–8 na testowych mapach i zadaniach agenta (
 | Krok | Co |
 |---|---|
 | L1 ✅ (7.12) | Ściana lodowa: znak `l`, `scianyLod.js` według `docs/ice-wall-renderer.md`, „Ściana lodu” w palecie edytora, mapa i zadanie `test_lod` |
-| L2 | Las: 7 rodzajów w edytorze (pędzel, linia, gumka), dane z `forest.json`, kolizje z maski pomniejszonej, podkład |
-| L3 | Las: drzewa (rozsiew według odległości od brzegu, osobno dla rodzaju), paski sortowane z zawodnikami, cień; pomiar na telefonie |
+| L2–L3 ✅ (7.12) | Las: 7 rodzajów w palecie edytora (z ostrzeżeniem o za cienkim pasie wysokiego lasu), dane `dane/las.js`, sprite'y WebP, rozsiew według odległości od brzegu (osobno dla rodzaju), podkład, cień, zasłanianie postaci jak przy ścianach, kolizja z kratek; mapa i zadanie `test_las` |
+| L3b | Warstwa ścian i lasu budowana w kawałkach blisko kamery (dziś cała na start planszy: mapa 3×3 z lasem dookoła ok. 1,7 s na komputerze i 72 MB) |
 | L4 | Niskie osłony (decyzja Jakuba 7.12): forty, płoty, zaspy, niski las. Zza nich rzucamy, a trafić nas można tylko w zamachu; śnieżki rozbijają się o osłony. Wysokie przeszkody zawsze blokują. Do tego dekoracje z wcześniejszych paczek, których nie ma jeszcze w grze i edytorze |
 
 ### Słabe punkty planu (do wiadomości Jakuba)

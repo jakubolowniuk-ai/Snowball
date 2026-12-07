@@ -23,7 +23,7 @@ const MARGINES = { gora: 60, lewo: 64, prawo: 76, dol: 40 };
 
 // --- Wczytanie grafik (tło, wszystkie dekoracje, tekstury terenu) ---
 function wczytajGrafikiEdytora(gotowe) {
-  const sciezki = [TLO_EDYTORA, ...Object.values(DEKORACJE).map((d) => d.plik), ...Object.values(MATERIALY).map((m) => m.plik)];
+  const sciezki = [TLO_EDYTORA, ...Object.values(DEKORACJE).map((d) => d.plik), ...Object.values(MATERIALY).map((m) => m.plik), ...plikiLasu()];
   let zostalo = sciezki.length;
   for (const sciezka of sciezki) {
     const img = new Image();

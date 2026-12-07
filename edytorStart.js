@@ -176,10 +176,43 @@ function ostrzezeniaMapy() {
   // Dekoracje poza światem (np. po zmniejszeniu świata): w grze byłyby niewidoczne i bez znaczenia
   const poza = m.dekoracje.filter((d) => j(d.x) > w || j(d.y) > h);
   if (poza.length) wynik.push({ tekst: `${poza.length} dekoracji poza światem`, x: Math.min(w, j(poza[0].x)), y: Math.min(h, j(poza[0].y)) });
+  for (const o of cienkiLas()) wynik.push(o);
   const l = liniaPrzeciwnikow();
   if (odlegloscOdOdcinka2(j(g.x), j(g.y), l.p1, l.p2) < j(MIN_ODLEGLOSC_STARTU)) {
     wynik.push({ tekst: "start gracza za blisko przeciwników", x: j(g.x), y: j(g.y) });
   }
+  return wynik;
+}
+
+// Wysoki las w pasie cieńszym niż MIN_KRATEK_LASU kratek: wysokie drzewa się w nim nie pojawią (same
+// krzaki, docs/forest-renderer.md). Grubość kratki: krótszy z odcinków tego samego znaku w poziomie i w
+// pionie. Jedno ostrzeżenie na rodzaj. Liczone od nowa tylko po zmianie ścian (wynik w pamięci).
+const MIN_KRATEK_LASU = 5;
+let _cienkiLas = { klucz: null, wynik: [] };
+
+function cienkiLas() {
+  const sc = edytor.mapa.sciany;
+  const klucz = sc.wiersze.join("\n");
+  if (klucz === _cienkiLas.klucz) return _cienkiLas.wynik;
+  const r = edytor.mapa.teren.rozmiarPola;
+  const wynik = [];
+  const zgloszone = new Set();
+  const W = sc.wiersze;
+  for (let w = 0; w < W.length; w++) {
+    for (let k = 0; k < W[w].length; k++) {
+      const z = W[w][k];
+      if (!czyLasWysoki(z) || zgloszone.has(z)) continue;
+      let a = k, b = k, g = w, d = w;
+      while (W[w][a - 1] === z) a--;
+      while (W[w][b + 1] === z) b++;
+      while (W[g - 1] && W[g - 1][k] === z) g--;
+      while (W[d + 1] && W[d + 1][k] === z) d++;
+      if (Math.min(b - a + 1, d - g + 1) >= MIN_KRATEK_LASU) continue;
+      zgloszone.add(z);
+      wynik.push({ tekst: `las „${rodzajLasu(z).name}”: pas za cienki na wysokie drzewa (min. ${MIN_KRATEK_LASU} kratek)`, x: (k + 0.5) * r, y: (w + 0.5) * r });
+    }
+  }
+  _cienkiLas = { klucz, wynik };
   return wynik;
 }
 

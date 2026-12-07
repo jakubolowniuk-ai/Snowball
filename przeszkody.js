@@ -103,7 +103,7 @@ function scianaNaOdcinku(ax, ay, bx, by) {
     const z = scianaWPunkcie(x, y);
     if (z) {
       // Udaje przeszkodę: miejsce trafienia i wysokość (do rozbryzgu śnieżki)
-      const wys = z === "z" ? WYGLAD_SCIAN.wysokoscNiskiej : WYGLAD_SCIAN.wysokosc;
+      const wys = z === "z" ? WYGLAD_SCIAN.wysokoscNiskiej : rodzajLasu(z) ? wysokoscLasu(z) : WYGLAD_SCIAN.wysokosc;
       return { x, y, sciana: true, wysokosc: wys };
     }
   }

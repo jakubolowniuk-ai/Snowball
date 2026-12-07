@@ -10,8 +10,8 @@ function j(ulamek) {
 const PROMIEN_POSTACI = j(CONFIG.rozmiarPostaci) / 2;
 
 // Znaki ścian w mapa.sciany.wiersze (blokują ruch i śnieżki): "#" ściana śnieżna, "z" niska zaspa,
-// "l" ściana lodowa. Kropka = brak ściany.
-const ZNAKI_SCIAN = "#zl";
+// "l" ściana lodowa, "1".."7" rodzaje lasu (las.js). Kropka = brak ściany.
+const ZNAKI_SCIAN = "#zl1234567";
 
 function czyZnakSciany(z) {
   return !!z && z !== "." && ZNAKI_SCIAN.includes(z);

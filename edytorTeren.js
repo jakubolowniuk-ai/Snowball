@@ -39,8 +39,17 @@ const KOLOR_SCIANY = "rgba(52, 84, 150, 0.35)"; // podstawy ścian w edytorze (k
 const ZNAK_ZASPY = "z"; // niska ściana: rysuje ją najmniejszy pędzel
 const ZNAK_LODU = "l"; // ściana lodowa (scianyLod.js)
 const KOLOR_LODU = "rgba(40, 140, 235, 0.45)";
+// Las (las.js): pozycja palety "las_<rodzaj>" na rodzaj z LAS.types, kolor kratek z koloru podkładu
+const MATERIALY_LASU = Object.entries(LAS.types).map(([id, t]) => ({
+  id: "las_" + id,
+  nazwa: t.name,
+  znak: t.znak,
+  kolor: `rgba(${t.underlay_rgb.join(", ")}, 0.55)`,
+  // Próbka w palecie: pierwszy sprite najczęstszej puli rodzaju
+  obrazek: LAS.pools[Object.keys(t.weights_deep || t.weights_all)[0]].sprites[0].file,
+}));
 // Pozycje palety, które malują na warstwie ścian
-const MATERIALY_SCIAN = ["sciana", "scianaLod"];
+const MATERIALY_SCIAN = ["sciana", "scianaLod", ...MATERIALY_LASU.map((m) => m.id)];
 
 function czyMaterialSciany(id) {
   return MATERIALY_SCIAN.includes(id);
@@ -49,6 +58,8 @@ function czyMaterialSciany(id) {
 function znakMaterialu(id) {
   if (id === "sciana") return edytor.pedzel === ROZMIARY_PEDZLA[0] ? ZNAK_ZASPY : ZNAK_SCIANY;
   if (id === "scianaLod") return ZNAK_LODU;
+  const las = MATERIALY_LASU.find((m) => m.id === id);
+  if (las) return las.znak;
   return MATERIALY[id] ? MATERIALY[id].znak : ".";
 }
 
@@ -167,7 +178,8 @@ function zacznijTeren(p) {
       const znak = edytor.mapa.sciany.wiersze[pole.w][pole.k];
       if (znak === ZNAK_ZASPY) edytor.pedzel = ROZMIARY_PEDZLA[0];
       else if (edytor.pedzel === ROZMIARY_PEDZLA[0]) edytor.pedzel = ROZMIARY_PEDZLA[1];
-      wybierzMaterial(znak === ZNAK_LODU ? "scianaLod" : "sciana");
+      const las = MATERIALY_LASU.find((m) => m.znak === znak);
+      wybierzMaterial(las ? las.id : znak === ZNAK_LODU ? "scianaLod" : "sciana");
     } else if (pole) wybierzMaterial(materialPola(edytor.mapa.teren, pole.k, pole.w) || "tlo");
     wybierzNarzedzie("pedzel"); // po pobraniu materiału od razu można malować
     return;
@@ -297,7 +309,8 @@ function rysujScianyEdytora(c) {
     for (let k = 0; k < linia.length; k++) {
       if (linia[k] === ".") continue;
       const znak = linia[k];
-      c.fillStyle = znak === ZNAK_LODU ? KOLOR_LODU : KOLOR_SCIANY;
+      const las = MATERIALY_LASU.find((m) => m.znak === znak);
+      c.fillStyle = las ? las.kolor : znak === ZNAK_LODU ? KOLOR_LODU : KOLOR_SCIANY;
       let koniec = k;
       while (koniec < linia.length && linia[koniec] === znak) koniec++;
       c.fillRect(k * r, w * r, (koniec - k) * r, r);
@@ -368,14 +381,15 @@ function przygotujPaski() {
     narzedzia.appendChild(b);
   }
   const paleta = document.getElementById("paletaTeren");
-  const materialy = [{ id: "tlo", nazwa: "Śnieg", plik: null }, ...Object.entries(MATERIALY).map(([id, m]) => ({ id, nazwa: m.nazwa, plik: m.plik })), { id: "sciana", nazwa: "Ściana", kolor: KOLOR_SCIANY }, { id: "scianaLod", nazwa: "Ściana lodu", kolor: KOLOR_LODU }];
+  const materialy = [{ id: "tlo", nazwa: "Śnieg", plik: null }, ...Object.entries(MATERIALY).map(([id, m]) => ({ id, nazwa: m.nazwa, plik: m.plik })), { id: "sciana", nazwa: "Ściana", kolor: KOLOR_SCIANY }, { id: "scianaLod", nazwa: "Ściana lodu", kolor: KOLOR_LODU }, ...MATERIALY_LASU];
   for (const m of materialy) {
     const b = document.createElement("button");
     b.dataset.id = m.id;
     b.title = m.nazwa;
     const probka = document.createElement("span");
     probka.className = "probka";
-    if (m.kolor) probka.style.background = m.kolor;
+    if (m.obrazek) probka.style.background = `url("${m.obrazek}") center / contain no-repeat, ${m.kolor}`;
+    else if (m.kolor) probka.style.background = m.kolor;
     else probka.style.backgroundImage = m.plik ? `url("${m.plik}")` : `url("${TLO_EDYTORA}")`;
     const podpis = document.createElement("span");
     podpis.textContent = m.nazwa;

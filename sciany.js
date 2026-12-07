@@ -13,7 +13,8 @@ const ZNAK_ZASPY_MAPY = "z"; // niska ściana (zaspa): prawie sam biały wierzch
 // Ile jednostek poza zmienionymi kratkami ściany może się zmienić obraz (do przerysowania w edytorze)
 function zasiegScian() {
   const G = WYGLAD_SCIAN;
-  return Math.ceil(3 * G.ksztalt.rozmycie + G.wysokosc + G.cien.y + 3 * G.cien.rozmycie + G.kontur.grubosc) + 4;
+  const sciana = Math.ceil(3 * G.ksztalt.rozmycie + G.wysokosc + G.cien.y + 3 * G.cien.rozmycie + G.kontur.grubosc) + 4;
+  return Math.max(sciana, zasiegLasu()); // las: drzewa sięgają wyżej (las.js)
 }
 
 function mapaMaSciany(mapa) {
@@ -83,9 +84,14 @@ function _odlegloscOdBrzegu(b, nx, ny) {
 // glebia (opcjonalnie, w grze): mapa "y dołu ściany" dla każdej jednostki świata, do zasłaniania postaci
 function rysujSciany(c, mapa, x0, y0, W, H, R, glebia) {
   if (!mapaMaSciany(mapa)) return;
+  if (!mapa.sciany.wiersze.some((l) => /[#zl]/.test(l))) {
+    rysujLas(c, mapa, x0, y0, W, H, glebia); // sam las, bez ścian
+    return;
+  }
   rysujRodzajScian(c, mapa, ZNAK_ZASPY_MAPY, WYGLAD_SCIAN.wysokoscNiskiej, x0, y0, W, H, false, glebia);
   rysujRodzajScian(c, mapa, ZNAK_SCIANY_MAPY, WYGLAD_SCIAN.wysokosc, x0, y0, W, H, true, glebia);
   rysujRodzajScian(c, mapa, ZNAK_LODU_MAPY, WYGLAD_SCIAN.wysokosc, x0, y0, W, H, true, glebia); // lód (scianyLod.js)
+  rysujLas(c, mapa, x0, y0, W, H, glebia); // las i krzaki (las.js)
 }
 
 // Jeden rodzaj ścian (znak w mapie) o wysokości frontu HH; wysoka = z sopelkami, kamykami, kryształami u podstawy.
