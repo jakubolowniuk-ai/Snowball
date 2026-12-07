@@ -109,12 +109,24 @@ const ZADANIA = {
     ],
     modyfikatory: [],
     nagrody: [],
+  },  test_oslony: {
+    nazwa: "Test: osłony",
+    mapa: "test_oslony",
+    fabula: "Test osłon. Stań przy forcie, płocie, zaspie albo krzakach i rzucaj: śnieżka leci nad osłoną. Gdy stoisz i nie rzucasz, osłona cię chroni. Choinka, bałwan i murek zatrzymują każdą śnieżkę.",
+    cel: { typ: "eliminacja" },
+    sklad: [
+      { typ: "zielony", ile: 3, zycia: 1 },
+      { typ: "limonkowy", ile: 2, zycia: 1 },
+    ],
+    modyfikatory: [],
+    nagrody: [],
   },
+
 };
 
 // Rozdział Testy (decyzja Jakuba 7.12): zadania na mapach testowych agenta, do sprawdzania nowych
 // rzeczy przed mapami Jakuba. W trybie testowym w okienku "Mapy testowe"; bez nagród i postępu.
-const ZADANIA_TESTOWE = ["test_lod", "test_las"];
+const ZADANIA_TESTOWE = ["test_lod", "test_las", "test_oslony"];
 
 // Poziomy kampanii po kolei; zadania w poziomie też po kolei
 const KAMPANIA = [
