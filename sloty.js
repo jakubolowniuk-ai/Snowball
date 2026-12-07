@@ -53,6 +53,13 @@ function odswiezWyborSlotow() {
   }
 }
 
+// "Wróć": bez startu planszy, do menu (z ekranu wyniku też do menu)
+document.getElementById("przyciskWrocSlotow").addEventListener("click", () => {
+  okienkoSlotow.style.display = "none";
+  poWyborzeSlotow = null;
+  if (!stan.wMenu) pokazMenu(stan);
+});
+
 document.getElementById("przyciskStartSlotow").addEventListener("click", () => {
   okienkoSlotow.style.display = "none";
   ZAPIS.sloty = wybraneSloty.slice();

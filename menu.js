@@ -46,16 +46,21 @@ function odswiezTrybyMenu() {
 
 function zacznijPrzetrwanie(stan) {
   if (czekanieNaPrzetrwanie() > 0) return;
-  zapiszStartPrzetrwania();
-  zacznijMape(stan, 1, null, { przetrwanie: typyPrzetrwania() });
+  // Odliczanie rusza dopiero po "Start" w wyborze bonusów ("Wróć" niczego nie zużywa)
+  zacznijMape(stan, 1, null, { przetrwanie: typyPrzetrwania(), naStart: zapiszStartPrzetrwania });
 }
 
 przyciskPrzetrwanie.addEventListener("click", () => zacznijPrzetrwanie(stan));
 przyciskSzybka.addEventListener("click", () => {
   if (!szybkaMisjaDostepna()) return;
   const id = wylosujSzybkaMisje();
-  zacznijZadanieWToku(id);
-  zacznijMape(stan, 1, id, { szybkaMisja: true });
+  zacznijMape(stan, 1, id, {
+    szybkaMisja: true,
+    naStart: () => {
+      zuzyjSzybkaMisje();
+      zacznijZadanieWToku(id);
+    },
+  });
 });
 // Czekanie na Przetrwanie odlicza się także, gdy menu jest otwarte
 setInterval(() => stan.wMenu && odswiezTrybyMenu(), 30000);
@@ -73,9 +78,12 @@ function zacznijZadanie(stan, id, bezFabuly = false) {
     kartaFabuly.style.display = "flex";
     return;
   }
-  zuzyjPowtorke(id); // powtórka wykonanego zadania: raz dziennie (kampania.js)
-  zacznijZadanieWToku(id);
-  zacznijMape(stan, 1, id);
+  zacznijMape(stan, 1, id, {
+    naStart: () => {
+      zuzyjPowtorke(id); // powtórka wykonanego zadania: raz dziennie (kampania.js)
+      zacznijZadanieWToku(id);
+    },
+  });
 }
 
 document.getElementById("przyciskStartFabuly").addEventListener("click", () => {
