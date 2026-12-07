@@ -584,6 +584,11 @@ const CONFIG = {
       // z parametrami losowego typu i zycia życiami, do końca poziomu (sojusznik gracza w kurtce
       // w kolorze gracza). Najwyżej jeden naraz na drużynę. odleglosc: jak daleko od zbierającego.
       { id: "sojusznik", nazwa: "Sojusznik", kolor: "#d93a3a", czasTrwania: 0, waga: 1, grafika: "assets/bonusy/czapka.png", zycia: 3, odleglosc: 0.1 },
+      // Kolega-cień (krok 7b, brief 4.12): przez czasTrwania s towarzysz stoi w odległości "odleglosc"
+      // od zbierającego, w stronę najbliższego przeciwnika, i zbija śnieżki drużyny przeciwnej
+      // (w promieniu promienZbijania); śnieżki swojej drużyny lecą przez niego, nie da się go trafić.
+      // Ikona zastępcza (kula w kolorze), docelowo grafika Jakuba.
+      { id: "kolegaCien", nazwa: "Kolega-cień", kolor: "#4a4a5a", czasTrwania: 10, waga: 2, grafika: null, odleglosc: 0.07, promienZbijania: 0.035 },
       // Upicie: bonus wybucha, wszyscy żywi w kręgu idą krzywo (czas i reszta w sekcji upicie wyżej)
       { id: "upicie", nazwa: "Upicie", kolor: "#a64ad6", waga: 2, grafika: "assets/bonusy/upicie.png" },
     ],

@@ -79,7 +79,7 @@ Wielka mapa, przeciwnicy co 1–2 s, zamieć po 90 s, limit przeciwników naraz 
 | Podkrok | Co |
 |---|---|
 | 7a ✅ (7.12) | Sloty bonusów: przed planszą wybór 3 rodzajów; zwrot niewykorzystanych także po przegranej; bonus z planszy do slotu, przy pełnym działa od razu |
-| 7b | Kolega-cień (nowy bonus, ikona potrzebna) |
+| 7b ✅ (7.12) | Kolega-cień (nowy bonus; ikona zastępcza, czeka na grafikę Jakuba) |
 | 7c | Ekwipunek: 8 miejsc, statystyki sumowane z limitem w `config.js` |
 | 7d | Sklep za monety (bonusy, skórki, skrzynie) i skrzynie (kupione, wylosowane, z nagród) |
 | 7e | Skórki: dane element → kolor, w wersji testowej tylko kolor kurtki z 16 atlasów |

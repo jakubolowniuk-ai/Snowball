@@ -254,6 +254,7 @@ function uzyjBonusu(stan, z, id, x, y) {
   }
 
   const ab = dodajEfekt(z, typ.id);
+  if (typ.id === "kolegaCien") ustawCien(stan, z, ab);
   // Niewidzialność: przeciwnicy pamiętają tylko miejsce, gdzie postać była w chwili zebrania
   if (typ.id === "niewidzialnosc") {
     ab.widzianyX = z.x;
@@ -384,4 +385,56 @@ function mnoznikPrzeladowaniaBonusow(z) {
 // Mnożnik spowolnienia przeładowania (Spowolnienie przeciwników); mnożymy przez niego na końcu
 function mnoznikSpowolnieniaPrzeladowania(z) {
   return maEfekt(z, "spowolnieniePrzeciwnikow") ? typBonusu("spowolnieniePrzeciwnikow").mnoznikPrzeladowania : 1;
+}
+
+// --- Kolega-cień (krok 7b) ---
+// Efekt "kolegaCien" postaci z: ab.x, ab.y to miejsce cienia (środek postaci), liczone co klatkę.
+
+// Cień staje w odległości "odleglosc" od z, w stronę najbliższego żywego przeciwnika
+// (bez przeciwnika: tam, gdzie stał, w tej samej odległości)
+function ustawCien(stan, z, ab) {
+  const d = j(typBonusu("kolegaCien").odleglosc);
+  let cel = null;
+  let najblizej = Infinity;
+  for (const p of wszystkiePostacie(stan)) {
+    if (p.wyeliminowany || p.druzyna === z.druzyna) continue;
+    const o = odleglosc(z.x, z.y, p.x, p.y);
+    if (o < najblizej) {
+      najblizej = o;
+      cel = p;
+    }
+  }
+  if (cel && najblizej > 0) {
+    ab.kierX = (cel.x - z.x) / najblizej;
+    ab.kierY = (cel.y - z.y) / najblizej;
+  } else if (ab.kierX === undefined) {
+    ab.kierX = z.druzyna === "czerwoni" ? -1 : 1; // na start w stronę połowy przeciwników
+    ab.kierY = 0;
+  }
+  ab.x = z.x + ab.kierX * d;
+  ab.y = z.y + ab.kierY * d;
+}
+
+// Co klatkę: cienie idą za właścicielami, a śnieżki drużyny przeciwnej, które przeleciały
+// przez cień, rozbijają się (jak zbijanie śnieżek)
+function aktualizujCienie(stan) {
+  const r = j(typBonusu("kolegaCien").promienZbijania);
+  const cienie = [];
+  for (const z of wszystkiePostacie(stan)) {
+    if (z.wyeliminowany) continue;
+    const ab = z.bonusy.find((x) => x.typ === "kolegaCien");
+    if (!ab) continue;
+    ustawCien(stan, z, ab);
+    cienie.push({ druzyna: z.druzyna, x: ab.x, y: ab.y });
+  }
+  if (!cienie.length) return;
+  stan.sniezki = stan.sniezki.filter((sn) => {
+    const po = pozycjaSniezki(sn);
+    const ax = sn.poprzX === undefined ? po.x : sn.poprzX;
+    const ay = sn.poprzY === undefined ? po.y : sn.poprzY;
+    const c = cienie.find((c) => c.druzyna !== sn.druzyna && odlegloscOdOdcinka(c.x, c.y, ax, ay, po.x, po.y) <= r);
+    if (!c) return true;
+    stan.chmurki.push({ x: po.x, y: po.y - po.wysokosc, czas: 0, obloczek: null, rozbryzg: `assets/efekty/rozbryzg_${1 + Math.floor(los() * 8)}.png` });
+    return false;
+  });
 }
