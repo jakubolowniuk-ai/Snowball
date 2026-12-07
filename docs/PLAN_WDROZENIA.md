@@ -71,7 +71,8 @@ Zadania: „Wygrać z ekipą”, „Dojść do szkoły”, „Zebrać x rzeczy�
 Zrobione: typ `bartek` w `config.js`, pasek życia, wachlarz, odbicie z szansą, cel `boss`, zadanie kampanii `huligan_bartek` na mapie zastępczej `arena_1` i zadanie `test_boss` w Testach. Czeka na Jakuba: grafika (atlas), mapa, liczba żyć.
 Własny typ z paskiem życia, wachlarz śnieżek (mechanizm Gwiazdki) i odbicie z procentową szansą (mechanizm Bombki). Cel zadania „pokonaj bossa”. Potrzebna grafika (atlas jak u zawodników).
 
-### Krok 6: Przetrwanie
+### Krok 6: Przetrwanie ✅ (7.12, liczby robocze)
+Zrobione: `przetrwanie.js`, przyciski w menu, licznik czasu, nagroda, rekord, odczekanie, Szybka misja (raz dziennie, połowa monet z nagród zadania). Czeka na Jakuba: mapa Przetrwania, długość odczekania, wzór nagrody, typy przeciwników na poziomach, czy Szybka misja ma być raz dziennie.
 Wielka mapa, przeciwnicy co 1–2 s, zamieć po 90 s, limit przeciwników naraz w `config.js` (domyślnie wyłączony) z pomiarem `?fps=1`, nagroda rosnąca z czasem, odczekanie po rozegraniu (zerowane po przejściu na kolejny poziom kampanii), trudność z poziomu kampanii. Szybka misja: jedno z zadań bieżącego poziomu.
 
 ### Krok 7: ekwipunek, sklep, bonusy

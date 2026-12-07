@@ -14,7 +14,7 @@
   <meta name="apple-mobile-web-app-title" content="Snowcraft">
   <link rel="apple-touch-icon" href="assets/ikony/apple-touch-icon.png">
   <link rel="icon" type="image/png" sizes="192x192" href="assets/ikony/ikona-192.png">
-  <link rel="stylesheet" href="style.css?v=77">
+  <link rel="stylesheet" href="style.css?v=78">
 </head>
 <body>
   <!-- Warstwa tła pod grą (rysowana tylko po zmianie) i płótno gry nad nią -->
@@ -43,8 +43,8 @@
         <button id="przyciskGraj">Graj ▶</button>
       </div>
       <div class="kolumnaMenu">
-        <button disabled>⚡ Szybka misja 🔒</button>
-        <button disabled>⏱️ Przetrwanie 🔒</button>
+        <button id="przyciskSzybka">⚡ Szybka misja</button>
+        <button id="przyciskPrzetrwanie">⏱️ Przetrwanie</button>
         <button disabled>🌐 Multiplayer 🔒</button>
         <!-- Edytor map w tej samej aplikacji (w zainstalowanej PWA nie ma paska adresu) -->
         <button id="przyciskEdytor" class="testowy" onclick="location.href='editor.html'">🛠️ Edytor map</button>
@@ -119,7 +119,7 @@
       <div id="opisWyniku"></div>
       <div id="gwiazdkiWyniku"></div>
       <div id="zdobyteWyniku"></div>
-      <div id="nagrodaWyniku">Nagroda za zadanie: <span id="listaNagrody"></span></div>
+      <div id="nagrodaWyniku">Nagroda: <span id="listaNagrody"></span></div>
       <div class="przyciskiWyniku">
         <button id="przyciskNastepny">Następny poziom ▶</button>
         <button id="przyciskJeszczeRaz">↻ Jeszcze raz</button>
@@ -134,49 +134,50 @@
 
   <!-- Kolejność ma znaczenie: config jako pierwszy, game na końcu.
        ?v=... to numer wersji: zmień go przy każdym kroku, żeby telefon pobrał nowe pliki. -->
-  <script src="config.js?v=77"></script>
-  <script src="podstawy.js?v=77"></script>
-  <script src="zapis.js?v=77"></script>
-  <script src="dane/dekoracje.js?v=77"></script>
-  <script src="dane/teren.js?v=77"></script>
-  <script src="dane/sciany.js?v=77"></script>
-  <script src="dane/las.js?v=77"></script>
-  <script src="obrazy.js?v=77"></script>
-  <script src="mapy.js?v=77"></script>
-  <script src="mapy/arena_1.js?v=77"></script>
-  <script src="mapy/wielka_1.js?v=77"></script>
-  <script src="mapy/arena_2.js?v=77"></script>
-  <script src="mapy/test_lod.js?v=77"></script>
-  <script src="mapy/test_las.js?v=77"></script>
-  <script src="mapy/test_oslony.js?v=77"></script>
-  <script src="dane/zadania.js?v=77"></script>
-  <script src="draw.js?v=77"></script>
-  <script src="kawalki.js?v=77"></script>
-  <script src="teren.js?v=77"></script>
-  <script src="sciany.js?v=77"></script>
-  <script src="scianyLod.js?v=77"></script>
-  <script src="las.js?v=77"></script>
-  <script src="losowosc.js?v=77"></script>
-  <script src="ai.js?v=77"></script>
-  <script src="przeszkody.js?v=77"></script>
-  <script src="bonusy.js?v=77"></script>
-  <script src="lupy.js?v=77"></script>
-  <script src="stanowiska.js?v=77"></script>
-  <script src="wiezyczki.js?v=77"></script>
-  <script src="tryby.js?v=77"></script>
-  <script src="warstwaTla.js?v=77"></script>
-  <script src="animacje.js?v=77"></script>
-  <script src="kampania.js?v=77"></script>
-  <script src="cele.js?v=77"></script>
-  <script src="strefy.js?v=77"></script>
-  <script src="rdzen.js?v=77"></script>
-  <script src="ekran.js?v=77"></script>
-  <script src="input.js?v=77"></script>
-  <script src="menu.js?v=77"></script>
-  <script src="wynik.js?v=77"></script>
-  <script src="pauza.js?v=77"></script>
-  <script src="samouczek.js?v=77"></script>
-  <script src="game.js?v=77"></script>
-  <script src="pwa.js?v=77"></script>
+  <script src="config.js?v=78"></script>
+  <script src="podstawy.js?v=78"></script>
+  <script src="zapis.js?v=78"></script>
+  <script src="dane/dekoracje.js?v=78"></script>
+  <script src="dane/teren.js?v=78"></script>
+  <script src="dane/sciany.js?v=78"></script>
+  <script src="dane/las.js?v=78"></script>
+  <script src="obrazy.js?v=78"></script>
+  <script src="mapy.js?v=78"></script>
+  <script src="mapy/arena_1.js?v=78"></script>
+  <script src="mapy/wielka_1.js?v=78"></script>
+  <script src="mapy/arena_2.js?v=78"></script>
+  <script src="mapy/test_lod.js?v=78"></script>
+  <script src="mapy/test_las.js?v=78"></script>
+  <script src="mapy/test_oslony.js?v=78"></script>
+  <script src="dane/zadania.js?v=78"></script>
+  <script src="draw.js?v=78"></script>
+  <script src="kawalki.js?v=78"></script>
+  <script src="teren.js?v=78"></script>
+  <script src="sciany.js?v=78"></script>
+  <script src="scianyLod.js?v=78"></script>
+  <script src="las.js?v=78"></script>
+  <script src="losowosc.js?v=78"></script>
+  <script src="ai.js?v=78"></script>
+  <script src="przeszkody.js?v=78"></script>
+  <script src="bonusy.js?v=78"></script>
+  <script src="lupy.js?v=78"></script>
+  <script src="stanowiska.js?v=78"></script>
+  <script src="wiezyczki.js?v=78"></script>
+  <script src="tryby.js?v=78"></script>
+  <script src="warstwaTla.js?v=78"></script>
+  <script src="animacje.js?v=78"></script>
+  <script src="kampania.js?v=78"></script>
+  <script src="cele.js?v=78"></script>
+  <script src="strefy.js?v=78"></script>
+  <script src="przetrwanie.js?v=78"></script>
+  <script src="rdzen.js?v=78"></script>
+  <script src="ekran.js?v=78"></script>
+  <script src="input.js?v=78"></script>
+  <script src="menu.js?v=78"></script>
+  <script src="wynik.js?v=78"></script>
+  <script src="pauza.js?v=78"></script>
+  <script src="samouczek.js?v=78"></script>
+  <script src="game.js?v=78"></script>
+  <script src="pwa.js?v=78"></script>
 </body>
 </html>

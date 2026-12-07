@@ -24,10 +24,41 @@ function odswiezMenu() {
     b.addEventListener("click", () => zacznijZadanie(stan, id));
     lista.appendChild(b);
   }
+  odswiezTrybyMenu();
   const graj = document.getElementById("przyciskGraj");
   graj.disabled = !nastepne || !zadanieGotowe(nastepne);
   graj.textContent = graj.disabled ? "Kolejne zadania wkrótce" : "Graj ▶";
 }
+
+// --- Przetrwanie i Szybka misja (krok 6) ---
+const przyciskPrzetrwanie = document.getElementById("przyciskPrzetrwanie");
+const przyciskSzybka = document.getElementById("przyciskSzybka");
+
+function odswiezTrybyMenu() {
+  const czekaj = czekanieNaPrzetrwanie();
+  const rekord = ZAPIS.przetrwanie.najlepszy ? ` · rekord ${czasMinuty(ZAPIS.przetrwanie.najlepszy)}` : "";
+  przyciskPrzetrwanie.disabled = czekaj > 0;
+  przyciskPrzetrwanie.textContent = czekaj > 0 ? `⏱️ Przetrwanie (za ${Math.ceil(czekaj / 60000)} min)` : `⏱️ Przetrwanie${rekord}`;
+  const szybka = szybkaMisjaDostepna();
+  przyciskSzybka.disabled = !szybka;
+  przyciskSzybka.textContent = szybka ? "⚡ Szybka misja" : zadaniaSzybkiejMisji().length ? "⚡ Szybka misja (jutro)" : "⚡ Szybka misja (najpierw zadanie)";
+}
+
+function zacznijPrzetrwanie(stan) {
+  if (czekanieNaPrzetrwanie() > 0) return;
+  zapiszStartPrzetrwania();
+  zacznijMape(stan, 1, null, { przetrwanie: typyPrzetrwania() });
+}
+
+przyciskPrzetrwanie.addEventListener("click", () => zacznijPrzetrwanie(stan));
+przyciskSzybka.addEventListener("click", () => {
+  if (!szybkaMisjaDostepna()) return;
+  const id = wylosujSzybkaMisje();
+  zacznijZadanieWToku(id);
+  zacznijMape(stan, 1, id, { szybkaMisja: true });
+});
+// Czekanie na Przetrwanie odlicza się także, gdy menu jest otwarte
+setInterval(() => stan.wMenu && odswiezTrybyMenu(), 30000);
 
 // Start zadania kampanii: najpierw karta z napisem fabuły i "Start" (przy "Jeszcze raz" bez karty).
 const kartaFabuly = document.getElementById("kartaFabuly");

@@ -55,6 +55,7 @@ function parametryPrzeciwnika(stan, z) {
 // skład poziomu testowego z config.js. Poziom bez wpisu w skladPoziomow bierze skład najbliższego niższego.
 function skladPlanszy(stan) {
   if (stan.zadanie) return ZADANIA[stan.zadanie].sklad;
+  if (stan.przetrwanie) return skladPrzetrwania(stan); // przetrwanie.js
   const numery = Object.keys(CONFIG.skladPoziomow).map(Number).filter((n) => n <= stan.poziom);
   return CONFIG.skladPoziomow[Math.max(...numery)];
 }
@@ -151,7 +152,12 @@ function zacznijPoziom(stan, poziom, ziarno) {
   stan.poziom = poziom;
   stan.samouczek = null; // samouczek włącza tryby.js (zacznijMape) dla zadania z samouczkiem
   // Układ planszy z pliku mapy (mapy/*.js): mapa zadania kampanii albo mapa wybrana w Mapach testowych
-  stan.mapa = stan.zadanie ? przygotujMape(MAPY[ZADANIA[stan.zadanie].mapa]) : mapaTestowa(); // mapy.js
+  // Przetrwanie: mapa z config.js (przetrwanie.js)
+  stan.mapa = stan.zadanie
+    ? przygotujMape(MAPY[ZADANIA[stan.zadanie].mapa])
+    : stan.przetrwanie
+      ? przygotujMape(MAPY[CONFIG.przetrwanie.mapa])
+      : mapaTestowa(); // mapy.js
   const bledy = bledyMapy(stan.mapa);
   if (bledy.length) console.error("Błędy mapy: " + bledy.join("; "));
   ustawSwiat(stan); // Arena: świat = pole; Wielka arena: większy świat
@@ -858,6 +864,7 @@ function aktualizuj(dt) {
   // Kolejka przeciwników (gdy ustawiony maxNaraz) i grupy ze stref zasadzek (strefy.js)
   aktualizujKolejke(stan, dt);
   aktualizujStrefy(stan);
+  aktualizujPrzetrwanie(stan, dt); // nowi przeciwnicy w Przetrwaniu (przetrwanie.js)
 
   // Przeciwnicy (ruch, uniki, rzuty) - logika w ai.js. W samouczku czekają, aż gracz się
   // ruszy i rzuci (samouczek.js)

@@ -318,9 +318,12 @@ function pokazMenu(stan) {
 // Start gry z menu: nowe losowe ziarno (każda rozgrywka inna; kolejne poziomy idą dalej tym ciągiem).
 // zadanie: id zadania kampanii (menu.js; mapa z zadania) albo null (mapa z Map testowych
 // albo z adresu ?mapa=, mapy.js)
-function zacznijMape(stan, poziom = CONFIG.poziomStartowy, zadanie = null) {
+// tryb (opcjonalnie): { przetrwanie: typy przeciwników } albo { szybkaMisja: true } (krok 6)
+function zacznijMape(stan, poziom = CONFIG.poziomStartowy, zadanie = null, tryb = {}) {
   odswiezPasekZapasu();
   stan.zadanie = zadanie;
+  stan.przetrwanie = tryb.przetrwanie ? nowePrzetrwanie(tryb.przetrwanie) : null; // przetrwanie.js
+  stan.szybkaMisja = !!tryb.szybkaMisja;
   stan.wMenu = false;
   menu.style.display = "none";
   okienkoMap.style.display = "none";
