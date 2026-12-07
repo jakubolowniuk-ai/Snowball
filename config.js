@@ -609,12 +609,12 @@ const CONFIG = {
   przetrwanie: {
     mapa: "wielka_1", // mapa zastępcza; zamieć jak w mapach bez przekątnej (tryby.wielkaArena.czasDoZwezania)
     naStart: 3, // tylu przeciwników na start
-    odstepMin: 1, // nowy przeciwnik co odstepMin-odstepMax s
-    odstepMax: 2,
+    odstepMin: 4, // nowy przeciwnik co odstepMin-odstepMax s (Jakub 7.12: co 4 s)
+    odstepMax: 4,
     zycia: 1, // życia każdego przeciwnika
     maxNaraz: 0, // limit żywych przeciwników naraz; 0 = bez limitu (sprawdź płynność z ?fps=1)
     maxLezacych: 12, // tylu wyeliminowanych leży na planszy, starsi znikają
-    odlegloscWejscia: [0.75, 0.95], // nowy wchodzi tak daleko od gracza (poza ekranem)
+    rozrzutWejscia: 0.15, // nowi wchodzą tylko z lewego górnego rogu świata, losowo w kwadracie o tym boku (Jakub 7.12)
     // Trudność: typy przeciwników według poziomu kampanii (id z dane/zadania.js), losowane po równo
     typyPoziomow: {
       domyslne: ["zielony", "limonkowy"],

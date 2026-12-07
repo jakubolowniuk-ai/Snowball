@@ -14,17 +14,14 @@ function skladPrzetrwania(stan) {
   return [{ typ: stan.przetrwanie.typy[0], ile: P.naStart, zycia: P.zycia }];
 }
 
-// Miejsce wejścia nowego przeciwnika: w losowym kierunku od gracza, w odległości odlegloscWejscia
-// (poza ekranem), przycięte do świata (zamieć go zwęża). Zwraca punkt w ułamkach pola (jak starty map).
+// Miejsce wejścia nowego przeciwnika: lewy górny róg obecnego świata (zamieć go przesuwa),
+// losowo w kwadracie o boku rozrzutWejscia. Zwraca punkt w ułamkach pola (jak starty map).
 function miejsceWejscia(stan) {
-  const P = CONFIG.przetrwanie;
-  const g = stan.gracz;
-  const kat = los() * Math.PI * 2;
-  const d = j(losuj(P.odlegloscWejscia[0], P.odlegloscWejscia[1]));
   const s = stan.swiat;
   const m = PROMIEN_POSTACI * 2;
-  const x = Math.min(Math.max(g.x + Math.cos(kat) * d, s.x0 + m), s.x1 - m);
-  const y = Math.min(Math.max(g.y + Math.sin(kat) * d, s.y0 + m), s.y1 - m);
+  const bok = j(CONFIG.przetrwanie.rozrzutWejscia);
+  const x = s.x0 + m + los() * bok;
+  const y = s.y0 + m + los() * bok;
   return { x: x / SZEROKOSC_POLA, y: y / SZEROKOSC_POLA };
 }
 

@@ -12,7 +12,7 @@ Stan na 5.12.2026. Ten dokument opisuje **mechanizmy**. Dokładne liczby są tyl
 - **Edytor:** ostrzeżenia (znak na mapie, pytanie przed grą i eksportem), gdy start albo stanowisko leży poza światem, w przeszkodzie, na ścianie albo zaspie, po złej stronie przekątnej, albo start gracza jest za blisko przeciwników.
 - **Menu:** na środku karta bieżącego poziomu kampanii z listą zadań (✓ wykonane, podświetlone następne, „wkrótce” bez treści) i przyciskiem „Graj” (następne zadanie). Po lewej Ustawienia, Ekwipunek i Sklep, po prawej Szybka misja, Przetrwanie i Multiplayer (z 🔒 na razie nieaktywny).
 - **Przetrwanie** (krok 6, `przetrwanie.js`, liczby w `config.js` → `przetrwanie`):
-  - Na wielkiej mapie (`przetrwanie.mapa`) co `odstepMin`–`odstepMax` s wchodzi nowy przeciwnik, w odległości `odlegloscWejscia` od gracza.
+  - Na wielkiej mapie (`przetrwanie.mapa`) co `odstepMin`–`odstepMax` s wchodzi nowy przeciwnik, zawsze z lewego górnego rogu świata (losowo w kwadracie `rozrzutWejscia`; przy zamieci róg zwężonego świata).
   - Typy przeciwników zależą od poziomu kampanii (`typyPoziomow`). Limit żywych naraz `maxNaraz` (0 = bez limitu). Starsi wyeliminowani znikają ponad `maxLezacych`.
   - Po `czasDoZwezania` s przychodzi zamieć. Na górze ekranu jest licznik czasu.
   - Koniec, gdy gracz padnie albo wyjdzie z pauzy. Nagroda w monetach rośnie z czasem (`monetyNaMinute`, `wzrostNagrody`); zapisujemy rekord.
