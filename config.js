@@ -59,8 +59,9 @@ const CONFIG = {
   // czasZbierania = sekundy na zbieranie po wygranej (przycisk "Dalej" kończy wcześniej),
   // czasNapisu = jak długo widać "+N" po zebraniu
   // szansaBonusu = prawdopodobieństwo bonusu zamiast monety (do zapasu); maxZapasu = najwięcej sztuk
-  // jednego rodzaju bonusu w zapasie gracza (krok K5)
-  lupy: { szansaMonety: 0.6, szansaBonusu: 0.15, rozrzut: 0.02, promien: 0.014, czasZbierania: 5, czasNapisu: 1, maxZapasu: 3 },
+  // jednego rodzaju bonusu w zapasie gracza (krok K5); sloty = ile rodzajów bonusów gracz bierze
+  // na planszę (krok 7a; zebrane na planszy dochodzą ponad ten limit)
+  lupy: { sloty: 3, szansaMonety: 0.6, szansaBonusu: 0.15, rozrzut: 0.02, promien: 0.014, czasZbierania: 5, czasNapisu: 1, maxZapasu: 3 },
   promienCelu: 0.03, // pierścień celu pod palcem
   promienSniezki: 0.0065,
   wysokoscLuku: 0.15, // jak wysoko leci śnieżka (ułamek długości lotu), tylko wygląd

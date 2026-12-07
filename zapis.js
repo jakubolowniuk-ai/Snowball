@@ -14,6 +14,7 @@ function nowyZapis() {
     wersja: WERSJA_ZAPISU,
     monety: 0,
     zapas: {}, // zapas bonusów: rodzaj → liczba sztuk
+    sloty: [], // ostatni wybór rodzajów bonusów na planszę (krok 7a, sloty.js)
     // Ustawienia: joystick po lewej, tryb testowy (?test=1), wibracja, jakość grafiki (niska, srednia, wysoka)
     ustawienia: { padLewy: false, test: false, wibracja: true, jakosc: "wysoka" },
     // Kampania: id bieżącego poziomu (dane/zadania.js), lista id wykonanych zadań, najlepsze gwiazdki

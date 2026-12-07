@@ -35,8 +35,15 @@ function dodajDoZapasu(id) {
   return true;
 }
 
+// Bonus zebrany na planszy trafia do slotu, także gdy nie był wybrany przed planszą (krok 7a)
+function dodajDoSlotow(stan, id) {
+  if (stan.sloty && !stan.sloty.includes(id)) stan.sloty.push(id);
+  if (typeof odswiezPasekZapasu === "function") odswiezPasekZapasu();
+}
+
 // Bonus trafił do zapasu: liczymy go do ekranu wyniku (stan.zdobyte)
 function policzZdobyty(stan, id) {
+  dodajDoSlotow(stan, id);
   stan.zdobyte.bonusy[id] = (stan.zdobyte.bonusy[id] || 0) + 1;
 }
 
