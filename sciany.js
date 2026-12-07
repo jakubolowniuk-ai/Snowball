@@ -1,4 +1,5 @@
-// Rysowanie ścian (pagórków ze śniegu) z maski kratek: mapa.sciany.wiersze, "#" = ściana.
+// Rysowanie ścian (pagórków ze śniegu) z maski kratek: mapa.sciany.wiersze, "#" = ściana,
+// "z" = niska zaspa, "l" = ściana lodowa (wnętrze w scianyLod.js).
 // Ta sama droga co teren (teren.js): maska -> rozmycie -> falowanie -> próg, potem bryła:
 // sylwetka podstawy "podniesiona" o wysokość frontu, pagórek z oświetleniem (kroki W2–W3, docs/walls-renderer.md).
 // Wygląd w dane/sciany.js. W grze ściany są na osobnej warstwie (kawałki płócien liczone raz na mapę),
@@ -16,7 +17,7 @@ function zasiegScian() {
 }
 
 function mapaMaSciany(mapa) {
-  return !!mapa.sciany && mapa.sciany.wiersze.some((l) => l.includes(ZNAK_SCIANY_MAPY) || l.includes(ZNAK_ZASPY_MAPY));
+  return !!mapa.sciany && mapa.sciany.wiersze.some(liniaMaSciane);
 }
 
 // Maksimum z okna [j, j + h] w każdej kolumnie (bryła: podstawa przesunięta w górę o 0..h próbek)
@@ -84,11 +85,14 @@ function rysujSciany(c, mapa, x0, y0, W, H, R, glebia) {
   if (!mapaMaSciany(mapa)) return;
   rysujRodzajScian(c, mapa, ZNAK_ZASPY_MAPY, WYGLAD_SCIAN.wysokoscNiskiej, x0, y0, W, H, false, glebia);
   rysujRodzajScian(c, mapa, ZNAK_SCIANY_MAPY, WYGLAD_SCIAN.wysokosc, x0, y0, W, H, true, glebia);
+  rysujRodzajScian(c, mapa, ZNAK_LODU_MAPY, WYGLAD_SCIAN.wysokosc, x0, y0, W, H, true, glebia); // lód (scianyLod.js)
 }
 
-// Jeden rodzaj ścian (znak w mapie) o wysokości frontu HH; wysoka = z sopelkami, kamykami, kryształami u podstawy
+// Jeden rodzaj ścian (znak w mapie) o wysokości frontu HH; wysoka = z sopelkami, kamykami, kryształami u podstawy.
+// Znak lodu: ta sama bryła, ale wnętrze z bloków lodu (scianyLod.js).
 function rysujRodzajScian(c, mapa, znak, HH, x0, y0, W, H, wysoka, glebia) {
   const G = WYGLAD_SCIAN;
+  const lod = znak === ZNAK_LODU_MAPY;
   const k = G.ksztalt;
   const wiersze = mapa.sciany.wiersze;
   const r = mapa.teren.rozmiarPola;
@@ -179,6 +183,8 @@ function rysujRodzajScian(c, mapa, znak, HH, x0, y0, W, H, wysoka, glebia) {
   const px = obraz.data;
   const rbnT = new Float32Array(n); // do ozdób: odległość od dołu z nierównym brzegiem
   const wzT = new Float32Array(n); // do ozdób: ile tu wierzchu (0..1)
+  const czapaT = lod ? new Float32Array(n) : null; // lód: ile tu czapy śniegu (0..1)
+  const kolLodu = [0, 0, 0];
   for (let j = 1; j < ny - 1; j++) {
     const y = ay + (j + 0.5) * S;
     for (let i = 1; i < nx - 1; i++) {
@@ -186,6 +192,20 @@ function rysujRodzajScian(c, mapa, znak, HH, x0, y0, W, H, wysoka, glebia) {
       const bb = bryla[o];
       if (bb <= 0.001) continue;
       const x = ax + (i + 0.5) * S;
+      if (lod) {
+        // Światło wierzchu jak niżej, kolor z bloków lodu i czapy
+        const nX = (-P.stromosc * (h[o + 1] - h[o - 1])) / (2 * S);
+        const nY = (-P.stromosc * (h[o + nx] - h[o - nx])) / (2 * S);
+        const nd = Math.hypot(nX, nY, 1);
+        const cien = Math.min(1, Math.max(-1, ((nX * Lx + nY * Ly + Lz) / nd - Lz) * P.kontrast));
+        czapaT[o] = kolorLodu(x, y, rb[o], HH, cien, ziarno, kolLodu);
+        rbnT[o] = rb[o];
+        wzT[o] = Math.min(1, Math.max(0, rb[o] - 1.05 * HH)); // wierzch (kryształy tylko tu)
+        const q4 = o * 4;
+        for (let q = 0; q < 3; q++) px[q4 + q] = Math.min(255, Math.max(0, Math.round(kolLodu[q])));
+        px[q4 + 3] = Math.round(bb * 255);
+        continue;
+      }
       // Nierówna granica front/wierzch
       const rbn = rb[o] + szumTerenu(x, y, B.szumDuzy, ziarno + 11) * B.silaDuza + szumTerenu(x, y, B.szumMaly, ziarno + 12) * B.silaMala;
       const t = Math.pow(Math.min(1, Math.max(0, rbn / HH)), 0.75);
@@ -226,7 +246,7 @@ function rysujRodzajScian(c, mapa, znak, HH, x0, y0, W, H, wysoka, glebia) {
   _rozmyj(cien, nx, ny, G.cien.rozmycie / S);
   for (let i = 0; i < cien.length; i++) cien[i] *= G.cien.sila;
   c.drawImage(_plotnoZAlfy(cien, nx, ny, G.cien.kolor), ax + G.cien.x, ay + G.cien.y, nx * S, ny * S);
-  const kontur = _plotnoZAlfy(bryla, nx, ny, G.kontur.kolor);
+  const kontur = _plotnoZAlfy(bryla, nx, ny, lod ? WYGLAD_LODU.kontur : G.kontur.kolor);
   const g = G.kontur.grubosc;
   for (let n = 0; n < 8; n++) {
     const kat = (n * Math.PI) / 4;
@@ -234,7 +254,16 @@ function rysujRodzajScian(c, mapa, znak, HH, x0, y0, W, H, wysoka, glebia) {
   }
   c.drawImage(brylaPlotno, ax, ay, nx * S, ny * S);
   // 6. Ozdoby (krok W4)
-  const siatka = { ax, ay, nx, ny, S, bryla, rbn: rbnT, wz: wzT, rb, HH, ziarno };
+  const siatka = { ax, ay, nx, ny, S, bryla, rbn: rbnT, wz: wzT, rb, HH, ziarno, czapa: czapaT };
+  if (lod) {
+    rysujPeknieciaLodu(c, siatka);
+    rysujGrudkiLodu(c, siatka);
+    rysujSopleLodu(c, siatka);
+    rysujKrysztalyPodstawy(c, siatka, WYGLAD_LODU.krysztaly);
+    rysujKrysztalyWierzchu(c, siatka, WYGLAD_LODU.krysztaly);
+    c.restore();
+    return;
+  }
   rysujOzdobyWierzchu(c, siatka);
   if (wysoka) {
     rysujKamyki(c, siatka);
@@ -311,12 +340,12 @@ function zbudujWarstweScian(mapa) {
   // Prostokąt wokół wszystkich ścian (z zapasem na wysokość, cień i ozdoby)
   let k0 = Infinity, k1 = -1, w0 = Infinity, w1 = -1;
   mapa.sciany.wiersze.forEach((linia, w) => {
-    const a = linia.search(/[#z]/);
+    const a = pierwszaSciana(linia);
     if (a < 0) return;
     w0 = Math.min(w0, w);
     w1 = w;
     k0 = Math.min(k0, a);
-    k1 = Math.max(k1, Math.max(linia.lastIndexOf(ZNAK_SCIANY_MAPY), linia.lastIndexOf(ZNAK_ZASPY_MAPY)));
+    k1 = Math.max(k1, ostatniaSciana(linia));
   });
   const z = zasiegScian();
   const bx0 = Math.max(0, Math.floor(k0 * r - z));
@@ -642,8 +671,7 @@ function rysujSopel(c, x, y, L, w, pochyl, smuga, P) {
 }
 
 // Kryształy lodu: kępa 2–4 kryształów stojących na (x, y)
-function rysujKepeKrysztalow(c, x, y, a, b, ziarno) {
-  const K = WYGLAD_SCIAN.ozdoby.krysztaly;
+function rysujKepeKrysztalow(c, x, y, a, b, ziarno, K = WYGLAD_SCIAN.ozdoby.krysztaly) {
   const ile = 2 + Math.floor(_los01(a, b, ziarno) * 3);
   for (let n = 0; n < ile; n++) {
     const u = (k) => _los01(a * 5 + n, b, ziarno + k);
@@ -703,8 +731,7 @@ function rysujKrysztal(c, x, y, h, w, kat, K) {
 }
 
 // Przy podstawie: najwyżej jedna kępa w każdym pasie "odstepPodstawy" jednostek wzdłuż x
-function rysujKrysztalyPodstawy(c, s) {
-  const K = WYGLAD_SCIAN.ozdoby.krysztaly;
+function rysujKrysztalyPodstawy(c, s, K = WYGLAD_SCIAN.ozdoby.krysztaly) {
   const x1 = s.ax + s.nx * s.S;
   for (let n = Math.floor(s.ax / K.odstepPodstawy); n * K.odstepPodstawy < x1; n++) {
     if (_los01(n, 3, s.ziarno + 80) > K.szansaPodstawy) continue;
@@ -715,7 +742,7 @@ function rysujKrysztalyPodstawy(c, s) {
     for (let j = s.ny - 2; j > 1; j--) {
       const o = j * s.nx + i;
       if (s.bryla[o] > 0.5 && s.bryla[o + s.nx] <= 0.5) {
-        rysujKepeKrysztalow(c, x, s.ay + (j + 0.5) * s.S, n, 5, s.ziarno + 82);
+        rysujKepeKrysztalow(c, x, s.ay + (j + 0.5) * s.S, n, 5, s.ziarno + 82, K);
         break;
       }
     }
@@ -723,14 +750,13 @@ function rysujKrysztalyPodstawy(c, s) {
 }
 
 // Na wierzchu: rzadkie kępy kryształów
-function rysujKrysztalyWierzchu(c, s) {
-  const K = WYGLAD_SCIAN.ozdoby.krysztaly;
+function rysujKrysztalyWierzchu(c, s, K = WYGLAD_SCIAN.ozdoby.krysztaly) {
   _naSiatce(s, K.siatkaWierzchu, (gx, gy) => {
     if (_los01(gx, gy, s.ziarno + 90) > K.szansaWierzchu) return;
     const x = (gx + _los01(gx, gy, s.ziarno + 91)) * K.siatkaWierzchu;
     const y = (gy + _los01(gx, gy, s.ziarno + 92)) * K.siatkaWierzchu;
     const o = _probka(s, x, y);
     if (o < 0 || s.wz[o] < 0.9 || s.bryla[o] < 0.95) return;
-    rysujKepeKrysztalow(c, x, y, gx, gy, s.ziarno + 93);
+    rysujKepeKrysztalow(c, x, y, gx, gy, s.ziarno + 93, K);
   });
 }

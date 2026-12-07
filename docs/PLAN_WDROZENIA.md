@@ -85,6 +85,15 @@ Wielka mapa, przeciwnicy co 1–2 s, zamieć po 90 s, limit przeciwników naraz 
 ### Krok 8: edytor w nowej formie
 Opcjonalna przekątna, rozmiar po narysowaniu, porządki w palecie; oddzielenie edytora od gry na komendę Jakuba.
 
+### Etap L: lód i las (paczka „las i lód”, zgoda Jakuba 7.12)
+Kolejność: L1–L4, potem kroki 5–8 na testowych mapach i zadaniach agenta (rozdział Testy: `ZADANIA_TESTOWE` w `dane/zadania.js`, w trybie testowym w okienku Map testowych, bez nagród i postępu). Grafiki, których brakuje, zastępcze; Jakub poprawi je potem razem z mapami i fabułą.
+| Krok | Co |
+|---|---|
+| L1 ✅ (7.12) | Ściana lodowa: znak `l`, `scianyLod.js` według `docs/ice-wall-renderer.md`, „Ściana lodu” w palecie edytora, mapa i zadanie `test_lod` |
+| L2 | Las: 7 rodzajów w edytorze (pędzel, linia, gumka), dane z `forest.json`, kolizje z maski pomniejszonej, podkład |
+| L3 | Las: drzewa (rozsiew według odległości od brzegu, osobno dla rodzaju), paski sortowane z zawodnikami, cień; pomiar na telefonie |
+| L4 | Niskie osłony (decyzja Jakuba 7.12): forty, płoty, zaspy, niski las. Zza nich rzucamy, a trafić nas można tylko w zamachu; śnieżki rozbijają się o osłony. Wysokie przeszkody zawsze blokują. Do tego dekoracje z wcześniejszych paczek, których nie ma jeszcze w grze i edytorze |
+
 ### Słabe punkty planu (do wiadomości Jakuba)
 - Krok 0 to ok. 5 pull requestów bez widocznej zmiany w grze. Dlatego każdy podkrok ma test porównania liczb, żeby nic się po cichu nie zepsuło.
 - Grafiki (boss, ikona Kolegi-cienia, przedmioty, skrzynie, moneta) Jakub wrzuca na prośbę, gdy krok ich potrzebuje.

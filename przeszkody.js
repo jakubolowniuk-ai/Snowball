@@ -2,7 +2,7 @@
 // Dekoracja z kolizją "owal" ma "podstawę", czyli owal na ziemi: w podstawie zatrzymują się
 // śnieżki i nie mogą w nią wejść zawodnicy (stopy zawodnika zostają poza owalem).
 // Dekoracja z kolizją "brak" to sama ozdoba (rysujemy ją, ale nic nie blokuje).
-// Ściany (mapa.sciany, krok W5): kratki "#" (ściana) i "z" (niska zaspa) blokują ruch i śnieżki
+// Ściany (mapa.sciany, krok W5): kratki "#" (ściana), "l" (lód) i "z" (niska zaspa) blokują ruch i śnieżki
 // tak jak podstawy dekoracji. Kolizja liczona z kratek mapy, nie z grafiki.
 
 // Na początku poziomu: dekoracje i ściany mapy od nowa (zamieć i rozbijanie zasp mogły je usunąć).
@@ -29,7 +29,7 @@ function zacznijPrzeszkody(stan) {
     });
   // Ściany: kopia kratek na poziom (zamieć usuwa kratki poza granicą)
   const m = stan.mapa;
-  const wiersze = m.sciany && m.sciany.wiersze.some((l) => /[#z]/.test(l)) ? m.sciany.wiersze.slice() : [];
+  const wiersze = m.sciany && m.sciany.wiersze.some(liniaMaSciane) ? m.sciany.wiersze.slice() : [];
   stan.sciany = { wiersze, r: m.teren ? m.teren.rozmiarPola : 12.5, granica: null };
 }
 
@@ -43,8 +43,7 @@ function przeszkody() {
   return wszystkieDekoracje().filter((p) => p.kolizja);
 }
 
-// --- Ściany z kratek mapy ---
-const ZNAKI_SCIAN = "#z";
+// --- Ściany z kratek mapy (znaki ZNAKI_SCIAN w podstawy.js) ---
 
 // Ściany obecnego poziomu: { wiersze, r (rozmiar kratki), granica }
 function scianyPoziomu() {
@@ -62,13 +61,13 @@ function usunScianyPoza(stan) {
   s.granica = klucz;
   let ile = 0;
   s.wiersze = s.wiersze.map((linia, w) => {
-    if (!/[#z]/.test(linia)) return linia;
+    if (!liniaMaSciane(linia)) return linia;
     let nowa = "";
     for (let k = 0; k < linia.length; k++) {
       const z = linia[k];
       const x = (k + 0.5) * s.r;
       const y = (w + 0.5) * s.r;
-      if (ZNAKI_SCIAN.includes(z) && pozaGranica(stan, x, y, 0)) {
+      if (czyZnakSciany(z) && pozaGranica(stan, x, y, 0)) {
         if (ile++ % 4 === 0) chmurkaZamieci(stan, x, y - 20);
         nowa += ".";
       } else nowa += z;
@@ -82,7 +81,7 @@ function scianaWKratce(k, w) {
   const s = scianyPoziomu();
   const linia = s.wiersze[w];
   const z = linia && linia[k];
-  return z && ZNAKI_SCIAN.includes(z) ? z : null;
+  return czyZnakSciany(z) ? z : null;
 }
 
 // Czy w punkcie świata (x, y) jest ściana?

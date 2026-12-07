@@ -130,7 +130,7 @@ function naScianie(x, y) {
   for (let w = Math.floor((y - ry) / r); w <= Math.floor((y + ry) / r); w++) {
     const linia = sc.wiersze[w];
     if (!linia) continue;
-    for (let k = Math.floor((x - rx) / r); k <= Math.floor((x + rx) / r); k++) if (linia[k] === "#" || linia[k] === "z") return true;
+    for (let k = Math.floor((x - rx) / r); k <= Math.floor((x + rx) / r); k++) if (czyZnakSciany(linia[k])) return true;
   }
   return false;
 }

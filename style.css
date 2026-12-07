@@ -532,3 +532,9 @@ html, body {
 @media (orientation: portrait) {
   #obroc { display: flex; }
 }
+
+/* Rozdział Testy w okienku Map testowych (tryby.js) */
+#listaMap button.zadanieTestowe {
+  border-color: #7a3fc8;
+  color: #7a3fc8;
+}
