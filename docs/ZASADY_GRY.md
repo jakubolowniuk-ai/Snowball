@@ -12,7 +12,7 @@ Stan na 5.12.2026. Ten dokument opisuje **mechanizmy**. Dokładne liczby są tyl
 - **Edytor:** ostrzeżenia (znak na mapie, pytanie przed grą i eksportem), gdy start albo stanowisko leży poza światem, w przeszkodzie, na ścianie albo zaspie, po złej stronie przekątnej, albo start gracza jest za blisko przeciwników.
 - **Menu:** na środku karta bieżącego poziomu kampanii z listą zadań (✓ wykonane, podświetlone następne, „wkrótce” bez treści) i przyciskiem „Graj” (następne zadanie). Po lewej Ustawienia, Ekwipunek i Sklep, po prawej Szybka misja, Przetrwanie i Multiplayer (z 🔒 na razie nieaktywny).
 - **Przetrwanie** (krok 6, `przetrwanie.js`, liczby w `config.js` → `przetrwanie`):
-  - Na wielkiej mapie (`przetrwanie.mapa`) co `odstepMin`–`odstepMax` s wchodzi nowy przeciwnik, w odległości `odlegloscWejscia` od gracza.
+  - Na wielkiej mapie (`przetrwanie.mapa`) co `odstepMin`–`odstepMax` s wchodzi nowy przeciwnik, zawsze z lewego górnego rogu świata (losowo w kwadracie `rozrzutWejscia`; przy zamieci róg zwężonego świata).
   - Typy przeciwników zależą od poziomu kampanii (`typyPoziomow`). Limit żywych naraz `maxNaraz` (0 = bez limitu). Starsi wyeliminowani znikają ponad `maxLezacych`.
   - Po `czasDoZwezania` s przychodzi zamieć. Na górze ekranu jest licznik czasu.
   - Koniec, gdy gracz padnie albo wyjdzie z pauzy. Nagroda w monetach rośnie z czasem (`monetyNaMinute`, `wzrostNagrody`); zapisujemy rekord.
@@ -107,6 +107,7 @@ Typy elitarne (kolory 11–15) są zaplanowane, ale niezrobione (`PLAN_WDROZENIA
 ## Łupy i monety (`lupy.js`)
 - Wyeliminowany przeciwnik z szansą `lupy.szansaMonety` zostawia monetę o wartości losowej od 1 do (życia × `wartoscMonety` jego typu; Zielony 1, Limonkowy 2, każdy kolejny kolor +1), a z szansą `lupy.szansaBonusu` bonus (losowy, bez Upicia). Leży do końca poziomu. Zbiera ją gracz albo sojusznik, trafiając śnieżką (przeciwnicy nie zbierają); po zebraniu „+N”.
 - Monety zapisują się w telefonie (zapis gracza, „Dane zapisane w telefonie” niżej). Licznik 🪙 w lewym górnym rogu w grze i w menu. Na razie tylko licznik.
+- **Kolega-cień** (krok 7b, `kolegaCien`): przez `czasTrwania` s obok zbierającego stoi ciemna, półprzezroczysta kopia jego postaci, w odległości `odleglosc`, w stronę najbliższego przeciwnika. Zbija śnieżki drużyny przeciwnej, które przelecą w promieniu `promienZbijania`. Śnieżki swojej drużyny lecą przez niego. Nie da się go trafić ani ogłuszyć. Działa razem z Sojusznikiem. Ikona zastępcza (kula w kolorze).
 - **Zapas bonusów:** każdy bonus zebrany przez gracza (z planszy i z łupu) trafia do zapasu, najwyżej `lupy.maxZapasu` sztuk rodzaju; gdy zapas tego rodzaju jest pełny, bonus działa od razu. Upicie wybucha od razu jak dawniej. **Sloty (krok 7a, `sloty.js`):** gdy w zapasie jest więcej rodzajów niż `lupy.sloty`, przed planszą okienko „Bonusy na planszę” (wybór najwyżej `lupy.sloty` rodzajów; na start ostatni wybór, zapisany w `ZAPIS.sloty`). Na pasku są tylko wybrane rodzaje i te zebrane na tej planszy (`stan.sloty`). Zużyta sztuka znika z zapasu; niewykorzystane zostają w zapasie, także po przegranej. Pasek ikon z liczbą sztuk w lewym górnym rogu (pod monetami): dotknięcie włącza bonus (gdy gracz może sterować; Wieżyczka staje przy graczu). Zapas zapisuje się w telefonie (w zapisie gracza), działa na wszystkich mapach. Przeciwnicy i sojusznik używają bonusów od razu.
 
 ## Bonusy

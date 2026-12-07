@@ -575,6 +575,16 @@ function rysujZycia(ctx, z) {
   rysujIkonyBonusow(ctx, z, y);
 }
 
+// Kolega-cień: postać właściciela w miejscu cienia, ciemna i półprzezroczysta
+function rysujKolegeCien(ctx, z, ab) {
+  const kopia = { ...z, x: ab.x, y: ab.y, bonusy: [] };
+  ctx.save();
+  ctx.globalAlpha *= 0.5;
+  ctx.filter = "brightness(0.25)"; // starsze przeglądarki bez filtra: sama przezroczystość
+  rysujPostac(ctx, kopia, ab.x, stopyY(kopia));
+  ctx.restore();
+}
+
 function rysujZawodnika(ctx, z, toGracz) {
   if (z.wyeliminowany) {
     rysujLezacego(ctx, z);
@@ -1154,6 +1164,12 @@ function rysujSwiat(ctx, stan) {
         zaslonScianami(ctx, stan, z); // za ścianą: ściana go zasłania
       },
     })),
+    // Kolega-cień: ciemna, półprzezroczysta kopia właściciela
+    ...stojacy.flatMap((z) => z.bonusy.filter((ab) => ab.typ === "kolegaCien" && ab.x !== undefined).map((ab) => ({
+      x: ab.x,
+      y: ab.y + PROMIEN_POSTACI * 0.85,
+      rysuj: () => rysujKolegeCien(ctx, z, ab),
+    }))),
     ...wszystkieDekoracje().filter((p) => !p.naZiemi).map((p) => ({ x: p.x, y: p.y, rysuj: () => rysujDekoracje(ctx, p) })),
     ...widoczneStanowiska(stan).map((st) => ({ x: st.x, y: st.y, rysuj: () => rysujStanowisko(ctx, st) })),
     ...stan.bonusy.map((b) => ({ x: b.x, y: b.y + PROMIEN_POSTACI * 0.85, rysuj: () => rysujBonusNaPlanszy(ctx, stan, b) })),

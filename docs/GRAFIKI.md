@@ -185,3 +185,6 @@ Do czasu dodania gra rysuje znaczki zastępcze. Przezroczysty PNG, bez cienia, c
 
 ## Boss Huligan Bartek (krok 5, 7.12)
 Na razie grafika zastępcza: atlas `granatowy` rysowany 1,3× większy (`skala` w typie `bartek`). Docelowo Bartek ma własny atlas, w tym samym układzie klatek co zawodnicy: wpisz jego nazwę w `kolor` typu `bartek` i dobierz `skala`.
+
+## Kolega-cień (krok 7b, 7.12)
+Ikona bonusu do zrobienia (jak inne w `assets/bonusy/`). Po dodaniu wpisz ścieżkę w `grafika` typu `kolegaCien` w `config.js`. Sam cień rysuje kod (postać właściciela, ciemna i półprzezroczysta).

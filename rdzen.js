@@ -832,6 +832,7 @@ function aktualizuj(dt) {
   const zostaja = lecace.filter((sn) => !lotSniezki(stan, sn, dt));
   stan.sniezki = zostaja.concat(stan.sniezki);
   zbijSniezki(stan);
+  aktualizujCienie(stan); // Kolega-cień zbija śnieżki drużyny przeciwnej (bonusy.js)
 
   // Odliczanie ogłuszenia i przeładowania (niezależnie od siebie)
   for (const z of wszystkiePostacie(stan)) {

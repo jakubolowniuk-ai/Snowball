@@ -584,6 +584,11 @@ const CONFIG = {
       // z parametrami losowego typu i zycia życiami, do końca poziomu (sojusznik gracza w kurtce
       // w kolorze gracza). Najwyżej jeden naraz na drużynę. odleglosc: jak daleko od zbierającego.
       { id: "sojusznik", nazwa: "Sojusznik", kolor: "#d93a3a", czasTrwania: 0, waga: 1, grafika: "assets/bonusy/czapka.png", zycia: 3, odleglosc: 0.1 },
+      // Kolega-cień (krok 7b, brief 4.12): przez czasTrwania s towarzysz stoi w odległości "odleglosc"
+      // od zbierającego, w stronę najbliższego przeciwnika, i zbija śnieżki drużyny przeciwnej
+      // (w promieniu promienZbijania); śnieżki swojej drużyny lecą przez niego, nie da się go trafić.
+      // Ikona zastępcza (kula w kolorze), docelowo grafika Jakuba.
+      { id: "kolegaCien", nazwa: "Kolega-cień", kolor: "#4a4a5a", czasTrwania: 10, waga: 2, grafika: null, odleglosc: 0.07, promienZbijania: 0.035 },
       // Upicie: bonus wybucha, wszyscy żywi w kręgu idą krzywo (czas i reszta w sekcji upicie wyżej)
       { id: "upicie", nazwa: "Upicie", kolor: "#a64ad6", waga: 2, grafika: "assets/bonusy/upicie.png" },
     ],
@@ -609,12 +614,12 @@ const CONFIG = {
   przetrwanie: {
     mapa: "wielka_1", // mapa zastępcza; zamieć jak w mapach bez przekątnej (tryby.wielkaArena.czasDoZwezania)
     naStart: 3, // tylu przeciwników na start
-    odstepMin: 1, // nowy przeciwnik co odstepMin-odstepMax s
-    odstepMax: 2,
+    odstepMin: 4, // nowy przeciwnik co odstepMin-odstepMax s (Jakub 7.12: co 4 s)
+    odstepMax: 4,
     zycia: 1, // życia każdego przeciwnika
     maxNaraz: 0, // limit żywych przeciwników naraz; 0 = bez limitu (sprawdź płynność z ?fps=1)
     maxLezacych: 12, // tylu wyeliminowanych leży na planszy, starsi znikają
-    odlegloscWejscia: [0.75, 0.95], // nowy wchodzi tak daleko od gracza (poza ekranem)
+    rozrzutWejscia: 0.15, // nowi wchodzą tylko z lewego górnego rogu świata, losowo w kwadracie o tym boku (Jakub 7.12)
     // Trudność: typy przeciwników według poziomu kampanii (id z dane/zadania.js), losowane po równo
     typyPoziomow: {
       domyslne: ["zielony", "limonkowy"],
