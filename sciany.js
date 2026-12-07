@@ -1,4 +1,5 @@
-// Rysowanie ścian (pagórków ze śniegu) z maski kratek: mapa.sciany.wiersze, "#" = ściana.
+// Rysowanie ścian (pagórków ze śniegu) z maski kratek: mapa.sciany.wiersze, "#" = ściana,
+// "z" = niska zaspa, "l" = ściana lodowa (wnętrze w scianyLod.js).
 // Ta sama droga co teren (teren.js): maska -> rozmycie -> falowanie -> próg, potem bryła:
 // sylwetka podstawy "podniesiona" o wysokość frontu, pagórek z oświetleniem (kroki W2–W3, docs/walls-renderer.md).
 // Wygląd w dane/sciany.js. W grze ściany są na osobnej warstwie (kawałki płócien liczone raz na mapę),
@@ -12,11 +13,12 @@ const ZNAK_ZASPY_MAPY = "z"; // niska ściana (zaspa): prawie sam biały wierzch
 // Ile jednostek poza zmienionymi kratkami ściany może się zmienić obraz (do przerysowania w edytorze)
 function zasiegScian() {
   const G = WYGLAD_SCIAN;
-  return Math.ceil(3 * G.ksztalt.rozmycie + G.wysokosc + G.cien.y + 3 * G.cien.rozmycie + G.kontur.grubosc) + 4;
+  const sciana = Math.ceil(3 * G.ksztalt.rozmycie + G.wysokosc + G.cien.y + 3 * G.cien.rozmycie + G.kontur.grubosc) + 4;
+  return Math.max(sciana, zasiegLasu()); // las: drzewa sięgają wyżej (las.js)
 }
 
 function mapaMaSciany(mapa) {
-  return !!mapa.sciany && mapa.sciany.wiersze.some((l) => l.includes(ZNAK_SCIANY_MAPY) || l.includes(ZNAK_ZASPY_MAPY));
+  return !!mapa.sciany && mapa.sciany.wiersze.some(liniaMaSciane);
 }
 
 // Maksimum z okna [j, j + h] w każdej kolumnie (bryła: podstawa przesunięta w górę o 0..h próbek)
@@ -82,13 +84,21 @@ function _odlegloscOdBrzegu(b, nx, ny) {
 // glebia (opcjonalnie, w grze): mapa "y dołu ściany" dla każdej jednostki świata, do zasłaniania postaci
 function rysujSciany(c, mapa, x0, y0, W, H, R, glebia) {
   if (!mapaMaSciany(mapa)) return;
+  if (!mapa.sciany.wiersze.some((l) => /[#zl]/.test(l))) {
+    rysujLas(c, mapa, x0, y0, W, H, glebia); // sam las, bez ścian
+    return;
+  }
   rysujRodzajScian(c, mapa, ZNAK_ZASPY_MAPY, WYGLAD_SCIAN.wysokoscNiskiej, x0, y0, W, H, false, glebia);
   rysujRodzajScian(c, mapa, ZNAK_SCIANY_MAPY, WYGLAD_SCIAN.wysokosc, x0, y0, W, H, true, glebia);
+  rysujRodzajScian(c, mapa, ZNAK_LODU_MAPY, WYGLAD_SCIAN.wysokosc, x0, y0, W, H, true, glebia); // lód (scianyLod.js)
+  rysujLas(c, mapa, x0, y0, W, H, glebia); // las i krzaki (las.js)
 }
 
-// Jeden rodzaj ścian (znak w mapie) o wysokości frontu HH; wysoka = z sopelkami, kamykami, kryształami u podstawy
+// Jeden rodzaj ścian (znak w mapie) o wysokości frontu HH; wysoka = z sopelkami, kamykami, kryształami u podstawy.
+// Znak lodu: ta sama bryła, ale wnętrze z bloków lodu (scianyLod.js).
 function rysujRodzajScian(c, mapa, znak, HH, x0, y0, W, H, wysoka, glebia) {
   const G = WYGLAD_SCIAN;
+  const lod = znak === ZNAK_LODU_MAPY;
   const k = G.ksztalt;
   const wiersze = mapa.sciany.wiersze;
   const r = mapa.teren.rozmiarPola;
@@ -179,6 +189,8 @@ function rysujRodzajScian(c, mapa, znak, HH, x0, y0, W, H, wysoka, glebia) {
   const px = obraz.data;
   const rbnT = new Float32Array(n); // do ozdób: odległość od dołu z nierównym brzegiem
   const wzT = new Float32Array(n); // do ozdób: ile tu wierzchu (0..1)
+  const czapaT = lod ? new Float32Array(n) : null; // lód: ile tu czapy śniegu (0..1)
+  const kolLodu = [0, 0, 0];
   for (let j = 1; j < ny - 1; j++) {
     const y = ay + (j + 0.5) * S;
     for (let i = 1; i < nx - 1; i++) {
@@ -186,6 +198,20 @@ function rysujRodzajScian(c, mapa, znak, HH, x0, y0, W, H, wysoka, glebia) {
       const bb = bryla[o];
       if (bb <= 0.001) continue;
       const x = ax + (i + 0.5) * S;
+      if (lod) {
+        // Światło wierzchu jak niżej, kolor z bloków lodu i czapy
+        const nX = (-P.stromosc * (h[o + 1] - h[o - 1])) / (2 * S);
+        const nY = (-P.stromosc * (h[o + nx] - h[o - nx])) / (2 * S);
+        const nd = Math.hypot(nX, nY, 1);
+        const cien = Math.min(1, Math.max(-1, ((nX * Lx + nY * Ly + Lz) / nd - Lz) * P.kontrast));
+        czapaT[o] = kolorLodu(x, y, rb[o], HH, cien, ziarno, kolLodu);
+        rbnT[o] = rb[o];
+        wzT[o] = Math.min(1, Math.max(0, rb[o] - 1.05 * HH)); // wierzch (kryształy tylko tu)
+        const q4 = o * 4;
+        for (let q = 0; q < 3; q++) px[q4 + q] = Math.min(255, Math.max(0, Math.round(kolLodu[q])));
+        px[q4 + 3] = Math.round(bb * 255);
+        continue;
+      }
       // Nierówna granica front/wierzch
       const rbn = rb[o] + szumTerenu(x, y, B.szumDuzy, ziarno + 11) * B.silaDuza + szumTerenu(x, y, B.szumMaly, ziarno + 12) * B.silaMala;
       const t = Math.pow(Math.min(1, Math.max(0, rbn / HH)), 0.75);
@@ -226,7 +252,7 @@ function rysujRodzajScian(c, mapa, znak, HH, x0, y0, W, H, wysoka, glebia) {
   _rozmyj(cien, nx, ny, G.cien.rozmycie / S);
   for (let i = 0; i < cien.length; i++) cien[i] *= G.cien.sila;
   c.drawImage(_plotnoZAlfy(cien, nx, ny, G.cien.kolor), ax + G.cien.x, ay + G.cien.y, nx * S, ny * S);
-  const kontur = _plotnoZAlfy(bryla, nx, ny, G.kontur.kolor);
+  const kontur = _plotnoZAlfy(bryla, nx, ny, lod ? WYGLAD_LODU.kontur : G.kontur.kolor);
   const g = G.kontur.grubosc;
   for (let n = 0; n < 8; n++) {
     const kat = (n * Math.PI) / 4;
@@ -234,7 +260,16 @@ function rysujRodzajScian(c, mapa, znak, HH, x0, y0, W, H, wysoka, glebia) {
   }
   c.drawImage(brylaPlotno, ax, ay, nx * S, ny * S);
   // 6. Ozdoby (krok W4)
-  const siatka = { ax, ay, nx, ny, S, bryla, rbn: rbnT, wz: wzT, rb, HH, ziarno };
+  const siatka = { ax, ay, nx, ny, S, bryla, rbn: rbnT, wz: wzT, rb, HH, ziarno, czapa: czapaT };
+  if (lod) {
+    rysujPeknieciaLodu(c, siatka);
+    rysujGrudkiLodu(c, siatka);
+    rysujSopleLodu(c, siatka);
+    rysujKrysztalyPodstawy(c, siatka, WYGLAD_LODU.krysztaly);
+    rysujKrysztalyWierzchu(c, siatka, WYGLAD_LODU.krysztaly);
+    c.restore();
+    return;
+  }
   rysujOzdobyWierzchu(c, siatka);
   if (wysoka) {
     rysujKamyki(c, siatka);
@@ -267,27 +302,37 @@ function zapiszGlebie(g, bryla, ax, ay, nx, ny, S, x0, y0, W, H) {
   }
 }
 
-// Głębia poszerzona o kilka jednostek (kontur i ozdoby wystają trochę poza bryłę)
-function _poszerzGlebie(g, r) {
-  const tmp = new Float32Array(g.dane.length);
-  for (let y = 0; y < g.h; y++) {
-    for (let x = 0; x < g.w; x++) {
+// Głębia poszerzona o kilka jednostek (kontur i ozdoby wystają trochę poza bryłę), w prostokącie
+// (x0, y0)–(x1, y1); wartości spoza prostokąta tylko się czyta
+function _poszerzGlebie(g, r, x0 = 0, y0 = 0, x1 = g.w, y1 = g.h) {
+  const ax = Math.max(0, Math.floor(x0)), bx = Math.min(g.w, Math.ceil(x1));
+  const ay = Math.max(0, Math.floor(y0)), by = Math.min(g.h, Math.ceil(y1));
+  const sz = bx - ax;
+  const tmp = new Float32Array(sz * (by - ay));
+  // Najpierw w poziomie (z zapasem r w pionie, bo drugi krok czyta wiersze sąsiednie)
+  const ay2 = Math.max(0, ay - r), by2 = Math.min(g.h, by + r);
+  const tmp2 = new Float32Array(sz * (by2 - ay2));
+  for (let y = ay2; y < by2; y++) {
+    for (let x = ax; x < bx; x++) {
       let m = -1;
       for (let d = Math.max(0, x - r); d <= Math.min(g.w - 1, x + r); d++) m = Math.max(m, g.dane[y * g.w + d]);
-      tmp[y * g.w + x] = m;
+      tmp2[(y - ay2) * sz + x - ax] = m;
     }
   }
-  for (let y = 0; y < g.h; y++) {
-    for (let x = 0; x < g.w; x++) {
+  for (let y = ay; y < by; y++) {
+    for (let x = ax; x < bx; x++) {
       let m = -1;
-      for (let d = Math.max(0, y - r); d <= Math.min(g.h - 1, y + r); d++) m = Math.max(m, tmp[d * g.w + x]);
-      g.dane[y * g.w + x] = m;
+      for (let d = Math.max(ay2, y - r); d <= Math.min(by2 - 1, y + r); d++) m = Math.max(m, tmp2[(d - ay2) * sz + x - ax]);
+      tmp[(y - ay) * sz + x - ax] = m;
     }
   }
+  for (let y = ay; y < by; y++) for (let x = ax; x < bx; x++) g.dane[y * g.w + x] = tmp[(y - ay) * sz + x - ax];
 }
 
-// Warstwa ścian w grze: kawałki płócien (po jednym na pole gry, tylko wokół ścian) i głębia.
-// Liczona raz na mapę (przy pierwszym rysowaniu).
+// Warstwa ścian w grze (krok L3b): kawałki płócien wielkości pola gry, budowane tylko blisko kamery
+// (kawalki.js, jak teren) i wyrzucane z pamięci daleko od niej. Kawałek buduje się w kilku krokach
+// (jeden rodzaj ściany albo ćwiartka lasu na klatkę), żeby gra się nie zacinała. Głębia (do
+// zasłaniania postaci) jest jedna na cały świat i uzupełnia się z każdym zbudowanym kawałkiem.
 let _warstwaScian = null;
 let _warstwaScianMapa = null;
 
@@ -295,54 +340,70 @@ function warstwaScian() {
   const mapa = stan.mapa;
   if (!mapa) return null;
   if (_warstwaScianMapa !== mapa) {
+    if (_warstwaScian) zwolnijKawalki(_warstwaScian.pamiec);
     _warstwaScianMapa = mapa;
     _warstwaScian = mapaMaSciany(mapa) ? zbudujWarstweScian(mapa) : null;
   }
   return _warstwaScian;
 }
 
+// Gotowe kawałki ścian (bez pustych)
+function kawalkiScian(w) {
+  return [...w.pamiec.kawalki.values()].filter(Boolean);
+}
+
 function zbudujWarstweScian(mapa) {
-  const R = CONFIG.rozdzielczoscTerenu;
-  const r = mapa.teren.rozmiarPola;
-  const sw = mapa.swiat.szerokosc;
-  const sh = mapa.swiat.wysokosc;
-  const glebia = { w: Math.ceil(sw), h: Math.ceil(sh), dane: null };
+  const glebia = { w: Math.ceil(mapa.swiat.szerokosc), h: Math.ceil(mapa.swiat.wysokosc), dane: null };
   glebia.dane = new Float32Array(glebia.w * glebia.h).fill(-1);
-  // Prostokąt wokół wszystkich ścian (z zapasem na wysokość, cień i ozdoby)
-  let k0 = Infinity, k1 = -1, w0 = Infinity, w1 = -1;
-  mapa.sciany.wiersze.forEach((linia, w) => {
-    const a = linia.search(/[#z]/);
-    if (a < 0) return;
-    w0 = Math.min(w0, w);
-    w1 = w;
-    k0 = Math.min(k0, a);
-    k1 = Math.max(k1, Math.max(linia.lastIndexOf(ZNAK_SCIANY_MAPY), linia.lastIndexOf(ZNAK_ZASPY_MAPY)));
-  });
+  const pamiec = nowaPamiecKawalkow(mapa, (x0, y0, W, H) => zbudujKawalekScian(mapa, x0, y0, W, H, glebia), 1);
+  return { pamiec, glebia };
+}
+
+// Czy w kratkach wokół prostokąta (z zapasem) jest znak ze zbioru znaki?
+function _znakiWObszarze(mapa, znaki, x0, y0, x1, y1) {
+  const r = mapa.teren.rozmiarPola;
+  const k0 = Math.max(0, Math.floor(x0 / r));
+  const k1 = Math.ceil(x1 / r);
+  const w0 = Math.max(0, Math.floor(y0 / r));
+  const w1 = Math.min(mapa.sciany.wiersze.length - 1, Math.ceil(y1 / r));
+  for (let w = w0; w <= w1; w++) {
+    const linia = mapa.sciany.wiersze[w];
+    for (let k = k0; k <= Math.min(k1, linia.length - 1); k++) if (znaki.includes(linia[k])) return true;
+  }
+  return false;
+}
+
+// Kawałek warstwy ścian (prostokąt świata): płótno i kroki rysowania (kawalki.js) albo null (pusto)
+function zbudujKawalekScian(mapa, x0, y0, W, H, glebia) {
+  const sw = mapa.swiat;
+  W = Math.min(W, sw.szerokosc - x0);
+  H = Math.min(H, sw.wysokosc - y0);
+  if (W <= 0 || H <= 0) return null;
   const z = zasiegScian();
-  const bx0 = Math.max(0, Math.floor(k0 * r - z));
-  const bx1 = Math.min(sw, Math.ceil((k1 + 1) * r + z));
-  const by0 = Math.max(0, Math.floor(w0 * r - z));
-  const by1 = Math.min(sh, Math.ceil((w1 + 1) * r + z));
-  const kawalki = [];
-  for (let py = 0; py < Math.ceil(polaWys(mapa)); py++) {
-    for (let px = 0; px < Math.ceil(polaSzer(mapa)); px++) {
-      const x0 = Math.max(bx0, px * SZEROKOSC_POLA);
-      const y0 = Math.max(by0, py * WYSOKOSC_POLA);
-      const x1 = Math.min(bx1, (px + 1) * SZEROKOSC_POLA);
-      const y1 = Math.min(by1, (py + 1) * WYSOKOSC_POLA);
-      if (x1 <= x0 || y1 <= y0) continue;
-      const plotno = document.createElement("canvas");
-      plotno.width = Math.round((x1 - x0) * R);
-      plotno.height = Math.round((y1 - y0) * R);
-      const c = plotno.getContext("2d");
-      c.scale(R, R);
-      c.translate(-x0, -y0);
-      rysujSciany(c, mapa, x0, y0, x1 - x0, y1 - y0, R, glebia);
-      kawalki.push({ x: x0, y: y0, w: x1 - x0, h: y1 - y0, plotno });
+  const ma = (znaki) => _znakiWObszarze(mapa, znaki, x0 - z, y0 - z, x0 + W + z, y0 + H + z);
+  const kroki = [];
+  const R = CONFIG.rozdzielczoscTerenu;
+  const plotno = document.createElement("canvas");
+  plotno.width = Math.round(W * R);
+  plotno.height = Math.round(H * R);
+  const c = plotno.getContext("2d");
+  c.setTransform(R, 0, 0, R, -x0 * R, -y0 * R);
+  const G = WYGLAD_SCIAN;
+  if (ma(ZNAK_ZASPY_MAPY)) kroki.push(() => rysujRodzajScian(c, mapa, ZNAK_ZASPY_MAPY, G.wysokoscNiskiej, x0, y0, W, H, false, glebia));
+  if (ma(ZNAK_SCIANY_MAPY)) kroki.push(() => rysujRodzajScian(c, mapa, ZNAK_SCIANY_MAPY, G.wysokosc, x0, y0, W, H, true, glebia));
+  if (ma(ZNAK_LODU_MAPY)) kroki.push(() => rysujRodzajScian(c, mapa, ZNAK_LODU_MAPY, G.wysokosc, x0, y0, W, H, true, glebia));
+  if (ma(ZNAKI_LASU)) {
+    // Las w ćwiartkach (każda w osobnej klatce); losowanie od pozycji, więc ćwiartki się zszywają
+    for (const [fx, fy] of [[0, 0], [0.5, 0], [0, 0.5], [0.5, 0.5]]) {
+      kroki.push(() => rysujLas(c, mapa, x0 + W * fx, y0 + H * fy, W / 2, H / 2, glebia));
     }
   }
-  _poszerzGlebie(glebia, 5);
-  return { kawalki, glebia };
+  if (!kroki.length) {
+    plotno.width = 0;
+    return null;
+  }
+  kroki.push(() => _poszerzGlebie(glebia, 5, x0, y0, x0 + W, y0 + H));
+  return { plotno, kroki };
 }
 
 // Przycięcie do granicy świata (w Wielkiej arenie zamieć zmniejsza świat: ściany poza nim znikają)
@@ -366,7 +427,8 @@ function rysujWarstweScian(ctx, stan) {
   ctx.beginPath();
   ctx.rect(s.x0, s.y0, s.x1 - s.x0, s.y1 - pas - s.y0);
   ctx.clip();
-  for (const k of w.kawalki) if (naEkranie(k.x + k.w / 2, k.y + k.h / 2, Math.max(k.w, k.h))) ctx.drawImage(k.plotno, k.x, k.y, k.w, k.h);
+  // Kawałki na ekranie (brakujące budujemy od razu: trzeba je narysować teraz)
+  for (const k of kawalkiWObszarze(w.pamiec, obszarKamery())) ctx.drawImage(k.plotno, k.x, k.y, k.w, k.h);
   ctx.restore();
   if (zwezony) {
     const p = pasDolnejGranicy(w, s, pas);
@@ -411,7 +473,7 @@ function pasDolnejGranicy(w, s, pas) {
   plotno.height = rh * R;
   const c = plotno.getContext("2d");
   c.setTransform(R, 0, 0, R, -x0 * R, -y0 * R);
-  for (const k of w.kawalki) {
+  for (const k of kawalkiScian(w)) {
     if (k.x >= x1 || k.x + k.w <= x0 || k.y >= y0 + rh || k.y + k.h <= y0) continue;
     c.drawImage(k.plotno, k.x, k.y, k.w, k.h);
   }
@@ -465,7 +527,7 @@ function zaslonScianami(ctx, stan, z) {
   p.height = rh * R;
   const c = p.getContext("2d");
   c.setTransform(R, 0, 0, R, -x0 * R, -y0 * R);
-  for (const k of w.kawalki) {
+  for (const k of kawalkiScian(w)) {
     if (k.x >= x1 || k.x + k.w <= x0 || k.y >= y1 || k.y + k.h <= y0) continue;
     c.drawImage(k.plotno, k.x, k.y, k.w, k.h);
   }
@@ -642,8 +704,7 @@ function rysujSopel(c, x, y, L, w, pochyl, smuga, P) {
 }
 
 // Kryształy lodu: kępa 2–4 kryształów stojących na (x, y)
-function rysujKepeKrysztalow(c, x, y, a, b, ziarno) {
-  const K = WYGLAD_SCIAN.ozdoby.krysztaly;
+function rysujKepeKrysztalow(c, x, y, a, b, ziarno, K = WYGLAD_SCIAN.ozdoby.krysztaly) {
   const ile = 2 + Math.floor(_los01(a, b, ziarno) * 3);
   for (let n = 0; n < ile; n++) {
     const u = (k) => _los01(a * 5 + n, b, ziarno + k);
@@ -703,8 +764,7 @@ function rysujKrysztal(c, x, y, h, w, kat, K) {
 }
 
 // Przy podstawie: najwyżej jedna kępa w każdym pasie "odstepPodstawy" jednostek wzdłuż x
-function rysujKrysztalyPodstawy(c, s) {
-  const K = WYGLAD_SCIAN.ozdoby.krysztaly;
+function rysujKrysztalyPodstawy(c, s, K = WYGLAD_SCIAN.ozdoby.krysztaly) {
   const x1 = s.ax + s.nx * s.S;
   for (let n = Math.floor(s.ax / K.odstepPodstawy); n * K.odstepPodstawy < x1; n++) {
     if (_los01(n, 3, s.ziarno + 80) > K.szansaPodstawy) continue;
@@ -715,7 +775,7 @@ function rysujKrysztalyPodstawy(c, s) {
     for (let j = s.ny - 2; j > 1; j--) {
       const o = j * s.nx + i;
       if (s.bryla[o] > 0.5 && s.bryla[o + s.nx] <= 0.5) {
-        rysujKepeKrysztalow(c, x, s.ay + (j + 0.5) * s.S, n, 5, s.ziarno + 82);
+        rysujKepeKrysztalow(c, x, s.ay + (j + 0.5) * s.S, n, 5, s.ziarno + 82, K);
         break;
       }
     }
@@ -723,14 +783,13 @@ function rysujKrysztalyPodstawy(c, s) {
 }
 
 // Na wierzchu: rzadkie kępy kryształów
-function rysujKrysztalyWierzchu(c, s) {
-  const K = WYGLAD_SCIAN.ozdoby.krysztaly;
+function rysujKrysztalyWierzchu(c, s, K = WYGLAD_SCIAN.ozdoby.krysztaly) {
   _naSiatce(s, K.siatkaWierzchu, (gx, gy) => {
     if (_los01(gx, gy, s.ziarno + 90) > K.szansaWierzchu) return;
     const x = (gx + _los01(gx, gy, s.ziarno + 91)) * K.siatkaWierzchu;
     const y = (gy + _los01(gx, gy, s.ziarno + 92)) * K.siatkaWierzchu;
     const o = _probka(s, x, y);
     if (o < 0 || s.wz[o] < 0.9 || s.bryla[o] < 0.95) return;
-    rysujKepeKrysztalow(c, x, y, gx, gy, s.ziarno + 93);
+    rysujKepeKrysztalow(c, x, y, gx, gy, s.ziarno + 93, K);
   });
 }

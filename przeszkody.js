@@ -2,8 +2,10 @@
 // Dekoracja z kolizją "owal" ma "podstawę", czyli owal na ziemi: w podstawie zatrzymują się
 // śnieżki i nie mogą w nią wejść zawodnicy (stopy zawodnika zostają poza owalem).
 // Dekoracja z kolizją "brak" to sama ozdoba (rysujemy ją, ale nic nie blokuje).
-// Ściany (mapa.sciany, krok W5): kratki "#" (ściana) i "z" (niska zaspa) blokują ruch i śnieżki
+// Ściany (mapa.sciany, krok W5): kratki "#" (ściana), "l" (lód) i "z" (niska zaspa) blokują ruch i śnieżki
 // tak jak podstawy dekoracji. Kolizja liczona z kratek mapy, nie z grafiki.
+// Niskie osłony (krok L4): dekoracje z "niska: true" oraz kratki "z" i niskiego lasu ("5".."7").
+// Kto przy nich stoi, rzuca nad nimi; trafić go można tylko, gdy jest wychylony (rdzen.js).
 
 // Na początku poziomu: dekoracje i ściany mapy od nowa (zamieć i rozbijanie zasp mogły je usunąć).
 // Są w stanie gry (stan.dekoracje, stan.sciany), bo zmieniają się w trakcie poziomu.
@@ -23,13 +25,14 @@ function zacznijPrzeszkody(stan) {
         kolizja: opis.kolizja !== "brak",
         naZiemi: opis.warstwa === "ziemia", // rysowana zawsze pod postaciami
         kruche: !!opis.kruche, // zaspa do rozbicia (krok K2)
+        niska: !!opis.niska, // niska osłona: można zza niej rzucać
         trafienia: 0,
         drzenie: 0, // ile sekund jeszcze drży po trafieniu
       };
     });
   // Ściany: kopia kratek na poziom (zamieć usuwa kratki poza granicą)
   const m = stan.mapa;
-  const wiersze = m.sciany && m.sciany.wiersze.some((l) => /[#z]/.test(l)) ? m.sciany.wiersze.slice() : [];
+  const wiersze = m.sciany && m.sciany.wiersze.some(liniaMaSciane) ? m.sciany.wiersze.slice() : [];
   stan.sciany = { wiersze, r: m.teren ? m.teren.rozmiarPola : 12.5, granica: null };
 }
 
@@ -43,8 +46,7 @@ function przeszkody() {
   return wszystkieDekoracje().filter((p) => p.kolizja);
 }
 
-// --- Ściany z kratek mapy ---
-const ZNAKI_SCIAN = "#z";
+// --- Ściany z kratek mapy (znaki ZNAKI_SCIAN w podstawy.js) ---
 
 // Ściany obecnego poziomu: { wiersze, r (rozmiar kratki), granica }
 function scianyPoziomu() {
@@ -62,13 +64,13 @@ function usunScianyPoza(stan) {
   s.granica = klucz;
   let ile = 0;
   s.wiersze = s.wiersze.map((linia, w) => {
-    if (!/[#z]/.test(linia)) return linia;
+    if (!liniaMaSciane(linia)) return linia;
     let nowa = "";
     for (let k = 0; k < linia.length; k++) {
       const z = linia[k];
       const x = (k + 0.5) * s.r;
       const y = (w + 0.5) * s.r;
-      if (ZNAKI_SCIAN.includes(z) && pozaGranica(stan, x, y, 0)) {
+      if (czyZnakSciany(z) && pozaGranica(stan, x, y, 0)) {
         if (ile++ % 4 === 0) chmurkaZamieci(stan, x, y - 20);
         nowa += ".";
       } else nowa += z;
@@ -82,7 +84,7 @@ function scianaWKratce(k, w) {
   const s = scianyPoziomu();
   const linia = s.wiersze[w];
   const z = linia && linia[k];
-  return z && ZNAKI_SCIAN.includes(z) ? z : null;
+  return czyZnakSciany(z) ? z : null;
 }
 
 // Czy w punkcie świata (x, y) jest ściana?
@@ -92,8 +94,51 @@ function scianaWPunkcie(x, y) {
   return scianaWKratce(Math.floor(x / s.r), Math.floor(y / s.r));
 }
 
+// Czy znak kratki to niska osłona: niska zaspa "z" albo niski las (krzaki)
+function czyNiskaSciana(z) {
+  return z === "z" || (!!rodzajLasu(z) && !czyLasWysoki(z));
+}
+
+// Klucze "k,w" niskich kratek przy stopach (x, y): osłona postaci w warstwie ścian.
+// Zaczynamy od kratek, które zachodzą na prostokąt stóp powiększony o oslona.zasieg, i idziemy
+// po sąsiednich niskich kratkach do odległości oslona.glebokosc od stóp (gruby pas krzaków też).
+function kratkiOslonyStop(x, y) {
+  const s = scianyPoziomu();
+  const wynik = [];
+  if (!s.wiersze.length) return wynik;
+  const zapas = j(CONFIG.oslona.zasieg);
+  const glebokosc = j(CONFIG.oslona.glebokosc);
+  const { rx, ry } = _stopyProstokat();
+  const niska = (k, w) => {
+    const z = scianaWKratce(k, w);
+    return !!z && czyNiskaSciana(z);
+  };
+  const widziane = new Set();
+  const dodaj = (k, w) => {
+    const kl = k + "," + w;
+    if (widziane.has(kl)) return;
+    widziane.add(kl);
+    wynik.push(kl);
+  };
+  for (let w = Math.floor((y - ry - zapas) / s.r); w <= Math.floor((y + ry + zapas) / s.r); w++) {
+    for (let k = Math.floor((x - rx - zapas) / s.r); k <= Math.floor((x + rx + zapas) / s.r); k++) if (niska(k, w)) dodaj(k, w);
+  }
+  // Rozlewanie po sąsiadach (wynik rośnie w trakcie pętli)
+  for (let i = 0; i < wynik.length; i++) {
+    const [k, w] = wynik[i].split(",").map(Number);
+    for (const [dk, dw] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const nk = k + dk, nw = w + dw;
+      if (!niska(nk, nw)) continue;
+      if (Math.hypot((nk + 0.5) * s.r - x, (nw + 0.5) * s.r - y) > glebokosc) continue;
+      dodaj(nk, nw);
+    }
+  }
+  return wynik;
+}
+
 // Pierwszy punkt odcinka w ścianie (idąc od początku) albo null. Krok 1/3 kratki, żeby nie przeskoczyć.
-function scianaNaOdcinku(ax, ay, bx, by) {
+// pominKratke (opcjonalnie): funkcja (k, w), która zwraca true, gdy śnieżka ma nad kratką przelecieć
+function scianaNaOdcinku(ax, ay, bx, by, pominKratke) {
   const s = scianyPoziomu();
   if (!s.wiersze.length) return null;
   const d = Math.hypot(bx - ax, by - ay);
@@ -101,10 +146,12 @@ function scianaNaOdcinku(ax, ay, bx, by) {
   for (let i = 0; i <= ile; i++) {
     const x = ax + ((bx - ax) * i) / ile;
     const y = ay + ((by - ay) * i) / ile;
-    const z = scianaWPunkcie(x, y);
-    if (z) {
+    const k = Math.floor(x / s.r);
+    const w = Math.floor(y / s.r);
+    const z = scianaWKratce(k, w);
+    if (z && !(pominKratke && pominKratke(k, w))) {
       // Udaje przeszkodę: miejsce trafienia i wysokość (do rozbryzgu śnieżki)
-      const wys = z === "z" ? WYGLAD_SCIAN.wysokoscNiskiej : WYGLAD_SCIAN.wysokosc;
+      const wys = z === "z" ? WYGLAD_SCIAN.wysokoscNiskiej : rodzajLasu(z) ? wysokoscLasu(z) : WYGLAD_SCIAN.wysokosc;
       return { x, y, sciana: true, wysokosc: wys };
     }
   }
@@ -203,8 +250,9 @@ function odcinekPrzecinaPodstawe(p, ax, ay, bx, by) {
 
 // Pierwsza przeszkoda, w którą wjeżdża odcinek (najbliżej jego początku), albo null
 // pomin (opcjonalnie): funkcja, która dla dekoracji zwraca true, gdy śnieżka ma nad nią przelecieć
-function przeszkodaNaOdcinku(ax, ay, bx, by, pomin) {
-  const sciana = scianaNaOdcinku(ax, ay, bx, by);
+// pominKratke (opcjonalnie): to samo dla kratki ściany (k, w)
+function przeszkodaNaOdcinku(ax, ay, bx, by, pomin, pominKratke) {
+  const sciana = scianaNaOdcinku(ax, ay, bx, by, pominKratke);
   let pierwsza = sciana;
   let najblizej = sciana ? Math.hypot(sciana.x - ax, sciana.y - ay) : Infinity;
   for (const p of przeszkody()) {
@@ -219,10 +267,11 @@ function przeszkodaNaOdcinku(ax, ay, bx, by, pomin) {
   return pierwsza;
 }
 
-// Dekoracje, przy których stoją stopy (x, y): osłony postaci (rzucanie zza przeszkód)
+// Niskie dekoracje, przy których stoją stopy (x, y): osłony postaci (rzucanie zza przeszkód)
 function oslonyStop(x, y) {
   const zapas = j(CONFIG.oslona.zasieg);
   return przeszkody().filter((p) => {
+    if (!p.niska) return false;
     const o = owalDlaStop(p);
     const dx = (x - p.x) / (o.rx + zapas);
     const dy = (y - p.y) / (o.ry + zapas);

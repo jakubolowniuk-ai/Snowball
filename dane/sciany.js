@@ -47,3 +47,28 @@ const WYGLAD_SCIAN = {
   },
   cien: { x: 4.6, y: 5.5, rozmycie: 4.6, kolor: [105, 135, 185], sila: 0.38 }, // cień na podłożu
 };
+
+// Ściana lodowa (znak "l" w mapa.sciany.wiersze): mur z bloków lodu pod czapą śniegu
+// (docs/ice-wall-renderer.md). Ta sama bryła i wysokość co ściana śnieżna, inne wnętrze.
+// Liczby w jednostkach (piksele specyfikacji / 2,16). Kolory [r, g, b].
+const WYGLAD_LODU = {
+  czapa: { udzial: 0.25, silaDuza: 8, szumDuzy: 16, silaMala: 3.5, szumMaly: 6 }, // grubość czapy: udział wysokości + fale
+  blok: 26, // szerokość bloku lodu (rzędy cegieł, co drugi przesunięty o pół bloku)
+  front: { dol: [36, 118, 214], gora: [120, 200, 252], rozrzut: 11 }, // gradient od dołu + jasność bloku ±rozrzut
+  swiatlo: [205, 238, 255], ciemny: [20, 88, 185], szew: [22, 70, 160], polysk: [200, 236, 255],
+  czapaKolor: [252, 254, 255], czapaCien: [188, 214, 242], podNawisem: [172, 205, 240], szerNawisu: 4.2, wglebienie: [205, 226, 248],
+  pekniecia: { szansa: 0.3, babelki: 0.2, kolor: [195, 236, 255], cien: [35, 100, 200], odnoga: [185, 230, 255], babel: [210, 242, 255], babelKontur: [60, 140, 225], krycie: 0.65 },
+  // Sople spod czapy: kępy 2–5 co "krok", przerwy przed i po kępie
+  sople: {
+    przerwa: [6.5, 18.5], szansaPrzerwy: 0.34, wKepie: [2, 5], krok: [3.2, 6], pomin: 0.25, poKepie: [9, 28],
+    dlugosc: [4.6, 11], dluzszy: [6.5, 14], szansaDluzszego: 0.25, szer: [2.8, 4.6],
+    kolor: [214, 240, 255], ciemny: [140, 200, 245], kontur: [40, 92, 170],
+  },
+  grudki: { co: 12, szansa: 0.25, polSzer: [4.2, 7.9], polWys: 2.8, kolor: [250, 253, 255], cien: [176, 208, 240] }, // śnieg u podstawy
+  kontur: [30, 52, 110],
+  krysztaly: {
+    odstepPodstawy: 80, szansaPodstawy: 0.3, siatkaWierzchu: 14, szansaWierzchu: 0.011,
+    wys: [10, 21], szer: [4.6, 7.9], pochylenie: 0.35,
+    jasny: [198, 234, 253], ciemny: [128, 194, 236], kontur: [56, 100, 166],
+  },
+};

@@ -11,6 +11,12 @@ function zadanieGotowe(id) {
   return !!(ZADANIA[id] && ZADANIA[id].mapa);
 }
 
+// Zadanie z rozdziału Testy (ZADANIA_TESTOWE w dane/zadania.js): zawsze dostępne w Mapach
+// testowych, bez nagród i bez wpływu na postęp kampanii
+function zadanieTestowe(id) {
+  return ZADANIA_TESTOWE.includes(id);
+}
+
 function zadanieWykonane(id) {
   return ZAPIS.kampania.wykonane.includes(id);
 }
@@ -34,13 +40,14 @@ function powtorkaZuzyta(id) {
 // Czy zadanie można teraz zagrać: następne w kolejce albo wykonane z niezużytą dzisiejszą powtórką
 function moznaZagrac(id) {
   if (!zadanieGotowe(id)) return false;
+  if (zadanieTestowe(id)) return true;
   if (zadanieWykonane(id)) return !powtorkaZuzyta(id);
   return id === nastepneZadanie();
 }
 
 // Start zadania: powtórka wykonanego zadania zużywa dzisiejszą próbę (także przegrana)
 function zuzyjPowtorke(id) {
-  if (zadanieWykonane(id)) ZAPIS.kampania.powtorki[id] = dzisiaj();
+  if (zadanieWykonane(id) && !zadanieTestowe(id)) ZAPIS.kampania.powtorki[id] = dzisiaj();
 }
 
 // Gwiazdki za wygraną planszę: ile razy trafiono gracza (kryteria w zadaniu albo CONFIG.gwiazdki)
@@ -60,6 +67,7 @@ function gwiazdkiZadania(id) {
 // Zadanie wykonane (wygrana): zapis i najlepsze gwiazdki; gdy wszystkie zadania poziomu są wykonane,
 // przejście na następny poziom. Za pierwsze wykonanie nagrody z listy zadania; zwraca przyznane nagrody.
 function zaliczZadanie(id, gwiazdki) {
+  if (zadanieTestowe(id)) return []; // rozdział Testy: bez nagród i postępu
   let nagrody = [];
   if (!zadanieWykonane(id)) {
     ZAPIS.kampania.wykonane.push(id);

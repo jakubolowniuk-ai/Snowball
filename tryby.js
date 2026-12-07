@@ -335,6 +335,22 @@ let poziomTestowy = CONFIG.poziomStartowy;
 function pokazMapyTestowe() {
   const lista = document.getElementById("listaMap");
   lista.innerHTML = "";
+  // Rozdział Testy: zadania na mapach testowych (dane/zadania.js), z celem i składem przeciwników
+  for (const id of ZADANIA_TESTOWE) {
+    if (!zadanieGotowe(id)) continue;
+    const b = document.createElement("button");
+    b.className = "zadanieTestowe";
+    const nazwa = document.createElement("b");
+    nazwa.textContent = "🧪 " + ZADANIA[id].nazwa;
+    const opis = document.createElement("span");
+    opis.textContent = "zadanie testowe";
+    b.append(nazwa, opis);
+    b.addEventListener("click", () => {
+      okienkoMap.style.display = "none";
+      zacznijZadanie(stan, id);
+    });
+    lista.appendChild(b);
+  }
   for (const m of mapyTestowe()) {
     const b = document.createElement("button");
     const nazwa = document.createElement("b");

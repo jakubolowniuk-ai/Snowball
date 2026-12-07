@@ -115,6 +115,7 @@ function wczytajObrazy(gotowe) {
     ),
     ...CONFIG.bonusy.typy.filter((t) => t.grafika).map((t) => t.grafika),
     ...[CONFIG.stanowiska.stos, CONFIG.stanowiska.armatka].filter((t) => t.grafika).map((t) => t.grafika),
+    ...plikiLasu(), // sprite'y lasu (las.js), małe pliki WebP
   ];
   let zostalo = sciezki.length;
   const jedenGotowy = () => {

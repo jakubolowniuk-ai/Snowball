@@ -271,16 +271,33 @@ function wychylony(stan, z) {
   return z.wychylonyDo > stan.czasPoziomu;
 }
 
+// Postacie wychylone zza osłony, które śnieżka sn może trafić
+function wychyleniCele(stan, sn) {
+  return wszystkiePostacie(stan).filter((z) => {
+    if (z.id === sn.rzucajacyId || z.wyeliminowany || !wychylony(stan, z)) return false;
+    return z.druzyna !== sn.druzyna || CONFIG.trafianieSwoich || sn.upita;
+  });
+}
+
 // Czy śnieżka sn przelatuje nad dekoracją p: to osłona rzucającego albo osłona wychylonej
 // postaci, którą ta śnieżka może trafić
 function nadOslona(stan, sn, p) {
+  if (!p.niska) return false; // wysokie dekoracje zawsze zatrzymują
   if (sn.pomijane && sn.pomijane.includes(p.id)) return true;
-  for (const z of wszystkiePostacie(stan)) {
-    if (z.id === sn.rzucajacyId || z.wyeliminowany || !wychylony(stan, z)) continue;
-    if (z.druzyna === sn.druzyna && !CONFIG.trafianieSwoich && !sn.upita) continue;
-    if (oslonyStop(z.x, stopyY(z)).includes(p)) return true;
-  }
-  return false;
+  return wychyleniCele(stan, sn).some((z) => oslonyStop(z.x, stopyY(z)).includes(p));
+}
+
+// To samo dla niskich kratek ścian: funkcja (k, w) dla przeszkodaNaOdcinku. Zbiór kratek
+// liczymy dopiero, gdy śnieżka natrafi na ścianę (zwykle nie natrafia)
+function nadOslonaKratki(stan, sn) {
+  let zbior = null;
+  return (k, w) => {
+    if (!zbior) {
+      zbior = new Set(sn.pomijaneKratki || []);
+      for (const z of wychyleniCele(stan, sn)) for (const kl of kratkiOslonyStop(z.x, stopyY(z))) zbior.add(kl);
+    }
+    return zbior.has(k + "," + w);
+  };
 }
 
 // sn: śnieżka, która trafiła (Bombka może ją odbić); może być pusta
@@ -402,7 +419,7 @@ function lotSniezki(stan, sn, dt) {
 
   // Przeszkoda na drodze? Sprawdzamy tor cienia (na wysokości stóp).
   const stopy = PROMIEN_POSTACI * 0.85;
-  const p = przeszkodaNaOdcinku(przed.x, przed.y + stopy, po.x, po.y + stopy, (d) => nadOslona(stan, sn, d));
+  const p = przeszkodaNaOdcinku(przed.x, przed.y + stopy, po.x, po.y + stopy, (d) => nadOslona(stan, sn, d), nadOslonaKratki(stan, sn));
   if (p && ((!pierwszy && !bonus && !wiez && !lup) || Math.hypot(p.x - przed.x, p.y - stopy - przed.y) < najblizej)) {
     trafKrucha(stan, p, sn.druzyna); // zaspa do rozbicia: trafienie (gracz i sojusznik)
     // Śnieżka rozbija się o przeszkodę: sam rozbryzg, bez trafienia.
@@ -553,6 +570,7 @@ function wykonajRzut(stan, z, celX, celY, czasLadowania, silaTypu, miotacz = fal
   // Rzut zza przeszkody: śnieżka leci nad dekoracją, przy której stoi rzucający; przez chwilę
   // po rzucie rzucający jest wychylony (można go trafić mimo tej dekoracji)
   const oslony = oslonyStop(z.x, stopyY(z));
+  const oslonyKratki = kratkiOslonyStop(z.x, stopyY(z)); // niska zaspa i niski las przy stopach
   z.wychylonyDo = stan.czasPoziomu + CONFIG.oslona.czasWychylenia;
 
   // Gwiazdka: wachlarz śnieżek (kąty z config.js), bez niej jedna śnieżka prosto
@@ -576,6 +594,7 @@ function wykonajRzut(stan, z, celX, celY, czasLadowania, silaTypu, miotacz = fal
       przebyte: 0,
       upita: maEfekt(z, "upicie"), // rzucona przez upitego: może trafić swoich
       pomijane: oslony.map((p) => p.id), // dekoracje, nad którymi przelatuje (osłona rzucającego)
+      pomijaneKratki: oslonyKratki, // kratki "k,w" niskich ścian, nad którymi przelatuje
     });
   }
   // Wachlarz to jeden rzut, także dla Pełnej siły

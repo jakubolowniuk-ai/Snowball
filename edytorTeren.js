@@ -1,7 +1,7 @@
 // Edytor map: malowanie terenu (krok E4). Narzędzia: rączka (przesuwanie), pędzel, wypełnienie,
 // prostokąt, gumka, pipeta. Cofnij i ponów (do HISTORIA_MAX kroków), rozmiar pola do wpisania.
 // Teren mapy to siatka znaków (mapa.teren.wiersze): znak materiału z dane/teren.js albo "." (tło).
-// Ściany (krok W1) to osobna warstwa w tej samej siatce (mapa.sciany.wiersze): "#" albo ".".
+// Ściany (krok W1) to osobna warstwa w tej samej siatce (mapa.sciany.wiersze): "#", "z", "l" (lód) albo ".".
 // Wybrany w palecie "Ściana" przełącza narzędzia na warstwę ścian. Gumka nie zależy od palety:
 // zaczęta na ścianie usuwa ściany, zaczęta gdzie indziej przywraca śnieg (usuwa lód i ubity).
 // Jeden ruch palca (od dotknięcia do puszczenia) to jeden krok w historii cofania.
@@ -37,21 +37,41 @@ const ZNAK_SCIANY = "#";
 const KOLOR_SCIANY = "rgba(52, 84, 150, 0.35)"; // podstawy ścian w edytorze (kratki nad wyglądem ścian)
 
 const ZNAK_ZASPY = "z"; // niska ściana: rysuje ją najmniejszy pędzel
+const ZNAK_LODU = "l"; // ściana lodowa (scianyLod.js)
+const KOLOR_LODU = "rgba(40, 140, 235, 0.45)";
+// Las (las.js): pozycja palety "las_<rodzaj>" na rodzaj z LAS.types, kolor kratek z koloru podkładu
+const MATERIALY_LASU = Object.entries(LAS.types).map(([id, t]) => ({
+  id: "las_" + id,
+  nazwa: t.name,
+  znak: t.znak,
+  kolor: `rgba(${t.underlay_rgb.join(", ")}, 0.55)`,
+  // Próbka w palecie: pierwszy sprite najczęstszej puli rodzaju
+  obrazek: LAS.pools[Object.keys(t.weights_deep || t.weights_all)[0]].sprites[0].file,
+}));
+// Pozycje palety, które malują na warstwie ścian
+const MATERIALY_SCIAN = ["sciana", "scianaLod", ...MATERIALY_LASU.map((m) => m.id)];
+
+function czyMaterialSciany(id) {
+  return MATERIALY_SCIAN.includes(id);
+}
 
 function znakMaterialu(id) {
   if (id === "sciana") return edytor.pedzel === ROZMIARY_PEDZLA[0] ? ZNAK_ZASPY : ZNAK_SCIANY;
+  if (id === "scianaLod") return ZNAK_LODU;
+  const las = MATERIALY_LASU.find((m) => m.id === id);
+  if (las) return las.znak;
   return MATERIALY[id] ? MATERIALY[id].znak : ".";
 }
 
 // Warstwa, na której działają narzędzia: ściany albo teren
 function warstwaEdycji() {
   if (edytor.akcja && edytor.akcja.warstwa) return edytor.akcja.warstwa; // gumka: warstwa z miejsca dotknięcia
-  return edytor.material === "sciana" ? edytor.mapa.sciany : edytor.mapa.teren;
+  return czyMaterialSciany(edytor.material) ? edytor.mapa.sciany : edytor.mapa.teren;
 }
 
 function czySciana(k, w) {
   const linia = edytor.mapa.sciany.wiersze[w];
-  return !!linia && (linia[k] === ZNAK_SCIANY || linia[k] === ZNAK_ZASPY);
+  return !!linia && czyZnakSciany(linia[k]);
 }
 
 // Po wczytaniu mapy: wpisujemy pełną siatkę (każde pole ma swój znak), czyścimy historię
@@ -155,10 +175,11 @@ function zacznijTeren(p) {
   if (n === "pipeta") {
     if (pole && czySciana(pole.k, pole.w)) {
       // Zaspa: najmniejszy pędzel; wysoka ściana: większy (jeśli był najmniejszy)
-      const zaspa = edytor.mapa.sciany.wiersze[pole.w][pole.k] === ZNAK_ZASPY;
-      if (zaspa) edytor.pedzel = ROZMIARY_PEDZLA[0];
+      const znak = edytor.mapa.sciany.wiersze[pole.w][pole.k];
+      if (znak === ZNAK_ZASPY) edytor.pedzel = ROZMIARY_PEDZLA[0];
       else if (edytor.pedzel === ROZMIARY_PEDZLA[0]) edytor.pedzel = ROZMIARY_PEDZLA[1];
-      wybierzMaterial("sciana");
+      const las = MATERIALY_LASU.find((m) => m.znak === znak);
+      wybierzMaterial(las ? las.id : znak === ZNAK_LODU ? "scianaLod" : "sciana");
     } else if (pole) wybierzMaterial(materialPola(edytor.mapa.teren, pole.k, pole.w) || "tlo");
     wybierzNarzedzie("pedzel"); // po pobraniu materiału od razu można malować
     return;
@@ -282,16 +303,18 @@ function wypelnij(k0, w0, znak) {
 function rysujScianyEdytora(c) {
   const a = edytor.akcja;
   const malujeSciany = a && warstwaEdycji() === edytor.mapa.sciany;
-  if (edytor.material !== "sciana" && !malujeSciany) return;
+  if (!czyMaterialSciany(edytor.material) && !malujeSciany) return;
   const r = edytor.mapa.teren.rozmiarPola;
-  c.fillStyle = KOLOR_SCIANY;
   edytor.mapa.sciany.wiersze.forEach((linia, w) => {
     for (let k = 0; k < linia.length; k++) {
       if (linia[k] === ".") continue;
+      const znak = linia[k];
+      const las = MATERIALY_LASU.find((m) => m.znak === znak);
+      c.fillStyle = las ? las.kolor : znak === ZNAK_LODU ? KOLOR_LODU : KOLOR_SCIANY;
       let koniec = k;
-      while (koniec < linia.length && linia[koniec] !== ".") koniec++;
+      while (koniec < linia.length && linia[koniec] === znak) koniec++;
       c.fillRect(k * r, w * r, (koniec - k) * r, r);
-      k = koniec;
+      k = koniec - 1;
     }
   });
 }
@@ -358,14 +381,15 @@ function przygotujPaski() {
     narzedzia.appendChild(b);
   }
   const paleta = document.getElementById("paletaTeren");
-  const materialy = [{ id: "tlo", nazwa: "Śnieg", plik: null }, ...Object.entries(MATERIALY).map(([id, m]) => ({ id, nazwa: m.nazwa, plik: m.plik })), { id: "sciana", nazwa: "Ściana", kolor: KOLOR_SCIANY }];
+  const materialy = [{ id: "tlo", nazwa: "Śnieg", plik: null }, ...Object.entries(MATERIALY).map(([id, m]) => ({ id, nazwa: m.nazwa, plik: m.plik })), { id: "sciana", nazwa: "Ściana", kolor: KOLOR_SCIANY }, { id: "scianaLod", nazwa: "Ściana lodu", kolor: KOLOR_LODU }, ...MATERIALY_LASU];
   for (const m of materialy) {
     const b = document.createElement("button");
     b.dataset.id = m.id;
     b.title = m.nazwa;
     const probka = document.createElement("span");
     probka.className = "probka";
-    if (m.kolor) probka.style.background = m.kolor;
+    if (m.obrazek) probka.style.background = `url("${m.obrazek}") center / contain no-repeat, ${m.kolor}`;
+    else if (m.kolor) probka.style.background = m.kolor;
     else probka.style.backgroundImage = m.plik ? `url("${m.plik}")` : `url("${TLO_EDYTORA}")`;
     const podpis = document.createElement("span");
     podpis.textContent = m.nazwa;

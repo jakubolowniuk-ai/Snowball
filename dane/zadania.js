@@ -84,7 +84,49 @@ const ZADANIA = {
     gwiazdki: { trzyMaxTrafien: 0, dwieMaxTrafien: 1 },
   },
   huligan_bartek: { nazwa: "Osiedlowy huligan Bartek" },
+
+  // --- Rozdział Testy ---
+  test_lod: {
+    nazwa: "Test: ściany lodowe",
+    mapa: "test_lod",
+    fabula: "Test ścian lodowych: pas na końcu planszy, ukosy X i zakręt V. Śnieżki rozbijają się o lód, zawodnicy nie przechodzą.",
+    cel: { typ: "eliminacja" },
+    sklad: [
+      { typ: "zielony", ile: 3, zycia: 1 },
+      { typ: "limonkowy", ile: 2, zycia: 1 },
+    ],
+    modyfikatory: [],
+    nagrody: [],
+  },
+  test_las: {
+    nazwa: "Test: las",
+    mapa: "test_las",
+    fabula: "Test lasu: 7 rodzajów (4 wysokie po lewej, 3 niskie po prawej), gęsty świerkowy pas dookoła. Las zatrzymuje zawodników i śnieżki, a stojącego za drzewami zasłania.",
+    cel: { typ: "eliminacja" },
+    sklad: [
+      { typ: "zielony", ile: 3, zycia: 1 },
+      { typ: "limonkowy", ile: 2, zycia: 1 },
+    ],
+    modyfikatory: [],
+    nagrody: [],
+  },  test_oslony: {
+    nazwa: "Test: osłony",
+    mapa: "test_oslony",
+    fabula: "Test osłon. Stań przy forcie, płocie, zaspie albo krzakach i rzucaj: śnieżka leci nad osłoną. Gdy stoisz i nie rzucasz, osłona cię chroni. Choinka, bałwan i murek zatrzymują każdą śnieżkę.",
+    cel: { typ: "eliminacja" },
+    sklad: [
+      { typ: "zielony", ile: 3, zycia: 1 },
+      { typ: "limonkowy", ile: 2, zycia: 1 },
+    ],
+    modyfikatory: [],
+    nagrody: [],
+  },
+
 };
+
+// Rozdział Testy (decyzja Jakuba 7.12): zadania na mapach testowych agenta, do sprawdzania nowych
+// rzeczy przed mapami Jakuba. W trybie testowym w okienku "Mapy testowe"; bez nagród i postępu.
+const ZADANIA_TESTOWE = ["test_lod", "test_las", "test_oslony"];
 
 // Poziomy kampanii po kolei; zadania w poziomie też po kolei
 const KAMPANIA = [

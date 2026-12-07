@@ -64,6 +64,9 @@ Punkt grafiki, który kładziemy na pozycji obiektu w grze. Podana jako ułamek 
 - 13 grafik dodanych 27.11.2026 (wygenerowane, przycięte i przeskalowane przez Claude Code): `dom_a`–`dom_d` (170 jednostek szerokości), `szopa_a`–`szopa_d` (140), `murek_a`–`murek_d` (150), `staw_a` (200, zamarznięty staw leżący na ziemi).
 - Rozmiary, kotwice, kolizje i podstawy wszystkich 88 dekoracji (stare i nowe) są w `dane/dekoracje.js`. Bez kolizji (same ozdoby): trawa, gałęzie, kamień mały, krzak mały, zaspa mała, staw. Staw ma warstwę `ziemia` (zawsze pod postaciami).
 
+### Las (`assets/las/`, krok L2, 7.12)
+85 sprite'ów drzew i krzaków z paczki „las i lód” (`docs/forest-renderer.md`), opis pul i wag w `dane/las.js`. Zapisane jako WebP zmniejszone do rozmiaru, w jakim gra je rysuje (warstwa ścian ma 2 piksele na jednostkę; najwyższe drzewo ok. 134 jednostek, czyli ok. 270 px). Nowy sprite: dopisać do puli w `dane/las.js` (plik, w, h), bez zmian w kodzie. Obrysy i kolory są już w plikach, gra ich nie zmienia (tylko jasność ±5%).
+
 ## Zawodnik: animacje (przód i tył, 16 kolorów)
 
 Kolory (nazwa: bazowy odcień kurtki): czerwony #E02020, zielony #2E9E3F, niebieski #2A6FD6, zolty #F2C417, pomaranczowy #F28A1C, fioletowy #8E44C9, rozowy #F06BA8, blekitny #4FC3F7, limonkowy #9ACD32, brazowy #8B5A2B, turkusowy #1ABC9C, granatowy #1F3A7A, magenta #D81B8C, szary #7F8C8D, bordowy #8B1E3F, zloty #D4A017. Żółty, błękitny, limonkowy i złoty słabiej widać na białym śniegu, warto je sprawdzić na telefonie.
