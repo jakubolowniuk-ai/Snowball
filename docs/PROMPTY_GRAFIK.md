@@ -1,77 +1,66 @@
 # Prompty do brakujących grafik (8.12)
 
-Grafiki, które gra dziś zastępuje (kształtem rysowanym kodem, emoji albo cudzym obrazkiem). Bez bossa Bartka i skrzyń (Jakub już je robi). Gdzie co wpiąć po zrobieniu: `docs/GRAFIKI.md`.
+Grafiki, które gra dziś zastępuje (kształtem rysowanym kodem, emoji albo cudzym obrazkiem), plus skrzynie. Bez bossa Bartka. Prompty generują **zestawy** (arkusz z kilkoma grafikami w siatce); agent tnie arkusz na pliki i podpina je w grze (`docs/GRAFIKI.md`).
 
-Prompty są po angielsku, bo generatory obrazków lepiej je rozumieją. Na początku każdego promptu wklej **wspólny styl**, a na końcu **wspólne wymagania**. Najlepiej dołączyć jako wzór jedną gotową grafikę z gry (np. `assets/bonusy/kakao.png` albo `assets/dekoracje/fort_1.png`).
+Prompty są po angielsku, bo generatory obrazków lepiej je rozumieją. Każdy jest kompletny (styl i wymagania w środku). Najlepiej dołączyć jako wzór gotową grafikę z gry (np. `assets/bonusy/kakao.png`, `assets/dekoracje/fort_1.png`, przy zaspach `assets/dekoracje/zima/zaspa_wysoka_a.png`).
 
-**Wspólny styl:**
-> Cartoon game asset for a winter snowball-fight mobile game, same style as the attached reference: bold dark navy outline (#14213d), clean cel shading with 2–3 tones, small glossy white highlights, soft saturated colors, cute and readable at small size.
+Wspólny styl i wymagania (już wpisane w każdy prompt):
+> cartoon style matching the attached reference: bold dark navy outline (#14213d), clean cel shading with 2–3 tones, small glossy white highlights, soft saturated colors, readable at small size. Transparent background, no text, no labels, no drop shadows, no glow, no ground. Each object fully separated with wide empty space around it, nothing overlapping cell borders.
 
-**Wspólne wymagania:**
-> Transparent background, PNG, single object centered, no text, no drop shadow, no glow, no ground under the object.
+## Zestaw 1: ekwipunek (6 ikon)
+Pliki `assets/przedmioty/<nazwa>.png`, po 128 × 128 px. Kolejność w siatce = kolejność plików: czapka_welniana, rekawice_cieple, szalik_dlugi, kurtka_puchowa, buty_zimowe, spodnie_narciarskie.
 
-Skala gry: 2 px obrazka = 1 jednostka pola. Rozmiary poniżej podaję w pikselach gotowego pliku (można wygenerować większy i zmniejszyć).
+```
+Sprite sheet of 6 winter clothing item icons for a snowball-fight mobile game, arranged in a grid of 3 columns and 2 rows, each icon centered in its own equal square cell, all icons at the same scale and viewed from the front. Cartoon style matching the attached reference: bold dark navy outline (#14213d), clean cel shading with 2–3 tones, small glossy white highlights, soft saturated colors, readable at small size.
+Row 1: (1) red knitted wool beanie with a white pompom and a folded brim; (2) pair of thick padded winter gloves, dark blue with fur cuffs; (3) long red-and-white striped knitted scarf, loosely curled, fringe at the ends.
+Row 2: (4) puffy quilted teal down jacket with a hood and two big front pockets; (5) pair of chunky brown winter boots with fur tops and grippy soles; (6) navy padded ski trousers with suspenders and reinforced knees.
+Transparent background, no text, no labels, no drop shadows, no glow, no ground. Each object fully separated with wide empty space around it, nothing overlapping cell borders.
+```
 
-## 1. Ikona bonusu Kolega-cień
-Plik `assets/bonusy/kolega_cien.png`, 128 × 128 px. Dziś: kula w kolorze.
-> Icon of a dark, semi-transparent shadow silhouette of a kid in a winter jacket and beanie, standing protectively with one arm raised, slightly purple-grey (#4a4a5a) with lighter rim, ghostly but friendly. Fits a 128×128 square, object fills about 90%.
+## Zestaw 2: łupy i cele zadań (6 grafik)
+Kolejność: moneta (`assets/lupy/moneta.png`, 64 px), ikona bonusu Kolega-cień (`assets/bonusy/kolega_cien.png`, 128 px), zeszyt, piórnik, rękawiczka (`assets/cele/…`, 64 px), plecak (`assets/cele/plecak.png`, 80 px).
 
-## 2. Moneta (łup)
-Plik `assets/lupy/moneta.png`, 64 × 64 px. Dziś: złote kółko rysowane kodem.
-> Gold coin seen slightly from above, with an embossed white snowflake in the center, thick rim, shiny highlight on the upper left. Fits a 64×64 square.
+```
+Sprite sheet of 6 small collectible game icons for a winter snowball-fight mobile game, arranged in a grid of 3 columns and 2 rows, each icon centered in its own equal square cell, similar visual size. Cartoon style matching the attached reference: bold dark navy outline (#14213d), clean cel shading with 2–3 tones, small glossy white highlights, soft saturated colors, readable at small size.
+Row 1: (1) gold coin seen slightly from above with an embossed white snowflake in the center, thick rim, shine on the upper left; (2) power-up icon: dark semi-transparent shadow silhouette of a kid in a winter jacket and beanie, one arm raised protectively, purple-grey (#4a4a5a) with a lighter rim, ghostly but friendly; (3) blue school notebook with a white label, slightly tilted.
+Row 2: (4) red zippered pencil case with a pencil sticking out; (5) single green knitted mitten with a white snowflake pattern; (6) orange kid's school backpack with two straps, a front pocket and a small snowflake keychain, standing upright.
+Transparent background, no text, no labels, no drop shadows, no glow, no ground. Each object fully separated with wide empty space around it, nothing overlapping cell borders.
+```
 
-## 3. Stos śnieżek (stanowisko)
-Plik `assets/stanowiska/stos_sniegu.png`, ok. 128 × 128 px. Dziś: białe kule rysowane kodem. Gra zmniejsza obrazek, gdy ubywa gałek.
-> Neat pyramid pile of about ten round snowballs, view from slightly above (3/4 top-down), white with light blue shading, compact and wider than tall.
+## Zestaw 3: stanowiska i wieżyczka (4 grafiki)
+Kolejność: stos (`assets/stanowiska/stos_sniegu.png`, ok. 128 px), armatka (`assets/stanowiska/armatka.png`, ok. 128 px), podstawa wieżyczki (`assets/wiezyczka/podstawa.png`, ok. 80 px), lufa wieżyczki (`assets/wiezyczka/lufa.png`, ok. 64 × 24 px).
 
-## 4. Armatka na śnieżki (stanowisko)
-Plik `assets/stanowiska/armatka.png`, ok. 128 × 128 px. Dziś: szara armatka rysowana kodem. Są wersje z 27.11, ale na czarnym tle z poświatą: ten prompt daje czysty obrazek.
-> Small wooden toy cannon on two wheels for shooting snowballs, barrel pointing up-left, light blue metal bands on the barrel, a few snowballs stacked next to the wheel, 3/4 top-down view.
+```
+Sprite sheet of 4 game objects for a winter snowball-fight mobile game, arranged in a grid of 2 columns and 2 rows, each object centered in its own equal square cell, 3/4 top-down view, consistent scale. Cartoon style matching the attached reference: bold dark navy outline (#14213d), clean cel shading with 2–3 tones, small glossy white highlights, soft saturated colors, readable at small size.
+Row 1: (1) neat pyramid pile of about ten round snowballs, white with light blue shading, wider than tall; (2) small wooden toy cannon on two wheels for shooting snowballs, barrel pointing up-left, light blue metal bands, a few snowballs next to the wheel.
+Row 2: (3) base of a small automatic snowball turret WITHOUT a barrel: sturdy grey metal box on short legs with a round dome on top and a plain white panel on the dome; (4) the separate turret barrel alone: short grey metal barrel lying horizontally pointing right, a snowball visible in the round muzzle, about three times longer than wide.
+Transparent background, no text, no labels, no drop shadows, no glow, no ground. Each object fully separated with wide empty space around it, nothing overlapping cell borders.
+```
 
-## 5. Wieżyczka z bonusu (na planszy)
-Dziś: rysowana kodem (podstawa, kopułka w kolorze drużyny, obracana lufa). Potrzebne **dwa pliki**, bo lufa kręci się osobno:
-- `assets/wiezyczka/podstawa.png`, ok. 80 × 80 px:
-> Small automatic snowball turret base: sturdy grey metal box on short legs with a round dome on top, a white neutral panel on the dome (the game tints it with the team color), 3/4 top-down view, no barrel.
-- `assets/wiezyczka/lufa.png`, ok. 64 × 24 px:
-> Short grey metal cannon barrel lying horizontally pointing right, round muzzle with a snowball inside, simple shapes. The barrel will be rotated by the game around its left end.
+## Zestaw 4: skrzynie (3 rodzaje)
+Kolejność: mała, duża, wielka (`assets/skrzynie/mala.png`, `duza.png`, `wielka.png`, ok. 96, 112, 128 px). Na planszy rozbija się je śnieżkami, w sklepie się je kupuje.
 
-## 6. Meta „szkoła”
-Plik `assets/cele/szkola.png`, 320 × 240 px. Dziś: złoty krąg z flagą. Kotwica: środek podstawy.
-> Front entrance of a small snowy village school, brick walls with snow on the roof, double wooden door, a little bell tower, two small windows with warm light, snow piles at the steps, 3/4 top-down view, wider than tall.
+```
+Sprite sheet of 3 treasure chests for a winter snowball-fight mobile game, arranged in one row of 3 equal square cells, closed chests, 3/4 top-down view, each clearly bigger and richer than the previous one. Cartoon style matching the attached reference: bold dark navy outline (#14213d), clean cel shading with 2–3 tones, small glossy white highlights, soft saturated colors, readable at small size.
+(1) small chest: simple wooden crate-like chest with iron corners and a bit of snow on the lid; (2) big chest: larger wooden chest with gold metal bands, a gold lock and a red ribbon bow, snow on the lid; (3) huge chest: large ornate chest made of blue ice crystal and gold, glowing light blue gems on the front, icicles hanging from the lid, sparkles.
+Transparent background, no text, no labels, no drop shadows, no glow outside the object, no ground. Each object fully separated with wide empty space around it, nothing overlapping cell borders.
+```
 
-## 7. Rzeczy do zebrania
-Trzy pliki po 64 × 64 px: `assets/cele/zeszyt.png`, `assets/cele/piornik.png`, `assets/cele/rekawiczka.png`. Dziś: niebieski zeszyt rysowany kodem. Ten sam obrazek gra rysuje mniejszy nad głową przeciwnika, który niesie rzecz.
-> Blue school notebook with a white label, lying slightly tilted.
+## Zestaw 5: zaspy do rozbicia (3 grafiki)
+Kolejność: `assets/dekoracje/zima/zaspa_krucha_a.png` (96 × 80 px), `zaspa_krucha_b.png` (196 × 73 px), `zaspa_krucha_c.png` (140 × 92 px). Dołącz jako wzór zwykłą zaspę.
 
-> Red zippered pencil case with a pencil sticking out.
+```
+Sprite sheet of 3 loose powder snow drifts for a winter snowball-fight mobile game, arranged in one row, 3/4 top-down view, same scale. They must look clearly softer and crumblier than the attached packed snow drift reference: lumpy uneven surface, small loose clumps around the base, a few visible cracks, slightly sparkly, very light blue-white. Same outline and shading style as the reference: bold dark navy outline (#14213d), clean cel shading.
+(1) tall rounded mound, slightly taller than wide (about 6:5); (2) long low drift, about 2.7 times wider than tall; (3) medium drift with a small wooden sled sticking out of it, about 1.5 times wider than tall.
+Transparent background, no text, no labels, no drop shadows, no glow, no ground. Each object fully separated with wide empty space around it.
+```
 
-> Single green knitted winter mitten with a white snowflake pattern.
+## Pojedyncza grafika: meta „szkoła”
+`assets/cele/szkola.png`, 320 × 240 px, kotwica: środek podstawy. Za duża do arkusza.
 
-## 8. Przedmiot do zdobycia (plecak)
-Plik `assets/cele/plecak.png`, 80 × 80 px. Dziś: pomarańczowy plecak rysowany kodem. Ten sam obrazek gracz niesie nad głową.
-> Orange kid's school backpack with two straps, front pocket and a small snowflake keychain, standing upright.
-
-## 9. Zaspy do rozbicia (luźny śnieg)
-Dziś: obrazki zwykłych zasp, więc nie odróżnia się ich od twardych. Trzy pliki w `assets/dekoracje/zima/`, rozmiary jak zwykłe zaspy (gra przy trafieniach sama je zmniejsza i trzęsie):
-- `zaspa_krucha_a.png`, 96 × 80 px (jak `zaspa_wysoka_a`)
-- `zaspa_krucha_b.png`, 196 × 73 px (jak `zaspa_dluga_a`)
-- `zaspa_krucha_c.png`, 140 × 92 px (jak `zaspa_sanki_a`)
-> Loose, fluffy powder snow drift, clearly softer and crumblier than a packed snow drift: lumpy uneven surface, small loose clumps around the base, a few visible cracks, slightly sparkly, very light blue-white. Same outline and shading as the attached snow drift reference. Size: [rozmiar z listy], shape: [tall mound / long low drift / drift with a sled sticking out].
-
-## 10. Ikony przedmiotów ekwipunku
-Sześć plików po 128 × 128 px w `assets/przedmioty/`. Dziś: emoji. Rysowane w ekwipunku, sklepie, na ekranie wyniku i na planszy, gdy wypadną ze skrzyni. Kolory ubrań neutralne (skórki zmieniają tylko kurtkę postaci, nie te ikony).
-- `czapka_welniana.png`
-> Red knitted wool beanie with a white pompom and a folded brim.
-- `rekawice_cieple.png`
-> Pair of thick padded winter gloves, dark blue with fur cuffs.
-- `szalik_dlugi.png`
-> Long striped knitted scarf (red and white), loosely curled, fringe at the ends.
-- `kurtka_puchowa.png`
-> Puffy quilted down jacket with a hood and two big front pockets, teal color, shown from the front.
-- `buty_zimowe.png`
-> Pair of chunky winter boots with fur tops and grippy soles, brown.
-- `spodnie_narciarskie.png`
-> Padded ski trousers with suspenders, navy blue, reinforced knees.
+```
+Single game object for a winter snowball-fight mobile game: front entrance of a small snowy village school, brick walls with snow on the roof, double wooden door, a little bell tower, two small windows with warm light, snow piles at the steps, 3/4 top-down view, wider than tall (4:3). Cartoon style matching the attached reference: bold dark navy outline (#14213d), clean cel shading with 2–3 tones, small glossy white highlights, soft saturated colors. Transparent background, no text, no drop shadow, no glow, no ground.
+```
 
 ## Brakuje, ale bez zastępstwa w grze
 Z `docs/GRAFIKI.md`, gra dziś po prostu ich nie ma: mur ze śnieżnych bloków w stylu gry, ślady na śniegu, latarnia. Prompty dopiszę, gdy Jakub zdecyduje, że mają wejść do gry.
