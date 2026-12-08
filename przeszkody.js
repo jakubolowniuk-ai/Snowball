@@ -87,12 +87,6 @@ function scianaWKratce(k, w) {
   return czyZnakSciany(z) ? z : null;
 }
 
-// Czy w punkcie świata (x, y) jest ściana?
-function scianaWPunkcie(x, y) {
-  const s = scianyPoziomu();
-  if (!s.wiersze.length) return null;
-  return scianaWKratce(Math.floor(x / s.r), Math.floor(y / s.r));
-}
 
 // Czy znak kratki to niska osłona: niska zaspa "z" albo niski las (krzaki)
 function czyNiskaSciana(z) {
