@@ -58,6 +58,12 @@ function pokazWynik(stan) {
   }
   // Zebrane na tej planszy: monety i bonusy, które trafiły do zapasu
   pokazZdobycze(document.getElementById("zdobyteWyniku"), stan.zdobyte.monety, stan.zdobyte.bonusy, true);
+  // Przedmioty ze skrzyń na planszy (lupy.js)
+  for (const id of stan.zdobyte.przedmioty || []) {
+    const s = document.createElement("span");
+    s.textContent = `${PRZEDMIOTY[id].ikona} ${PRZEDMIOTY[id].nazwa}`;
+    document.getElementById("zdobyteWyniku").appendChild(s);
+  }
   // Nagroda za pierwsze wykonanie zadania
   const wierszNagrody = document.getElementById("nagrodaWyniku");
   wierszNagrody.style.display = nagrody.length ? "" : "none";

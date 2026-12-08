@@ -1,10 +1,12 @@
 // Edytor map: zakładka Cele (krok 3c). Meta, przedmiot, rzeczy do zebrania, strefy zasadzek
-// i miejsca wejścia grup (strefy.js w grze). W grze widać tylko metę, przedmiot i rzeczy, i to tylko
+// i miejsca wejścia grup (strefy.js w grze), skrzynie (krok 8a: mała, duża, wielka; w grze zawsze
+// stoją na planszy i rozbija się je trafieniem; rodzaj zmienia przycisk przy zaznaczonej skrzyni). W grze widać tylko metę, przedmiot i rzeczy, i to tylko
 // w zadaniu z takim celem; strefy i wejścia są niewidoczne. Pozycje jak start gracza: ułamki
 // szerokości pola. Przyciski w palecie dodają element na środku widoku, palec go przeciąga,
 // kosz usuwa zaznaczony. Kto wychodzi ze strefy, jest w zadaniu (dane/zadania.js), nie w mapie.
 
-const KOLORY_CELOW = { meta: "#f2b900", przedmiot: "#e8742a", rzecz: "#2a6fd6", strefa: "#c0392b", wejscie: "#8e44ad" };
+const KOLORY_CELOW = { meta: "#f2b900", przedmiot: "#e8742a", rzecz: "#2a6fd6", strefa: "#c0392b", wejscie: "#8e44ad", skrzynia: "#8a5a2b" };
+const RODZAJE_SKRZYN = Object.keys(CONFIG.sklep.skrzynie); // mala, duza, wielka (config.js)
 const MIN_STREFA = 0.05; // najmniejszy bok strefy (ułamek szerokości pola)
 
 edytor.cel = null; // zaznaczony element: { rodzaj, i } (i: numer na liście rzeczy, stref albo wejść)
@@ -19,6 +21,7 @@ function uchwytyCelow() {
   if (m.przedmiot) lista.push({ rodzaj: "przedmiot", x: j(m.przedmiot.x), y: j(m.przedmiot.y), napis: "Przedmiot" });
   (m.rzeczy || []).forEach((r, i) => lista.push({ rodzaj: "rzecz", i, x: j(r.x), y: j(r.y), napis: `Rzecz ${i + 1}` }));
   (m.wejscia || []).forEach((w, i) => lista.push({ rodzaj: "wejscie", i, x: j(w.x), y: j(w.y), napis: w.id }));
+  (m.skrzynie || []).forEach((s, i) => lista.push({ rodzaj: "skrzynia", i, x: j(s.x), y: j(s.y), napis: CONFIG.sklep.skrzynie[s.rodzaj].ikona + " " + CONFIG.sklep.skrzynie[s.rodzaj].nazwa }));
   (m.strefy || []).forEach((s, i) => {
     lista.push({ rodzaj: "strefa", i, x: j(s.x + s.szer / 2), y: j(s.y + s.wys / 2), napis: s.id });
     lista.push({ rodzaj: "rozmiar", i, x: j(s.x + s.szer), y: j(s.y + s.wys) });
@@ -66,12 +69,25 @@ function dodajCel(rodzaj) {
   else if (rodzaj === "przedmiot") m.przedmiot = p;
   else if (rodzaj === "rzecz") (m.rzeczy = m.rzeczy || []).push(p);
   else if (rodzaj === "wejscie") (m.wejscia = m.wejscia || []).push({ id: noweIdCelu(m.wejscia, "W"), ...p });
+  else if (rodzaj === "skrzynia") (m.skrzynie = m.skrzynie || []).push({ ...p, rodzaj: RODZAJE_SKRZYN[0] });
   else if (rodzaj === "strefa") {
     m.strefy = m.strefy || [];
     m.strefy.push({ id: noweIdCelu(m.strefy, "S"), x: Math.max(0, p.x - 0.1), y: Math.max(0, p.y - 0.1), szer: 0.2, wys: 0.2 });
   }
-  const i = rodzaj === "rzecz" ? m.rzeczy.length - 1 : rodzaj === "wejscie" ? m.wejscia.length - 1 : rodzaj === "strefa" ? m.strefy.length - 1 : undefined;
+  const listy = { rzecz: m.rzeczy, wejscie: m.wejscia, strefa: m.strefy, skrzynia: m.skrzynie };
+  const i = listy[rodzaj] ? listy[rodzaj].length - 1 : undefined;
   edytor.cel = { rodzaj, i };
+  zapiszKrok(przed);
+  odswiezCele();
+}
+
+// Zaznaczona skrzynia: następny rodzaj (mała → duża → wielka → mała)
+function zmienRodzajSkrzyni() {
+  const c = edytor.cel;
+  if (!c || c.rodzaj !== "skrzynia") return;
+  const przed = migawka();
+  const s = edytor.mapa.skrzynie[c.i];
+  s.rodzaj = RODZAJE_SKRZYN[(RODZAJE_SKRZYN.indexOf(s.rodzaj) + 1) % RODZAJE_SKRZYN.length];
   zapiszKrok(przed);
   odswiezCele();
 }
@@ -86,6 +102,7 @@ function usunCel() {
   else if (c.rodzaj === "rzecz") m.rzeczy.splice(c.i, 1);
   else if (c.rodzaj === "wejscie") m.wejscia.splice(c.i, 1);
   else if (c.rodzaj === "strefa") m.strefy.splice(c.i, 1);
+  else if (c.rodzaj === "skrzynia") m.skrzynie.splice(c.i, 1);
   edytor.cel = null;
   zapiszKrok(przed);
   odswiezCele();
@@ -118,6 +135,7 @@ function ruchCelow(p) {
   else if (u.rodzaj === "przedmiot") m.przedmiot = { x, y };
   else if (u.rodzaj === "rzecz") m.rzeczy[u.i] = { x, y };
   else if (u.rodzaj === "wejscie") Object.assign(m.wejscia[u.i], { x, y });
+  else if (u.rodzaj === "skrzynia") Object.assign(m.skrzynie[u.i], { x, y });
   else if (u.rodzaj === "strefa") {
     const s = m.strefy[u.i];
     s.x = Math.max(0, Math.min(ulamek(w) - s.szer, x - s.szer / 2));
@@ -167,7 +185,7 @@ function rysujCele(c, piksel) {
     const kolor = KOLORY_CELOW[u.rodzaj === "rozmiar" ? "strefa" : u.rodzaj];
     const r = (u.rodzaj === "rozmiar" ? 7 : zaznaczony(u.rodzaj, u.i) ? 14 : 10) * piksel;
     c.beginPath();
-    if (u.rodzaj === "rzecz" || u.rodzaj === "rozmiar") c.rect(u.x - r, u.y - r, r * 2, r * 2);
+    if (u.rodzaj === "rzecz" || u.rodzaj === "rozmiar" || u.rodzaj === "skrzynia") c.rect(u.x - r, u.y - r, r * 2, r * 2);
     else c.arc(u.x, u.y, r, 0, Math.PI * 2);
     c.fillStyle = u.rodzaj === "strefa" ? "rgba(255, 255, 255, 0.8)" : kolor;
     c.fill();
@@ -185,15 +203,19 @@ function odswiezCele() {
   document.getElementById("dodajMete").disabled = !!m.meta;
   document.getElementById("dodajPrzedmiot").disabled = !!m.przedmiot;
   document.getElementById("usunCel").disabled = !c;
+  const skrzynia = c && c.rodzaj === "skrzynia" ? m.skrzynie[c.i] : null;
+  document.getElementById("rodzajSkrzyni").style.display = skrzynia ? "" : "none";
   const opisy = { meta: "Meta", przedmiot: "Przedmiot", rzecz: "Rzecz", strefa: "Strefa", wejscie: "Wejście" };
   let tekst = "nic";
-  if (c) tekst = c.rodzaj === "strefa" ? m.strefy[c.i].id : c.rodzaj === "wejscie" ? m.wejscia[c.i].id : opisy[c.rodzaj] + (c.rodzaj === "rzecz" ? ` ${c.i + 1}` : "");
+  if (skrzynia) tekst = CONFIG.sklep.skrzynie[skrzynia.rodzaj].nazwa;
+  else if (c) tekst = c.rodzaj === "strefa" ? m.strefy[c.i].id : c.rodzaj === "wejscie" ? m.wejscia[c.i].id : opisy[c.rodzaj] + (c.rodzaj === "rzecz" ? ` ${c.i + 1}` : "");
   document.getElementById("zaznaczonyCel").textContent = tekst;
   edytor.doNarysowania = true;
 }
 
 function przygotujPaskiCelow() {
-  const przyciski = { dodajMete: "meta", dodajPrzedmiot: "przedmiot", dodajRzecz: "rzecz", dodajStrefe: "strefa", dodajWejscie: "wejscie" };
+  const przyciski = { dodajMete: "meta", dodajPrzedmiot: "przedmiot", dodajRzecz: "rzecz", dodajStrefe: "strefa", dodajWejscie: "wejscie", dodajSkrzynie: "skrzynia" };
   for (const [id, rodzaj] of Object.entries(przyciski)) document.getElementById(id).addEventListener("click", () => dodajCel(rodzaj));
+  document.getElementById("rodzajSkrzyni").addEventListener("click", zmienRodzajSkrzyni);
   document.getElementById("usunCel").addEventListener("click", usunCel);
 }

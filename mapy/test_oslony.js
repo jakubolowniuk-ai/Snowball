@@ -109,4 +109,10 @@ MAPY.test_oslony = {
   ],
   stanowiska: { neutralne: { stos: { x: 1.1, y: 0.85 }, armatka: { x: 1.9, y: 0.85 } } },
   start: { gracz: { x: 1.4, y: 0.8 }, przeciwnicy: { regula: "linia", wartosc: 0.35 } },
+  // Skrzynie (krok 8a): po jednej z każdego rodzaju, blisko startu gracza
+  skrzynie: [
+    { x: 1.25, y: 0.93, rodzaj: "mala" },
+    { x: 1.4, y: 0.95, rodzaj: "duza" },
+    { x: 1.55, y: 0.93, rodzaj: "wielka" },
+  ],
 };

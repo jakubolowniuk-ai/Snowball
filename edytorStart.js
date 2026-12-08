@@ -305,6 +305,7 @@ function przytnijCele(m) {
   if (m.przedmiot) wSwiecie(m.przedmiot);
   for (const r of m.rzeczy || []) wSwiecie(r);
   for (const w of m.wejscia || []) wSwiecie(w);
+  for (const s of m.skrzynie || []) wSwiecie(s);
   for (const s of m.strefy || []) {
     s.x = Math.max(0, Math.min(s.x, W - s.szer));
     s.y = Math.max(0, Math.min(s.y, H - s.wys));
