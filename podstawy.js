@@ -28,7 +28,3 @@ function pierwszaSciana(linia) {
   return -1;
 }
 
-function ostatniaSciana(linia) {
-  for (let k = linia.length - 1; k >= 0; k--) if (czyZnakSciany(linia[k])) return k;
-  return -1;
-}
