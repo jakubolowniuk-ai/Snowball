@@ -65,11 +65,12 @@ function pokazWynik(stan) {
   const bonusyNagrody = {};
   for (const n of nagrody) if (n.typ === "bonus") bonusyNagrody[n.id] = (bonusyNagrody[n.id] || 0) + n.ile;
   pokazZdobycze(document.getElementById("listaNagrody"), monetyNagrody, bonusyNagrody, false);
-  // Przedmioty ekwipunku z nagrody (dane/przedmioty.js)
+  // Przedmioty ekwipunku (dane/przedmioty.js) i skórki z nagrody
   for (const n of nagrody) {
-    if (n.typ !== "przedmiot" || !PRZEDMIOTY[n.id]) continue;
     const s = document.createElement("span");
-    s.textContent = `${PRZEDMIOTY[n.id].ikona} ${PRZEDMIOTY[n.id].nazwa}`;
+    if (n.typ === "skorka") s.textContent = `🎨 Kurtka: ${nazwaKoloru(n.kolor)}`; // skorki.js
+    else if (n.typ === "przedmiot" && PRZEDMIOTY[n.id]) s.textContent = `${PRZEDMIOTY[n.id].ikona} ${PRZEDMIOTY[n.id].nazwa}`;
+    else continue;
     document.getElementById("listaNagrody").appendChild(s);
   }
 

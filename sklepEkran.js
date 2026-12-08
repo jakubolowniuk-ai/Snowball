@@ -51,6 +51,7 @@ function towar(lista, { ikona, grafika, nazwa, opis, cena, mozna, akcja }) {
 function odswiezSklep() {
   const komunikat = document.getElementById("komunikatSklepu");
   document.getElementById("monetySklepu").textContent = `🪙 ${monety()}`;
+  document.getElementById("cenaSkorkiSklep").textContent = CONFIG.skorki.cena;
   // Skrzynie: cena, liczba nagród i szanse
   const skrzynie = document.getElementById("towarySkrzynie");
   skrzynie.innerHTML = "";
@@ -101,6 +102,8 @@ function odswiezSklep() {
 }
 
 document.getElementById("przyciskSklep").addEventListener("click", pokazSklep);
+// Skórki: osobny ekran wyboru i odblokowania kolorów (skorkiEkran.js), nad sklepem
+document.getElementById("przyciskSkorkiSklep").addEventListener("click", () => pokazSkorki());
 document.getElementById("zamknijSklep").addEventListener("click", () => {
   okienkoSklepu.style.display = "none";
   odswiezMenu(); // licznik monet w menu

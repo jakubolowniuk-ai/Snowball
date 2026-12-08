@@ -158,7 +158,8 @@ html, body {
 #okienkoUstawien,
 #okienkoStatystyk,
 #okienkoEkwipunku,
-#okienkoSklepu {
+#okienkoSklepu,
+#okienkoSkorek {
   display: none;
   position: fixed;
   inset: 0;
@@ -205,7 +206,8 @@ html, body {
 #okienkoUstawien button,
 #okienkoStatystyk button,
 #okienkoEkwipunku button,
-#okienkoSklepu button {
+#okienkoSklepu button,
+#okienkoSkorek button {
   min-width: 44px;
   min-height: 44px;
   padding: 6px 14px;
@@ -705,4 +707,58 @@ html, body {
 .cenaTowaru {
   font-weight: 700;
   color: #b07a00;
+}
+
+/* Skórki (krok 7e): nad sklepem, kolory w siatce z podglądem postaci */
+#okienkoSkorek {
+  z-index: 21;
+}
+
+#okienkoSkorek .naglowekOkienka {
+  gap: 10px;
+}
+
+#monetySkorek {
+  font-weight: 700;
+  font-size: 20px;
+  color: #b07a00;
+}
+
+#komunikatSkorek {
+  min-height: 22px;
+  font-weight: 600;
+  font-size: 16px;
+}
+
+#listaSkorek {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 8px;
+}
+
+#okienkoSkorek button.skorka {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 4px;
+}
+
+#okienkoSkorek button.wybrane {
+  background: #2a6fd6;
+  color: #ffffff;
+}
+
+#okienkoSkorek button.zablokowana {
+  opacity: 0.45;
+}
+
+.podgladSkorki {
+  width: 46px;
+  height: 58px;
+}
+
+.skorka small {
+  font-weight: 400;
+  font-size: 12px;
 }

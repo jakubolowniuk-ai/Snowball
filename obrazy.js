@@ -110,7 +110,7 @@ function wczytajObrazy(gotowe) {
     ...dekoracjeUzyteWMapach().map((id) => DEKORACJE[id].plik),
     ...Object.values(MATERIALY).map((m) => m.plik), // tekstury terenu
     // Set (zbiór) usuwa powtórzone kolory, żeby nie wczytywać atlasu dwa razy
-    ...[...new Set([CONFIG.kolorGracza, CONFIG.kolorPrzeciwnika, ...Object.values(CONFIG.typy).map((t) => t.kolor)])].map(
+    ...[...new Set([CONFIG.kolorGracza, CONFIG.kolorPrzeciwnika, ZAPIS.skorki.wybrane.kurtka, ...Object.values(CONFIG.typy).map((t) => t.kolor)])].map(
       ZAWODNIK.atlas
     ),
     ...CONFIG.bonusy.typy.filter((t) => t.grafika).map((t) => t.grafika),
