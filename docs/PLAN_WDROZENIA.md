@@ -60,7 +60,7 @@ Plan z 5.12 w czterech częściach: 3a ✅ (5.12) format mapy 2 bez trybów; 3b 
 - `wersja: 2`: znika podział Arena / Wielka arena. Mapa ma rozmiar w jednostkach, kamerę (stała albo za graczem, wynika z rozmiaru), opcjonalną przekątną, strefy zasadzek, miejsca wejścia grup, start, metę, przedmioty i skrzynie. Stare mapy przeliczane przy wczytaniu. Zamieć staje się modyfikatorem zadania, a nie trybu.
 - Strefa zasadzki: wejście gracza wywołuje grupę przeciwników z jej miejsca wejścia.
 - Pamięć terenu: bufory terenu tworzone tylko dla pól blisko kamery i zwalniane dla dalekich (dziś ok. 8 MB na pole gry, więc długa ścieżka zawsze w całości nie zmieści się w starszym telefonie).
-- Przycinanie świata do narysowanego śniegu.
+- Przycinanie świata do narysowanego śniegu (✅ krok 8c).
 - **Edytor (przeniesione z kroku 8, decyzja Jakuba 4.12):** stawianie stref zasadzek, miejsc grup, mety, przedmiotów i skrzyń. Bez tego Jakub nie zbuduje map pierwszego poziomu w kroku 4.
 
 ### Krok 4: pierwszy poziom kampanii (bez bossa)
@@ -90,7 +90,7 @@ Opcjonalna przekątna (✅ w 3c), rozmiar po narysowaniu, porządki w palecie; o
 |---|---|
 | 8a ✅ (8.12) | Skrzynie na mapie: w edytorze (zakładka Cele, rodzaj mała/duża/wielka, liczba rzeczy do zadania), w grze rozbijane trafieniem zawsze, także przy powtórce; zawartość wypada dookoła do zebrania; zebrane rzeczy trafiają do plecaka w ekwipunku |
 | 8b ✅ (8.12) | Paleta jako drzewo rodzajów: dekoracje (Natura → Roślinność → Drzewa, Krzaki, Rośliny; Kamienie; Drewno; Śnieg i lód; Zabudowa; Bałwany; nowe kategorie same trafiają do „Inne”; `DRZEWO_DEKORACJI` w `edytorDekoracje.js`), teren (Podłoże, Ściany, Las → Wysoki, Niski; `DRZEWO_TERENU` w `edytorTeren.js`), „⬅” na poziom wyżej. Zakładki w siatce 2 × 2 przyklejone u góry, Ostatnie jako 4 małe ikony. Przy 4 pozycjach na najniższym poziomie paleta nadal trochę się przewija |
-| 8c | „Przytnij do śniegu”: świat zmniejszony do narysowanego śniegu |
+| 8c ✅ (8.12) | „✂️ Przytnij do śniegu” w zakładce Start: świat zmniejszony do prostokąta z tym, co narysowano (teren inny niż śnieg, ściany, las, dekoracje, stanowiska, start gracza, cele), brzegi co ćwierć pola, bez zapasu, co najmniej 1 pole; pusty śnieg z lewej i z góry usuwany, mapa przesuwana do rogu. Linia startu przeciwników zostaje jako ułamek świata, więc po przycięciu może się przesunąć |
 
 ### Etap L: lód i las (paczka „las i lód”, zgoda Jakuba 7.12)
 Kolejność: L1–L4, potem kroki 5–8 na testowych mapach i zadaniach agenta (rozdział Testy: `ZADANIA_TESTOWE` w `dane/zadania.js`, w trybie testowym w okienku Map testowych, bez nagród i postępu). Grafiki, których brakuje, zastępcze; Jakub poprawi je potem razem z mapami i fabułą.
