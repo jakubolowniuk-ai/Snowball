@@ -62,6 +62,14 @@ const CONFIG = {
   // jednego rodzaju bonusu w zapasie gracza (krok K5); sloty = ile rodzajów bonusów gracz bierze
   // na planszę (krok 7a; zebrane na planszy dochodzą ponad ten limit)
   lupy: { sloty: 3, szansaMonety: 0.6, szansaBonusu: 0.15, rozrzut: 0.02, promien: 0.014, czasZbierania: 5, czasNapisu: 1, maxZapasu: 3 },
+  // Ekwipunek (krok 7c, ekwipunek.js, przedmioty w dane/przedmioty.js): górny limit sumy każdej
+  // statystyki z założonych przedmiotów. Ułamki (0.3 = 30%): predkosc (szybszy bieg), ogluszenie
+  // (krótsze), przeladowanie (krótsze), czasBonusow (dłuższe), poslizg (mniejszy na lodzie),
+  // dropMonet i dropBonusow (większa szansa na monetę i bonus po przeciwniku). Liczby: zycia (dodatkowe
+  // życia gracza), kieszen (o ile sztuk kieszeń z rodzajem bonusu powiększa jego limit zapasu).
+  ekwipunek: {
+    limity: { predkosc: 0.3, ogluszenie: 0.5, przeladowanie: 0.4, czasBonusow: 1, poslizg: 0.8, dropMonet: 0.5, dropBonusow: 1, zycia: 2, kieszen: 3 },
+  },
   promienCelu: 0.03, // pierścień celu pod palcem
   promienSniezki: 0.0065,
   wysokoscLuku: 0.15, // jak wysoko leci śnieżka (ułamek długości lotu), tylko wygląd

@@ -149,15 +149,17 @@ function czasTrwaniaTypu(typ) {
   return typ.id === "upicie" ? B().upicie.czasTrwania : typ.czasTrwania;
 }
 
-// Daje postaci z efekt typu id albo odnawia jego czas (jeden danego typu naraz)
-function dodajEfekt(z, id) {
+// Daje postaci z efekt typu id albo odnawia jego czas (jeden danego typu naraz).
+// mnoznik: dłuższy czas z ekwipunku tego, kto użył bonusu (szalik, ekwipunek.js)
+function dodajEfekt(z, id, mnoznik = 1) {
   const typ = typBonusu(id);
   let ab = z.bonusy.find((x) => x.typ === id);
   if (!ab) {
     ab = { typ: id };
     z.bonusy.push(ab);
   }
-  ab.pozostalo = czasTrwaniaTypu(typ);
+  ab.pozostalo = czasTrwaniaTypu(typ) * mnoznik;
+  ab.calosc = ab.pozostalo; // pełny czas (do rysowania odliczania)
   if (typ.rzuty) ab.rzuty = typ.rzuty; // Gwiazdka, Pełna siła: ile rzutów zostało
   return ab;
 }
@@ -249,12 +251,12 @@ function uzyjBonusu(stan, z, id, x, y) {
   // Spowolnienie przeciwników: efekt dostają wszyscy żywi z drużyny przeciwnej
   if (typ.id === "spowolnieniePrzeciwnikow") {
     for (const p of wszystkiePostacie(stan)) {
-      if (!p.wyeliminowany && p.druzyna !== z.druzyna) dodajEfekt(p, typ.id);
+      if (!p.wyeliminowany && p.druzyna !== z.druzyna) dodajEfekt(p, typ.id, z.mnoznikBonusow || 1);
     }
     return;
   }
 
-  const ab = dodajEfekt(z, typ.id);
+  const ab = dodajEfekt(z, typ.id, z.mnoznikBonusow || 1);
   if (typ.id === "kolegaCien") ustawCien(stan, z, ab);
   // Niewidzialność: przeciwnicy pamiętają tylko miejsce, gdzie postać była w chwili zebrania
   if (typ.id === "niewidzialnosc") {

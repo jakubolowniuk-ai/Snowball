@@ -165,6 +165,7 @@ function zacznijPoziom(stan, poziom, ziarno) {
   const wielka = bezPrzekatnej(stan);
   const gracz = nowaPostac("czerwoni", stan.mapa.start.gracz);
   gracz.gracz = true;
+  ubierzGracza(stan, gracz); // statystyki ekwipunku (ekwipunek.js), gdy stan.ekwipunek jest ustawiony
   stan.gracze = [gracz];
   stan.lokalny = 0;
   stan.sojusznicy = []; // sojusznicy gracza (bonus Sojusznik), nowy poziom ich usuwa
@@ -771,7 +772,8 @@ function ruszPostac(z, vx, vy, dt) {
   const lod = naLodzie(z);
   if (lod) {
     const L = CONFIG.lod;
-    const czas = vx || vy ? L.rozpedzanie : L.hamowanie;
+    // Buty z ekwipunku skracają rozpędzanie i hamowanie (mnoznikPoslizgu, ekwipunek.js)
+    const czas = (vx || vy ? L.rozpedzanie : L.hamowanie) * (z.mnoznikPoslizgu ?? 1);
     const k = Math.min(1, (3 * dt) / czas); // ok. 95% zmiany w "czas" sekund
     z.vx = (z.vx || 0) + (vx - (z.vx || 0)) * k;
     z.vy = (z.vy || 0) + (vy - (z.vy || 0)) * k;

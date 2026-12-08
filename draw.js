@@ -526,7 +526,7 @@ function rysujIkonyBonusow(ctx, z, yKropek) {
       ctx.restore();
     }
     // Odliczanie: biały łuk znika zgodnie z ruchem wskazówek zegara
-    const czesc = ab.pozostalo / czasTrwaniaTypu(typ);
+    const czesc = ab.pozostalo / (ab.calosc || czasTrwaniaTypu(typ));
     ctx.strokeStyle = "rgba(40, 60, 90, 0.8)";
     ctx.lineWidth = ri * 0.35;
     ctx.beginPath();

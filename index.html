@@ -31,7 +31,7 @@
     <div id="ukladMenu">
       <div class="kolumnaMenu">
         <button id="przyciskUstawienia">⚙️ Ustawienia</button>
-        <button disabled>🎒 Ekwipunek 🔒</button>
+        <button id="przyciskEkwipunek">🎒 Ekwipunek</button>
         <button disabled>🛒 Sklep 🔒</button>
         <!-- Tryb testowy (adres z ?test=1, zapamiętany w telefonie): mapy testowe i edytor -->
         <button id="przyciskMapyTestowe" class="testowy">🗺️ Mapy testowe</button>
@@ -69,6 +69,17 @@
       </span>
     </div>
     <div id="komunikatKodu"></div>
+  </div>
+  <!-- Okienko ekwipunku (krok 7c, ekwipunekEkran.js): 8 miejsc, wybór, suma statystyk -->
+  <div id="okienkoEkwipunku">
+    <div class="naglowekOkienka">
+      <h2>Ekwipunek</h2>
+      <button id="przyciskWszystkiePrzedmioty" class="testowy">🧪 Dodaj wszystkie przedmioty</button>
+      <button id="zamknijEkwipunek" title="Zamknij">✕</button>
+    </div>
+    <div id="miejscaEkwipunku"></div>
+    <div id="wyborEkwipunku"></div>
+    <div id="statystykiEkwipunku"></div>
   </div>
   <!-- Okienko "Mapy testowe": poziom startowy i lista map -->
   <div id="okienkoMap">
@@ -163,6 +174,7 @@
   <script src="mapy/test_las.js?v=84"></script>
   <script src="mapy/test_oslony.js?v=84"></script>
   <script src="dane/zadania.js?v=84"></script>
+  <script src="dane/przedmioty.js?v=84"></script>
   <script src="draw.js?v=84"></script>
   <script src="kawalki.js?v=84"></script>
   <script src="teren.js?v=84"></script>
@@ -184,10 +196,12 @@
   <script src="strefy.js?v=84"></script>
   <script src="przetrwanie.js?v=84"></script>
   <script src="sloty.js?v=84"></script>
+  <script src="ekwipunek.js?v=84"></script>
   <script src="rdzen.js?v=84"></script>
   <script src="ekran.js?v=84"></script>
   <script src="input.js?v=84"></script>
   <script src="menu.js?v=84"></script>
+  <script src="ekwipunekEkran.js?v=84"></script>
   <script src="wynik.js?v=84"></script>
   <script src="pauza.js?v=84"></script>
   <script src="samouczek.js?v=84"></script>

@@ -65,6 +65,13 @@ function pokazWynik(stan) {
   const bonusyNagrody = {};
   for (const n of nagrody) if (n.typ === "bonus") bonusyNagrody[n.id] = (bonusyNagrody[n.id] || 0) + n.ile;
   pokazZdobycze(document.getElementById("listaNagrody"), monetyNagrody, bonusyNagrody, false);
+  // Przedmioty ekwipunku z nagrody (dane/przedmioty.js)
+  for (const n of nagrody) {
+    if (n.typ !== "przedmiot" || !PRZEDMIOTY[n.id]) continue;
+    const s = document.createElement("span");
+    s.textContent = `${PRZEDMIOTY[n.id].ikona} ${PRZEDMIOTY[n.id].nazwa}`;
+    document.getElementById("listaNagrody").appendChild(s);
+  }
 
   document.getElementById("przyciskNastepny").style.display = !stan.zadanie && !stan.przetrwanie && wygrana ? "" : "none";
   // Powtórka wykonanego zadania tylko raz dziennie (kampania.js); Przetrwanie po odczekaniu;

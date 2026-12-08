@@ -83,13 +83,14 @@ function zaliczZadanie(id, gwiazdki) {
 }
 
 // Nagrody z listy zadania: monety i bonusy do zapasu (ekwipunek, skrzynie i skórki w kroku 7).
-// Bonus ponad limit zapasu (lupy.maxZapasu) przepada.
+// Bonus ponad limit zapasu (lupy.maxZapasu, z kieszenią więcej) przepada. Przedmiot do ekwipunku
+// (ekwipunek.js); przedmiot, który gracz już ma, pomijamy.
 // Zapas bonusu z nagrody jest pełny: zamiast niego losowy inny bonus, którego zapas nie jest pełny
 // (decyzja Jakuba 6.12). Wkłada go do zapasu i zwraca jego id; null, gdy wszystkie są pełne.
 function bonusZamiast(pelny) {
   const z = zapas(); // lupy.js
   // Upicie nie trafia do zapasu (wybucha od razu), więc go nie losujemy
-  const wolne = CONFIG.bonusy.typy.filter((t) => t.id !== pelny && t.id !== "upicie" && (z[t.id] || 0) < CONFIG.lupy.maxZapasu);
+  const wolne = CONFIG.bonusy.typy.filter((t) => t.id !== pelny && t.id !== "upicie" && (z[t.id] || 0) < limitZapasu(t.id));
   if (!wolne.length) return null;
   const id = wolne[Math.floor(los() * wolne.length)].id;
   dodajDoZapasu(id);
@@ -107,6 +108,8 @@ function przyznajNagrody(id) {
         const id = dodajDoZapasu(n.id) ? n.id : bonusZamiast(n.id);
         if (id) przyznane.push({ typ: "bonus", id, ile: 1 });
       }
+    } else if (n.typ === "przedmiot") {
+      if (dodajPrzedmiot(n.id)) przyznane.push(n); // ekwipunek.js
     }
   }
   return przyznane;
