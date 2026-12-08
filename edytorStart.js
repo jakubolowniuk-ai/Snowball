@@ -264,6 +264,100 @@ function zmienSwiat(os, zmiana) {
   edytor.doNarysowania = true;
 }
 
+// --- Przytnij do śniegu (krok 8c) ---
+// Świat zmniejszony do prostokąta, w którym coś narysowano: teren inny niż śnieg, ściany, las,
+// dekoracje, stanowiska, start gracza i cele. Brzegi co ćwierć pola, bez zapasu (brief 4.12).
+// Gdy z lewej albo z góry jest pusto, cała mapa przesuwa się do rogu (0, 0).
+function obszarNarysowany(m) {
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  const dodaj = (ax, ay, bx = ax, by = ay) => {
+    x0 = Math.min(x0, ax); y0 = Math.min(y0, ay); x1 = Math.max(x1, bx); y1 = Math.max(y1, by);
+  };
+  const r = m.teren.rozmiarPola;
+  // Kratki terenu i ścian: "." to zwykły śnieg (nic nie narysowano)
+  for (const wiersze of [m.teren.wiersze || [], m.sciany.wiersze || []]) {
+    wiersze.forEach((linia, w) => {
+      for (let k = 0; k < linia.length; k++) if (linia[k] !== ".") dodaj(k * r, w * r, (k + 1) * r, (w + 1) * r);
+    });
+  }
+  // Dekoracje: cały obrazek (kotwica to punkt obrazka na pozycji dekoracji)
+  for (const d of m.dekoracje || []) {
+    const o = DEKORACJE[d.id];
+    const x = j(d.x), y = j(d.y);
+    if (!o) { dodaj(x, y); continue; }
+    const lewo = x - o.szer * o.kotwicaX, gora = y - o.wys * o.kotwicaY;
+    dodaj(lewo, gora, lewo + o.szer, gora + o.wys);
+  }
+  // Punkty: stanowiska, start gracza, cele (ułamki szerokości pola)
+  const punkty = [m.start.gracz, m.meta, m.przedmiot, ...(m.rzeczy || []), ...(m.wejscia || []), ...(m.skrzynie || [])];
+  for (const para of Object.values(m.stanowiska)) punkty.push(...Object.values(para));
+  for (const p of punkty) if (p) dodaj(j(p.x), j(p.y));
+  for (const s of m.strefy || []) dodaj(j(s.x), j(s.y), j(s.x + s.szer), j(s.y + s.wys));
+  if (x0 === Infinity) return null;
+  // Do ćwierci pola na zewnątrz, ale nie poza obecny świat
+  const kx = SZEROKOSC_POLA * KROK_SWIATA, ky = WYSOKOSC_POLA * KROK_SWIATA;
+  const { w: W, h: H } = rozmiarSwiata(m);
+  const obszar = {
+    x0: Math.max(0, Math.floor(x0 / kx) * kx), y0: Math.max(0, Math.floor(y0 / ky) * ky),
+    x1: Math.min(W, Math.ceil(x1 / kx) * kx), y1: Math.min(H, Math.ceil(y1 / ky) * ky),
+  };
+  // Co najmniej 1 pole w każdą stronę: brakujące dokładamy w prawo (w dół), a przy brzegu świata w lewo (w górę)
+  const rozszerz = (a, b, min, max) => {
+    if (b - a >= min) return [a, b];
+    b = Math.min(max, a + min);
+    return [Math.max(0, b - min), b];
+  };
+  [obszar.x0, obszar.x1] = rozszerz(obszar.x0, obszar.x1, SZEROKOSC_POLA * SWIAT_MIN, W);
+  [obszar.y0, obszar.y1] = rozszerz(obszar.y0, obszar.y1, WYSOKOSC_POLA * SWIAT_MIN, H);
+  return obszar;
+}
+
+function przytnijDoSniegu() {
+  const m = edytor.mapa;
+  const info = document.getElementById("info");
+  if (m.przekatna) return;
+  const o = obszarNarysowany(m);
+  const { w: W, h: H } = rozmiarSwiata(m);
+  if (!o) {
+    info.textContent = "Nic nie narysowano: nie ma do czego przyciąć";
+    info.className = "uwaga";
+    return;
+  }
+  if (o.x0 === 0 && o.y0 === 0 && o.x1 === W && o.y1 === H) {
+    info.textContent = "Świat już kończy się na narysowanym śniegu";
+    info.className = "";
+    return;
+  }
+  const szer = (o.x1 - o.x0) / SZEROKOSC_POLA, wys = (o.y1 - o.y0) / WYSOKOSC_POLA;
+  if (!confirm(`Przyciąć świat do ${+szer.toFixed(2)} × ${+wys.toFixed(2)} pola? Pusty śnieg dookoła zniknie.`)) return;
+  const przed = migawka();
+  // Siatki terenu i ścian: wycinamy kratki z obszaru (ćwierć pola to całe kratki)
+  const r = m.teren.rozmiarPola;
+  const k0 = Math.round(o.x0 / r), k1 = Math.round(o.x1 / r);
+  const w0 = Math.round(o.y0 / r), w1 = Math.round(o.y1 / r);
+  const wytnij = (wiersze) => wiersze.slice(w0, w1).map((linia) => linia.slice(k0, k1));
+  if (m.teren.wiersze && m.teren.wiersze.length) m.teren.wiersze = wytnij(m.teren.wiersze);
+  m.sciany.wiersze = wytnij(m.sciany.wiersze);
+  // Wszystko inne przesuwamy o lewy górny róg obszaru (ułamki szerokości pola)
+  const dx = o.x0 / SZEROKOSC_POLA, dy = o.y0 / SZEROKOSC_POLA;
+  const przesun = (p) => {
+    p.x = Math.round((p.x - dx) * 1000) / 1000;
+    p.y = Math.round((p.y - dy) * 1000) / 1000;
+  };
+  const punkty = [m.start.gracz, m.meta, m.przedmiot, ...(m.dekoracje || []), ...(m.rzeczy || []),
+    ...(m.wejscia || []), ...(m.skrzynie || []), ...(m.strefy || [])];
+  for (const para of Object.values(m.stanowiska)) punkty.push(...Object.values(para));
+  for (const p of punkty) if (p) przesun(p);
+  m.swiat = { szerokosc: Math.round(o.x1 - o.x0), wysokosc: Math.round(o.y1 - o.y0) };
+  przytnijCele(m);
+  uzupelnijSiatke();
+  zbudujBuforEdytora();
+  zapiszKrok(przed);
+  odswiezSwiat();
+  pokazInfo();
+  edytor.doNarysowania = true;
+}
+
 // Przekątna (arena 1 pole, czerwoni kontra zieloni) albo mapa bez przekątnej (dowolny świat,
 // wspólny stos i armatka). Włączenie zmniejsza świat do 1 pola; elementy poza nim trafiają na jego brzeg.
 function przelaczPrzekatna() {
@@ -322,7 +416,7 @@ function odswiezSwiat() {
   przycisk.classList.toggle("wlaczony", !!arena);
   przycisk.textContent = arena ? "Przekątna: tak" : "Przekątna: nie";
   document.getElementById("opisSwiata").textContent = arena ? "Z przekątną: zawsze 1 pole" : "Świat (pól gry)";
-  for (const id of ["swiatSzer", "swiatWys"]) document.getElementById(id).style.display = arena ? "none" : "";
+  for (const id of ["swiatSzer", "swiatWys", "przyciskPrzytnij"]) document.getElementById(id).style.display = arena ? "none" : "";
   document.getElementById("wartoscSzer").textContent = +polaSzer(m).toFixed(2);
   document.getElementById("wartoscWys").textContent = +polaWys(m).toFixed(2);
 }
@@ -333,4 +427,5 @@ function przygotujPaskiStartu() {
   document.getElementById("wysMniej").addEventListener("click", () => zmienSwiat("wys", -1));
   document.getElementById("wysWiecej").addEventListener("click", () => zmienSwiat("wys", 1));
   document.getElementById("przyciskPrzekatna").addEventListener("click", przelaczPrzekatna);
+  document.getElementById("przyciskPrzytnij").addEventListener("click", przytnijDoSniegu);
 }
