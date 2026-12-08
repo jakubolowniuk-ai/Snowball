@@ -157,7 +157,8 @@ html, body {
 /* Okienko Ustawień: nad menu, jak okienko Map testowych */
 #okienkoUstawien,
 #okienkoStatystyk,
-#okienkoEkwipunku {
+#okienkoEkwipunku,
+#okienkoSklepu {
   display: none;
   position: fixed;
   inset: 0;
@@ -203,7 +204,8 @@ html, body {
 
 #okienkoUstawien button,
 #okienkoStatystyk button,
-#okienkoEkwipunku button {
+#okienkoEkwipunku button,
+#okienkoSklepu button {
   min-width: 44px;
   min-height: 44px;
   padding: 6px 14px;
@@ -639,4 +641,68 @@ html, body {
 #statystykiEkwipunku {
   font-weight: 600;
   font-size: 16px;
+}
+
+/* Sklep (krok 7d): towary w siatce, cena na dole przycisku */
+#okienkoSklepu .naglowekOkienka {
+  gap: 10px;
+}
+
+#monetySklepu {
+  font-weight: 700;
+  font-size: 20px;
+  color: #b07a00;
+}
+
+#okienkoSklepu button.testowy {
+  border-style: dashed;
+}
+
+#okienkoSklepu h3 {
+  margin: 4px 0 0;
+  font-size: 18px;
+}
+
+#komunikatSklepu {
+  min-height: 22px;
+  font-weight: 600;
+  font-size: 16px;
+}
+
+.towary {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 8px;
+}
+
+#okienkoSklepu button.towar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 4px;
+}
+
+#okienkoSklepu button.towar:disabled {
+  opacity: 0.45;
+}
+
+.ikonaTowaru {
+  font-size: 26px;
+  height: 32px;
+  line-height: 32px;
+}
+
+.ikonaTowaru img {
+  height: 30px;
+}
+
+.towar small {
+  font-weight: 400;
+  font-size: 12px;
+}
+
+.cenaTowaru {
+  font-weight: 700;
+  color: #b07a00;
 }

@@ -81,7 +81,7 @@ Wielka mapa, przeciwnicy co 1–2 s, zamieć po 90 s, limit przeciwników naraz 
 | 7a ✅ (7.12) | Sloty bonusów: przed planszą wybór 3 rodzajów; zwrot niewykorzystanych także po przegranej; bonus z planszy do slotu, przy pełnym działa od razu |
 | 7b ✅ (7.12) | Kolega-cień (nowy bonus; ikona zastępcza, czeka na grafikę Jakuba) |
 | 7c ✅ (8.12) | Ekwipunek: 8 miejsc, statystyki sumowane z limitem w `config.js`; kieszenie z kurtką powiększają limit zapasu rodzaju; spodnie: szansa na monetę i bonus. Do ustalenia: które zadanie da przedmiot, czy kurtka daje +1 życie (`zycia` działa, żaden przedmiot go nie ma), wartości przedmiotów |
-| 7d | Sklep za monety (bonusy, skórki, skrzynie) i skrzynie (kupione, wylosowane, z nagród) |
+| 7d ✅ (8.12) | Sklep za monety: skrzynie (mała, duża, wielka), bonusy, przedmioty; skrzynie z nagród zadań. Ceny i szanse robocze. Skórki w sklepie dojdą w 7e; skrzynie „wylosowane” (brief) czekają na decyzję, skąd się losują |
 | 7e | Skórki: dane element → kolor, w wersji testowej tylko kolor kurtki z 16 atlasów |
 
 ### Krok 8: edytor w nowej formie

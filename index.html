@@ -14,7 +14,7 @@
   <meta name="apple-mobile-web-app-title" content="Snowcraft">
   <link rel="apple-touch-icon" href="assets/ikony/apple-touch-icon.png">
   <link rel="icon" type="image/png" sizes="192x192" href="assets/ikony/ikona-192.png">
-  <link rel="stylesheet" href="style.css?v=84">
+  <link rel="stylesheet" href="style.css?v=85">
 </head>
 <body>
   <!-- Warstwa tła pod grą (rysowana tylko po zmianie) i płótno gry nad nią -->
@@ -32,7 +32,7 @@
       <div class="kolumnaMenu">
         <button id="przyciskUstawienia">⚙️ Ustawienia</button>
         <button id="przyciskEkwipunek">🎒 Ekwipunek</button>
-        <button disabled>🛒 Sklep 🔒</button>
+        <button id="przyciskSklep">🛒 Sklep</button>
         <!-- Tryb testowy (adres z ?test=1, zapamiętany w telefonie): mapy testowe i edytor -->
         <button id="przyciskMapyTestowe" class="testowy">🗺️ Mapy testowe</button>
       </div>
@@ -80,6 +80,22 @@
     <div id="miejscaEkwipunku"></div>
     <div id="wyborEkwipunku"></div>
     <div id="statystykiEkwipunku"></div>
+  </div>
+  <!-- Okienko sklepu (krok 7d, sklepEkran.js): skrzynie, bonusy, przedmioty za monety -->
+  <div id="okienkoSklepu">
+    <div class="naglowekOkienka">
+      <h2>Sklep</h2>
+      <span id="monetySklepu">🪙 0</span>
+      <button id="przyciskMonetyTest" class="testowy">🧪 +100 monet</button>
+      <button id="zamknijSklep" title="Zamknij">✕</button>
+    </div>
+    <div id="komunikatSklepu"></div>
+    <h3>Skrzynie</h3>
+    <div id="towarySkrzynie" class="towary"></div>
+    <h3>Bonusy</h3>
+    <div id="towaryBonusy" class="towary"></div>
+    <h3>Przedmioty</h3>
+    <div id="towaryPrzedmioty" class="towary"></div>
   </div>
   <!-- Okienko "Mapy testowe": poziom startowy i lista map -->
   <div id="okienkoMap">
@@ -158,54 +174,56 @@
 
   <!-- Kolejność ma znaczenie: config jako pierwszy, game na końcu.
        ?v=... to numer wersji: zmień go przy każdym kroku, żeby telefon pobrał nowe pliki. -->
-  <script src="config.js?v=84"></script>
-  <script src="podstawy.js?v=84"></script>
-  <script src="zapis.js?v=84"></script>
-  <script src="dane/dekoracje.js?v=84"></script>
-  <script src="dane/teren.js?v=84"></script>
-  <script src="dane/sciany.js?v=84"></script>
-  <script src="dane/las.js?v=84"></script>
-  <script src="obrazy.js?v=84"></script>
-  <script src="mapy.js?v=84"></script>
-  <script src="mapy/arena_1.js?v=84"></script>
-  <script src="mapy/wielka_1.js?v=84"></script>
-  <script src="mapy/arena_2.js?v=84"></script>
-  <script src="mapy/test_lod.js?v=84"></script>
-  <script src="mapy/test_las.js?v=84"></script>
-  <script src="mapy/test_oslony.js?v=84"></script>
-  <script src="dane/zadania.js?v=84"></script>
-  <script src="dane/przedmioty.js?v=84"></script>
-  <script src="draw.js?v=84"></script>
-  <script src="kawalki.js?v=84"></script>
-  <script src="teren.js?v=84"></script>
-  <script src="sciany.js?v=84"></script>
-  <script src="scianyLod.js?v=84"></script>
-  <script src="las.js?v=84"></script>
-  <script src="losowosc.js?v=84"></script>
-  <script src="ai.js?v=84"></script>
-  <script src="przeszkody.js?v=84"></script>
-  <script src="bonusy.js?v=84"></script>
-  <script src="lupy.js?v=84"></script>
-  <script src="stanowiska.js?v=84"></script>
-  <script src="wiezyczki.js?v=84"></script>
-  <script src="tryby.js?v=84"></script>
-  <script src="warstwaTla.js?v=84"></script>
-  <script src="animacje.js?v=84"></script>
-  <script src="kampania.js?v=84"></script>
-  <script src="cele.js?v=84"></script>
-  <script src="strefy.js?v=84"></script>
-  <script src="przetrwanie.js?v=84"></script>
-  <script src="sloty.js?v=84"></script>
-  <script src="ekwipunek.js?v=84"></script>
-  <script src="rdzen.js?v=84"></script>
-  <script src="ekran.js?v=84"></script>
-  <script src="input.js?v=84"></script>
-  <script src="menu.js?v=84"></script>
-  <script src="ekwipunekEkran.js?v=84"></script>
-  <script src="wynik.js?v=84"></script>
-  <script src="pauza.js?v=84"></script>
-  <script src="samouczek.js?v=84"></script>
-  <script src="game.js?v=84"></script>
-  <script src="pwa.js?v=84"></script>
+  <script src="config.js?v=85"></script>
+  <script src="podstawy.js?v=85"></script>
+  <script src="zapis.js?v=85"></script>
+  <script src="dane/dekoracje.js?v=85"></script>
+  <script src="dane/teren.js?v=85"></script>
+  <script src="dane/sciany.js?v=85"></script>
+  <script src="dane/las.js?v=85"></script>
+  <script src="obrazy.js?v=85"></script>
+  <script src="mapy.js?v=85"></script>
+  <script src="mapy/arena_1.js?v=85"></script>
+  <script src="mapy/wielka_1.js?v=85"></script>
+  <script src="mapy/arena_2.js?v=85"></script>
+  <script src="mapy/test_lod.js?v=85"></script>
+  <script src="mapy/test_las.js?v=85"></script>
+  <script src="mapy/test_oslony.js?v=85"></script>
+  <script src="dane/zadania.js?v=85"></script>
+  <script src="dane/przedmioty.js?v=85"></script>
+  <script src="draw.js?v=85"></script>
+  <script src="kawalki.js?v=85"></script>
+  <script src="teren.js?v=85"></script>
+  <script src="sciany.js?v=85"></script>
+  <script src="scianyLod.js?v=85"></script>
+  <script src="las.js?v=85"></script>
+  <script src="losowosc.js?v=85"></script>
+  <script src="ai.js?v=85"></script>
+  <script src="przeszkody.js?v=85"></script>
+  <script src="bonusy.js?v=85"></script>
+  <script src="lupy.js?v=85"></script>
+  <script src="stanowiska.js?v=85"></script>
+  <script src="wiezyczki.js?v=85"></script>
+  <script src="tryby.js?v=85"></script>
+  <script src="warstwaTla.js?v=85"></script>
+  <script src="animacje.js?v=85"></script>
+  <script src="kampania.js?v=85"></script>
+  <script src="cele.js?v=85"></script>
+  <script src="strefy.js?v=85"></script>
+  <script src="przetrwanie.js?v=85"></script>
+  <script src="sloty.js?v=85"></script>
+  <script src="ekwipunek.js?v=85"></script>
+  <script src="sklep.js?v=85"></script>
+  <script src="rdzen.js?v=85"></script>
+  <script src="ekran.js?v=85"></script>
+  <script src="input.js?v=85"></script>
+  <script src="menu.js?v=85"></script>
+  <script src="ekwipunekEkran.js?v=85"></script>
+  <script src="sklepEkran.js?v=85"></script>
+  <script src="wynik.js?v=85"></script>
+  <script src="pauza.js?v=85"></script>
+  <script src="samouczek.js?v=85"></script>
+  <script src="game.js?v=85"></script>
+  <script src="pwa.js?v=85"></script>
 </body>
 </html>

@@ -110,6 +110,8 @@ function przyznajNagrody(id) {
       }
     } else if (n.typ === "przedmiot") {
       if (dodajPrzedmiot(n.id)) przyznane.push(n); // ekwipunek.js
+    } else if (n.typ === "skrzynia") {
+      przyznane.push(...otworzSkrzynie(n.id)); // sklep.js: skrzynia od razu otwarta, zawartość na ekranie wyniku
     }
   }
   return przyznane;
