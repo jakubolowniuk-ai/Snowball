@@ -45,19 +45,38 @@ function kupSkrzynie(id) {
   return otworzSkrzynie(id);
 }
 
-// Otwiera skrzynię id: nagrody od razu trafiają do gracza. Zwraca je jako listę
+// Otwiera skrzynię id: nagrody od razu trafiają do gracza (sklep, nagroda zadania). Zwraca je jako listę
 // { typ: "monety", ile } / { typ: "bonus", id, ile: 1 } / { typ: "przedmiot", id }.
-// losuj: funkcja dająca liczbę 0..1 (Math.random w menu, los() na planszy)
-function otworzSkrzynie(id, losuj = Math.random) {
+function otworzSkrzynie(id) {
+  const nagrody = wylosujZawartosc(id, Math.random);
+  for (const n of nagrody) dajNagrode(n);
+  return nagrody;
+}
+
+// Losuje zawartość skrzyni id, niczego nie dając (skrzynia na planszy wysypuje ją jako łupy, lupy.js).
+// losuj: funkcja dająca liczbę 0..1 (Math.random w menu, los() na planszy).
+// pomin: przedmioty, których nie losujemy (np. już leżą na planszy).
+function wylosujZawartosc(id, losuj, pomin = []) {
   const sk = S().skrzynie[id];
   const nagrody = [];
-  for (let i = 0; i < sk.losowania; i++) nagrody.push(losujZeSkrzyni(sk, losuj));
+  const zajete = [...pomin];
+  for (let i = 0; i < sk.losowania; i++) {
+    const n = losujZeSkrzyni(sk, losuj, zajete);
+    if (n.typ === "przedmiot") zajete.push(n.id);
+    nagrody.push(n);
+  }
   return nagrody;
+}
+
+function dajNagrode(n) {
+  if (n.typ === "monety") dodajMonety(n.ile);
+  else if (n.typ === "przedmiot") dodajPrzedmiot(n.id); // ekwipunek.js
+  else dodajDoZapasu(n.id);
 }
 
 // Jedno losowanie. Gdy wylosowanego rodzaju nie da się dać (wszystkie przedmioty już są,
 // zapas wszystkich bonusów pełny), losujemy jeszcze raz spośród pozostałych rodzajów; monety są zawsze.
-function losujZeSkrzyni(sk, losuj) {
+function losujZeSkrzyni(sk, losuj, zajete) {
   let rodzaje = Object.keys(sk.szanse);
   while (rodzaje.length) {
     const suma = rodzaje.reduce((a, r) => a + sk.szanse[r], 0);
@@ -70,34 +89,29 @@ function losujZeSkrzyni(sk, losuj) {
         break;
       }
     }
-    const n = dajZeSkrzyni(rodzaj, sk, losuj);
+    const n = wybierzZeSkrzyni(rodzaj, sk, losuj, zajete);
     if (n) return n;
     rodzaje = rodzaje.filter((r) => r !== rodzaj);
   }
-  return dajZeSkrzyni("monety", sk, losuj);
+  return wybierzZeSkrzyni("monety", sk, losuj, zajete);
 }
 
-function dajZeSkrzyni(rodzaj, sk, losuj) {
+// Konkretna nagroda danego rodzaju albo null, gdy takiej nie da się dać
+function wybierzZeSkrzyni(rodzaj, sk, losuj, zajete) {
   if (rodzaj === "monety") {
     const [od, doIlu] = sk.monety;
-    const ile = od + Math.floor(losuj() * (doIlu - od + 1));
-    dodajMonety(ile);
-    return { typ: "monety", ile };
+    return { typ: "monety", ile: od + Math.floor(losuj() * (doIlu - od + 1)) };
   }
   if (rodzaj === "przedmiot") {
     // Tylko przedmiot, którego gracz nie ma (decyzja Jakuba 8.12: losuj coś innego)
-    const brak = brakujacePrzedmioty();
+    const brak = brakujacePrzedmioty().filter((id) => !zajete.includes(id));
     if (!brak.length) return null;
-    const id = brak[Math.floor(losuj() * brak.length)];
-    dodajPrzedmiot(id);
-    return { typ: "przedmiot", id };
+    return { typ: "przedmiot", id: brak[Math.floor(losuj() * brak.length)] };
   }
   // Bonus: tylko rodzaj, którego zapas nie jest pełny
   const wolne = bonusyDoZapasu().filter((id) => (zapas()[id] || 0) < limitZapasu(id));
   if (!wolne.length) return null;
-  const id = wolne[Math.floor(losuj() * wolne.length)];
-  dodajDoZapasu(id);
-  return { typ: "bonus", id, ile: 1 };
+  return { typ: "bonus", id: wolne[Math.floor(losuj() * wolne.length)], ile: 1 };
 }
 
 // Szanse skrzyni jako tekst (skrzynie losowe muszą je ujawniać)

@@ -108,13 +108,21 @@ function zbierzLup(stan, l) {
     return;
   }
   if (l.typ === "rzecz") {
-    // Cel "zbieranie": licznik rzeczy (cele.js)
+    // Cel "zbieranie": licznik rzeczy (cele.js); każda zebrana rzecz trafia też do plecaka (zapis.js)
     stan.zebrane += 1;
+    ZAPIS.plecak.rzecz = (ZAPIS.plecak.rzecz || 0) + 1;
+    zapiszZapis();
     stan.chmurki.push({ napis: "+1", x: l.x, y: l.y, czas: 0, trwa: CONFIG.lupy.czasNapisu });
     return;
   }
   if (l.typ === "skrzynia") {
     rozbijSkrzynie(stan, l);
+    return;
+  }
+  if (l.typ === "ubranie") {
+    // Przedmiot ekwipunku ze skrzyni: do posiadanych (ekwipunek.js), widać go na ekranie wyniku
+    if (dodajPrzedmiot(l.id)) stan.zdobyte.przedmioty.push(l.id);
+    stan.chmurki.push({ napis: PRZEDMIOTY[l.id].nazwa, x: l.x, y: l.y, czas: 0, trwa: CONFIG.lupy.czasNapisu });
     return;
   }
   if (stan.samouczek) stan.samouczek.zbior = true; // moneta albo bonus zebrany (samouczek.js)
@@ -132,24 +140,28 @@ function zbierzLup(stan, l) {
   stan.chmurki.push({ napis: `+${l.wartosc}`, x: l.x, y: l.y, czas: 0, trwa: CONFIG.lupy.czasNapisu });
 }
 
-// Skrzynia z mapy (krok 8a) rozbita trafieniem: zawartość jak ze sklepu (sklep.js), losowana przez los().
-// Monety, bonusy (do zapasu i slotu) i przedmioty liczą się do ekranu wyniku; nad skrzynią napis.
+// Skrzynia z mapy (krok 8a) rozbita trafieniem: zawartość (sklep.js, losowana przez los()) wypada
+// dookoła jako łupy do zebrania trafieniem: moneta, bonus, przedmiot ekwipunku (typ "ubranie").
+// Rzeczy do zadania (l.rzeczy z mapy) wypadają tylko, gdy cel planszy to zbieranie.
 function rozbijSkrzynie(stan, l) {
-  const napisy = [];
-  for (const n of otworzSkrzynie(l.rodzaj, los)) {
-    if (n.typ === "monety") {
-      stan.zdobyte.monety += n.ile;
-      napisy.push(`+${n.ile}`);
-    } else if (n.typ === "bonus") {
-      policzZdobyty(stan, n.id);
-      napisy.push(typBonusu(n.id).nazwa);
-    } else {
-      stan.zdobyte.przedmioty.push(n.id);
-      napisy.push(PRZEDMIOTY[n.id].nazwa);
-    }
-  }
+  // Przedmiotów, które już leżą na planszy, nie losujemy drugi raz
+  const leza = stan.lupy.filter((x) => x.typ === "ubranie").map((x) => x.id);
+  const lupy = wylosujZawartosc(l.rodzaj, los, leza).map((n) =>
+    n.typ === "monety" ? { typ: "moneta", wartosc: n.ile } : n.typ === "bonus" ? { typ: "bonus", bonus: n.id } : { typ: "ubranie", id: n.id }
+  );
+  if (celPlanszy(stan).typ === "zbieranie") for (let i = 0; i < (l.rzeczy || 0); i++) lupy.push({ typ: "rzecz" });
+  const [od, doIlu] = CONFIG.skrzyniaNaMapie.rozrzut;
+  const s = stan.swiat;
+  const m = PROMIEN_POSTACI;
+  lupy.forEach((lup, i) => {
+    // Równo dookoła (z losowym obrotem), odległość losowa; nie poza światem
+    const kat = ((i + los()) / lupy.length) * Math.PI * 2;
+    const d = j(od + los() * (doIlu - od));
+    lup.x = Math.min(s.x1 - m, Math.max(s.x0 + m, l.x + Math.cos(kat) * d));
+    lup.y = Math.min(s.y1 - m, Math.max(s.y0 + m, l.y + Math.sin(kat) * d));
+    stan.lupy.push(lup);
+  });
   chmurkaSniegu(stan, l.x, l.y);
-  stan.chmurki.push({ napis: napisy.join(" · "), x: l.x, y: l.y, czas: 0, trwa: CONFIG.skrzyniaNaMapie.czasNapisu });
 }
 
 // Co klatkę: odliczanie czasu na zbieranie po wygranej

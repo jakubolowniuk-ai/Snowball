@@ -385,6 +385,11 @@ function wybierzNarzedzie(id) {
 
 function wybierzMaterial(id) {
   edytor.material = id;
+  // Materiał spoza otwartej gałęzi (np. z pipety): otwieramy jego gałąź
+  if (edytor.sciezkaTerenu && !document.querySelector(`#paletaTeren button[data-id="${id}"]`)) {
+    edytor.sciezkaTerenu = sciezkaDoMaterialu(DRZEWO_TERENU(), id) || [];
+    odswiezPaleteTerenu();
+  }
   for (const b of document.querySelectorAll("#paletaTeren button")) b.classList.toggle("wlaczony", b.dataset.id === id);
   // Wybór materiału z gumką albo rączką w ręku: przełączamy na pędzel
   if (edytor.narzedzie === "gumka" || edytor.narzedzie === "raczka" || edytor.narzedzie === "pipeta") wybierzNarzedzie("pedzel");
@@ -398,6 +403,90 @@ function odswiezPrzyciski() {
   for (const b of document.querySelectorAll("#poleRozmiar button")) b.classList.toggle("wlaczony", Number(b.dataset.rozmiar) === edytor.pedzel);
 }
 
+// --- Paleta terenu jako drzewo (krok 8b): Podłoże, Ściany, Las (Wysoki, Niski) ---
+const MATERIALY_PALETY = {}; // id → { id, nazwa, plik | kolor | obrazek } (wypełniane w przygotujPaski)
+
+// Węzeł: { nazwa, dzieci }, liść: id materiału. Nowe materiały z dane/teren.js same trafiają do Podłoża.
+function DRZEWO_TERENU() {
+  const las = (wysokosc) => MATERIALY_LASU.filter((m) => LAS.types[m.id.slice(4)].height === wysokosc).map((m) => m.id);
+  return [
+    { nazwa: "Podłoże", dzieci: ["tlo", ...Object.keys(MATERIALY)] },
+    { nazwa: "Ściany", dzieci: ["sciana", "scianaLod"] },
+    { nazwa: "Las", dzieci: [{ nazwa: "Wysoki", dzieci: las("wysoki") }, { nazwa: "Niski", dzieci: las("niski") }] },
+  ];
+}
+
+// Numery dzieci od korzenia do gałęzi, w której jest materiał id (null, gdy go nie ma)
+function sciezkaDoMaterialu(dzieci, id) {
+  for (let i = 0; i < dzieci.length; i++) {
+    const w = dzieci[i];
+    if (w === id) return [];
+    if (typeof w === "object") {
+      const dalej = sciezkaDoMaterialu(w.dzieci, id);
+      if (dalej) return [i, ...dalej];
+    }
+  }
+  return null;
+}
+
+function pierwszyMaterial(w) {
+  return typeof w === "string" ? w : pierwszyMaterial(w.dzieci[0]);
+}
+
+function przyciskMaterialu(m, podpisTekst, poKliknieciu) {
+  const b = document.createElement("button");
+  b.title = podpisTekst;
+  const probka = document.createElement("span");
+  probka.className = "probka";
+  if (m.obrazek) probka.style.background = `url("${m.obrazek}") center / contain no-repeat, ${m.kolor}`;
+  else if (m.kolor) probka.style.background = m.kolor;
+  else probka.style.backgroundImage = m.plik ? `url("${m.plik}")` : `url("${TLO_EDYTORA}")`;
+  const podpis = document.createElement("span");
+  podpis.textContent = podpisTekst;
+  b.append(probka, podpis);
+  b.addEventListener("click", poKliknieciu);
+  return b;
+}
+
+// Kolumna palety: "⬅" do poziomu wyżej, potem gałęzie (otwierają poziom) i materiały (wybór)
+function odswiezPaleteTerenu() {
+  const paleta = document.getElementById("paletaTeren");
+  paleta.innerHTML = "";
+  let dzieci = DRZEWO_TERENU();
+  let otwarty = null;
+  for (const i of edytor.sciezkaTerenu) {
+    otwarty = dzieci[i];
+    dzieci = otwarty.dzieci;
+  }
+  if (otwarty) {
+    const wstecz = document.createElement("button");
+    wstecz.className = "wstecz";
+    wstecz.textContent = "⬅ " + otwarty.nazwa;
+    wstecz.title = "Poziom wyżej";
+    wstecz.addEventListener("click", () => {
+      edytor.sciezkaTerenu.pop();
+      odswiezPaleteTerenu();
+    });
+    paleta.appendChild(wstecz);
+  }
+  dzieci.forEach((w, i) => {
+    if (typeof w === "string") {
+      const m = MATERIALY_PALETY[w];
+      const b = przyciskMaterialu(m, m.nazwa, () => wybierzMaterial(w));
+      b.dataset.id = w;
+      b.classList.toggle("wlaczony", w === edytor.material);
+      paleta.appendChild(b);
+      return;
+    }
+    paleta.appendChild(
+      przyciskMaterialu(MATERIALY_PALETY[pierwszyMaterial(w)], w.nazwa + " ›", () => {
+        edytor.sciezkaTerenu.push(i);
+        odswiezPaleteTerenu();
+      })
+    );
+  });
+}
+
 function przygotujPaski() {
   const narzedzia = document.getElementById("narzedzia");
   for (const n of NARZEDZIA) {
@@ -409,23 +498,12 @@ function przygotujPaski() {
     b.addEventListener("click", () => wybierzNarzedzie(n.id));
     narzedzia.appendChild(b);
   }
-  const paleta = document.getElementById("paletaTeren");
-  const materialy = [{ id: "tlo", nazwa: "Śnieg", plik: null }, ...Object.entries(MATERIALY).map(([id, m]) => ({ id, nazwa: m.nazwa, plik: m.plik })), { id: "sciana", nazwa: "Ściana", kolor: KOLOR_SCIANY }, { id: "scianaLod", nazwa: "Ściana lodu", kolor: KOLOR_LODU }, ...MATERIALY_LASU];
-  for (const m of materialy) {
-    const b = document.createElement("button");
-    b.dataset.id = m.id;
-    b.title = m.nazwa;
-    const probka = document.createElement("span");
-    probka.className = "probka";
-    if (m.obrazek) probka.style.background = `url("${m.obrazek}") center / contain no-repeat, ${m.kolor}`;
-    else if (m.kolor) probka.style.background = m.kolor;
-    else probka.style.backgroundImage = m.plik ? `url("${m.plik}")` : `url("${TLO_EDYTORA}")`;
-    const podpis = document.createElement("span");
-    podpis.textContent = m.nazwa;
-    b.append(probka, podpis);
-    b.addEventListener("click", () => wybierzMaterial(m.id));
-    paleta.appendChild(b);
+  for (const m of [{ id: "tlo", nazwa: "Śnieg", plik: null }, ...Object.entries(MATERIALY).map(([id, m]) => ({ id, nazwa: m.nazwa, plik: m.plik })), { id: "sciana", nazwa: "Ściana", kolor: KOLOR_SCIANY }, { id: "scianaLod", nazwa: "Ściana lodu", kolor: KOLOR_LODU }, ...MATERIALY_LASU]) {
+    MATERIALY_PALETY[m.id] = m;
   }
+  // Na start otwarta gałąź z wybranym materiałem
+  edytor.sciezkaTerenu = sciezkaDoMaterialu(DRZEWO_TERENU(), edytor.material) || [];
+  odswiezPaleteTerenu();
   document.getElementById("przyciskCofnij").addEventListener("click", cofnij);
   document.getElementById("przyciskPonow").addEventListener("click", ponow);
   // Rozmiar pędzla (średnica w kratkach terenu)

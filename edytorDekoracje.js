@@ -7,11 +7,27 @@ const NARZEDZIA_DEKORACJI = [
   { id: "postaw", ikona: "➕", nazwa: "Postaw: stuknij, żeby postawić wybraną dekorację" },
   { id: "zaznacz", ikona: "👆", nazwa: "Zaznacz: stuknij dekorację, przeciągnij, żeby przesunąć" },
 ];
-const KOLEJNOSC_KATEGORII = ["budynek", "mur", "fort", "plot", "choinka", "balwan", "kamien", "drewno", "zaspa", "zaspa_krucha", "krzak", "roslina", "lod"];
 const NAZWY_KATEGORII = {
   budynek: "Budynki", mur: "Mury", fort: "Forty", plot: "Płotki", choinka: "Choinki", balwan: "Bałwany",
   kamien: "Kamienie", drewno: "Drewno", zaspa: "Zaspy", zaspa_krucha: "Zaspy do rozbicia", krzak: "Krzaki", roslina: "Rośliny", lod: "Lód",
 };
+
+// Drzewo palety (krok 8b, propozycja z 8.12): rodzaj → podrodzaj → kategoria z dane/dekoracje.js.
+// Węzeł: { nazwa, dzieci } albo liść { kat, nazwa? }. Kategorie spoza drzewa trafiają do "Inne".
+const DRZEWO_DEKORACJI = [
+  {
+    nazwa: "Natura",
+    dzieci: [
+      { nazwa: "Roślinność", dzieci: [{ kat: "choinka", nazwa: "Drzewa" }, { kat: "krzak" }, { kat: "roslina" }] },
+      { kat: "kamien" },
+      { kat: "drewno" },
+      { nazwa: "Śnieg i lód", dzieci: [{ kat: "zaspa" }, { kat: "zaspa_krucha" }, { kat: "lod" }] },
+    ],
+  },
+  { nazwa: "Zabudowa", dzieci: [{ kat: "budynek" }, { kat: "mur" }, { kat: "plot" }, { kat: "fort" }] },
+  { kat: "balwan" },
+];
+edytor.sciezkaDekoracji = []; // otwarte węzły drzewa (numery dzieci od korzenia)
 
 const LIMIT_OSTATNICH = 4;
 const SIATKA_PRZYCIAGANIA = 25; // jednostki: dekoracje przyciągają się co tyle (pół dawnej kratki)
@@ -293,12 +309,58 @@ function otworzKategorie(kat) {
     siatka.appendChild(b);
   }
   panel.style.display = "flex";
-  for (const b of document.querySelectorAll("#paletaDekoracje > button")) b.classList.toggle("wlaczony", b.dataset.kategoria === kat);
+  for (const b of document.querySelectorAll("#galezieDekoracji > button")) b.classList.toggle("wlaczony", b.dataset.kategoria === kat);
 }
 
 function zamknijKategorie() {
   document.getElementById("panelKategorii").style.display = "none";
-  for (const b of document.querySelectorAll("#paletaDekoracje > button")) b.classList.remove("wlaczony");
+  for (const b of document.querySelectorAll("#galezieDekoracji > button")) b.classList.remove("wlaczony");
+}
+
+// --- Drzewo kategorii (krok 8b) ---
+// Liście węzła (kategorie, które mają obiekty), do miniatury i do sprawdzenia, czy węzeł nie jest pusty
+function kategorieWezla(w) {
+  if (w.kat) return OBIEKTY_KATEGORII[w.kat] ? [w.kat] : [];
+  return w.dzieci.flatMap(kategorieWezla);
+}
+
+// Kolumna kategorii: na górze "⬅" do poziomu wyżej (z nazwą otwartego węzła), niżej dzieci
+// otwartego węzła. Węzeł otwiera kolejny poziom, liść otwiera panel z obiektami kategorii.
+function odswiezGaleziDekoracji() {
+  const el = document.getElementById("galezieDekoracji");
+  el.innerHTML = "";
+  let dzieci = DRZEWO_DEKORACJI;
+  let otwarty = null;
+  for (const i of edytor.sciezkaDekoracji) {
+    otwarty = dzieci[i];
+    dzieci = otwarty.dzieci;
+  }
+  if (otwarty) {
+    const wstecz = document.createElement("button");
+    wstecz.className = "wstecz";
+    wstecz.textContent = "⬅ " + otwarty.nazwa;
+    wstecz.title = "Poziom wyżej";
+    wstecz.addEventListener("click", () => {
+      edytor.sciezkaDekoracji.pop();
+      zamknijKategorie();
+      odswiezGaleziDekoracji();
+    });
+    el.appendChild(wstecz);
+  }
+  dzieci.forEach((w, i) => {
+    const kat = kategorieWezla(w);
+    if (!kat.length) return;
+    const nazwa = w.nazwa || NAZWY_KATEGORII[w.kat] || w.kat;
+    const pierwszy = [...OBIEKTY_KATEGORII[kat[0]]].sort()[0];
+    const b = przyciskObiektu(pierwszy, w.kat ? nazwa : nazwa + " ›", () => {
+      if (w.kat) return otworzKategorie(w.kat);
+      edytor.sciezkaDekoracji.push(i);
+      zamknijKategorie();
+      odswiezGaleziDekoracji();
+    });
+    if (w.kat) b.dataset.kategoria = w.kat;
+    el.appendChild(b);
+  });
 }
 
 function przelacz(id, pole) {
@@ -346,14 +408,16 @@ function przygotujPaskiDekoracji() {
   const naglowekKategorii = document.createElement("div");
   naglowekKategorii.className = "kategoria";
   naglowekKategorii.textContent = "Kategorie";
-  paleta.append(naglowekOstatnich, ostatnie, naglowekKategorii);
-  const kategorie = Object.keys(OBIEKTY_KATEGORII).sort((a, b) => KOLEJNOSC_KATEGORII.indexOf(a) - KOLEJNOSC_KATEGORII.indexOf(b));
-  for (const kat of kategorie) {
-    const pierwszy = [...OBIEKTY_KATEGORII[kat]].sort()[0];
-    const b = przyciskObiektu(pierwszy, NAZWY_KATEGORII[kat] || kat, () => otworzKategorie(kat));
-    b.dataset.kategoria = kat;
-    paleta.appendChild(b);
-  }
+  const galezie = document.createElement("div");
+  galezie.id = "galezieDekoracji";
+  paleta.append(naglowekOstatnich, ostatnie, naglowekKategorii, galezie);
+  // Kategorie, których nie ma w drzewie (nowe w danych), w gałęzi "Inne"
+  const wDrzewie = [];
+  const zbierz = (w) => (w.kat ? wDrzewie.push(w.kat) : w.dzieci.forEach(zbierz));
+  DRZEWO_DEKORACJI.forEach(zbierz);
+  const inne = Object.keys(OBIEKTY_KATEGORII).filter((k) => !wDrzewie.includes(k));
+  if (inne.length) DRZEWO_DEKORACJI.push({ nazwa: "Inne", dzieci: inne.map((kat) => ({ kat })) });
+  odswiezGaleziDekoracji();
   document.getElementById("zamknijKategorie").addEventListener("click", zamknijKategorie);
   odswiezOstatnie();
 

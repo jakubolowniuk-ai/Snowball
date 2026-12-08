@@ -413,7 +413,7 @@ function lotSniezki(stan, sn, dt) {
   let lup = null;
   if (sniezkaZbieraLupy(stan, sn)) {
     for (const l of stan.lupy) {
-      const promien = l.typ === "bonus" ? CONFIG.bonusy.promienTrafienia : l.typ === "rzecz" ? CONFIG.rzeczy.promien : l.typ === "przedmiot" ? CONFIG.przedmiot.promien : l.typ === "skrzynia" ? CONFIG.skrzyniaNaMapie.promien : CONFIG.lupy.promien;
+      const promien = l.typ === "bonus" ? CONFIG.bonusy.promienTrafienia : l.typ === "rzecz" ? CONFIG.rzeczy.promien : l.typ === "przedmiot" ? CONFIG.przedmiot.promien : l.typ === "skrzynia" ? CONFIG.skrzyniaNaMapie.promien : l.typ === "ubranie" ? CONFIG.przedmiot.promien : CONFIG.lupy.promien;
       if (odlegloscOdOdcinka(l.x, l.y, przed.x, przed.y, po.x, po.y) > j(promien) + j(CONFIG.promienSniezki)) continue;
       const d = Math.hypot(l.x - przed.x, l.y - przed.y);
       if (d < najblizej) {

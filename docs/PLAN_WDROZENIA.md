@@ -88,8 +88,8 @@ Wielka mapa, przeciwnicy co 1–2 s, zamieć po 90 s, limit przeciwników naraz 
 Opcjonalna przekątna (✅ w 3c), rozmiar po narysowaniu, porządki w palecie; oddzielenie edytora od gry na komendę Jakuba.
 | Podkrok | Co |
 |---|---|
-| 8a ✅ (8.12) | Skrzynie na mapie: w edytorze (zakładka Cele, rodzaj mała/duża/wielka), w grze rozbijane trafieniem zawsze, także przy powtórce |
-| 8b | Paleta: rodzaje i podrodzaje (np. Natura → Roślinność → Drzewa), mniej przewijania; propozycja do zgody Jakuba |
+| 8a ✅ (8.12) | Skrzynie na mapie: w edytorze (zakładka Cele, rodzaj mała/duża/wielka, liczba rzeczy do zadania), w grze rozbijane trafieniem zawsze, także przy powtórce; zawartość wypada dookoła do zebrania; zebrane rzeczy trafiają do plecaka w ekwipunku |
+| 8b ✅ (8.12) | Paleta jako drzewo rodzajów: dekoracje (Natura → Roślinność → Drzewa, Krzaki, Rośliny; Kamienie; Drewno; Śnieg i lód; Zabudowa; Bałwany; nowe kategorie same trafiają do „Inne”; `DRZEWO_DEKORACJI` w `edytorDekoracje.js`), teren (Podłoże, Ściany, Las → Wysoki, Niski; `DRZEWO_TERENU` w `edytorTeren.js`), „⬅” na poziom wyżej. Zakładki w siatce 2 × 2 przyklejone u góry, Ostatnie jako 4 małe ikony. Przy 4 pozycjach na najniższym poziomie paleta nadal trochę się przewija |
 | 8c | „Przytnij do śniegu”: świat zmniejszony do narysowanego śniegu |
 
 ### Etap L: lód i las (paczka „las i lód”, zgoda Jakuba 7.12)

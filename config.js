@@ -117,10 +117,12 @@ const CONFIG = {
   // Przedmiot (cel "przedmiot": zdobądź i wróć na start): podnosi się go trafieniem śnieżką.
   // Modyfikator "spowolnienie": z przedmiotem gracz biega z mnoznikPredkosci; "gubienie": trafiony
   // gracz upuszcza przedmiot w odległości odrzut (w losowym kierunku)
-  // Skrzynie stojące na mapie (krok 8a, mapa.skrzynie: { x, y, rodzaj }): promien = wielkość i okrąg trafienia.
-  // Rozbija się trafieniem śnieżki gracza, zawsze (także przy powtórce, decyzja Jakuba 8.12);
-  // zawartość jak skrzynia z tego samego rodzaju w sklepie (sklep.skrzynie)
-  skrzyniaNaMapie: { promien: 0.022, czasNapisu: 2 }, // czasNapisu: jak długo widać, co wypadło
+  // Skrzynie stojące na mapie (krok 8a, mapa.skrzynie: { x, y, rodzaj, rzeczy }): promien = wielkość
+  // i okrąg trafienia. Rozbija się trafieniem śnieżki gracza, zawsze (także przy powtórce, decyzja
+  // Jakuba 8.12). Zawartość (losowana jak skrzynia tego rodzaju w sklepie, sklep.skrzynie) wypada na
+  // planszę jako łupy do zebrania trafieniem, w odległości rozrzut[0]..rozrzut[1] (ułamki szerokości
+  // pola) od skrzyni; do tego "rzeczy" z mapy, gdy cel zadania to zbieranie.
+  skrzyniaNaMapie: { promien: 0.022, rozrzut: [0.03, 0.06] },
   przedmiot: { promien: 0.02, kolor: "#e8742a", mnoznikPredkosci: 0.75, odrzut: 0.08 },
   // Strefy zasadzek (strefy.js): grupa wychodzi w kółku o tym promieniu wokół miejsca wejścia
   strefy: { rozrzutGrupy: 0.03 },

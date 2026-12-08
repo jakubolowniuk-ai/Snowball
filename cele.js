@@ -56,7 +56,7 @@ function zacznijCel(stan, wszyscy) {
   stan.zebrane = 0;
   zacznijStrefy(stan); // strefy zasadzek (strefy.js)
   // Skrzynie z mapy (krok 8a) w każdym trybie i przy każdym rozegraniu: łupy rozbijane trafieniem
-  for (const s of stan.mapa.skrzynie || []) stan.lupy.push({ typ: "skrzynia", rodzaj: s.rodzaj, x: j(s.x), y: j(s.y) });
+  for (const s of stan.mapa.skrzynie || []) stan.lupy.push({ typ: "skrzynia", rodzaj: s.rodzaj, rzeczy: s.rzeczy || 0, x: j(s.x), y: j(s.y) });
   const cel = celPlanszy(stan);
   if (cel.typ === "przedmiot" && stan.mapa.przedmiot) {
     stan.lupy.push({ typ: "przedmiot", x: j(stan.mapa.przedmiot.x), y: j(stan.mapa.przedmiot.y) });

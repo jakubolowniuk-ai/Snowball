@@ -18,6 +18,9 @@ function nowyZapis() {
     // Ekwipunek (krok 7c, ekwipunek.js): posiadane przedmioty (id z dane/przedmioty.js), założone
     // (miejsce → id) i rodzaj bonusu w kieszeniach (prawa, lewa → id bonusu albo null). Na start pusty.
     ekwipunek: { posiadane: [], zalozone: {}, kieszenie: { prawa: null, lewa: null } },
+    // Plecak (ekran Ekwipunku, decyzja Jakuba 8.12): zebrane rzeczy do zadań, rodzaj → liczba
+    // (dziś jeden rodzaj: "rzecz", zeszyt z celu "zbieranie")
+    plecak: {},
     // Skórki (krok 7e, skorki.js): wybrany kolor elementu (element → kolor) i odblokowane kolory
     // (element → lista; kolory darmowe z config.js są odblokowane zawsze)
     skorki: { wybrane: { kurtka: "czerwony" }, odblokowane: { kurtka: [] } },

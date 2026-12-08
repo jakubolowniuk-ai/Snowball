@@ -115,21 +115,62 @@ html, body {
   font-size: 22px;
 }
 
-/* Zakładki Teren / Dekoracje nad paletą */
+/* Zakładki Teren / Dekoracje / Start / Cele nad paletą: siatka 2 × 2 (krok 8b, mniej przewijania) */
 #zakladki {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3px;
+  width: 64px;
+  flex-shrink: 0;
 }
 
 #paleta #zakladki button {
-  width: 64px;
-  min-height: 36px;
+  width: auto;
+  min-height: 40px;
+  padding: 1px 0;
   border: 2px solid #2a6fd6;
-  border-radius: 10px;
+  border-radius: 8px;
   background: #ffffff;
   color: #2a6fd6;
-  font: 700 12px "Helvetica Neue", Roboto, "Segoe UI", sans-serif;
+  font: 700 8px "Helvetica Neue", Roboto, "Segoe UI", sans-serif;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+#paleta #zakladki button span {
+  font-size: 15px;
+  line-height: 18px;
+}
+
+/* Paleta jako drzewo (krok 8b): przycisk powrotu na poziom wyżej */
+#paleta button.wstecz {
+  min-height: 36px;
+  background: #2a6fd6;
+  color: #ffffff;
+  font: 700 11px "Helvetica Neue", Roboto, "Segoe UI", sans-serif;
+}
+
+#galezieDekoracji {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* Miniatury w drzewie dekoracji mniejsze niż w panelu kategorii */
+#paleta #galezieDekoracji img {
+  width: 44px;
+  height: 30px;
+}
+
+/* Zakładki zostają na górze przy przewijaniu palety */
+#paleta #zakladki {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding-bottom: 3px;
+  background: #9fb4c8; /* jak tło strony: przewijana lista chowa się pod zakładkami */
 }
 
 #paleta #zakladki button.wlaczony {
@@ -233,10 +274,30 @@ html, body {
   color: #7a5a00;
 }
 
+/* Ostatnie dekoracje: siatka 2 × 2 małych ikon bez podpisów (krok 8b, mniej przewijania) */
 #ostatnieDekoracje {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3px;
+  width: 64px;
+}
+
+#paleta #ostatnieDekoracje button {
+  width: auto;
+  padding: 2px;
+}
+
+#paleta #ostatnieDekoracje img {
+  width: 26px;
+  height: 26px;
+}
+
+#ostatnieDekoracje button span {
+  display: none;
+}
+
+#ostatnieDekoracje .pusto {
+  grid-column: 1 / -1;
 }
 
 /* Wysuwany panel kategorii: siatka 3 obiektów w rzędzie, przewijana */
