@@ -67,6 +67,18 @@ const CONFIG = {
   // (krótsze), przeladowanie (krótsze), czasBonusow (dłuższe), poslizg (mniejszy na lodzie),
   // dropMonet i dropBonusow (większa szansa na monetę i bonus po przeciwniku). Liczby: zycia (dodatkowe
   // życia gracza), kieszen (o ile sztuk kieszeń z rodzajem bonusu powiększa jego limit zapasu).
+  // Sklep (krok 7d, sklep.js; ceny robocze, decyzja Jakuba 8.12): ceny w monetach. Skrzynia daje
+  // "losowania" nagród; każde losowanie: monety (od-do), bonus albo przedmiot, według szans (razem 1).
+  // Przedmiot, który gracz już ma, i bonus przy pełnym zapasie: losujemy coś innego.
+  sklep: {
+    cenaBonusu: 20,
+    cenaPrzedmiotu: 150,
+    skrzynie: {
+      mala: { nazwa: "Mała skrzynia", ikona: "📦", cena: 60, losowania: 1, monety: [20, 60], szanse: { monety: 0.6, bonus: 0.35, przedmiot: 0.05 } },
+      duza: { nazwa: "Duża skrzynia", ikona: "🎁", cena: 150, losowania: 2, monety: [40, 120], szanse: { monety: 0.45, bonus: 0.4, przedmiot: 0.15 } },
+      wielka: { nazwa: "Wielka skrzynia", ikona: "💎", cena: 350, losowania: 3, monety: [80, 200], szanse: { monety: 0.3, bonus: 0.4, przedmiot: 0.3 } },
+    },
+  },
   ekwipunek: {
     limity: { predkosc: 0.3, ogluszenie: 0.5, przeladowanie: 0.4, czasBonusow: 1, poslizg: 0.8, dropMonet: 0.5, dropBonusow: 1, zycia: 2, kieszen: 3 },
   },
