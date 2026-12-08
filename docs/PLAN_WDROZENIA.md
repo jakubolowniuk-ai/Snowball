@@ -85,7 +85,12 @@ Wielka mapa, przeciwnicy co 1–2 s, zamieć po 90 s, limit przeciwników naraz 
 | 7e ✅ (8.12) | Skórki: dane element → kolor, kolor kurtki z 16 atlasów, odblokowanie za monety (cena robocza) albo z nagrody zadania |
 
 ### Krok 8: edytor w nowej formie
-Opcjonalna przekątna, rozmiar po narysowaniu, porządki w palecie; oddzielenie edytora od gry na komendę Jakuba.
+Opcjonalna przekątna (✅ w 3c), rozmiar po narysowaniu, porządki w palecie; oddzielenie edytora od gry na komendę Jakuba.
+| Podkrok | Co |
+|---|---|
+| 8a ✅ (8.12) | Skrzynie na mapie: w edytorze (zakładka Cele, rodzaj mała/duża/wielka), w grze rozbijane trafieniem zawsze, także przy powtórce |
+| 8b | Paleta: rodzaje i podrodzaje (np. Natura → Roślinność → Drzewa), mniej przewijania; propozycja do zgody Jakuba |
+| 8c | „Przytnij do śniegu”: świat zmniejszony do narysowanego śniegu |
 
 ### Etap L: lód i las (paczka „las i lód”, zgoda Jakuba 7.12)
 Kolejność: L1–L4, potem kroki 5–8 na testowych mapach i zadaniach agenta (rozdział Testy: `ZADANIA_TESTOWE` w `dane/zadania.js`, w trybie testowym w okienku Map testowych, bez nagród i postępu). Grafiki, których brakuje, zastępcze; Jakub poprawi je potem razem z mapami i fabułą.

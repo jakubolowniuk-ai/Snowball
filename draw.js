@@ -713,6 +713,25 @@ function rysujLup(ctx, stan, l) {
     rysujRzecz(ctx, l.x, ziemia - r * 1.8 - Math.abs(Math.sin(stan.czasPoziomu * 3 + l.x)) * r * 0.5, r);
     return;
   }
+  if (l.typ === "skrzynia") {
+    // Skrzynia z mapy (krok 8a): ikona rodzaju (emoji, docelowo grafika), lekko się kołysze
+    const r = j(CONFIG.skrzyniaNaMapie.promien);
+    const ziemia = l.y + PROMIEN_POSTACI * 0.85;
+    ctx.fillStyle = "rgba(60, 80, 120, 0.25)";
+    ctx.beginPath();
+    ctx.ellipse(l.x, ziemia, r * 1.2, r * 0.45, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.save();
+    ctx.translate(l.x, ziemia - r);
+    ctx.rotate(Math.sin(stan.czasPoziomu * 2.5 + l.x) * 0.08);
+    ctx.font = `${r * 2.2}px sans-serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = "#000000"; // pełne krycie (bez tego emoji przejmuje półprzezroczysty kolor cienia)
+    ctx.fillText(CONFIG.sklep.skrzynie[l.rodzaj].ikona, 0, 0);
+    ctx.restore();
+    return;
+  }
   if (l.typ === "bonus") {
     // Bonus jako łup: jak bonus na planszy, tylko bez znikania
     const rb = j(CONFIG.bonusy.promienTrafienia);

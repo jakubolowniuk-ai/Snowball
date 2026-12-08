@@ -113,6 +113,10 @@ function zbierzLup(stan, l) {
     stan.chmurki.push({ napis: "+1", x: l.x, y: l.y, czas: 0, trwa: CONFIG.lupy.czasNapisu });
     return;
   }
+  if (l.typ === "skrzynia") {
+    rozbijSkrzynie(stan, l);
+    return;
+  }
   if (stan.samouczek) stan.samouczek.zbior = true; // moneta albo bonus zebrany (samouczek.js)
   if (l.typ === "bonus") {
     // Do zapasu; gdy pełny, bonus działa od razu (u gracza)
@@ -126,6 +130,26 @@ function zbierzLup(stan, l) {
   dodajMonety(l.wartosc);
   stan.zdobyte.monety += l.wartosc;
   stan.chmurki.push({ napis: `+${l.wartosc}`, x: l.x, y: l.y, czas: 0, trwa: CONFIG.lupy.czasNapisu });
+}
+
+// Skrzynia z mapy (krok 8a) rozbita trafieniem: zawartość jak ze sklepu (sklep.js), losowana przez los().
+// Monety, bonusy (do zapasu i slotu) i przedmioty liczą się do ekranu wyniku; nad skrzynią napis.
+function rozbijSkrzynie(stan, l) {
+  const napisy = [];
+  for (const n of otworzSkrzynie(l.rodzaj, los)) {
+    if (n.typ === "monety") {
+      stan.zdobyte.monety += n.ile;
+      napisy.push(`+${n.ile}`);
+    } else if (n.typ === "bonus") {
+      policzZdobyty(stan, n.id);
+      napisy.push(typBonusu(n.id).nazwa);
+    } else {
+      stan.zdobyte.przedmioty.push(n.id);
+      napisy.push(PRZEDMIOTY[n.id].nazwa);
+    }
+  }
+  chmurkaSniegu(stan, l.x, l.y);
+  stan.chmurki.push({ napis: napisy.join(" · "), x: l.x, y: l.y, czas: 0, trwa: CONFIG.skrzyniaNaMapie.czasNapisu });
 }
 
 // Co klatkę: odliczanie czasu na zbieranie po wygranej
