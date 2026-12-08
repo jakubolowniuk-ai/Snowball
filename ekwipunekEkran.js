@@ -73,7 +73,35 @@ function odswiezEkwipunek() {
   // Suma statystyk (tylko niezerowe)
   const staty = statystykiEkwipunku(ekw);
   const opis = Object.keys(OPISY_STATYSTYK).filter((n) => staty[n]).map((n) => tekstStatystyki(n, staty[n]));
-  document.getElementById("statystykiEkwipunku").textContent = opis.length ? opis.join(" · ") : "Brak przedmiotów: zdobywasz je w zadaniach.";
+  document.getElementById("statystykiEkwipunku").textContent = opis.length ? opis.join(" · ") : ekw.posiadane.length ? "Nic nie masz na sobie: załóż coś z plecaka." : "Brak przedmiotów: zdobywasz je w zadaniach.";
+  odswiezPlecak();
+}
+
+// Plecak: zawsze jest (to nie miejsce do założenia). Rzeczy zebrane w zadaniach i przedmioty
+// ekwipunku, których gracz nie ma na sobie; dotknięcie przedmiotu go zakłada.
+function odswiezPlecak() {
+  const ekw = ZAPIS.ekwipunek;
+  const plecak = document.getElementById("plecak");
+  plecak.innerHTML = "";
+  if (ZAPIS.plecak.rzecz) {
+    const s = document.createElement("span");
+    s.className = "rzeczWPlecaku";
+    s.textContent = `📒 Rzeczy ×${ZAPIS.plecak.rzecz}`;
+    plecak.appendChild(s);
+  }
+  const zalozone = Object.values(ekw.zalozone);
+  for (const id of ekw.posiadane.filter((id) => PRZEDMIOTY[id] && !zalozone.includes(id))) {
+    const p = PRZEDMIOTY[id];
+    const b = document.createElement("button");
+    b.textContent = `${p.ikona} ${p.nazwa}`;
+    b.title = "Załóż";
+    b.addEventListener("click", () => {
+      zalozPrzedmiot(p.miejsce, id);
+      odswiezEkwipunek();
+    });
+    plecak.appendChild(b);
+  }
+  if (!plecak.children.length) plecak.textContent = "Pusty.";
 }
 
 // Lista pod miejscami: przedmioty na wybrane miejsce albo rodzaje bonusów do kieszeni

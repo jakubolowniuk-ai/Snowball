@@ -762,3 +762,22 @@ html, body {
   font-weight: 400;
   font-size: 12px;
 }
+
+/* Plecak w ekwipunku (8.12): rzeczy z zadań i niezałożone przedmioty */
+#okienkoEkwipunku h3 {
+  margin: 4px 0 0;
+  font-size: 18px;
+}
+
+#plecak {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+}
+
+.rzeczWPlecaku {
+  font-weight: 600;
+  padding: 6px 12px;
+}
