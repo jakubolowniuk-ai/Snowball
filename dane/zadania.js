@@ -11,7 +11,8 @@
 //   "gubienie" (trafiony gracz upuszcza przedmiot), "spowolnienie" (z przedmiotem wolniej),
 // - sklad: przeciwnicy na start ({ typ, ile, zycia } jak skladPoziomow w config.js; może być pusty),
 // - grupy: zasadzki (strefy.js): { strefa, wejscie (id z mapy), sklad, powrot (tylko z przedmiotem) },
-// - nagrody: za pierwsze wykonanie, lista { typ: "monety", ile } albo { typ: "bonus", id, ile },
+// - nagrody: za pierwsze wykonanie, lista { typ: "monety", ile }, { typ: "bonus", id, ile } albo
+//   { typ: "przedmiot", id } (ekwipunek, id z dane/przedmioty.js),
 // - gwiazdki: najwięcej trafień gracza dla 3 i dla 2 gwiazdek (brak = CONFIG.gwiazdki).
 
 const ZADANIA = {

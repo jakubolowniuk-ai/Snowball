@@ -14,7 +14,7 @@ function dodajMonety(ile) {
 }
 
 // --- Zapas bonusów (krok K5) ---
-// Bonusy zebrane przez gracza czekają w zapasie (najwyżej lupy.maxZapasu sztuk rodzaju)
+// Bonusy zebrane przez gracza czekają w zapasie (najwyżej lupy.maxZapasu sztuk rodzaju, więcej z kieszenią)
 // i działają dopiero po dotknięciu ikony na pasku. Zapis w telefonie.
 function zapas() {
   return ZAPIS.zapas;
@@ -29,7 +29,7 @@ function zapiszZapas(z) {
 // Dodaje bonus do zapasu; false, gdy tego rodzaju jest już najwięcej
 function dodajDoZapasu(id) {
   const z = zapas();
-  if ((z[id] || 0) >= CONFIG.lupy.maxZapasu) return false;
+  if ((z[id] || 0) >= limitZapasu(id)) return false; // ekwipunek.js: kieszenie powiększają limit
   z[id] = (z[id] || 0) + 1;
   zapiszZapas(z);
   return true;
@@ -78,13 +78,17 @@ function zostawLup(stan, z) {
   const r = j(L.rozrzut);
   const x = z.x + (los() - 0.5) * 2 * r;
   const y = z.y + los() * r;
-  if (traf < L.szansaMonety) {
+  // Spodnie z ekwipunku (stan.ekwipunek) zwiększają szansę na monetę i na bonus; razem najwyżej 1
+  const e = stan.ekwipunek;
+  const szansaMonety = Math.min(1, L.szansaMonety * (1 + (e ? e.dropMonet : 0)));
+  const szansaBonusu = Math.min(1 - szansaMonety, L.szansaBonusu * (1 + (e ? e.dropBonusow : 0)));
+  if (traf < szansaMonety) {
     // Wartość losowa od 1 do (życia × wartoscMonety typu); kolejne kolory są cenniejsze (brief 4.12)
     const typ = CONFIG.typy[z.typ];
     const max = z.maxTrafien * ((typ && typ.wartoscMonety) || 1);
     stan.lupy.push({ typ: "moneta", wartosc: 1 + Math.floor(los() * max), x, y });
   }
-  else if (traf < L.szansaMonety + L.szansaBonusu) {
+  else if (traf < szansaMonety + szansaBonusu) {
     let typ = losujTypBonusu(stan);
     for (let i = 0; i < 10 && typ.id === "upicie"; i++) typ = losujTypBonusu(stan);
     if (typ.id !== "upicie") stan.lupy.push({ typ: "bonus", bonus: typ.id, x, y });
@@ -109,6 +113,7 @@ function zbierzLup(stan, l) {
     stan.chmurki.push({ napis: "+1", x: l.x, y: l.y, czas: 0, trwa: CONFIG.lupy.czasNapisu });
     return;
   }
+  if (stan.samouczek) stan.samouczek.zbior = true; // moneta albo bonus zebrany (samouczek.js)
   if (l.typ === "bonus") {
     // Do zapasu; gdy pełny, bonus działa od razu (u gracza)
     if (dodajDoZapasu(l.bonus)) {

@@ -15,6 +15,9 @@ function nowyZapis() {
     monety: 0,
     zapas: {}, // zapas bonusów: rodzaj → liczba sztuk
     sloty: [], // ostatni wybór rodzajów bonusów na planszę (krok 7a, sloty.js)
+    // Ekwipunek (krok 7c, ekwipunek.js): posiadane przedmioty (id z dane/przedmioty.js), założone
+    // (miejsce → id) i rodzaj bonusu w kieszeniach (prawa, lewa → id bonusu albo null). Na start pusty.
+    ekwipunek: { posiadane: [], zalozone: {}, kieszenie: { prawa: null, lewa: null } },
     // Ustawienia: joystick po lewej, tryb testowy (?test=1), wibracja, jakość grafiki (niska, srednia, wysoka)
     ustawienia: { padLewy: false, test: false, wibracja: true, jakosc: "wysoka" },
     // Kampania: id bieżącego poziomu (dane/zadania.js), lista id wykonanych zadań, najlepsze gwiazdki
@@ -90,6 +93,7 @@ function wczytajZapis() {
     kampania: { ...pusty.kampania, ...z.kampania },
     przetrwanie: { ...pusty.przetrwanie, ...z.przetrwanie },
     szybkaMisja: { ...pusty.szybkaMisja, ...z.szybkaMisja },
+    ekwipunek: { ...pusty.ekwipunek, ...z.ekwipunek },
     wersja: WERSJA_ZAPISU,
   };
   return ZAPIS;
