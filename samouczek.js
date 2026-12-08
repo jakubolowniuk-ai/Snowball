@@ -1,5 +1,6 @@
-// Samouczek w pierwszym zadaniu (krok 4b): dwie krótkie podpowiedzi na ekranie. Najpierw przy
-// joysticku „Przesuń, żeby chodzić”, potem przy przeciwniku „Przytrzymaj tu i puść, żeby rzucić”.
+// Samouczek w pierwszym zadaniu (krok 4b): krótkie podpowiedzi na ekranie. Najpierw przy
+// joysticku „Przesuń, żeby chodzić”, potem przy przeciwniku „Przytrzymaj tu i puść, żeby rzucić”,
+// a gdy na planszy pojawi się moneta albo bonus: „Traf śnieżką, żeby zabrać” (do pierwszego zebrania).
 // Przeciwnicy czekają, aż gracz się ruszy i rzuci (rdzen.js). Pokazuje się tylko za pierwszym razem
 // (ZAPIS.kampania.samouczek); w Ustawieniach można go włączyć od nowa (decyzja Jakuba 6.12).
 
@@ -13,7 +14,7 @@ function czySamouczek(id) {
 }
 
 function zacznijSamouczek(stan) {
-  stan.samouczek = { ruch: false, rzut: false, zrobiony: false, startX: stan.gracz.x, startY: stan.gracz.y };
+  stan.samouczek = { ruch: false, rzut: false, zrobiony: false, zbior: false, startX: stan.gracz.x, startY: stan.gracz.y };
 }
 
 // Co klatkę (po padzie, we współrzędnych okna ekranu). Po przerobieniu zapamiętuje to w telefonie.
@@ -25,10 +26,11 @@ function rysujSamouczek(ctx, stan) {
       ZAPIS.kampania.samouczek = true;
       zapiszZapis();
     }
+    if (!s.zbior && !stan.koniec) podpowiedzZbierania(ctx, stan);
     return;
   }
   if (stan.koniec) return;
-  const puls = 0.5 + 0.5 * Math.sin(performance.now() / 250); // 0..1, miga cztery razy na sekundę
+  const puls = pulsSamouczka();
   if (!s.ruch) {
     // Joystick: pulsujący pierścień, strzałki w stronę środka ekranu (w bok i w górę), napis nad padem
     const p = pozycjaPada(); // input.js
@@ -49,6 +51,38 @@ function rysujSamouczek(ctx, stan) {
   const r = j(CONFIG.rozmiarPostaci) * 0.6;
   pierscienSamouczka(ctx, x, y, r * (1.2 + 0.3 * puls));
   napisSamouczka(ctx, "Przytrzymaj tu i puść, żeby rzucić", x, y + r * 2.4); // pod przeciwnikiem
+}
+
+// 0..1, miga cztery razy na sekundę
+function pulsSamouczka() {
+  return 0.5 + 0.5 * Math.sin(performance.now() / 250);
+}
+
+// Moneta albo bonus na planszy: pierścień i napis przy najbliższym, aż gracz pierwszy raz coś zbierze
+// (stan.samouczek.zbior zaznacza lupy.js i bonusy.js)
+function podpowiedzZbierania(ctx, stan) {
+  const cel = najblizszaRzecz(stan);
+  if (!cel) return;
+  const puls = pulsSamouczka();
+  const x = cel.x - stan.kamera.x;
+  const y = cel.y - stan.kamera.y;
+  const r = j(CONFIG.rozmiarPostaci) * 0.45;
+  pierscienSamouczka(ctx, x, y, r * (1.2 + 0.3 * puls));
+  napisSamouczka(ctx, "Traf śnieżką, żeby zabrać", x, y - r * 2.6); // nad rzeczą
+}
+
+// Najbliższa graczowi moneta albo bonus (łup po przeciwniku albo bonus na planszy, bez Upicia)
+function najblizszaRzecz(stan) {
+  const g = stan.gracz;
+  let najlepszy = null;
+  let dNaj = Infinity;
+  const sprawdz = (x, y) => {
+    const d = odleglosc(x, y, g.x, g.y);
+    if (d < dNaj) { dNaj = d; najlepszy = { x, y }; }
+  };
+  for (const l of stan.lupy || []) if (l.typ === "moneta" || l.typ === "bonus") sprawdz(l.x, l.y);
+  for (const b of stan.bonusy || []) if (b.typ !== "upicie") sprawdz(b.x, b.y);
+  return najlepszy;
 }
 
 function najblizszyPrzeciwnik(stan) {

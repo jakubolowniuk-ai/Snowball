@@ -807,7 +807,7 @@ function poslizgi(stan, dt) {
   }
 }
 
-// Samouczek: stan.samouczek = { ruch, rzut, startX, startY, zrobiony } (albo null). Ruch zaliczony,
+// Samouczek: stan.samouczek = { ruch, rzut, zbior, startX, startY, zrobiony } (albo null). Ruch zaliczony,
 // gdy gracz odejdzie od startu o samouczek.odlegloscRuchu; rzut zaznacza wykonajRzut.
 function postepSamouczka(stan) {
   const s = stan.samouczek;

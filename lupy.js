@@ -109,6 +109,7 @@ function zbierzLup(stan, l) {
     stan.chmurki.push({ napis: "+1", x: l.x, y: l.y, czas: 0, trwa: CONFIG.lupy.czasNapisu });
     return;
   }
+  if (stan.samouczek) stan.samouczek.zbior = true; // moneta albo bonus zebrany (samouczek.js)
   if (l.typ === "bonus") {
     // Do zapasu; gdy pełny, bonus działa od razu (u gracza)
     if (dodajDoZapasu(l.bonus)) {

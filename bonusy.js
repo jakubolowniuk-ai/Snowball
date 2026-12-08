@@ -191,6 +191,7 @@ function chmurkaSniegu(stan, x, y) {
 function zdobadzBonus(stan, z, b) {
   stan.bonusy = stan.bonusy.filter((x) => x !== b);
   const typ = typBonusu(b.typ);
+  if (stan.samouczek && z.druzyna === stan.gracz.druzyna && typ.id !== "upicie") stan.samouczek.zbior = true; // samouczek.js
 
   // Upicia nikt nie zbiera: wybucha w miejscu bonusu i upija wszystkich żywych w kręgu
   // (wszystkie drużyny, także rzucającego, jeśli stoi w kręgu)
