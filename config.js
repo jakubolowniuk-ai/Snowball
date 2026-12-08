@@ -79,6 +79,9 @@ const CONFIG = {
       wielka: { nazwa: "Wielka skrzynia", ikona: "💎", cena: 350, losowania: 3, monety: [80, 200], szanse: { monety: 0.3, bonus: 0.4, przedmiot: 0.3 } },
     },
   },
+  // Skórki (krok 7e, dane/skorki.js; liczby robocze): cena odblokowania koloru kurtki w monetach,
+  // kolory odblokowane na start
+  skorki: { cena: 100, darmowe: ["czerwony"] },
   ekwipunek: {
     limity: { predkosc: 0.3, ogluszenie: 0.5, przeladowanie: 0.4, czasBonusow: 1, poslizg: 0.8, dropMonet: 0.5, dropBonusow: 1, zycia: 2, kieszen: 3 },
   },

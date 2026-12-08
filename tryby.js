@@ -333,6 +333,7 @@ function zacznijMapeZeSlotami(stan, poziom, zadanie, tryb, sloty) {
   stan.przetrwanie = tryb.przetrwanie ? nowePrzetrwanie(tryb.przetrwanie) : null; // przetrwanie.js
   stan.szybkaMisja = !!tryb.szybkaMisja;
   stan.ekwipunek = statystykiEkwipunku(ZAPIS.ekwipunek); // ekwipunek.js: gracz dostaje je w zacznijPoziom
+  stan.skorka = { ...ZAPIS.skorki.wybrane }; // skorki.js: kolor kurtki gracza (element → kolor)
   stan.wMenu = false;
   menu.style.display = "none";
   okienkoMap.style.display = "none";

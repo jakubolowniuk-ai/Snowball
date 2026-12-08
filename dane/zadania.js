@@ -13,7 +13,8 @@
 // - grupy: zasadzki (strefy.js): { strefa, wejscie (id z mapy), sklad, powrot (tylko z przedmiotem) },
 // - nagrody: za pierwsze wykonanie, lista { typ: "monety", ile }, { typ: "bonus", id, ile } albo
 //   { typ: "przedmiot", id } (ekwipunek, id z dane/przedmioty.js) albo { typ: "skrzynia", id }
-//   (mala, duza, wielka z config.js → sklep; otwiera się od razu),
+//   (mala, duza, wielka z config.js → sklep; otwiera się od razu) albo
+//   { typ: "skorka", element: "kurtka", kolor } (kolor z dane/skorki.js),
 // - gwiazdki: najwięcej trafień gracza dla 3 i dla 2 gwiazdek (brak = CONFIG.gwiazdki).
 
 const ZADANIA = {

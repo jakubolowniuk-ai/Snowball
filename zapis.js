@@ -18,6 +18,9 @@ function nowyZapis() {
     // Ekwipunek (krok 7c, ekwipunek.js): posiadane przedmioty (id z dane/przedmioty.js), założone
     // (miejsce → id) i rodzaj bonusu w kieszeniach (prawa, lewa → id bonusu albo null). Na start pusty.
     ekwipunek: { posiadane: [], zalozone: {}, kieszenie: { prawa: null, lewa: null } },
+    // Skórki (krok 7e, skorki.js): wybrany kolor elementu (element → kolor) i odblokowane kolory
+    // (element → lista; kolory darmowe z config.js są odblokowane zawsze)
+    skorki: { wybrane: { kurtka: "czerwony" }, odblokowane: { kurtka: [] } },
     // Ustawienia: joystick po lewej, tryb testowy (?test=1), wibracja, jakość grafiki (niska, srednia, wysoka)
     ustawienia: { padLewy: false, test: false, wibracja: true, jakosc: "wysoka" },
     // Kampania: id bieżącego poziomu (dane/zadania.js), lista id wykonanych zadań, najlepsze gwiazdki
@@ -94,6 +97,7 @@ function wczytajZapis() {
     przetrwanie: { ...pusty.przetrwanie, ...z.przetrwanie },
     szybkaMisja: { ...pusty.szybkaMisja, ...z.szybkaMisja },
     ekwipunek: { ...pusty.ekwipunek, ...z.ekwipunek },
+    skorki: { ...pusty.skorki, ...z.skorki },
     wersja: WERSJA_ZAPISU,
   };
   return ZAPIS;

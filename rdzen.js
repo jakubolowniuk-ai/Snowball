@@ -166,6 +166,7 @@ function zacznijPoziom(stan, poziom, ziarno) {
   const gracz = nowaPostac("czerwoni", stan.mapa.start.gracz);
   gracz.gracz = true;
   ubierzGracza(stan, gracz); // statystyki ekwipunku (ekwipunek.js), gdy stan.ekwipunek jest ustawiony
+  if (stan.skorka && stan.skorka.kurtka) gracz.kolor = stan.skorka.kurtka; // skórka: atlas w kolorze kurtki
   stan.gracze = [gracz];
   stan.lokalny = 0;
   stan.sojusznicy = []; // sojusznicy gracza (bonus Sojusznik), nowy poziom ich usuwa
