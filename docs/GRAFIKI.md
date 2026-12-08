@@ -138,6 +138,8 @@ Do czasu dodania gra rysuje kształty zastępcze (białe kule, szara armatka). P
 | `assets/stanowiska/stos_sniegu.png` | Stos gałek (krótsze przeładowanie) | piramida śnieżek; gra zmniejsza obrazek, gdy ubywa gałek |
 | `assets/stanowiska/armatka.png` | Armatka na śnieżki (szybki ogień) | mała armatka na kołach, lufa skierowana w lewo-górę (dla drugiej drużyny gra ją odbija) |
 
+Prompty do grafik, które gra dziś zastępuje: `docs/PROMPTY_GRAFIK.md`.
+
 ## Umowa dla nowych grafik (etap 1)
 - Skala 2 px = 1 jednostka pola, przezroczyste tło, bez wypalonych cieni.
 - Kotwica dekoracji: środek podstawy.
