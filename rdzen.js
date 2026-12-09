@@ -308,6 +308,13 @@ function nadOslonaKratki(stan, sn) {
   };
 }
 
+// Większa postać (typ ze "skala", np. boss): rysowana większa wokół punktu stóp (draw.js)
+// i z tyle samo większym obszarem trafienia śnieżką
+function skalaPostaci(z) {
+  const typ = z.typ && CONFIG.typy[z.typ];
+  return (typ && typ.skala) || 1;
+}
+
 // sn: śnieżka, która trafiła (Bombka może ją odbić); może być pusta
 function trafienie(stan, z, sn) {
   // Bombka (tarcza) zatrzymuje trafienie (odbija albo pochłania): bez zliczenia i ogłuszenia
@@ -364,13 +371,14 @@ function lotSniezki(stan, sn, dt) {
   sn.przebyte = Math.min(sn.przebyte + predkosc * dt, sn.dlugosc);
   const po = pozycjaSniezki(sn);
 
-  const zasiegTrafienia = PROMIEN_POSTACI + j(CONFIG.promienSniezki);
   let pierwszy = null;
   let najblizej = Infinity;
   for (const z of wszystkiePostacie(stan)) {
     if (z.id === sn.rzucajacyId || z.wyeliminowany) continue;
     // Swoich (drużyna rzucającego) nie trafia, chyba że rzucał upity albo trafianieSwoich: true
     if (z.druzyna === sn.druzyna && !CONFIG.trafianieSwoich && !sn.upita) continue;
+    // Większa postać (typ ze "skala", np. boss) ma tyle samo większy obszar trafienia (9.12)
+    const zasiegTrafienia = PROMIEN_POSTACI * skalaPostaci(z) + j(CONFIG.promienSniezki);
     if (odlegloscOdOdcinka(z.x, z.y, przed.x, przed.y, po.x, po.y) > zasiegTrafienia) continue;
     // Gdy na odcinku jest kilka postaci, trafia ta bliżej początku
     const d = Math.hypot(z.x - przed.x, z.y - przed.y);
@@ -867,7 +875,9 @@ function aktualizuj(dt) {
 
   // Kolejka przeciwników (gdy ustawiony maxNaraz) i grupy ze stref zasadzek (strefy.js)
   aktualizujKolejke(stan, dt);
+  aktualizujCel(stan); // cel "meta" z powrotem (cele.js)
   aktualizujStrefy(stan);
+  aktualizujDoplyw(stan, dt); // przeciwnicy dochodzący co chwilę w zadaniu (strefy.js)
   aktualizujPrzetrwanie(stan, dt); // nowi przeciwnicy w Przetrwaniu (przetrwanie.js)
 
   // Przeciwnicy (ruch, uniki, rzuty) - logika w ai.js. W samouczku czekają, aż gracz się

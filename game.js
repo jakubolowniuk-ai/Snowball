@@ -57,7 +57,9 @@ function klatka(teraz) {
   if (!stan.wMenu) {
     const t0 = performance.now();
     if (!graWstrzymana()) krokiLogiki(dt); // pauza albo ekran wyniku: plansza stoi (pauza.js)
+    sprawdzDialogNaMecie(stan); // dialog.js: rozmowa po dotknięciu mety (np. telefon od mamy)
     if (stan.koniec && stan.koniec.zakonczona && !wynikPokazany) pokazWynik(stan); // wynik.js
+    if (!stan.koniec && wynikPokazany) wynikPokazany = false; // nowa plansza po "Jeszcze raz" ruszyła
     const t1 = performance.now();
     rysujScene(ctx, stan);
     if (pokazFps) {

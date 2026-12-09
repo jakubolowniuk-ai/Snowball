@@ -9,4 +9,6 @@ const POSTACIE = {
   bohater: { imie: "Ty", kolor: "#d93a3a", twarz: null, zastepcza: "🧒", strona: "lewa" },
   zosia: { imie: "Zosia", kolor: "#e070b0", twarz: null, zastepcza: "👧", strona: "prawa" },
   bartek: { imie: "Bartek", kolor: "#2a3a8a", twarz: null, zastepcza: "😠", strona: "prawa" },
+  mama: { imie: "Mama", kolor: "#8a4ad0", twarz: null, zastepcza: "👩", strona: "prawa" },
+  kazik: { imie: "Kazik", kolor: "#2a9a5a", twarz: null, zastepcza: "🧑", strona: "prawa" },
 };

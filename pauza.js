@@ -8,12 +8,12 @@ let pauza = false;
 
 // Czy plansza trwa (nie menu, nie koniec, nie ekran wyniku)?
 function planszaTrwa(stan) {
-  return !stan.wMenu && !stan.koniec && !wynikPokazany;
+  return !stan.wMenu && !stan.koniec && !wynikPokazany && !dialogOtwarty();
 }
 
-// Logika gry stoi w pauzie i na ekranie wyniku (game.js)
+// Logika gry stoi w pauzie, na ekranie wyniku i w czasie dialogu (game.js, dialog.js)
 function graWstrzymana() {
-  return pauza || wynikPokazany;
+  return pauza || wynikPokazany || dialogOtwarty();
 }
 
 function wlaczPauze(stan) {
