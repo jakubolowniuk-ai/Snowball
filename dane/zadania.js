@@ -2,10 +2,13 @@
 // a zadania są tutaj, więc jedna mapa może służyć kilku zadaniom.
 // Zadanie:
 // - nazwa, mapa (id z mapy/*.js); zadanie bez mapy jest jeszcze niegotowe (w menu "wkrótce"),
-// - fabula: krótki napis na karcie przed zadaniem,
+// - fabula: krótki napis na karcie przed zadaniem (gdy zadanie nie ma dialogu),
+// - dialogPrzed, dialogPo: dialog z twarzami postaci przed zadaniem i po wygranej (dialog.js),
+//   lista { kto: id z dane/postacie.js, tekst }; dialogPrzed zastępuje napis fabula,
 // - cel: { typ } ("eliminacja": wyeliminuj wszystkich, "meta": dojdź do mety z mapy,
 //   "zbieranie": zbierz cel.ile rzeczy z mapy; cel.zPrzeciwnikow przeciwników niesie po jednej,
-//   "przedmiot": zdobądź przedmiot z mapy (trafieniem) i wróć z nim na start gracza,
+//   "przedmiot": zdobądź przedmiot z mapy (trafieniem) i wróć z nim na start gracza
+//   (cel.nazwa i cel.ikona: napis na górze ekranu, np. "czapkę", "🧢"; domyślnie plecak),
 //   "boss": pokonaj bossa; boss to wpis składu z typem bossa, np. { typ: "bartek", ile: 1, zycia: 12 }),
 // - modyfikatory: "zamiec" (zamieć jak w Wielkiej arenie; bez niego w zadaniu zamieci nie ma),
 //   "gubienie" (trafiony gracz upuszcza przedmiot), "spowolnienie" (z przedmiotem wolniej),
@@ -19,9 +22,16 @@
 
 const ZADANIA = {
   wygrac_z_ekipa: {
-    nazwa: "Wygrać z ekipą",
+    nazwa: "Arena na podwórku",
     mapa: "arena_1",
-    fabula: "Ekipa z sąsiedniego bloku zajęła nasze podwórko. Pokaż im, czyje to boisko!",
+    dialogPrzed: [
+      { kto: "zosia", tekst: "Bartek i jego banda obrzucili mnie śnieżkami! Zabrali mi czapkę i rozrzucili wszystkie rzeczy!" },
+      { kto: "bohater", tekst: "Spokojnie, Zosiu. Najpierw przegonię ich z naszego podwórka." },
+    ],
+    dialogPo: [
+      { kto: "zosia", tekst: "Uciekli! Ale moje rzeczy leżą porozrzucane po całym osiedlu..." },
+      { kto: "bohater", tekst: "Pozbieram je." },
+    ],
     samouczek: true, // podpowiedzi: joystick i rzut (samouczek.js), tylko za pierwszym razem
     cel: { typ: "eliminacja" },
     sklad: [
@@ -36,9 +46,16 @@ const ZADANIA = {
     gwiazdki: { trzyMaxTrafien: 0, dwieMaxTrafien: 1 },
   },
   dojsc_do_szkoly: {
-    nazwa: "Dojść do szkoły",
+    nazwa: "Przez park",
     mapa: "wielka_1",
-    fabula: "Dzwonek za pięć minut! Przebiegnij przez osiedle do szkoły (złota flaga), zanim ekipa cię zatrzyma.",
+    dialogPrzed: [
+      { kto: "bohater", tekst: "Kryjówka Bartka jest na boisku szkolnym. Najkrótsza droga prowadzi przez park." },
+      { kto: "bohater", tekst: "Pewnie jego banda czeka między drzewami. Biegnę do złotej flagi." },
+    ],
+    dialogPo: [
+      { kto: "bartek", tekst: "Kto śmie wchodzić na moje boisko?!" },
+      { kto: "bohater", tekst: "Brat Zosi. Przyszedłem po rzeczy Marysi." },
+    ],
     cel: { typ: "meta" },
     sklad: [{ typ: "zielony", ile: 1, zycia: 1 }],
     grupy: [
@@ -50,9 +67,17 @@ const ZADANIA = {
     gwiazdki: { trzyMaxTrafien: 0, dwieMaxTrafien: 1 },
   },
   zebrac_rzeczy: {
-    nazwa: "Zebrać rzeczy",
+    nazwa: "Rzeczy Zosi",
     mapa: "wielka_1",
-    fabula: "Plecak pękł i zeszyty rozsypały się po osiedlu, a dwa porwała ekipa! Zbierz 5 zeszytów: trafiaj je śnieżką.",
+    dialogPrzed: [
+      { kto: "zosia", tekst: "Zeszyty, piórnik, rękawiczka... Wszystko leży w śniegu, a dwie rzeczy mają chłopaki od Bartka!" },
+      { kto: "bohater", tekst: "Trafię je śnieżką i zabiorę. Chłopakom też." },
+    ],
+    dialogPo: [
+      { kto: "zosia", tekst: "Prawie wszystko! Brakuje tylko mojej czapki." },
+      { kto: "bohater", tekst: "Wiesz, gdzie ją schowali?" },
+      { kto: "zosia", tekst: "Na drugim końcu osiedla." },
+    ],
     cel: { typ: "zbieranie", ile: 5, zPrzeciwnikow: 2 },
     sklad: [
       { typ: "zielony", ile: 3, zycia: 1 },
@@ -66,10 +91,19 @@ const ZADANIA = {
     gwiazdki: { trzyMaxTrafien: 0, dwieMaxTrafien: 1 },
   },
   zdobyc_przedmiot: {
-    nazwa: "Zdobyć przedmiot",
+    nazwa: "Czapka Zosi",
     mapa: "wielka_1",
-    fabula: "Ekipa ukradła ci plecak i schowała go na drugim końcu osiedla. Odzyskaj go (trafienie śnieżką) i wróć na start. Z plecakiem biegniesz wolniej, a trafiony go gubisz!",
-    cel: { typ: "przedmiot" },
+    dialogPrzed: [
+      { kto: "bohater", tekst: "Idę po czapkę Zosi. Trafię ją śnieżką, wezmę i wrócę." },
+      { kto: "zosia", tekst: "Uważaj! Z czapką będziesz wolniejszy, a jak cię trafią, upuścisz ją." },
+    ],
+    dialogPo: [
+      { kto: "zosia", tekst: "Moja czapka! Dziękuję!" },
+      { kto: "zosia", tekst: "Ale Marysia, moja koleżanka z bloku obok, też płakała. Banda zabrała jej rzeczy i zaniosła do kryjówki Bartka." },
+      { kto: "bohater", tekst: "Gdzie jest ta kryjówka?" },
+      { kto: "zosia", tekst: "Na boisku szkolnym, za parkiem." },
+    ],
+    cel: { typ: "przedmiot", nazwa: "czapkę", ikona: "🧢" },
     sklad: [
       { typ: "zielony", ile: 2, zycia: 1 },
       { typ: "limonkowy", ile: 1, zycia: 1 },
@@ -89,9 +123,19 @@ const ZADANIA = {
   },
   // Mapa zastępcza (arena_1): Jakub zrobi własną
   huligan_bartek: {
-    nazwa: "Osiedlowy huligan Bartek",
+    nazwa: "Wielki Bartek",
     mapa: "arena_1",
-    fabula: "Bartek, osiedlowy huligan, rzuca po trzy śnieżki naraz, a czasem odbija twoje. Pokonaj go, a jego kumple sami uciekną!",
+    dialogPrzed: [
+      { kto: "bartek", tekst: "Ha! Braciszek przyszedł bronić siostry?" },
+      { kto: "bohater", tekst: "Oddawaj rzeczy Marysi!" },
+      { kto: "bartek", tekst: "Najpierw mnie pokonaj! Rzucam trzema naraz, a twoje śnieżki czasem odbijam!" },
+    ],
+    dialogPo: [
+      { kto: "bartek", tekst: "Dobra, dobra, wystarczy! Poddaję się!" },
+      { kto: "bohater", tekst: "Gdzie są rzeczy Marysi?" },
+      { kto: "bartek", tekst: "Chłopaki już je stąd wynieśli. Nic więcej nie powiem!" },
+      { kto: "bohater", tekst: "Znajdę je. Jutro." },
+    ],
     cel: { typ: "boss" },
     sklad: [
       { typ: "bartek", ile: 1, zycia: 12 },
@@ -164,7 +208,8 @@ const ZADANIA_TESTOWE = ["test_lod", "test_las", "test_oslony", "test_boss"];
 const KAMPANIA = [
   {
     id: "poziom_1",
-    nazwa: "Poziom 1",
-    zadania: ["wygrac_z_ekipa", "dojsc_do_szkoly", "zebrac_rzeczy", "zdobyc_przedmiot", "huligan_bartek"],
+    nazwa: "Poziom 1: Za siostrę",
+    // Kolejność według fabuły Jakuba (9.12); id zadań bez zmian, żeby zapisany postęp został
+    zadania: ["wygrac_z_ekipa", "zebrac_rzeczy", "zdobyc_przedmiot", "dojsc_do_szkoly", "huligan_bartek"],
   },
 ];
