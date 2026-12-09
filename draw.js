@@ -898,7 +898,11 @@ function rysujLicznikRzeczy(ctx, stan) {
   const cel = celPlanszy(stan);
   let tekst;
   if (cel.typ === "zbieranie") tekst = `📒 ${stan.zebrane}/${cel.ile}`;
-  else if (cel.typ === "przedmiot") tekst = stan.gracz.niesiePrzedmiot ? "🎒 Wróć na start!" : "🎒 Zdobądź plecak";
+  else if (cel.typ === "przedmiot") {
+    // Nazwa i ikona przedmiotu z celu zadania (np. czapka Zosi), domyślnie plecak
+    const ikona = cel.ikona || "🎒";
+    tekst = stan.gracz.niesiePrzedmiot ? `${ikona} Wróć na start!` : `${ikona} Zdobądź ${cel.nazwa || "plecak"}`;
+  }
   else if (cel.typ === "przetrwanie") tekst = `⏱️ ${czasMinuty(stan.czasPoziomu - (stan.koniec ? stan.koniec.czas : 0))}`;
   else return;
   const rozmiar = j(0.03);

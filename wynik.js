@@ -90,6 +90,9 @@ function pokazWynik(stan) {
       : !stan.zadanie || moznaZagrac(stan.zadanie);
   document.getElementById("przyciskJeszczeRaz").style.display = jeszczeRaz ? "" : "none";
   ekranWyniku.style.display = "flex";
+  // Dialog po wygranej zadania kampanii (dialog.js), nad ekranem wyniku; Szybka misja bez dialogu
+  const z = stan.zadanie && ZADANIA[stan.zadanie];
+  if (wygrana && z && z.dialogPo && !stan.szybkaMisja && !stan.przetrwanie) pokazDialog(z.dialogPo, { tytul: z.nazwa });
 }
 
 // Monety i bonusy (rodzaj → liczba) jako ikony z liczbą; zawszeMonety: pokaż też "+0"

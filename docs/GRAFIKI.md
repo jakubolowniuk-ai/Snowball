@@ -190,3 +190,6 @@ Na razie grafika zastępcza: atlas `granatowy` rysowany 1,3× większy (`skala` 
 
 ## Kolega-cień (krok 7b, 7.12)
 Ikona bonusu do zrobienia (jak inne w `assets/bonusy/`). Po dodaniu wpisz ścieżkę w `grafika` typu `kolegaCien` w `config.js`. Sam cień rysuje kod (postać właściciela, ciemna i półprzezroczysta).
+
+## Twarze postaci do dialogów (krok 9a, 9.12)
+Do czasu dodania dialog pokazuje emoji w kolorowym kółku. Kwadratowy PNG, np. 256 × 256 px, przezroczyste tło albo jednolite, twarz z ramionami na środku (gra przycina do koła). Pliki np. `assets/twarze/zosia.png`; po wgraniu wpisz ścieżkę w polu `twarz` postaci w `dane/postacie.js`. Dziś postacie: bohater, Zosia, Bartek; dojdą Mama, Kazik, Marysia, Mikołaj, Jacek, Gerald.

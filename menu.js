@@ -71,6 +71,16 @@ let zadanieNaKarcie = null;
 
 function zacznijZadanie(stan, id, bezFabuly = false) {
   if (!moznaZagrac(id)) return;
+  // Dialog z twarzami postaci (dialog.js) zamiast samego napisu, gdy zadanie go ma
+  if (!bezFabuly && ZADANIA[id].dialogPrzed) {
+    pokazDialog(ZADANIA[id].dialogPrzed, {
+      tytul: ZADANIA[id].nazwa,
+      koniec: "Start ▶",
+      naKoniec: () => zacznijZadanie(stan, id, true),
+      naWroc: () => {},
+    });
+    return;
+  }
   if (!bezFabuly && ZADANIA[id].fabula) {
     zadanieNaKarcie = id;
     document.getElementById("tytulFabuly").textContent = ZADANIA[id].nazwa;

@@ -92,6 +92,21 @@ Opcjonalna przekątna (✅ w 3c), rozmiar po narysowaniu, porządki w palecie; o
 | 8b ✅ (8.12) | Paleta jako drzewo rodzajów: dekoracje (Natura → Roślinność → Drzewa, Krzaki, Rośliny; Kamienie; Drewno; Śnieg i lód; Zabudowa; Bałwany; nowe kategorie same trafiają do „Inne”; `DRZEWO_DEKORACJI` w `edytorDekoracje.js`), teren (Podłoże, Ściany, Las → Wysoki, Niski; `DRZEWO_TERENU` w `edytorTeren.js`), „⬅” na poziom wyżej. Zakładki w siatce 2 × 2 przyklejone u góry, Ostatnie jako 4 małe ikony. Przy 4 pozycjach na najniższym poziomie paleta nadal trochę się przewija |
 | 8c ✅ (8.12) | „✂️ Przytnij do śniegu” w zakładce Start: świat zmniejszony do prostokąta z tym, co narysowano (teren inny niż śnieg, ściany, las, dekoracje, stanowiska, start gracza, cele), brzegi co ćwierć pola, bez zapasu, co najmniej 1 pole; pusty śnieg z lewej i z góry usuwany, mapa przesuwana do rogu. Linia startu przeciwników zostaje jako ułamek świata, więc po przycięciu może się przesunąć |
 
+### Krok 9: fabuła Jakuba (9.12)
+Fabuła poziomów 1–3 od Jakuba (9.12):
+- **Poziom 1: Za siostrę.** Huligan obrzucił Zosię śnieżkami. 1 Arena na podwórku. 2 Zbierz 5 rzeczy Zosi. 3 Odbierz czapkę i wróć; dowiadujemy się, że banda zabrała też rzeczy Marysi. 4 Droga przez park do kryjówki Bartka na boisku szkolnym. 5 Boss: Wielki Bartek.
+- **Poziom 2: Pomyłka Mikołaja.** 1 Idziemy po rzeczy Marysi, mama dzwoni, wracamy. 2 W domu słyszymy o kradzieży worka i bitwie w parku, gdzie poszedł Kazik; idziemy tam, walcząc. 3 Trening: przetrwaj 45 s, potem Kazik idzie na obiad. 4 Arena z kolegami Bartka, odzyskujemy rzeczy Marysi w worku. 5 Boss: Mikołaj myli ten worek ze swoim. Po walce wyjaśniamy pomyłkę; Mikołaj mówi o Geraldzie, elfie, który ukrywa się na innym osiedlu i namówił chłopaków do sabotażu świąt.
+- **Poziom 3: Na tropie Geralda.** 1 Droga na osiedle przez Dolinę Stawów. 2 Droga dalej; z pokonanych wypadają kartki „Mamy robotę na święta” podpisane przez Jacka (treść fabuły: na każdej instrukcja od Jacka). 3 Sam na wszystkich: przeciwnicy co 4 s z każdej strony, koniec po pokonaniu 30. 4 Arena z kolegami Jacka. 5 Boss: Jacek z kolegami; wypada z niego instrukcja sabotażu choinki, zdradza, gdzie jest Gerald.
+
+Odpowiedzi Jakuba (9.12): Kazik nie walczy z nami w tych zadaniach (tylko postać z dialogów); worek wypada z ostatniego pokonanego i trzeba go zebrać; Mikołaj rzuca potrójne śnieżki z prawie najmniejszą prędkością; Jacek rzuca bardzo mocne śnieżki, ale ma mało życia (7–8 trafień); dialogi z twarzami postaci.
+
+| Podkrok | Co |
+|---|---|
+| 9a ✅ (9.12) | Dialogi z twarzami (`dialog.js`, postacie w `dane/postacie.js`): przed zadaniem i po wygranej; poziom 1 „Za siostrę” w danych (nazwy, kolejność, dialogi; mapy zastępcze, id zadań bez zmian, żeby zapis został). Twarze zastępcze (emoji), czekają na grafiki Jakuba |
+| 9b | Cele „dojdź i wróć” (2.1, z zasadzką na powrocie) i „przetrwaj X s” (2.3) |
+| 9c | Worek z ostatniego pokonanego (2.4), boss Mikołaj (2.5), poziom 2 w danych |
+| 9d | Kartki z treścią od pokonanych (3.2), „pokonaj 30” z przeciwnikami z każdej strony (3.3), boss Jacek (3.5), poziom 3 w danych |
+
 ### Etap L: lód i las (paczka „las i lód”, zgoda Jakuba 7.12)
 Kolejność: L1–L4, potem kroki 5–8 na testowych mapach i zadaniach agenta (rozdział Testy: `ZADANIA_TESTOWE` w `dane/zadania.js`, w trybie testowym w okienku Map testowych, bez nagród i postępu). Grafiki, których brakuje, zastępcze; Jakub poprawi je potem razem z mapami i fabułą.
 | Krok | Co |

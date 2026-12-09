@@ -781,3 +781,72 @@ html, body {
   font-weight: 600;
   padding: 6px 12px;
 }
+
+/* Dialog fabuły (dialog.js): twarz postaci i dymek; bohater po lewej, rozmówca po prawej */
+#okienkoDialogu {
+  z-index: 22;
+}
+
+.kartaDialogu {
+  width: min(560px, 92vw);
+}
+
+.kartaDialogu h2 {
+  font-size: 20px;
+}
+
+#wierszDialogu {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  cursor: pointer;
+}
+
+#wierszDialogu.prawa {
+  flex-direction: row-reverse;
+}
+
+#twarzDialogu {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: min(96px, 24vh);
+  height: min(96px, 24vh);
+  overflow: hidden;
+  border: 4px solid var(--kolorPostaci);
+  border-radius: 50%;
+  background: #eef4fa;
+  font-size: min(56px, 14vh);
+}
+
+#twarzDialogu img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+#dymekDialogu {
+  flex: 1;
+  min-height: 70px;
+  padding: 8px 14px;
+  border: 2px solid var(--kolorPostaci);
+  border-radius: 14px;
+  background: #ffffff;
+}
+
+#wierszDialogu.prawa #dymekDialogu {
+  text-align: right;
+}
+
+#imieDialogu {
+  color: var(--kolorPostaci);
+  font-size: 15px;
+}
+
+#tekstDialogu {
+  margin: 2px 0 0;
+  color: #2a4a66;
+  font-size: 17px;
+}
