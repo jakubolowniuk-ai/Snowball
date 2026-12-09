@@ -9,7 +9,12 @@
 //   "zbieranie": zbierz cel.ile rzeczy z mapy; cel.zPrzeciwnikow przeciwników niesie po jednej,
 //   "przedmiot": zdobądź przedmiot z mapy (trafieniem) i wróć z nim na start gracza
 //   (cel.nazwa i cel.ikona: napis na górze ekranu, np. "czapkę", "🧢"; domyślnie plecak),
-//   "boss": pokonaj bossa; boss to wpis składu z typem bossa, np. { typ: "bartek", ile: 1, zycia: 12 }),
+//   "boss": pokonaj bossa; boss to wpis składu z typem bossa, np. { typ: "bartek", ile: 1, zycia: 12 },
+//   "przetrwaj": przeżyj cel.czas sekund (licznik na górze ekranu);
+//   cel "meta" z powrot: true = dojdź do mety i wróć na start (grupy z powrot ruszają po dotknięciu
+//   mety; cel.dialogNaMecie: rozmowa w trakcie gry po dotknięciu mety)),
+// - doplyw: nowi przeciwnicy co chwilę: { odstep: [min, max] sekund, typy: [...], zycia }
+//   (z losowego miejsca wejścia mapy; bez wejść z lewego górnego rogu świata),
 // - modyfikatory: "zamiec" (zamieć jak w Wielkiej arenie; bez niego w zadaniu zamieci nie ma),
 //   "gubienie" (trafiony gracz upuszcza przedmiot), "spowolnienie" (z przedmiotem wolniej),
 // - sklad: przeciwnicy na start ({ typ, ile, zycia } jak skladPoziomow w config.js; może być pusty),
@@ -148,6 +153,78 @@ const ZADANIA = {
     ],
     gwiazdki: { trzyMaxTrafien: 1, dwieMaxTrafien: 3 },
   },
+  // --- Poziom 2: Pomyłka Mikołaja (fabuła Jakuba 9.12). Mapy zastępcze ---
+  po_rzeczy_marysi: {
+    nazwa: "Po rzeczy Marysi",
+    mapa: "wielka_1",
+    dialogPrzed: [
+      { kto: "bohater", tekst: "Bartek mówił, że chłopaki wynieśli rzeczy Marysi. Pójdę ich poszukać na końcu osiedla." },
+    ],
+    // Dojdź do flagi i wróć na start; na mecie dzwoni mama
+    cel: {
+      typ: "meta",
+      powrot: true,
+      dialogNaMecie: [
+        { kto: "mama", tekst: "Halo? Gdzie ty jesteś? Obiad stygnie! Natychmiast wracaj do domu!" },
+        { kto: "bohater", tekst: "Już idę, mamo..." },
+      ],
+    },
+    sklad: [{ typ: "zielony", ile: 1, zycia: 1 }],
+    grupy: [
+      { strefa: "S2", wejscie: "W2", sklad: [{ typ: "zielony", ile: 2, zycia: 1 }] },
+      // Droga powrotna: zasadzka (decyzja 9.12: powrót ma być walką, nie spacerem)
+      { strefa: "S3", wejscie: "W1", sklad: [{ typ: "zielony", ile: 1, zycia: 1 }, { typ: "limonkowy", ile: 2, zycia: 1 }], powrot: true },
+      { strefa: "S4", wejscie: "W4", sklad: [{ typ: "limonkowy", ile: 2, zycia: 2 }], powrot: true },
+    ],
+    modyfikatory: [],
+    dialogPo: [
+      { kto: "mama", tekst: "Jesteś wreszcie! Słyszałeś? W wiadomościach mówili, że ktoś ukradł worek z prezentami." },
+      { kto: "mama", tekst: "A w parku podobno trwa wielka bitwa na śnieżki. Kazik tam poszedł. Idź po niego, ale wracajcie przed zmrokiem!" },
+    ],
+    nagrody: [{ typ: "monety", ile: 30 }],
+    gwiazdki: { trzyMaxTrafien: 0, dwieMaxTrafien: 1 },
+  },
+  bitwa_w_parku: {
+    nazwa: "Bitwa w parku",
+    mapa: "wielka_1",
+    dialogPrzed: [
+      { kto: "bohater", tekst: "Idę do parku po Kazika. Po drodze pełno ludzi Bartka, będzie gorąco." },
+    ],
+    cel: { typ: "meta" },
+    sklad: [{ typ: "zielony", ile: 2, zycia: 1 }],
+    grupy: [
+      { strefa: "S1", wejscie: "W1", sklad: [{ typ: "zielony", ile: 2, zycia: 1 }, { typ: "limonkowy", ile: 1, zycia: 1 }] },
+      { strefa: "S2", wejscie: "W2", sklad: [{ typ: "limonkowy", ile: 2, zycia: 2 }] },
+    ],
+    modyfikatory: [],
+    dialogPo: [
+      { kto: "kazik", tekst: "Przyszedłeś! Ale tu się dzieje! Zanim pójdziemy dalej, potrenujesz ze mną?" },
+    ],
+    nagrody: [{ typ: "monety", ile: 30 }, { typ: "bonus", id: "laska", ile: 1 }],
+    gwiazdki: { trzyMaxTrafien: 0, dwieMaxTrafien: 1 },
+  },
+  trening_z_kazikiem: {
+    nazwa: "Trening z Kazikiem",
+    mapa: "arena_1",
+    dialogPrzed: [
+      { kto: "kazik", tekst: "Wytrzymaj 45 sekund. Chłopaki będą przychodzić bez przerwy!" },
+      { kto: "bohater", tekst: "Dam radę." },
+    ],
+    cel: { typ: "przetrwaj", czas: 45 },
+    sklad: [{ typ: "zielony", ile: 2, zycia: 1 }],
+    doplyw: { odstep: [3, 4], typy: ["zielony", "limonkowy"], zycia: 1 },
+    modyfikatory: [],
+    dialogPo: [
+      { kto: "kazik", tekst: "Nieźle! Dobra, mama woła mnie na obiad." },
+      { kto: "kazik", tekst: "Ale słuchaj: za parkiem widziałem kolegów Bartka z wielkim workiem." },
+      { kto: "bohater", tekst: "Worek? Może są w nim rzeczy Marysi!" },
+    ],
+    nagrody: [{ typ: "monety", ile: 35 }],
+    gwiazdki: { trzyMaxTrafien: 1, dwieMaxTrafien: 3 },
+  },
+  // Kroki 9c: worek z ostatniego pokonanego i boss Mikołaj (bez mapy = "wkrótce")
+  worek_marysi: { nazwa: "Worek z rzeczami Marysi", cel: { typ: "eliminacja" }, sklad: [] },
+  pomylka_mikolaja: { nazwa: "Pomyłka Mikołaja", cel: { typ: "boss" }, sklad: [] },
 
   // --- Rozdział Testy ---
   test_lod: {
@@ -202,7 +279,11 @@ const ZADANIA = {
 
 // Rozdział Testy (decyzja Jakuba 7.12): zadania na mapach testowych agenta, do sprawdzania nowych
 // rzeczy przed mapami Jakuba. W trybie testowym w okienku "Mapy testowe"; bez nagród i postępu.
-const ZADANIA_TESTOWE = ["test_lod", "test_las", "test_oslony", "test_boss"];
+const ZADANIA_TESTOWE = ["test_lod", "test_las", "test_oslony", "test_boss", "test_powrot", "test_przetrwaj"];
+
+// Testy kroku 9b: kopie zadań poziomu 2 (dojdź i wróć, przetrwaj), do sprawdzenia bez przechodzenia poziomu 1
+ZADANIA.test_powrot = { ...ZADANIA.po_rzeczy_marysi, nazwa: "Test: dojdź i wróć", nagrody: [] };
+ZADANIA.test_przetrwaj = { ...ZADANIA.trening_z_kazikiem, nazwa: "Test: przetrwaj 45 s", nagrody: [] };
 
 // Poziomy kampanii po kolei; zadania w poziomie też po kolei
 const KAMPANIA = [
@@ -211,5 +292,10 @@ const KAMPANIA = [
     nazwa: "Poziom 1: Za siostrę",
     // Kolejność według fabuły Jakuba (9.12); id zadań bez zmian, żeby zapisany postęp został
     zadania: ["wygrac_z_ekipa", "zebrac_rzeczy", "zdobyc_przedmiot", "dojsc_do_szkoly", "huligan_bartek"],
+  },
+  {
+    id: "poziom_2",
+    nazwa: "Poziom 2: Pomyłka Mikołaja",
+    zadania: ["po_rzeczy_marysi", "bitwa_w_parku", "trening_z_kazikiem", "worek_marysi", "pomylka_mikolaja"],
   },
 ];

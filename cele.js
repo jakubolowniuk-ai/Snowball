@@ -1,4 +1,4 @@
-// Cele zadań (krok 2): kiedy plansza jest wygrana. Cel jest w danych zadania (dane/zadania.js),
+// Cele zadań (krok 2, 9b): kiedy plansza jest wygrana. Cel jest w danych zadania (dane/zadania.js),
 // plansza spoza kampanii (Mapy testowe) ma cel "eliminacja". Logika bez rysowania.
 
 // Czy postać to boss (typ z "boss: true" w config.js)
@@ -17,10 +17,20 @@ function maModyfikator(stan, id) {
   return !!stan.zadanie && (ZADANIA[stan.zadanie].modyfikatory || []).includes(id);
 }
 
-// Meta w jednostkach świata (albo null). Cel "meta": meta z mapy. Cel "przedmiot": start gracza,
-// ale tylko gdy gracz niesie przedmiot (wtedy z napisem "Start").
+// Droga powrotna: gracz niesie przedmiot (cel "przedmiot") albo był już na mecie (cel "meta" z powrot).
+// Wtedy meta jest na starcie gracza i ruszają grupy z powrot: true (strefy.js).
+function drogaPowrotna(stan) {
+  return !!stan.gracz.niesiePrzedmiot || !!stan.powrot;
+}
+
+// Meta w jednostkach świata (albo null). Cel "meta": meta z mapy, a z cel.powrot po jej dotknięciu
+// start gracza. Cel "przedmiot": start gracza, ale tylko gdy gracz niesie przedmiot (napis "Start").
 function metaPlanszy(stan) {
-  const typ = celPlanszy(stan).typ;
+  const cel = celPlanszy(stan);
+  const typ = cel.typ;
+  if (typ === "meta" && cel.powrot && stan.powrot) {
+    return { x: j(stan.mapa.start.gracz.x), y: j(stan.mapa.start.gracz.y), napis: "Start" };
+  }
   if (typ === "meta" && stan.mapa.meta) return { x: j(stan.mapa.meta.x), y: j(stan.mapa.meta.y), napis: "Meta" };
   if (typ === "przedmiot" && stan.gracz.niesiePrzedmiot) {
     return { x: j(stan.mapa.start.gracz.x), y: j(stan.mapa.start.gracz.y), napis: "Start" };
@@ -54,6 +64,8 @@ function poTrafieniuGracza(stan, z) {
 // a pierwszych cel.zPrzeciwnikow przeciwników (wszyscy, także z kolejki) niesie po jednej rzeczy.
 function zacznijCel(stan, wszyscy) {
   stan.zebrane = 0;
+  stan.powrot = false; // cel "meta" z powrot: gracz był już na mecie
+  stan.dialogNaMecie = false; // dialog z cel.dialogNaMecie już pokazany (dialog.js)
   zacznijStrefy(stan); // strefy zasadzek (strefy.js)
   // Skrzynie z mapy (krok 8a) w każdym trybie i przy każdym rozegraniu: łupy rozbijane trafieniem
   for (const s of stan.mapa.skrzynie || []) stan.lupy.push({ typ: "skrzynia", rodzaj: s.rodzaj, rzeczy: s.rzeczy || 0, x: j(s.x), y: j(s.y) });
@@ -64,6 +76,22 @@ function zacznijCel(stan, wszyscy) {
   if (cel.typ !== "zbieranie") return;
   for (const r of stan.mapa.rzeczy || []) stan.lupy.push({ typ: "rzecz", x: j(r.x), y: j(r.y) });
   wszyscy.slice(0, cel.zPrzeciwnikow || 0).forEach((p) => (p.niesieRzecz = true));
+}
+
+// Gracz na mecie (żywy, bliżej niż meta.promien)?
+function graczNaMecie(stan, m) {
+  return !!m && stan.gracze.some((g) => !g.wyeliminowany && odleglosc(g.x, g.y, m.x, m.y) <= j(CONFIG.meta.promien));
+}
+
+// Co krok (rdzen.js): cel "meta" z powrot: dotknięcie mety zaczyna drogę powrotną na start
+function aktualizujCel(stan) {
+  const cel = celPlanszy(stan);
+  if (cel.typ === "meta" && cel.powrot && !stan.powrot && graczNaMecie(stan, metaPlanszy(stan))) stan.powrot = true;
+}
+
+// Cel "przetrwaj": sekundy od końca napisu na początku planszy (wtedy przeciwnicy ruszają)
+function czasCelu(stan) {
+  return Math.max(0, stan.czasPoziomu - CONFIG.czasNapisuLevel);
 }
 
 // Czy cel planszy jest spełniony?
@@ -77,9 +105,11 @@ function celSpelniony(stan) {
     return bossowie.length > 0 && bossowie.every((p) => p.wyeliminowany);
   }
   if (cel.typ === "meta" || cel.typ === "przedmiot") {
-    // Dojdź do mety (albo z przedmiotem na start): wystarczy, że jeden z graczy (żywy) stanie na mecie
-    const m = metaPlanszy(stan);
-    return !!m && stan.gracze.some((g) => !g.wyeliminowany && odleglosc(g.x, g.y, m.x, m.y) <= j(CONFIG.meta.promien));
+    // Dojdź do mety (albo z przedmiotem na start): wystarczy, że jeden z graczy (żywy) stanie na mecie.
+    // Meta z powrot: dopiero na starcie, po dotknięciu mety
+    if (cel.typ === "meta" && cel.powrot && !stan.powrot) return false;
+    return graczNaMecie(stan, metaPlanszy(stan));
   }
+  if (cel.typ === "przetrwaj") return czasCelu(stan) >= cel.czas; // przeżyj cel.czas sekund
   return false;
 }

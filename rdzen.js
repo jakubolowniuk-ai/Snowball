@@ -867,7 +867,9 @@ function aktualizuj(dt) {
 
   // Kolejka przeciwników (gdy ustawiony maxNaraz) i grupy ze stref zasadzek (strefy.js)
   aktualizujKolejke(stan, dt);
+  aktualizujCel(stan); // cel "meta" z powrotem (cele.js)
   aktualizujStrefy(stan);
+  aktualizujDoplyw(stan, dt); // przeciwnicy dochodzący co chwilę w zadaniu (strefy.js)
   aktualizujPrzetrwanie(stan, dt); // nowi przeciwnicy w Przetrwaniu (przetrwanie.js)
 
   // Przeciwnicy (ruch, uniki, rzuty) - logika w ai.js. W samouczku czekają, aż gracz się
