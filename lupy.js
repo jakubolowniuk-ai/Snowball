@@ -115,6 +115,11 @@ function zbierzLup(stan, l) {
     stan.chmurki.push({ napis: "+1", x: l.x, y: l.y, czas: 0, trwa: CONFIG.lupy.czasNapisu });
     return;
   }
+  if (l.typ === "kartka") {
+    // Kartka z treścią (pole kartki w zadaniu, krok 9d): czytamy ją w okienku dialogu (plansza stoi)
+    stan.dialogKolejka.push([{ kto: "kartka", tekst: ZADANIA[stan.zadanie].kartki[l.i] }]);
+    return;
+  }
   if (l.typ === "zdobycz") {
     // Cel "zdobycz" (cele.js): zebrana = wygrana
     stan.zdobycz = "zebrana";

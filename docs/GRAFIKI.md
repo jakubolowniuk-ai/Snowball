@@ -196,3 +196,6 @@ Do czasu dodania dialog pokazuje emoji w kolorowym kółku. Kwadratowy PNG, np. 
 
 ## Boss Mikołaj (krok 9c, 9.12)
 Na razie grafika zastępcza: atlas `bordowy` rysowany 1,4× większy (`skala` w typie `mikolaj`; czerwony ma gracz). Docelowo własny atlas w tym samym układzie klatek co zawodnicy: wpisz nazwę w `kolor` typu `mikolaj`. Worek (zdobycz w zadaniu 2.4) to na razie emoji 💰.
+
+## Boss Jacek i kartki (krok 9d, 9.12)
+Jacek: zastępczo atlas `pomaranczowy`, 1,2× większy (typ `jacek`). Kartka od Jacka na planszy i jako „twarz” w dialogu: na razie emoji 📜.
