@@ -103,7 +103,7 @@ Typy elitarne (kolory 11–15) są zaplanowane, ale niezrobione (`PLAN_WDROZENIA
 - Trafiony z szansą `szansaOdbicia` odbija śnieżkę w rzucającego, jak Bombka, bez utraty życia. Odbitej śnieżki nie odbija drugi raz.
 - Cel zadania `boss`: wygrana, gdy wszyscy bossowie padną; zwykli przeciwnicy mogą zostać.
 - Sojusznik nigdy nie bywa bossem.
-- Grafika zastępcza: atlas `granatowy` rysowany większy (`skala`, sam wygląd: trafia się go jak każdego zawodnika).
+- Grafika zastępcza: atlas `granatowy` rysowany większy (`skala`); obszar trafienia śnieżką jest tyle samo większy (9.12), zderzenia w ruchu jak u innych.
 
 ## Łupy i monety (`lupy.js`)
 - Wyeliminowany przeciwnik z szansą `lupy.szansaMonety` zostawia monetę o wartości losowej od 1 do (życia × `wartoscMonety` jego typu; Zielony 1, Limonkowy 2, każdy kolejny kolor +1), a z szansą `lupy.szansaBonusu` bonus (losowy, bez Upicia). Leży do końca poziomu. Zbiera ją gracz albo sojusznik, trafiając śnieżką (przeciwnicy nie zbierają); po zebraniu „+N”.
@@ -120,7 +120,7 @@ Ozdoby choinkowe na planszy (`bonusy.js`, ustawienia w `config.js` → `bonusy`)
 
 | Bonus | Działanie |
 |---|---|
-| Bombka | tarcza przez cały czas działania (`jednorazowa: false`): każde trafienie bez zliczenia i ogłuszenia; przy `odbija: true` śnieżka wraca do rzucającego (odbita nie odbija się drugi raz) |
+| Bombka | tarcza przez cały czas działania (`jednorazowa: false`): każde trafienie bez zliczenia i ogłuszenia; przy `odbija: true` śnieżka wraca do rzucającego; śnieżka już raz odbita (np. przez bossa) rozbija się o Bombkę bez kolejnego odbicia (Bombka ma pierwszeństwo, 9.12) |
 | Gwiazdka | kilka następnych rzutów albo kilka sekund: wachlarz 3 śnieżek, jedno przeładowanie |
 | Laska cukrowa | szybszy bieg przez kilka sekund |
 | Pierniczek | od razu dodaje jedno życie, bez limitu (ponad pełne życia: napis „+N” obok kropek), serduszko nad głową |
@@ -129,7 +129,7 @@ Ozdoby choinkowe na planszy (`bonusy.js`, ustawienia w `config.js` → `bonusy`)
 | Spowolnienie przeciwników | drużyna przeciwna chodzi wolniej i dłużej przeładowuje, niebieskawy odcień |
 | Spowolnienie śnieżek | śnieżki drużyny przeciwnej lecą wolniej (także te w locie), turkusowa poświata |
 | Upicie | wybuch w miejscu bonusu; wszyscy w kręgu (obie drużyny) idą krzywo i kołyszą się; rzut upitego trafia też swoich |
-| Niewidzialność | gracz półprzezroczysty; przeciwnicy rzucają na oślep w koło wokół miejsca, gdzie był w chwili zebrania |
+| Niewidzialność | gracz półprzezroczysty; przeciwnicy rzucają na oślep w koło wokół miejsca, gdzie był w chwili zebrania; śnieżka odbita w niewidzialnego (Bombka, boss) też leci w to miejsce (9.12) |
 | Miotacz | przytrzymany palec strzela seriami bez przeładowania (licznik gałek); przeciwnik strzela seriami |
 | Wieżyczka | w miejscu bonusu staje wieżyczka drużyny trafiającego: życia, amunicja, strzela w drużynę przeciwną; nie blokuje ruchu; najwyżej jedna na drużynę |
 | Sojusznik | obok zbierającego pojawia się zawodnik jego drużyny sterowany przez komputer (parametry losowego typu, do końca poziomu); u gracza czerwona kurtka, nie liczy się do wygranej ani przegranej; najwyżej jeden na drużynę |

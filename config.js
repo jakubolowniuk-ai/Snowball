@@ -432,7 +432,8 @@ const CONFIG = {
     },
     // Boss Huligan Bartek (krok 5, brief 4.12): bez faz, pasek życia (życia w składzie zadania),
     // wachlarz śnieżek przy każdym rzucie i odbicie śnieżki z szansą (jak Bombka).
-    // Grafika zastępcza: atlas "granatowy", rysowany większy ("skala", tylko wygląd; kolizja jak u innych).
+    // Grafika zastępcza: atlas "granatowy", rysowany większy ("skala": wygląd i obszar trafienia śnieżką;
+    // zderzenia w ruchu jak u innych).
     bartek: {
       nazwa: "Huligan Bartek (boss)",
       boss: true, // pasek życia u góry ekranu zamiast kropek, cel zadania "boss"

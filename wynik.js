@@ -125,8 +125,10 @@ function schowajWynik() {
 }
 
 // Zadanie: od nowa (nowe losowanie). Mapy testowe: ten sam poziom.
+// Ekran znika, ale wynikPokazany zostaje do startu nowej planszy (game.js): przy wyborze bonusów
+// (sloty.js) poprzednia plansza jest jeszcze "po końcu" i bez tego wynik pokazałby się znowu.
 document.getElementById("przyciskJeszczeRaz").addEventListener("click", () => {
-  schowajWynik();
+  ekranWyniku.style.display = "none";
   if (stan.przetrwanie) zacznijPrzetrwanie(stan); // menu.js
   else if (stan.zadanie) zacznijZadanie(stan, stan.zadanie, true);
   else zacznijPoziom(stan, stan.poziom);

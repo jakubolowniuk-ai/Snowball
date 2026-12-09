@@ -325,24 +325,26 @@ function kierunekPoUpiciu(z, dx, dy) {
 // Bombka (tarcza): przez czas działania zatrzymuje trafienia (jednorazowa: tylko pierwsze).
 // Zwraca true, gdy zatrzymała trafienie.
 // Z odbija: true śnieżka sn wraca do miejsca, gdzie teraz stoi rzucający (ta sama prędkość),
-// a pierwotna znika. Odbita śnieżka nie odbija się drugi raz: trafia normalnie, mimo Bombki.
+// a pierwotna znika. Śnieżka już raz odbita (np. przez bossa) rozbija się o Bombkę bez kolejnego
+// odbicia (Bombka ma pierwszeństwo, decyzja Jakuba 9.12; bez ping-ponga w nieskończoność).
 // Z odbija: false Bombka tylko pochłania trafienie (stare zachowanie).
 function tarczaPochlania(stan, z, sn) {
   const tarcza = z.bonusy.find((ab) => ab.typ === "bombka");
   if (!tarcza) return false;
   const odbija = typBonusu("bombka").odbija;
-  if (odbija && sn && sn.odbita) return false;
   if (typBonusu("bombka").jednorazowa) z.bonusy = z.bonusy.filter((ab) => ab !== tarcza);
   // Śnieżka rozbija się o bańkę: chmurka śniegu na wysokości tułowia
   chmurkaSniegu(stan, z.x, stopyY(z) - rozmiarPostaci(z).wys * 0.45);
-  if (odbija) odbijSniezke(stan, z, sn);
+  if (odbija && !(sn && sn.odbita)) odbijSniezke(stan, z, sn);
   return true;
 }
 
-// Śnieżka sn wraca od postaci z do rzucającego (Bombka, odbicie bossa)
+// Śnieżka sn wraca od postaci z do rzucającego (Bombka, odbicie bossa). Niewidzialny rzucający:
+// śnieżka leci tam, gdzie go widziano (Niewidzialność działa też na odbite śnieżki, 9.12).
 function odbijSniezke(stan, z, sn) {
-  const r = sn && obiektPoId(stan, sn.rzucajacyId);
-  if (!r || r.wyeliminowany) return;
+  const rzucajacy = sn && obiektPoId(stan, sn.rzucajacyId);
+  if (!rzucajacy || rzucajacy.wyeliminowany) return;
+  const r = rzucajacy.bonusy ? widocznyCel(stan, rzucajacy) : rzucajacy;
   const d = odleglosc(z.x, z.y, r.x, r.y);
   if (d <= 0) return;
   stan.sniezki.push({

@@ -57,6 +57,7 @@ function odswiezWyborSlotow() {
 document.getElementById("przyciskWrocSlotow").addEventListener("click", () => {
   okienkoSlotow.style.display = "none";
   poWyborzeSlotow = null;
+  schowajWynik(); // wynik.js: po "Jeszcze raz" poprzednia plansza już nie wraca na ekran wyniku
   if (!stan.wMenu) pokazMenu(stan);
 });
 

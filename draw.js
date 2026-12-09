@@ -275,11 +275,6 @@ function rysujLezacego(ctx, z) {
   ctx.restore();
 }
 
-// Większa postać (typ ze "skala", np. boss): powiększenie wokół punktu stóp. Tylko wygląd.
-function skalaPostaci(z) {
-  const typ = z.typ && CONFIG.typy[z.typ];
-  return (typ && typ.skala) || 1;
-}
 function skalujPostac(ctx, z, y) {
   const s = skalaPostaci(z);
   if (s === 1) return;
