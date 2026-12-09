@@ -104,7 +104,7 @@ Odpowiedzi Jakuba (9.12): Kazik nie walczy z nami w tych zadaniach (tylko posta�
 |---|---|
 | 9a ✅ (9.12) | Dialogi z twarzami (`dialog.js`, postacie w `dane/postacie.js`): przed zadaniem i po wygranej; poziom 1 „Za siostrę” w danych (nazwy, kolejność, dialogi; mapy zastępcze, id zadań bez zmian, żeby zapis został). Twarze zastępcze (emoji), czekają na grafiki Jakuba |
 | 9b ✅ (9.12) | Cel `meta` z `powrot` (dojdź do mety i wróć na start; grupy powrotne ruszają po dotknięciu mety; rozmowa w trakcie gry `dialogNaMecie`, plansza wtedy stoi) i cel `przetrwaj` (licznik czasu, wygrana po `cel.czas` s), dopływ przeciwników w zadaniu (`doplyw`). Poziom 2: zadania 2.1–2.3 w danych (mapy zastępcze), 2.4 i 2.5 „wkrótce”. Testy: „Test: dojdź i wróć”, „Test: przetrwaj 45 s” |
-| 9c | Worek z ostatniego pokonanego (2.4), boss Mikołaj (2.5), poziom 2 w danych |
+| 9c ✅ (9.12) | Cel `zdobycz` (pokonaj wszystkich, z ostatniego wypada zdobycz, np. worek 💰, zbierz ją trafieniem), boss Mikołaj (typ `mikolaj`: wachlarz 3 śnieżek prawie najwolniejszych, bez odbijania, 15 żyć roboczo, sam, atlas zastępczy bordowy), poziom 2 cały w danych (mapy zastępcze), dialog z Mikołajem o Geraldzie. Testy: „Test: worek z ostatniego”, „Test: boss Mikołaj” |
 | 9d | Kartki z treścią od pokonanych (3.2), „pokonaj 30” z przeciwnikami z każdej strony (3.3), boss Jacek (3.5), poziom 3 w danych |
 
 ### Etap L: lód i las (paczka „las i lód”, zgoda Jakuba 7.12)

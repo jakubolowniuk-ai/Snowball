@@ -324,6 +324,7 @@ function trafienie(stan, z, sn) {
   if (z.trafienia >= z.maxTrafien) {
     z.wyeliminowany = true;
     zostawLup(stan, z); // przeciwnik może zostawić monetę (lupy.js)
+    poEliminacji(stan, z); // cel "zdobycz": z ostatniego wypada zdobycz (cele.js)
     z.ogluszenie = 0;
     z.bonusy = []; // wyeliminowanych efekty bonusów nie obejmują
   } else {
@@ -421,7 +422,7 @@ function lotSniezki(stan, sn, dt) {
   let lup = null;
   if (sniezkaZbieraLupy(stan, sn)) {
     for (const l of stan.lupy) {
-      const promien = l.typ === "bonus" ? CONFIG.bonusy.promienTrafienia : l.typ === "rzecz" ? CONFIG.rzeczy.promien : l.typ === "przedmiot" ? CONFIG.przedmiot.promien : l.typ === "skrzynia" ? CONFIG.skrzyniaNaMapie.promien : l.typ === "ubranie" ? CONFIG.przedmiot.promien : CONFIG.lupy.promien;
+      const promien = l.typ === "bonus" ? CONFIG.bonusy.promienTrafienia : l.typ === "rzecz" ? CONFIG.rzeczy.promien : l.typ === "przedmiot" || l.typ === "zdobycz" ? CONFIG.przedmiot.promien : l.typ === "skrzynia" ? CONFIG.skrzyniaNaMapie.promien : l.typ === "ubranie" ? CONFIG.przedmiot.promien : CONFIG.lupy.promien;
       if (odlegloscOdOdcinka(l.x, l.y, przed.x, przed.y, po.x, po.y) > j(promien) + j(CONFIG.promienSniezki)) continue;
       const d = Math.hypot(l.x - przed.x, l.y - przed.y);
       if (d < najblizej) {

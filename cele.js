@@ -65,6 +65,7 @@ function poTrafieniuGracza(stan, z) {
 function zacznijCel(stan, wszyscy) {
   stan.zebrane = 0;
   stan.powrot = false; // cel "meta" z powrot: gracz był już na mecie
+  stan.zdobycz = null; // cel "zdobycz": null, "lezy" (wypadła z ostatniego) albo "zebrana"
   stan.dialogNaMecie = false; // dialog z cel.dialogNaMecie już pokazany (dialog.js)
   zacznijStrefy(stan); // strefy zasadzek (strefy.js)
   // Skrzynie z mapy (krok 8a) w każdym trybie i przy każdym rozegraniu: łupy rozbijane trafieniem
@@ -94,6 +95,15 @@ function czasCelu(stan) {
   return Math.max(0, stan.czasPoziomu - CONFIG.czasNapisuLevel);
 }
 
+// Ktoś wyeliminowany (rdzen.js). Cel "zdobycz" (krok 9c): gdy padł ostatni przeciwnik (nikogo żywego
+// na planszy ani w kolejce), w jego miejscu wypada zdobycz (np. worek), którą trzeba zebrać trafieniem.
+function poEliminacji(stan, z) {
+  if (celPlanszy(stan).typ !== "zdobycz" || stan.zdobycz || z.druzyna === stan.gracz.druzyna) return;
+  if (!stan.przeciwnicy.every((p) => p.wyeliminowany) || stan.kolejka.length) return;
+  stan.zdobycz = "lezy";
+  stan.lupy.push({ typ: "zdobycz", x: z.x, y: z.y });
+}
+
 // Czy cel planszy jest spełniony?
 function celSpelniony(stan) {
   const cel = celPlanszy(stan);
@@ -111,5 +121,6 @@ function celSpelniony(stan) {
     return graczNaMecie(stan, metaPlanszy(stan));
   }
   if (cel.typ === "przetrwaj") return czasCelu(stan) >= cel.czas; // przeżyj cel.czas sekund
+  if (cel.typ === "zdobycz") return stan.zdobycz === "zebrana"; // pokonaj wszystkich i zbierz zdobycz
   return false;
 }

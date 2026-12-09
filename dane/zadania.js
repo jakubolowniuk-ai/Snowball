@@ -11,6 +11,7 @@
 //   (cel.nazwa i cel.ikona: napis na górze ekranu, np. "czapkę", "🧢"; domyślnie plecak),
 //   "boss": pokonaj bossa; boss to wpis składu z typem bossa, np. { typ: "bartek", ile: 1, zycia: 12 },
 //   "przetrwaj": przeżyj cel.czas sekund (licznik na górze ekranu);
+//   "zdobycz": pokonaj wszystkich; z ostatniego wypada zdobycz (cel.nazwa, cel.ikona), zbierz ją trafieniem;
 //   cel "meta" z powrot: true = dojdź do mety i wróć na start (grupy z powrot ruszają po dotknięciu
 //   mety; cel.dialogNaMecie: rozmowa w trakcie gry po dotknięciu mety)),
 // - doplyw: nowi przeciwnicy co chwilę: { odstep: [min, max] sekund, typy: [...], zycia }
@@ -222,9 +223,50 @@ const ZADANIA = {
     nagrody: [{ typ: "monety", ile: 35 }],
     gwiazdki: { trzyMaxTrafien: 1, dwieMaxTrafien: 3 },
   },
-  // Kroki 9c: worek z ostatniego pokonanego i boss Mikołaj (bez mapy = "wkrótce")
-  worek_marysi: { nazwa: "Worek z rzeczami Marysi", cel: { typ: "eliminacja" }, sklad: [] },
-  pomylka_mikolaja: { nazwa: "Pomyłka Mikołaja", cel: { typ: "boss" }, sklad: [] },
+  worek_marysi: {
+    nazwa: "Worek z rzeczami Marysi",
+    mapa: "arena_1",
+    dialogPrzed: [
+      { kto: "kolega", tekst: "Czego tu szukasz? Ten worek jest nasz!" },
+      { kto: "bohater", tekst: "W środku są rzeczy Marysi. Oddawajcie!" },
+    ],
+    // Worek wypada z ostatniego pokonanego (Jakub 9.12) i trzeba go zebrać trafieniem
+    cel: { typ: "zdobycz", nazwa: "worek", ikona: "💰" },
+    sklad: [
+      { typ: "zielony", ile: 2, zycia: 1 },
+      { typ: "limonkowy", ile: 2, zycia: 2 },
+      { typ: "turkusowy", ile: 1, zycia: 2 },
+    ],
+    modyfikatory: [],
+    dialogPo: [
+      { kto: "bohater", tekst: "Mam worek! Zeszyty Marysi, jej szalik... i paczki z kokardami?" },
+      { kto: "mikolaj", tekst: "HO, HO, STOP! Złodzieju! To mój worek z prezentami!" },
+    ],
+    nagrody: [{ typ: "monety", ile: 40 }, { typ: "bonus", id: "bombka", ile: 1 }],
+    gwiazdki: { trzyMaxTrafien: 0, dwieMaxTrafien: 1 },
+  },
+  pomylka_mikolaja: {
+    nazwa: "Pomyłka Mikołaja",
+    mapa: "arena_1",
+    dialogPrzed: [
+      { kto: "bohater", tekst: "To nie tak! To worek Marysi, ja nic nie ukradłem!" },
+      { kto: "mikolaj", tekst: "Każdy złodziej tak mówi! Oddawaj prezenty albo zasypię cię śniegiem!" },
+      { kto: "bohater", tekst: "Nie da się z nim gadać. Muszę go najpierw zatrzymać." },
+    ],
+    // Boss Mikołaj (config.js, typ "mikolaj"): wachlarz trzech bardzo wolnych śnieżek
+    cel: { typ: "boss" },
+    sklad: [{ typ: "mikolaj", ile: 1, zycia: 15 }],
+    modyfikatory: [],
+    dialogPo: [
+      { kto: "mikolaj", tekst: "Uff... Dobrze, dobrze. Pokaż ten worek." },
+      { kto: "mikolaj", tekst: "Zeszyty, szalik... To nie moje prezenty. Przepraszam cię, chłopcze. Pomyliłem worki." },
+      { kto: "bohater", tekst: "To kto ukradł twój worek?" },
+      { kto: "mikolaj", tekst: "Gerald. Elf, który uciekł z mojej pracowni. Ukrywa się na innym osiedlu i namówił tutejszych chłopaków, żeby popsuli święta." },
+      { kto: "bohater", tekst: "Bartek i jego banda... To dlatego! Znajdę tego Geralda." },
+    ],
+    nagrody: [{ typ: "monety", ile: 60 }, { typ: "skrzynia", id: "duza" }],
+    gwiazdki: { trzyMaxTrafien: 1, dwieMaxTrafien: 3 },
+  },
 
   // --- Rozdział Testy ---
   test_lod: {
@@ -279,11 +321,14 @@ const ZADANIA = {
 
 // Rozdział Testy (decyzja Jakuba 7.12): zadania na mapach testowych agenta, do sprawdzania nowych
 // rzeczy przed mapami Jakuba. W trybie testowym w okienku "Mapy testowe"; bez nagród i postępu.
-const ZADANIA_TESTOWE = ["test_lod", "test_las", "test_oslony", "test_boss", "test_powrot", "test_przetrwaj"];
+const ZADANIA_TESTOWE = ["test_lod", "test_las", "test_oslony", "test_boss", "test_powrot", "test_przetrwaj", "test_worek", "test_mikolaj"];
 
 // Testy kroku 9b: kopie zadań poziomu 2 (dojdź i wróć, przetrwaj), do sprawdzenia bez przechodzenia poziomu 1
 ZADANIA.test_powrot = { ...ZADANIA.po_rzeczy_marysi, nazwa: "Test: dojdź i wróć", nagrody: [] };
 ZADANIA.test_przetrwaj = { ...ZADANIA.trening_z_kazikiem, nazwa: "Test: przetrwaj 45 s", nagrody: [] };
+// Testy kroku 9c: worek z ostatniego pokonanego, boss Mikołaj
+ZADANIA.test_worek = { ...ZADANIA.worek_marysi, nazwa: "Test: worek z ostatniego", nagrody: [] };
+ZADANIA.test_mikolaj = { ...ZADANIA.pomylka_mikolaja, nazwa: "Test: boss Mikołaj", nagrody: [] };
 
 // Poziomy kampanii po kolei; zadania w poziomie też po kolei
 const KAMPANIA = [

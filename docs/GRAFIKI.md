@@ -193,3 +193,6 @@ Ikona bonusu do zrobienia (jak inne w `assets/bonusy/`). Po dodaniu wpisz ście�
 
 ## Twarze postaci do dialogów (krok 9a, 9.12)
 Do czasu dodania dialog pokazuje emoji w kolorowym kółku. Kwadratowy PNG, np. 256 × 256 px, przezroczyste tło albo jednolite, twarz z ramionami na środku (gra przycina do koła). Pliki np. `assets/twarze/zosia.png`; po wgraniu wpisz ścieżkę w polu `twarz` postaci w `dane/postacie.js`. Dziś postacie: bohater, Zosia, Bartek; dojdą Mama, Kazik, Marysia, Mikołaj, Jacek, Gerald.
+
+## Boss Mikołaj (krok 9c, 9.12)
+Na razie grafika zastępcza: atlas `bordowy` rysowany 1,4× większy (`skala` w typie `mikolaj`; czerwony ma gracz). Docelowo własny atlas w tym samym układzie klatek co zawodnicy: wpisz nazwę w `kolor` typu `mikolaj`. Worek (zdobycz w zadaniu 2.4) to na razie emoji 💰.

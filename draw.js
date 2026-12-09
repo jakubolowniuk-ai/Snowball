@@ -708,8 +708,9 @@ function rysujLup(ctx, stan, l) {
     rysujRzecz(ctx, l.x, ziemia - r * 1.8 - Math.abs(Math.sin(stan.czasPoziomu * 3 + l.x)) * r * 0.5, r);
     return;
   }
-  if (l.typ === "skrzynia" || l.typ === "ubranie") {
-    // Skrzynia z mapy (krok 8a) i przedmiot ekwipunku z niej: ikona (emoji, docelowo grafika), kołysze się
+  if (l.typ === "skrzynia" || l.typ === "ubranie" || l.typ === "zdobycz") {
+    // Skrzynia z mapy (krok 8a), przedmiot ekwipunku z niej i zdobycz z ostatniego pokonanego (krok 9c):
+    // ikona (emoji, docelowo grafika), kołysze się
     const r = j(l.typ === "skrzynia" ? CONFIG.skrzyniaNaMapie.promien : CONFIG.przedmiot.promien);
     const ziemia = l.y + PROMIEN_POSTACI * 0.85;
     ctx.fillStyle = "rgba(60, 80, 120, 0.25)";
@@ -723,7 +724,8 @@ function rysujLup(ctx, stan, l) {
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillStyle = "#000000"; // pełne krycie (bez tego emoji przejmuje półprzezroczysty kolor cienia)
-    ctx.fillText(l.typ === "skrzynia" ? CONFIG.sklep.skrzynie[l.rodzaj].ikona : PRZEDMIOTY[l.id].ikona, 0, 0);
+    const ikona = l.typ === "skrzynia" ? CONFIG.sklep.skrzynie[l.rodzaj].ikona : l.typ === "zdobycz" ? celPlanszy(stan).ikona || "🎁" : PRZEDMIOTY[l.id].ikona;
+    ctx.fillText(ikona, 0, 0);
     ctx.restore();
     return;
   }
@@ -900,6 +902,7 @@ function rysujLicznikRzeczy(ctx, stan) {
     tekst = stan.gracz.niesiePrzedmiot ? `${ikona} Wróć na start!` : `${ikona} Zdobądź ${cel.nazwa || "plecak"}`;
   }
   else if (cel.typ === "meta" && cel.powrot && stan.powrot) tekst = `${cel.ikonaPowrotu || "🏠"} Wróć na start!`;
+  else if (cel.typ === "zdobycz" && stan.zdobycz === "lezy") tekst = `${cel.ikona || "🎁"} Zbierz ${cel.nazwa || "zdobycz"}!`;
   else if (cel.typ === "przetrwaj") tekst = `⏱️ ${czasMinuty(Math.max(0, Math.ceil(cel.czas - czasCelu(stan))))}`;
   else if (cel.typ === "przetrwanie") tekst = `⏱️ ${czasMinuty(stan.czasPoziomu - (stan.koniec ? stan.koniec.czas : 0))}`;
   else return;

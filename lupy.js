@@ -115,6 +115,12 @@ function zbierzLup(stan, l) {
     stan.chmurki.push({ napis: "+1", x: l.x, y: l.y, czas: 0, trwa: CONFIG.lupy.czasNapisu });
     return;
   }
+  if (l.typ === "zdobycz") {
+    // Cel "zdobycz" (cele.js): zebrana = wygrana
+    stan.zdobycz = "zebrana";
+    stan.chmurki.push({ napis: celPlanszy(stan).nazwa || "Mam!", x: l.x, y: l.y, czas: 0, trwa: CONFIG.lupy.czasNapisu });
+    return;
+  }
   if (l.typ === "skrzynia") {
     rozbijSkrzynie(stan, l);
     return;
