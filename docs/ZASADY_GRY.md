@@ -131,7 +131,7 @@ Ozdoby choinkowe na planszy (`bonusy.js`, ustawienia w `config.js` → `bonusy`)
 | Spowolnienie przeciwników | drużyna przeciwna chodzi wolniej i dłużej przeładowuje, niebieskawy odcień |
 | Spowolnienie śnieżek | śnieżki drużyny przeciwnej lecą wolniej (także te w locie), turkusowa poświata |
 | Upicie | wybuch w miejscu bonusu; wszyscy w kręgu (obie drużyny) idą krzywo i kołyszą się; rzut upitego trafia też swoich |
-| Niewidzialność | gracz półprzezroczysty; przeciwnicy rzucają na oślep w koło wokół miejsca, gdzie był w chwili zebrania; śnieżka odbita w niewidzialnego (Bombka, boss) też leci w to miejsce (9.12) |
+| Niewidzialność | gracz półprzezroczysty; śnieżki przez niego przelatują (każdy niewidzialny, także przeciwnik i boss; 9.12); przeciwnicy rzucają na oślep w koło wokół miejsca, gdzie był w chwili zebrania; śnieżka odbita w niewidzialnego (Bombka, boss) też leci w to miejsce (9.12) |
 | Miotacz | przytrzymany palec strzela seriami bez przeładowania (licznik gałek); przeciwnik strzela seriami |
 | Wieżyczka | w miejscu bonusu staje wieżyczka drużyny trafiającego: życia, amunicja, strzela w drużynę przeciwną; nie blokuje ruchu; najwyżej jedna na drużynę |
 | Sojusznik | obok zbierającego pojawia się zawodnik jego drużyny sterowany przez komputer (parametry losowego typu, do końca poziomu); u gracza czerwona kurtka, nie liczy się do wygranej ani przegranej; najwyżej jeden na drużynę |

@@ -378,6 +378,8 @@ function lotSniezki(stan, sn, dt) {
     if (z.id === sn.rzucajacyId || z.wyeliminowany) continue;
     // Swoich (drużyna rzucającego) nie trafia, chyba że rzucał upity albo trafianieSwoich: true
     if (z.druzyna === sn.druzyna && !CONFIG.trafianieSwoich && !sn.upita) continue;
+    // Niewidzialny (gracz, przeciwnik, boss): śnieżka przelatuje przez niego (decyzja Jakuba 9.12)
+    if (maEfekt(z, "niewidzialnosc")) continue;
     // Większa postać (typ ze "skala", np. boss) ma tyle samo większy obszar trafienia (9.12)
     const zasiegTrafienia = PROMIEN_POSTACI * skalaPostaci(z) + j(CONFIG.promienSniezki);
     if (odlegloscOdOdcinka(z.x, z.y, przed.x, przed.y, po.x, po.y) > zasiegTrafienia) continue;
