@@ -1,6 +1,6 @@
 // Dialogi fabuły z twarzami postaci (prośba Jakuba 9.12): przed zadaniem (zamiast samego napisu),
-// po wygranej (przed ekranem wyniku) i w trakcie gry po dotknięciu mety (cel.dialogNaMecie, krok 9b;
-// plansza wtedy stoi, pauza.js). Linie z dane/zadania.js: { kto: id z dane/postacie.js, tekst }.
+// po wygranej (przed ekranem wyniku) i w trakcie gry (kolejka stan.dialogKolejka: telefon na mecie,
+// kartki z treścią; plansza wtedy stoi, pauza.js). Linie z dane/zadania.js: { kto: id z dane/postacie.js, tekst }.
 // Dotknięcie dymku albo "Dalej" = następna linia, "Pomiń" = od razu koniec.
 
 const okienkoDialogu = document.getElementById("okienkoDialogu");
@@ -50,14 +50,13 @@ function dialogOtwarty() {
   return !!dialog;
 }
 
-// Co klatkę (game.js): cel "meta" z powrotem i dialogiem na mecie: pokaż go raz, gdy gracz dotknie mety
-function sprawdzDialogNaMecie(stan) {
-  const cel = celPlanszy(stan); // cele.js
-  if (!stan.powrot || stan.dialogNaMecie || !cel.dialogNaMecie || stan.koniec) return;
-  stan.dialogNaMecie = true;
+// Co klatkę (game.js): rozmowy z kolejki stan.dialogKolejka (telefon na mecie, kartki, cele.js, lupy.js),
+// po jednej; plansza w tym czasie stoi
+function sprawdzDialogi(stan) {
+  if (dialog || stan.koniec || !stan.dialogKolejka || !stan.dialogKolejka.length) return;
   puscPad(); // input.js: palec trzymany na joysticku nie biegnie dalej po dialogu
   stan.celowanie = null;
-  pokazDialog(cel.dialogNaMecie, { tytul: ZADANIA[stan.zadanie].nazwa });
+  pokazDialog(stan.dialogKolejka.shift(), { tytul: stan.zadanie ? ZADANIA[stan.zadanie].nazwa : "" });
 }
 
 function dalejDialog() {

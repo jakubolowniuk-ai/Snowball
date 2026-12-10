@@ -12,5 +12,7 @@ const POSTACIE = {
   mama: { imie: "Mama", kolor: "#8a4ad0", twarz: null, zastepcza: "👩", strona: "prawa" },
   kazik: { imie: "Kazik", kolor: "#2a9a5a", twarz: null, zastepcza: "🧑", strona: "prawa" },
   mikolaj: { imie: "Mikołaj", kolor: "#c0282e", twarz: null, zastepcza: "🎅", strona: "prawa" },
+  jacek: { imie: "Jacek", kolor: "#e07a1a", twarz: null, zastepcza: "😎", strona: "prawa" },
+  kartka: { imie: "Kartka od Jacka", kolor: "#8a6a3a", twarz: null, zastepcza: "📜", strona: "prawa" },
   kolega: { imie: "Kolega Bartka", kolor: "#3a8a3a", twarz: null, zastepcza: "😏", strona: "prawa" },
 };

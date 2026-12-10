@@ -11,11 +11,15 @@
 //   (cel.nazwa i cel.ikona: napis na górze ekranu, np. "czapkę", "🧢"; domyślnie plecak),
 //   "boss": pokonaj bossa; boss to wpis składu z typem bossa, np. { typ: "bartek", ile: 1, zycia: 12 },
 //   "przetrwaj": przeżyj cel.czas sekund (licznik na górze ekranu);
+//   "pokonaj": pokonaj cel.ile przeciwników (licznik "⚔️ 12/30");
 //   "zdobycz": pokonaj wszystkich; z ostatniego wypada zdobycz (cel.nazwa, cel.ikona), zbierz ją trafieniem;
 //   cel "meta" z powrot: true = dojdź do mety i wróć na start (grupy z powrot ruszają po dotknięciu
 //   mety; cel.dialogNaMecie: rozmowa w trakcie gry po dotknięciu mety)),
-// - doplyw: nowi przeciwnicy co chwilę: { odstep: [min, max] sekund, typy: [...], zycia }
-//   (z losowego miejsca wejścia mapy; bez wejść z lewego górnego rogu świata),
+// - doplyw: nowi przeciwnicy co chwilę: { odstep: [min, max] sekund, typy: [...], zycia, ilu, zKazdejStrony }
+//   (z losowego miejsca wejścia mapy; bez wejść z lewego górnego rogu świata; ilu: tylu naraz;
+//   zKazdejStrony: true = zza różnych krawędzi ekranu gracza),
+// - kartki: lista tekstów; każdy pokonany przeciwnik zostawia kolejną kartkę 📜, trafienie jej
+//   pokazuje tekst w okienku dialogu (postać "kartka"); kartki nie są warunkiem wygranej,
 // - modyfikatory: "zamiec" (zamieć jak w Wielkiej arenie; bez niego w zadaniu zamieci nie ma),
 //   "gubienie" (trafiony gracz upuszcza przedmiot), "spowolnienie" (z przedmiotem wolniej),
 // - sklad: przeciwnicy na start ({ typ, ile, zycia } jak skladPoziomow w config.js; może być pusty),
@@ -267,6 +271,110 @@ const ZADANIA = {
     nagrody: [{ typ: "monety", ile: 60 }, { typ: "skrzynia", id: "duza" }],
     gwiazdki: { trzyMaxTrafien: 1, dwieMaxTrafien: 3 },
   },
+  // --- Poziom 3: Na tropie Geralda (fabuła Jakuba 9.12). Mapy zastępcze ---
+  dolina_stawow: {
+    nazwa: "Dolina Stawów",
+    mapa: "wielka_1",
+    dialogPrzed: [
+      { kto: "bohater", tekst: "Gerald ukrywa się na innym osiedlu. Najkrótsza droga prowadzi przez Dolinę Stawów." },
+      { kto: "bohater", tekst: "Stawy są zamarznięte. Na lodzie łatwo się poślizgnąć." },
+    ],
+    cel: { typ: "meta" },
+    sklad: [{ typ: "limonkowy", ile: 2, zycia: 1 }],
+    grupy: [
+      { strefa: "S1", wejscie: "W1", sklad: [{ typ: "limonkowy", ile: 2, zycia: 2 }] },
+      { strefa: "S2", wejscie: "W2", sklad: [{ typ: "turkusowy", ile: 2, zycia: 1 }] },
+    ],
+    modyfikatory: [],
+    dialogPo: [{ kto: "bohater", tekst: "Przeszedłem. Teraz tylko znaleźć, kto tu rządzi." }],
+    nagrody: [{ typ: "monety", ile: 40 }],
+    gwiazdki: { trzyMaxTrafien: 0, dwieMaxTrafien: 1 },
+  },
+  trop_jacka: {
+    nazwa: "Na tropie",
+    mapa: "wielka_1",
+    dialogPrzed: [
+      { kto: "bohater", tekst: "Chłopaki z tego osiedla coś przy sobie noszą. Może dowiem się, kto im wydaje rozkazy." },
+    ],
+    cel: { typ: "meta" },
+    sklad: [{ typ: "limonkowy", ile: 2, zycia: 1 }],
+    grupy: [
+      { strefa: "S1", wejscie: "W1", sklad: [{ typ: "limonkowy", ile: 2, zycia: 1 }, { typ: "turkusowy", ile: 1, zycia: 2 }] },
+      { strefa: "S2", wejscie: "W2", sklad: [{ typ: "turkusowy", ile: 2, zycia: 2 }] },
+    ],
+    // Z kolejnych pokonanych wypadają kartki (Jakub 9.12): na każdej instrukcja od Jacka
+    kartki: [
+      "Mamy robotę na święta! Zbiórka za garażami o szesnastej. Nikomu ani słowa. Jacek",
+      "Zadanie pierwsze: zabrać worek Mikołajowi, zanim ruszy z prezentami. Jacek",
+      "Zadanie drugie: popsuć lampki na wielkiej choince na rynku. Szczegóły dostaniecie ode mnie. Jacek",
+      "Kto wygada coś dorosłym, nie dostanie swojej części. Szef wszystko widzi. Jacek",
+    ],
+    modyfikatory: [],
+    dialogPo: [
+      { kto: "bohater", tekst: "Jacek. To on rozkazuje chłopakom. A nad nim jest jakiś „szef”... Gerald!" },
+    ],
+    nagrody: [{ typ: "monety", ile: 45 }, { typ: "bonus", id: "niewidzialnosc", ile: 1 }],
+    gwiazdki: { trzyMaxTrafien: 0, dwieMaxTrafien: 1 },
+  },
+  sam_na_wszystkich: {
+    nazwa: "Sam na wszystkich",
+    mapa: "wielka_1",
+    dialogPrzed: [
+      { kto: "bohater", tekst: "Otoczyli mnie! Wyskakują z każdej strony..." },
+      { kto: "bohater", tekst: "Muszę pokonać trzydziestu, zanim się poddadzą." },
+    ],
+    // Pokonaj 30; co 4 s nowi z różnych stron ekranu (Jakub 9.12; ilu naraz roboczo)
+    cel: { typ: "pokonaj", ile: 30 },
+    sklad: [{ typ: "limonkowy", ile: 2, zycia: 1 }],
+    doplyw: { odstep: [4, 4], typy: ["zielony", "limonkowy", "turkusowy"], zycia: 1, ilu: 2, zKazdejStrony: true },
+    modyfikatory: [],
+    dialogPo: [
+      { kto: "jacek", tekst: "Dość! Kto ty w ogóle jesteś? Moi ludzie uciekają przed jednym dzieciakiem!" },
+      { kto: "bohater", tekst: "Ty jesteś Jacek? Szukam ciebie." },
+      { kto: "jacek", tekst: "To mnie znajdziesz. Na mojej arenie." },
+    ],
+    nagrody: [{ typ: "monety", ile: 55 }],
+    gwiazdki: { trzyMaxTrafien: 2, dwieMaxTrafien: 4 },
+  },
+  arena_jacka: {
+    nazwa: "Koledzy Jacka",
+    mapa: "arena_1",
+    dialogPrzed: [{ kto: "jacek", tekst: "Najpierw pokonaj moich kolegów. Potem pogadamy." }],
+    cel: { typ: "eliminacja" },
+    sklad: [
+      { typ: "turkusowy", ile: 2, zycia: 2 },
+      { typ: "limonkowy", ile: 2, zycia: 2 },
+      { typ: "zielony", ile: 2, zycia: 1 },
+    ],
+    modyfikatory: [],
+    dialogPo: [{ kto: "jacek", tekst: "No dobra. Teraz ja się tobą zajmę." }],
+    nagrody: [{ typ: "monety", ile: 50 }, { typ: "bonus", id: "pelnaSila", ile: 1 }],
+    gwiazdki: { trzyMaxTrafien: 0, dwieMaxTrafien: 1 },
+  },
+  jacek_boss: {
+    nazwa: "Jacek z kolegami",
+    mapa: "arena_1",
+    dialogPrzed: [
+      { kto: "jacek", tekst: "Rzucam najmocniej na całym osiedlu. Jedna moja śnieżka i leżysz!" },
+      { kto: "bohater", tekst: "Zobaczymy." },
+    ],
+    // Boss Jacek (config.js, typ "jacek"): bardzo mocne śnieżki, mało życia (Jakub 9.12: 7–8)
+    cel: { typ: "boss" },
+    sklad: [
+      { typ: "jacek", ile: 1, zycia: 8 },
+      { typ: "turkusowy", ile: 2, zycia: 1 },
+    ],
+    modyfikatory: [],
+    dialogPo: [
+      { kto: "jacek", tekst: "Ała... Dobra, wygrałeś." },
+      { kto: "bohater", tekst: "Co ci wypadło z kieszeni? „Instrukcja: jak wyłączyć lampki na wielkiej choince”..." },
+      { kto: "jacek", tekst: "To nie mój pomysł! To Gerald nam kazał. Obiecał, że w zamian dostaniemy wszystkie prezenty z worka." },
+      { kto: "bohater", tekst: "Gdzie on jest?" },
+      { kto: "jacek", tekst: "Ukrywa się w starej szklarni za ostatnim blokiem. Tylko nie mów, że to ja ci powiedziałem!" },
+    ],
+    nagrody: [{ typ: "monety", ile: 80 }, { typ: "skrzynia", id: "wielka" }],
+    gwiazdki: { trzyMaxTrafien: 1, dwieMaxTrafien: 2 },
+  },
 
   // --- Rozdział Testy ---
   test_lod: {
@@ -321,7 +429,7 @@ const ZADANIA = {
 
 // Rozdział Testy (decyzja Jakuba 7.12): zadania na mapach testowych agenta, do sprawdzania nowych
 // rzeczy przed mapami Jakuba. W trybie testowym w okienku "Mapy testowe"; bez nagród i postępu.
-const ZADANIA_TESTOWE = ["test_lod", "test_las", "test_oslony", "test_boss", "test_powrot", "test_przetrwaj", "test_worek", "test_mikolaj"];
+const ZADANIA_TESTOWE = ["test_lod", "test_las", "test_oslony", "test_boss", "test_powrot", "test_przetrwaj", "test_worek", "test_mikolaj", "test_kartki", "test_pokonaj", "test_jacek"];
 
 // Testy kroku 9b: kopie zadań poziomu 2 (dojdź i wróć, przetrwaj), do sprawdzenia bez przechodzenia poziomu 1
 ZADANIA.test_powrot = { ...ZADANIA.po_rzeczy_marysi, nazwa: "Test: dojdź i wróć", nagrody: [] };
@@ -329,6 +437,10 @@ ZADANIA.test_przetrwaj = { ...ZADANIA.trening_z_kazikiem, nazwa: "Test: przetrwa
 // Testy kroku 9c: worek z ostatniego pokonanego, boss Mikołaj
 ZADANIA.test_worek = { ...ZADANIA.worek_marysi, nazwa: "Test: worek z ostatniego", nagrody: [] };
 ZADANIA.test_mikolaj = { ...ZADANIA.pomylka_mikolaja, nazwa: "Test: boss Mikołaj", nagrody: [] };
+// Testy kroku 9d: kartki od pokonanych, pokonaj 30 z każdej strony, boss Jacek
+ZADANIA.test_kartki = { ...ZADANIA.trop_jacka, nazwa: "Test: kartki od Jacka", nagrody: [] };
+ZADANIA.test_pokonaj = { ...ZADANIA.sam_na_wszystkich, nazwa: "Test: sam na wszystkich", nagrody: [] };
+ZADANIA.test_jacek = { ...ZADANIA.jacek_boss, nazwa: "Test: boss Jacek", nagrody: [] };
 
 // Poziomy kampanii po kolei; zadania w poziomie też po kolei
 const KAMPANIA = [
@@ -342,5 +454,10 @@ const KAMPANIA = [
     id: "poziom_2",
     nazwa: "Poziom 2: Pomyłka Mikołaja",
     zadania: ["po_rzeczy_marysi", "bitwa_w_parku", "trening_z_kazikiem", "worek_marysi", "pomylka_mikolaja"],
+  },
+  {
+    id: "poziom_3",
+    nazwa: "Poziom 3: Na tropie Geralda",
+    zadania: ["dolina_stawow", "trop_jacka", "sam_na_wszystkich", "arena_jacka", "jacek_boss"],
   },
 ];

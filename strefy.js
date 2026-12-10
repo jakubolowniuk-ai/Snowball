@@ -4,7 +4,8 @@
 // (grupy: [{ strefa, wejscie, sklad, powrot }]). Każda grupa wychodzi raz. Grupa z powrot: true
 // czeka na drogę powrotną (gracz niesie przedmiot albo był na mecie, cele.js), pozostałe działają od startu.
 // Dopływ (krok 9b): zadanie z polem doplyw { odstep: [min, max] s, typy, zycia } dostaje nowego
-// przeciwnika co chwilę, z losowego miejsca wejścia mapy (bez wejść: lewy górny róg, jak Przetrwanie).
+// przeciwnika co chwilę, z losowego miejsca wejścia mapy (bez wejść: lewy górny róg, jak Przetrwanie);
+// z ilu: tylu naraz, a z zKazdejStrony: true zza różnych krawędzi ekranu gracza (krok 9d).
 // W grze strefy i wejścia są niewidoczne. Logika bez rysowania, losowanie tylko przez los().
 
 // Grupy zadania (pusta lista dla planszy spoza kampanii)
@@ -76,9 +77,39 @@ function aktualizujDoplyw(stan, dt) {
   stan.doNastepnego = losuj(d.odstep[0], d.odstep[1]);
   const typ = d.typy[Math.floor(los() * d.typy.length)];
   const wejscia = stan.mapa.wejscia || [];
-  const start = wejscia.length ? wejscia[Math.floor(los() * wejscia.length)] : miejsceWejscia(stan); // przetrwanie.js
-  const p = nowyPrzeciwnik(stan, { typ, zycia: d.zycia || 1 }, { x: start.x, y: start.y });
-  p.ai.przerwa -= CONFIG.czasNapisuLevel;
-  stan.przeciwnicy.push(p);
+  // Z każdej strony: boki w losowej kolejności (tasowanie), każdy nowy przeciwnik z innego
+  const boki = ["gora", "dol", "lewo", "prawo"];
+  for (let i = boki.length - 1; i > 0; i--) {
+    const k = Math.floor(los() * (i + 1));
+    [boki[i], boki[k]] = [boki[k], boki[i]];
+  }
+  for (let i = 0; i < (d.ilu || 1); i++) {
+    const typ = d.typy[Math.floor(los() * d.typy.length)];
+    const start = d.zKazdejStrony
+      ? zaKrawedziaEkranu(stan, boki[i % 4])
+      : wejscia.length
+        ? wejscia[Math.floor(los() * wejscia.length)]
+        : miejsceWejscia(stan); // przetrwanie.js
+    const p = nowyPrzeciwnik(stan, { typ, zycia: d.zycia || 1 }, { x: start.x, y: start.y });
+    p.ai.przerwa -= CONFIG.czasNapisuLevel;
+    stan.przeciwnicy.push(p);
+  }
   usunDawnoLezacych(stan); // przetrwanie.js: na planszy zostaje maxLezacych wyeliminowanych
+}
+
+// Punkt tuż za krawędzią widoku gracza (bok: "gora", "dol", "lewo", "prawo"), losowo wzdłuż niej,
+// ale w świecie (gdy widok sięga brzegu świata: na brzegu). Ułamki szerokości pola, jak starty map.
+function zaKrawedziaEkranu(stan, bok) {
+  const w = widokSwiata(); // tryby.js
+  const s = stan.swiat;
+  const m = PROMIEN_POSTACI * 2;
+  let x = w.x0 + los() * (w.x1 - w.x0);
+  let y = w.y0 + los() * (w.y1 - w.y0);
+  if (bok === "gora") y = w.y0 - m;
+  if (bok === "dol") y = w.y1 + m;
+  if (bok === "lewo") x = w.x0 - m;
+  if (bok === "prawo") x = w.x1 + m;
+  x = Math.min(Math.max(x, s.x0 + m), s.x1 - m);
+  y = Math.min(Math.max(y, s.y0 + m), s.y1 - m);
+  return { x: x / SZEROKOSC_POLA, y: y / SZEROKOSC_POLA };
 }

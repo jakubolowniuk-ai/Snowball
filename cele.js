@@ -66,7 +66,9 @@ function zacznijCel(stan, wszyscy) {
   stan.zebrane = 0;
   stan.powrot = false; // cel "meta" z powrot: gracz był już na mecie
   stan.zdobycz = null; // cel "zdobycz": null, "lezy" (wypadła z ostatniego) albo "zebrana"
-  stan.dialogNaMecie = false; // dialog z cel.dialogNaMecie już pokazany (dialog.js)
+  stan.dialogKolejka = []; // rozmowy do pokazania w trakcie gry (dialog.js): listy linii { kto, tekst }
+  stan.pokonani = 0; // ilu przeciwników wyeliminowano (cel "pokonaj")
+  stan.kartkiWypadly = 0; // ile kartek z zadania już wypadło (pole kartki w zadaniu)
   zacznijStrefy(stan); // strefy zasadzek (strefy.js)
   // Skrzynie z mapy (krok 8a) w każdym trybie i przy każdym rozegraniu: łupy rozbijane trafieniem
   for (const s of stan.mapa.skrzynie || []) stan.lupy.push({ typ: "skrzynia", rodzaj: s.rodzaj, rzeczy: s.rzeczy || 0, x: j(s.x), y: j(s.y) });
@@ -87,7 +89,10 @@ function graczNaMecie(stan, m) {
 // Co krok (rdzen.js): cel "meta" z powrot: dotknięcie mety zaczyna drogę powrotną na start
 function aktualizujCel(stan) {
   const cel = celPlanszy(stan);
-  if (cel.typ === "meta" && cel.powrot && !stan.powrot && graczNaMecie(stan, metaPlanszy(stan))) stan.powrot = true;
+  if (cel.typ === "meta" && cel.powrot && !stan.powrot && graczNaMecie(stan, metaPlanszy(stan))) {
+    stan.powrot = true;
+    if (cel.dialogNaMecie) stan.dialogKolejka.push(cel.dialogNaMecie); // np. telefon od mamy
+  }
 }
 
 // Cel "przetrwaj": sekundy od końca napisu na początku planszy (wtedy przeciwnicy ruszają)
@@ -97,8 +102,13 @@ function czasCelu(stan) {
 
 // Ktoś wyeliminowany (rdzen.js). Cel "zdobycz" (krok 9c): gdy padł ostatni przeciwnik (nikogo żywego
 // na planszy ani w kolejce), w jego miejscu wypada zdobycz (np. worek), którą trzeba zebrać trafieniem.
+// Każdy pokonany przeciwnik: licznik (cel "pokonaj") i kolejna kartka z zadania (krok 9d), jeśli są.
 function poEliminacji(stan, z) {
-  if (celPlanszy(stan).typ !== "zdobycz" || stan.zdobycz || z.druzyna === stan.gracz.druzyna) return;
+  if (z.druzyna === stan.gracz.druzyna) return;
+  stan.pokonani += 1;
+  const kartki = (stan.zadanie && ZADANIA[stan.zadanie].kartki) || [];
+  if (stan.kartkiWypadly < kartki.length) stan.lupy.push({ typ: "kartka", i: stan.kartkiWypadly++, x: z.x, y: z.y });
+  if (celPlanszy(stan).typ !== "zdobycz" || stan.zdobycz) return;
   if (!stan.przeciwnicy.every((p) => p.wyeliminowany) || stan.kolejka.length) return;
   stan.zdobycz = "lezy";
   stan.lupy.push({ typ: "zdobycz", x: z.x, y: z.y });
@@ -122,5 +132,6 @@ function celSpelniony(stan) {
   }
   if (cel.typ === "przetrwaj") return czasCelu(stan) >= cel.czas; // przeżyj cel.czas sekund
   if (cel.typ === "zdobycz") return stan.zdobycz === "zebrana"; // pokonaj wszystkich i zbierz zdobycz
+  if (cel.typ === "pokonaj") return stan.pokonani >= cel.ile; // pokonaj cel.ile przeciwników
   return false;
 }
