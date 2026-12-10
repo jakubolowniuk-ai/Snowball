@@ -913,7 +913,8 @@ function rysujNapisy(ctx, stan) {
 
 // Cel "zbieranie": licznik "📒 2/5" na górze ekranu, na środku
 // Cel "przedmiot": podpowiedź "🎒 Zdobądź plecak" albo "🎒 Wróć na start!"; Przetrwanie: czas "⏱️ 1:05"
-// Cel "meta" z powrotem: "🏠 Wróć na start!" po dotknięciu mety; cel "przetrwaj": ile sekund zostało
+// Cel "meta" z powrotem: "🏠 Wróć na start!" po dotknięciu mety; cel "przetrwaj": ile sekund zostało;
+// cel "boss": "📦 Rozbij skrzynię!", gdy z pokonanego bossa wypadła skrzynia
 function rysujLicznikRzeczy(ctx, stan) {
   const cel = celPlanszy(stan);
   let tekst;
@@ -925,6 +926,7 @@ function rysujLicznikRzeczy(ctx, stan) {
   }
   else if (cel.typ === "meta" && cel.powrot && stan.powrot) tekst = `${cel.ikonaPowrotu || "🏠"} Wróć na start!`;
   else if (cel.typ === "zdobycz" && stan.zdobycz === "lezy") tekst = `${cel.ikona || "🎁"} Zbierz ${cel.nazwa || "zdobycz"}!`;
+  else if (cel.typ === "boss" && stan.lupy.some((l) => l.poBossie)) tekst = "📦 Rozbij skrzynię!";
   else if (cel.typ === "pokonaj") tekst = `⚔️ ${Math.min(stan.pokonani, cel.ile)}/${cel.ile}`;
   else if (cel.typ === "przetrwaj") tekst = `⏱️ ${czasMinuty(Math.max(0, Math.ceil(cel.czas - czasCelu(stan))))}`;
   else if (cel.typ === "przetrwanie") tekst = `⏱️ ${czasMinuty(stan.czasPoziomu - (stan.koniec ? stan.koniec.czas : 0))}`;

@@ -108,10 +108,24 @@ Odpowiedzi Jakuba (9.12): Kazik nie walczy z nami w tych zadaniach (tylko posta�
 | 9d ✅ (9.12) | Pole `kartki` w zadaniu (każdy pokonany zostawia kolejną kartkę 📜, trafienie pokazuje treść w okienku dialogu, plansza stoi; nie są warunkiem wygranej), cel `pokonaj` (licznik ⚔️), dopływ `ilu` i `zKazdejStrony` (zza krawędzi ekranu gracza; roboczo 2 co 4 s), boss Jacek (typ `jacek`: pojedyncze, bardzo mocne śnieżki, 8 żyć, z 2 kolegami, atlas zastępczy pomarańczowy), poziom 3 w danych (mapy zastępcze; miejsce Geralda w dialogu robocze: „stara szklarnia za ostatnim blokiem”). Rozmowy w trakcie gry z jednej kolejki `stan.dialogKolejka`. Niewidzialność: śnieżki przelatują przez niewidzialnego. Testy: kartki, sam na wszystkich, boss Jacek |
 | A ✅ (10.12) | Miejsca na grafiki: pole `grafika` (null = znak zastępczy) dla monety, mety, rzeczy, przedmiotu, zdobyczy, kartki, skrzyń i przedmiotów ekwipunku; tabela w `docs/GRAFIKI.md` („Miejsca na grafiki”). Wystarczy wpisać ścieżkę pliku |
 
-**Mapy zadań (decyzje Jakuba 10.12):** szkic każdej mapy generuje Claude kodem, Jakub poprawia w edytorze; po jednej mapie na krok; każde zadanie ma własną mapę. Areny większe niż jeden ekran (bez przekątnej), drogi z A do B nieregularne i długie. Brakujące grafiki zastępcze (osiedle z domów, szkoła jako flaga mety). Osłony na każdej mapie, lód i las jako ozdoba, estetycznie, z miejscem na rzucanie i uniki. Zaspy do rozbicia na razie nie. Las, krzaki i zaspy ze ścian także w środku mapy, nie tylko na brzegach. Skrzynia pojawia się dopiero po pokonaniu bossa (do zrobienia przy mapie 1.5). Rzeczy (1.2) w kątach, czapka (1.3) daleko. Na drogach 2–3 strefy zasadzek; trudność rośnie z poziomem (nowe kolory, więcej żyć).
+**Mapy zadań (decyzje Jakuba 10.12):** szkic każdej mapy generuje Claude kodem, Jakub poprawia w edytorze; po jednej mapie na krok; każde zadanie ma własną mapę. Areny większe niż jeden ekran (bez przekątnej), drogi z A do B nieregularne i długie. Brakujące grafiki zastępcze (osiedle z domów, szkoła jako flaga mety). Osłony na każdej mapie, lód i las jako ozdoba, estetycznie, z miejscem na rzucanie i uniki. Zaspy do rozbicia na razie nie. Las, krzaki i zaspy ze ścian także w środku mapy, nie tylko na brzegach. Skrzynia pojawia się dopiero po pokonaniu bossa (✅ pole `skrzyniaPoBossie` w zadaniu, 10.12). Rzeczy (1.2) w kątach, czapka (1.3) daleko. Na drogach 2–3 strefy zasadzek; trudność rośnie z poziomem (nowe kolory, więcej żyć).
 
 | Mapa | Zadanie | Stan |
 |---|---|---|
 | `p1_podworko` (1500 × 750) | 1.1 Arena na podwórku | ✅ szkic (10.12) |
 | `p1_osiedle` (2000 × 1000) | 1.2 Rzeczy Zosi | ✅ szkic (10.12): ulice na krzyż, rzeczy w trzech kątach |
 | `p1_czapka` (3200 × 1000) | 1.3 Czapka Zosi | ✅ szkic (10.12): kręta droga tam i z powrotem, kępy lasu, krzaki i zaspy ze ścian w środku, strefy S1 (tam), S3 i S4 (powrót) |
+| `p1_park` (3400 × 1200) | 1.4 Przez park | ✅ szkic (10.12): alejki, staw, meta przy szkole (prawa góra), strefy S1, S2 |
+| `p1_boisko` (1700 × 900) | 1.5 Wielki Bartek | ✅ szkic (10.12): boisko z płotami, forty jak bramki; skrzynia mała po bossie |
+| `p2_koniec` (3200 × 1100) | 2.1 Po rzeczy Marysi | ✅ szkic (10.12): koniec osiedla tam i z powrotem, strefy S2 (tam), S3 i S4 (powrót) |
+| `p2_bitwa` (3000 × 1200) | 2.2 Bitwa w parku | ✅ szkic (10.12): start po prawej, meta po lewej, strefy S1, S2 |
+| `p2_polana` (1700 × 900) | 2.3 Trening z Kazikiem | ✅ szkic (10.12): polana, wejścia W1–W4 dla dopływu |
+| `p2_garaze` (1800 × 900) | 2.4 Worek z rzeczami Marysi | ✅ szkic (10.12): garaże za parkiem |
+| `p2_rynek` (1700 × 900) | 2.5 Pomyłka Mikołaja | ✅ szkic (10.12): skwer z lodowiskiem; skrzynia duża po bossie |
+| `p3_stawy` (3600 × 1200) | 3.1 Dolina Stawów | ✅ szkic (10.12): zamarznięte stawy na drodze, strefy S1, S2 |
+| `p3_garaze` (3200 × 1000) | 3.2 Na tropie | ✅ szkic (10.12): obce osiedle, rzędy garaży, strefy S1, S2 |
+| `p3_plac` (2000 × 1000) | 3.3 Sam na wszystkich | ✅ szkic (10.12): otwarty plac z osłonami |
+| `p3_arena` (1800 × 900) | 3.4 Koledzy Jacka | ✅ szkic (10.12) |
+| `p3_jacek` (1700 × 900) | 3.5 Jacek z kolegami | ✅ szkic (10.12): skrzynia wielka po bossie |
+
+Trudność (10.12): poziom 1 kolory zielony i limonkowy; poziom 2 dochodzi żółty (część z 2 życiami); poziom 3 dochodzą pomarańczowy i błękitny (2–3 życia).

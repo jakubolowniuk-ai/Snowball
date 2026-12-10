@@ -11,6 +11,8 @@
 //   (cel.nazwa i cel.ikona: napis na górze ekranu, np. "czapkę", "🧢"; domyślnie plecak;
 //   cel.grafika: plik grafiki przedmiotu na planszy, null = znak zastępczy),
 //   "boss": pokonaj bossa; boss to wpis składu z typem bossa, np. { typ: "bartek", ile: 1, zycia: 12 },
+//   skrzyniaPoBossie: "mala" | "duza" | "wielka" = w miejscu pokonanego bossa zostaje skrzynia (Jakub 10.12);
+//   rozbij ją i zbierz łup, dopiero wtedy wygrana (zastępuje nagrodę skrzynią),
 //   "przetrwaj": przeżyj cel.czas sekund (licznik na górze ekranu);
 //   "pokonaj": pokonaj cel.ile przeciwników (licznik "⚔️ 12/30");
 //   "zdobycz": pokonaj wszystkich; z ostatniego wypada zdobycz (cel.nazwa, cel.ikona, cel.grafika), zbierz ją trafieniem;
@@ -59,7 +61,7 @@ const ZADANIA = {
   },
   dojsc_do_szkoly: {
     nazwa: "Przez park",
-    mapa: "wielka_1",
+    mapa: "p1_park",
     dialogPrzed: [
       { kto: "bohater", tekst: "Kryjówka Bartka jest na boisku szkolnym. Najkrótsza droga prowadzi przez park." },
       { kto: "bohater", tekst: "Pewnie jego banda czeka między drzewami. Biegnę do złotej flagi." },
@@ -133,10 +135,9 @@ const ZADANIA = {
     ],
     gwiazdki: { trzyMaxTrafien: 0, dwieMaxTrafien: 1 },
   },
-  // Mapa zastępcza (arena_1): Jakub zrobi własną
   huligan_bartek: {
     nazwa: "Wielki Bartek",
-    mapa: "arena_1",
+    mapa: "p1_boisko",
     dialogPrzed: [
       { kto: "bartek", tekst: "Ha! Braciszek przyszedł bronić siostry?" },
       { kto: "bohater", tekst: "Oddawaj rzeczy Marysi!" },
@@ -149,6 +150,7 @@ const ZADANIA = {
       { kto: "bohater", tekst: "Znajdę je. Jutro." },
     ],
     cel: { typ: "boss" },
+    skrzyniaPoBossie: "mala",
     sklad: [
       { typ: "bartek", ile: 1, zycia: 12 },
       { typ: "zielony", ile: 2, zycia: 1 },
@@ -160,10 +162,10 @@ const ZADANIA = {
     ],
     gwiazdki: { trzyMaxTrafien: 1, dwieMaxTrafien: 3 },
   },
-  // --- Poziom 2: Pomyłka Mikołaja (fabuła Jakuba 9.12). Mapy zastępcze ---
+  // --- Poziom 2: Pomyłka Mikołaja (fabuła Jakuba 9.12) ---
   po_rzeczy_marysi: {
     nazwa: "Po rzeczy Marysi",
-    mapa: "wielka_1",
+    mapa: "p2_koniec",
     dialogPrzed: [
       { kto: "bohater", tekst: "Bartek mówił, że chłopaki wynieśli rzeczy Marysi. Pójdę ich poszukać na końcu osiedla." },
     ],
@@ -178,10 +180,10 @@ const ZADANIA = {
     },
     sklad: [{ typ: "zielony", ile: 1, zycia: 1 }],
     grupy: [
-      { strefa: "S2", wejscie: "W2", sklad: [{ typ: "zielony", ile: 2, zycia: 1 }] },
+      { strefa: "S2", wejscie: "W2", sklad: [{ typ: "zielony", ile: 2, zycia: 1 }, { typ: "zolty", ile: 1, zycia: 1 }] },
       // Droga powrotna: zasadzka (decyzja 9.12: powrót ma być walką, nie spacerem)
-      { strefa: "S3", wejscie: "W1", sklad: [{ typ: "zielony", ile: 1, zycia: 1 }, { typ: "limonkowy", ile: 2, zycia: 1 }], powrot: true },
-      { strefa: "S4", wejscie: "W4", sklad: [{ typ: "limonkowy", ile: 2, zycia: 2 }], powrot: true },
+      { strefa: "S3", wejscie: "W1", sklad: [{ typ: "limonkowy", ile: 2, zycia: 1 }, { typ: "zolty", ile: 1, zycia: 2 }], powrot: true },
+      { strefa: "S4", wejscie: "W4", sklad: [{ typ: "limonkowy", ile: 2, zycia: 2 }, { typ: "zolty", ile: 1, zycia: 2 }], powrot: true },
     ],
     modyfikatory: [],
     dialogPo: [
@@ -193,15 +195,15 @@ const ZADANIA = {
   },
   bitwa_w_parku: {
     nazwa: "Bitwa w parku",
-    mapa: "wielka_1",
+    mapa: "p2_bitwa",
     dialogPrzed: [
       { kto: "bohater", tekst: "Idę do parku po Kazika. Po drodze pełno ludzi Bartka, będzie gorąco." },
     ],
     cel: { typ: "meta" },
     sklad: [{ typ: "zielony", ile: 2, zycia: 1 }],
     grupy: [
-      { strefa: "S1", wejscie: "W1", sklad: [{ typ: "zielony", ile: 2, zycia: 1 }, { typ: "limonkowy", ile: 1, zycia: 1 }] },
-      { strefa: "S2", wejscie: "W2", sklad: [{ typ: "limonkowy", ile: 2, zycia: 2 }] },
+      { strefa: "S1", wejscie: "W1", sklad: [{ typ: "zielony", ile: 2, zycia: 1 }, { typ: "zolty", ile: 1, zycia: 2 }] },
+      { strefa: "S2", wejscie: "W2", sklad: [{ typ: "limonkowy", ile: 2, zycia: 2 }, { typ: "zolty", ile: 1, zycia: 2 }] },
     ],
     modyfikatory: [],
     dialogPo: [
@@ -212,14 +214,14 @@ const ZADANIA = {
   },
   trening_z_kazikiem: {
     nazwa: "Trening z Kazikiem",
-    mapa: "arena_1",
+    mapa: "p2_polana",
     dialogPrzed: [
       { kto: "kazik", tekst: "Wytrzymaj 45 sekund. Chłopaki będą przychodzić bez przerwy!" },
       { kto: "bohater", tekst: "Dam radę." },
     ],
     cel: { typ: "przetrwaj", czas: 45 },
     sklad: [{ typ: "zielony", ile: 2, zycia: 1 }],
-    doplyw: { odstep: [3, 4], typy: ["zielony", "limonkowy"], zycia: 1 },
+    doplyw: { odstep: [3, 4], typy: ["zielony", "limonkowy", "zolty"], zycia: 1 },
     modyfikatory: [],
     dialogPo: [
       { kto: "kazik", tekst: "Nieźle! Dobra, mama woła mnie na obiad." },
@@ -231,7 +233,7 @@ const ZADANIA = {
   },
   worek_marysi: {
     nazwa: "Worek z rzeczami Marysi",
-    mapa: "arena_1",
+    mapa: "p2_garaze",
     dialogPrzed: [
       { kto: "kolega", tekst: "Czego tu szukasz? Ten worek jest nasz!" },
       { kto: "bohater", tekst: "W środku są rzeczy Marysi. Oddawajcie!" },
@@ -239,8 +241,8 @@ const ZADANIA = {
     // Worek wypada z ostatniego pokonanego (Jakub 9.12) i trzeba go zebrać trafieniem
     cel: { typ: "zdobycz", nazwa: "worek", ikona: "💰", grafika: null },
     sklad: [
-      { typ: "zielony", ile: 2, zycia: 1 },
       { typ: "limonkowy", ile: 2, zycia: 2 },
+      { typ: "zolty", ile: 2, zycia: 2 },
       { typ: "turkusowy", ile: 1, zycia: 2 },
     ],
     modyfikatory: [],
@@ -253,7 +255,7 @@ const ZADANIA = {
   },
   pomylka_mikolaja: {
     nazwa: "Pomyłka Mikołaja",
-    mapa: "arena_1",
+    mapa: "p2_rynek",
     dialogPrzed: [
       { kto: "bohater", tekst: "To nie tak! To worek Marysi, ja nic nie ukradłem!" },
       { kto: "mikolaj", tekst: "Każdy złodziej tak mówi! Oddawaj prezenty albo zasypię cię śniegiem!" },
@@ -261,6 +263,7 @@ const ZADANIA = {
     ],
     // Boss Mikołaj (config.js, typ "mikolaj"): wachlarz trzech bardzo wolnych śnieżek
     cel: { typ: "boss" },
+    skrzyniaPoBossie: "duza",
     sklad: [{ typ: "mikolaj", ile: 1, zycia: 15 }],
     modyfikatory: [],
     dialogPo: [
@@ -270,13 +273,13 @@ const ZADANIA = {
       { kto: "mikolaj", tekst: "Gerald. Elf, który uciekł z mojej pracowni. Ukrywa się na innym osiedlu i namówił tutejszych chłopaków, żeby popsuli święta." },
       { kto: "bohater", tekst: "Bartek i jego banda... To dlatego! Znajdę tego Geralda." },
     ],
-    nagrody: [{ typ: "monety", ile: 60 }, { typ: "skrzynia", id: "duza" }],
+    nagrody: [{ typ: "monety", ile: 60 }],
     gwiazdki: { trzyMaxTrafien: 1, dwieMaxTrafien: 3 },
   },
-  // --- Poziom 3: Na tropie Geralda (fabuła Jakuba 9.12). Mapy zastępcze ---
+  // --- Poziom 3: Na tropie Geralda (fabuła Jakuba 9.12) ---
   dolina_stawow: {
     nazwa: "Dolina Stawów",
-    mapa: "wielka_1",
+    mapa: "p3_stawy",
     dialogPrzed: [
       { kto: "bohater", tekst: "Gerald ukrywa się na innym osiedlu. Najkrótsza droga prowadzi przez Dolinę Stawów." },
       { kto: "bohater", tekst: "Stawy są zamarznięte. Na lodzie łatwo się poślizgnąć." },
@@ -284,8 +287,8 @@ const ZADANIA = {
     cel: { typ: "meta" },
     sklad: [{ typ: "limonkowy", ile: 2, zycia: 1 }],
     grupy: [
-      { strefa: "S1", wejscie: "W1", sklad: [{ typ: "limonkowy", ile: 2, zycia: 2 }] },
-      { strefa: "S2", wejscie: "W2", sklad: [{ typ: "turkusowy", ile: 2, zycia: 1 }] },
+      { strefa: "S1", wejscie: "W1", sklad: [{ typ: "limonkowy", ile: 2, zycia: 2 }, { typ: "pomaranczowy", ile: 1, zycia: 2 }] },
+      { strefa: "S2", wejscie: "W2", sklad: [{ typ: "turkusowy", ile: 2, zycia: 2 }, { typ: "blekitny", ile: 1, zycia: 2 }] },
     ],
     modyfikatory: [],
     dialogPo: [{ kto: "bohater", tekst: "Przeszedłem. Teraz tylko znaleźć, kto tu rządzi." }],
@@ -294,15 +297,15 @@ const ZADANIA = {
   },
   trop_jacka: {
     nazwa: "Na tropie",
-    mapa: "wielka_1",
+    mapa: "p3_garaze",
     dialogPrzed: [
       { kto: "bohater", tekst: "Chłopaki z tego osiedla coś przy sobie noszą. Może dowiem się, kto im wydaje rozkazy." },
     ],
     cel: { typ: "meta" },
     sklad: [{ typ: "limonkowy", ile: 2, zycia: 1 }],
     grupy: [
-      { strefa: "S1", wejscie: "W1", sklad: [{ typ: "limonkowy", ile: 2, zycia: 1 }, { typ: "turkusowy", ile: 1, zycia: 2 }] },
-      { strefa: "S2", wejscie: "W2", sklad: [{ typ: "turkusowy", ile: 2, zycia: 2 }] },
+      { strefa: "S1", wejscie: "W1", sklad: [{ typ: "limonkowy", ile: 2, zycia: 1 }, { typ: "pomaranczowy", ile: 1, zycia: 2 }] },
+      { strefa: "S2", wejscie: "W2", sklad: [{ typ: "turkusowy", ile: 2, zycia: 2 }, { typ: "blekitny", ile: 1, zycia: 3 }] },
     ],
     // Z kolejnych pokonanych wypadają kartki (Jakub 9.12): na każdej instrukcja od Jacka
     kartki: [
@@ -320,7 +323,7 @@ const ZADANIA = {
   },
   sam_na_wszystkich: {
     nazwa: "Sam na wszystkich",
-    mapa: "wielka_1",
+    mapa: "p3_plac",
     dialogPrzed: [
       { kto: "bohater", tekst: "Otoczyli mnie! Wyskakują z każdej strony..." },
       { kto: "bohater", tekst: "Muszę pokonać trzydziestu, zanim się poddadzą." },
@@ -328,7 +331,7 @@ const ZADANIA = {
     // Pokonaj 30; co 4 s nowi z różnych stron ekranu (Jakub 9.12; ilu naraz roboczo)
     cel: { typ: "pokonaj", ile: 30 },
     sklad: [{ typ: "limonkowy", ile: 2, zycia: 1 }],
-    doplyw: { odstep: [4, 4], typy: ["zielony", "limonkowy", "turkusowy"], zycia: 1, ilu: 2, zKazdejStrony: true },
+    doplyw: { odstep: [4, 4], typy: ["limonkowy", "turkusowy", "pomaranczowy"], zycia: 1, ilu: 2, zKazdejStrony: true },
     modyfikatory: [],
     dialogPo: [
       { kto: "jacek", tekst: "Dość! Kto ty w ogóle jesteś? Moi ludzie uciekają przed jednym dzieciakiem!" },
@@ -340,13 +343,14 @@ const ZADANIA = {
   },
   arena_jacka: {
     nazwa: "Koledzy Jacka",
-    mapa: "arena_1",
+    mapa: "p3_arena",
     dialogPrzed: [{ kto: "jacek", tekst: "Najpierw pokonaj moich kolegów. Potem pogadamy." }],
     cel: { typ: "eliminacja" },
     sklad: [
       { typ: "turkusowy", ile: 2, zycia: 2 },
-      { typ: "limonkowy", ile: 2, zycia: 2 },
-      { typ: "zielony", ile: 2, zycia: 1 },
+      { typ: "pomaranczowy", ile: 2, zycia: 2 },
+      { typ: "blekitny", ile: 1, zycia: 3 },
+      { typ: "limonkowy", ile: 1, zycia: 2 },
     ],
     modyfikatory: [],
     dialogPo: [{ kto: "jacek", tekst: "No dobra. Teraz ja się tobą zajmę." }],
@@ -355,16 +359,18 @@ const ZADANIA = {
   },
   jacek_boss: {
     nazwa: "Jacek z kolegami",
-    mapa: "arena_1",
+    mapa: "p3_jacek",
     dialogPrzed: [
       { kto: "jacek", tekst: "Rzucam najmocniej na całym osiedlu. Jedna moja śnieżka i leżysz!" },
       { kto: "bohater", tekst: "Zobaczymy." },
     ],
     // Boss Jacek (config.js, typ "jacek"): bardzo mocne śnieżki, mało życia (Jakub 9.12: 7–8)
     cel: { typ: "boss" },
+    skrzyniaPoBossie: "wielka",
     sklad: [
       { typ: "jacek", ile: 1, zycia: 8 },
-      { typ: "turkusowy", ile: 2, zycia: 1 },
+      { typ: "turkusowy", ile: 1, zycia: 2 },
+      { typ: "pomaranczowy", ile: 1, zycia: 2 },
     ],
     modyfikatory: [],
     dialogPo: [
@@ -374,7 +380,7 @@ const ZADANIA = {
       { kto: "bohater", tekst: "Gdzie on jest?" },
       { kto: "jacek", tekst: "Ukrywa się w starej szklarni za ostatnim blokiem. Tylko nie mów, że to ja ci powiedziałem!" },
     ],
-    nagrody: [{ typ: "monety", ile: 80 }, { typ: "skrzynia", id: "wielka" }],
+    nagrody: [{ typ: "monety", ile: 80 }],
     gwiazdki: { trzyMaxTrafien: 1, dwieMaxTrafien: 2 },
   },
 
