@@ -35,7 +35,7 @@
 const ZADANIA = {
   wygrac_z_ekipa: {
     nazwa: "Arena na podwórku",
-    mapa: "arena_1",
+    mapa: "p1_podworko",
     dialogPrzed: [
       { kto: "zosia", tekst: "Bartek i jego banda obrzucili mnie śnieżkami! Zabrali mi czapkę i rozrzucili wszystkie rzeczy!" },
       { kto: "bohater", tekst: "Spokojnie, Zosiu. Najpierw przegonię ich z naszego podwórka." },
