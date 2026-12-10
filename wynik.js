@@ -61,7 +61,7 @@ function pokazWynik(stan) {
   // Przedmioty ze skrzyń na planszy (lupy.js)
   for (const id of stan.zdobyte.przedmioty || []) {
     const s = document.createElement("span");
-    s.textContent = `${PRZEDMIOTY[id].ikona} ${PRZEDMIOTY[id].nazwa}`;
+    przedmiotZIkona(s, PRZEDMIOTY[id]); // ekwipunekEkran.js
     document.getElementById("zdobyteWyniku").appendChild(s);
   }
   // Nagroda za pierwsze wykonanie zadania
@@ -75,7 +75,7 @@ function pokazWynik(stan) {
   for (const n of nagrody) {
     const s = document.createElement("span");
     if (n.typ === "skorka") s.textContent = `🎨 Kurtka: ${nazwaKoloru(n.kolor)}`; // skorki.js
-    else if (n.typ === "przedmiot" && PRZEDMIOTY[n.id]) s.textContent = `${PRZEDMIOTY[n.id].ikona} ${PRZEDMIOTY[n.id].nazwa}`;
+    else if (n.typ === "przedmiot" && PRZEDMIOTY[n.id]) przedmiotZIkona(s, PRZEDMIOTY[n.id]); // ekwipunekEkran.js
     else continue;
     document.getElementById("listaNagrody").appendChild(s);
   }

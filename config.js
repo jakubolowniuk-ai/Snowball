@@ -61,12 +61,16 @@ const CONFIG = {
   // szansaBonusu = prawdopodobieństwo bonusu zamiast monety (do zapasu); maxZapasu = najwięcej sztuk
   // jednego rodzaju bonusu w zapasie gracza (krok K5); sloty = ile rodzajów bonusów gracz bierze
   // na planszę (krok 7a; zebrane na planszy dochodzą ponad ten limit)
-  lupy: { sloty: 3, szansaMonety: 0.6, szansaBonusu: 0.15, rozrzut: 0.02, promien: 0.014, czasZbierania: 5, czasNapisu: 1, maxZapasu: 3 },
+  lupy: { sloty: 3, szansaMonety: 0.6, szansaBonusu: 0.15, rozrzut: 0.02, promien: 0.014, czasZbierania: 5, czasNapisu: 1, maxZapasu: 3, grafika: null },
   // Ekwipunek (krok 7c, ekwipunek.js, przedmioty w dane/przedmioty.js): górny limit sumy każdej
   // statystyki z założonych przedmiotów. Ułamki (0.3 = 30%): predkosc (szybszy bieg), ogluszenie
   // (krótsze), przeladowanie (krótsze), czasBonusow (dłuższe), poslizg (mniejszy na lodzie),
   // dropMonet i dropBonusow (większa szansa na monetę i bonus po przeciwniku). Liczby: zycia (dodatkowe
   // życia gracza), kieszen (o ile sztuk kieszeń z rodzajem bonusu powiększa jego limit zapasu).
+  // Miejsca na grafiki Jakuba (krok A): pole grafika to ścieżka do pliku, np. "assets/lupy/moneta.webp".
+  // null = grafiki jeszcze nie ma, gra rysuje znak zastępczy (kółko, emoji). Dotyczy: lupy (moneta),
+  // meta, rzeczy, przedmiot (plecak), kartka, sklep.skrzynie; do tego cel.grafika w dane/zadania.js
+  // i grafika w dane/przedmioty.js.
   // Sklep (krok 7d, sklep.js; ceny robocze, decyzja Jakuba 8.12): ceny w monetach. Skrzynia daje
   // "losowania" nagród; każde losowanie: monety (od-do), bonus albo przedmiot, według szans (razem 1).
   // Przedmiot, który gracz już ma, i bonus przy pełnym zapasie: losujemy coś innego.
@@ -74,9 +78,9 @@ const CONFIG = {
     cenaBonusu: 20,
     cenaPrzedmiotu: 150,
     skrzynie: {
-      mala: { nazwa: "Mała skrzynia", ikona: "📦", cena: 60, losowania: 1, monety: [20, 60], szanse: { monety: 0.6, bonus: 0.35, przedmiot: 0.05 } },
-      duza: { nazwa: "Duża skrzynia", ikona: "🎁", cena: 150, losowania: 2, monety: [40, 120], szanse: { monety: 0.45, bonus: 0.4, przedmiot: 0.15 } },
-      wielka: { nazwa: "Wielka skrzynia", ikona: "💎", cena: 350, losowania: 3, monety: [80, 200], szanse: { monety: 0.3, bonus: 0.4, przedmiot: 0.3 } },
+      mala: { nazwa: "Mała skrzynia", ikona: "📦", cena: 60, losowania: 1, monety: [20, 60], szanse: { monety: 0.6, bonus: 0.35, przedmiot: 0.05 }, grafika: null },
+      duza: { nazwa: "Duża skrzynia", ikona: "🎁", cena: 150, losowania: 2, monety: [40, 120], szanse: { monety: 0.45, bonus: 0.4, przedmiot: 0.15 }, grafika: null },
+      wielka: { nazwa: "Wielka skrzynia", ikona: "💎", cena: 350, losowania: 3, monety: [80, 200], szanse: { monety: 0.3, bonus: 0.4, przedmiot: 0.3 }, grafika: null },
     },
   },
   // Skórki (krok 7e, dane/skorki.js; liczby robocze): cena odblokowania koloru kurtki w monetach,
@@ -111,9 +115,9 @@ const CONFIG = {
   // Gwiazdki za wygraną (tymczasowe kryterium, krok 1): najwięcej trafień gracza dla 3 i dla 2 gwiazdek, więcej = 1
   gwiazdki: { trzyMaxTrafien: 0, dwieMaxTrafien: 1 },
   // Meta (cel "dojdź do mety"): gracz wygrywa, gdy jego środek jest bliżej mety niż promien
-  meta: { promien: 0.04, kolor: "#f2b900", strzalka: true },
+  meta: { promien: 0.04, kolor: "#f2b900", strzalka: true, grafika: null },
   // Rzeczy do zebrania (cel "zbieranie"): podnosi się je trafieniem śnieżką, jak łupy
-  rzeczy: { promien: 0.016, kolor: "#2a6fd6" },
+  rzeczy: { promien: 0.016, kolor: "#2a6fd6", grafika: null },
   // Przedmiot (cel "przedmiot": zdobądź i wróć na start): podnosi się go trafieniem śnieżką.
   // Modyfikator "spowolnienie": z przedmiotem gracz biega z mnoznikPredkosci; "gubienie": trafiony
   // gracz upuszcza przedmiot w odległości odrzut (w losowym kierunku)
@@ -123,7 +127,9 @@ const CONFIG = {
   // planszę jako łupy do zebrania trafieniem, w odległości rozrzut[0]..rozrzut[1] (ułamki szerokości
   // pola) od skrzyni; do tego "rzeczy" z mapy, gdy cel zadania to zbieranie.
   skrzyniaNaMapie: { promien: 0.022, rozrzut: [0.03, 0.06] },
-  przedmiot: { promien: 0.02, kolor: "#e8742a", mnoznikPredkosci: 0.75, odrzut: 0.08 },
+  przedmiot: { promien: 0.02, kolor: "#e8742a", mnoznikPredkosci: 0.75, odrzut: 0.08, grafika: null },
+  // Kartka od Jacka (łup z fabułą, krok 9d)
+  kartka: { grafika: null },
   // Strefy zasadzek (strefy.js): grupa wychodzi w kółku o tym promieniu wokół miejsca wejścia
   strefy: { rozrzutGrupy: 0.03 },
   statystykiCzasow: 10, // tryb testowy: ile ostatnich czasów przegranych pamiętać dla każdego zadania

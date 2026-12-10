@@ -8,11 +8,13 @@
 // - cel: { typ } ("eliminacja": wyeliminuj wszystkich, "meta": dojdź do mety z mapy,
 //   "zbieranie": zbierz cel.ile rzeczy z mapy; cel.zPrzeciwnikow przeciwników niesie po jednej,
 //   "przedmiot": zdobądź przedmiot z mapy (trafieniem) i wróć z nim na start gracza
-//   (cel.nazwa i cel.ikona: napis na górze ekranu, np. "czapkę", "🧢"; domyślnie plecak),
+//   (cel.nazwa i cel.ikona: napis na górze ekranu, np. "czapkę", "🧢"; domyślnie plecak;
+//   cel.grafika: plik grafiki przedmiotu na planszy, null = znak zastępczy),
 //   "boss": pokonaj bossa; boss to wpis składu z typem bossa, np. { typ: "bartek", ile: 1, zycia: 12 },
 //   "przetrwaj": przeżyj cel.czas sekund (licznik na górze ekranu);
 //   "pokonaj": pokonaj cel.ile przeciwników (licznik "⚔️ 12/30");
-//   "zdobycz": pokonaj wszystkich; z ostatniego wypada zdobycz (cel.nazwa, cel.ikona), zbierz ją trafieniem;
+//   "zdobycz": pokonaj wszystkich; z ostatniego wypada zdobycz (cel.nazwa, cel.ikona, cel.grafika), zbierz ją trafieniem;
+//   cel "meta": cel.grafika = grafika mety (np. szkoła), null = flaga;
 //   cel "meta" z powrot: true = dojdź do mety i wróć na start (grupy z powrot ruszają po dotknięciu
 //   mety; cel.dialogNaMecie: rozmowa w trakcie gry po dotknięciu mety)),
 // - doplyw: nowi przeciwnicy co chwilę: { odstep: [min, max] sekund, typy: [...], zycia, ilu, zKazdejStrony }
@@ -113,7 +115,7 @@ const ZADANIA = {
       { kto: "bohater", tekst: "Gdzie jest ta kryjówka?" },
       { kto: "zosia", tekst: "Na boisku szkolnym, za parkiem." },
     ],
-    cel: { typ: "przedmiot", nazwa: "czapkę", ikona: "🧢" },
+    cel: { typ: "przedmiot", nazwa: "czapkę", ikona: "🧢", grafika: null },
     sklad: [
       { typ: "zielony", ile: 2, zycia: 1 },
       { typ: "limonkowy", ile: 1, zycia: 1 },
@@ -235,7 +237,7 @@ const ZADANIA = {
       { kto: "bohater", tekst: "W środku są rzeczy Marysi. Oddawajcie!" },
     ],
     // Worek wypada z ostatniego pokonanego (Jakub 9.12) i trzeba go zebrać trafieniem
-    cel: { typ: "zdobycz", nazwa: "worek", ikona: "💰" },
+    cel: { typ: "zdobycz", nazwa: "worek", ikona: "💰", grafika: null },
     sklad: [
       { typ: "zielony", ile: 2, zycia: 1 },
       { typ: "limonkowy", ile: 2, zycia: 2 },

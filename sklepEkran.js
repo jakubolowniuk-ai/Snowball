@@ -58,6 +58,7 @@ function odswiezSklep() {
   for (const [id, sk] of Object.entries(S().skrzynie)) {
     towar(skrzynie, {
       ikona: sk.ikona,
+      grafika: sk.grafika,
       nazwa: sk.nazwa,
       opis: `${sk.losowania} ${sk.losowania === 1 ? "nagroda" : "nagrody"}: ${opisSzans(sk)}`,
       cena: `🪙 ${sk.cena}`,
@@ -92,6 +93,7 @@ function odswiezSklep() {
     const ma = ZAPIS.ekwipunek.posiadane.includes(id);
     towar(przedmioty, {
       ikona: p.ikona,
+      grafika: p.grafika,
       nazwa: p.nazwa,
       opis: Object.entries(p.efekty).map(([n, ile]) => tekstStatystyki(n, ile)).join(", "), // ekwipunekEkran.js
       cena: ma ? "✓ masz" : `🪙 ${S().cenaPrzedmiotu}`,

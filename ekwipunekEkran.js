@@ -4,6 +4,18 @@
 const okienkoEkwipunku = document.getElementById("okienkoEkwipunku");
 let wybraneMiejsce = null; // miejsce, dla którego pokazujemy listę do wyboru
 
+// Przedmiot ekwipunku z ikoną: obrazek (gdy jest grafika, krok A) albo emoji, potem nazwa.
+// Używają też sklep i ekran wyniku.
+function przedmiotZIkona(el, p) {
+  if (p.grafika) {
+    const img = document.createElement("img");
+    img.src = p.grafika;
+    img.alt = "";
+    img.className = "ikonaPrzedmiotu";
+    el.append(img, ` ${p.nazwa}`);
+  } else el.append(`${p.ikona} ${p.nazwa}`);
+}
+
 // Opis statystyk do sumy pod miejscami (ułamki jako procenty)
 const OPISY_STATYSTYK = {
   predkosc: ["Bieg", "+", true],
@@ -57,7 +69,12 @@ function odswiezEkwipunek() {
       podpis.textContent = !aktywne ? "potrzebna kurtka" : t ? t.nazwa : "pusta";
     } else {
       const p = PRZEDMIOTY[ekw.zalozone[miejsce]];
-      ikona.textContent = p ? p.ikona : "＋";
+      if (p && p.grafika) {
+        const img = document.createElement("img");
+        img.src = p.grafika;
+        img.alt = "";
+        ikona.appendChild(img);
+      } else ikona.textContent = p ? p.ikona : "＋";
       podpis.textContent = p ? p.nazwa : "puste";
     }
     const nazwa = document.createElement("b");
@@ -93,7 +110,7 @@ function odswiezPlecak() {
   for (const id of ekw.posiadane.filter((id) => PRZEDMIOTY[id] && !zalozone.includes(id))) {
     const p = PRZEDMIOTY[id];
     const b = document.createElement("button");
-    b.textContent = `${p.ikona} ${p.nazwa}`;
+    przedmiotZIkona(b, p);
     b.title = "Załóż";
     b.addEventListener("click", () => {
       zalozPrzedmiot(p.miejsce, id);
@@ -143,7 +160,7 @@ function odswiezWyborEkwipunku() {
   for (const id of przedmioty) {
     const p = PRZEDMIOTY[id];
     const efekty = Object.entries(p.efekty).map(([n, ile]) => tekstStatystyki(n, ile)).join(", ");
-    dodaj(`${p.ikona} ${p.nazwa} (${efekty})`, ekw.zalozone[m] === id, null, () => zalozPrzedmiot(m, id));
+    dodaj(`${p.grafika ? "" : p.ikona + " "}${p.nazwa} (${efekty})`, ekw.zalozone[m] === id, p.grafika, () => zalozPrzedmiot(m, id));
   }
   if (!przedmioty.length) lista.append("Nie masz jeszcze nic na to miejsce.");
   if (ekw.zalozone[m]) dodaj("Zdejmij", false, null, () => zalozPrzedmiot(m, null));

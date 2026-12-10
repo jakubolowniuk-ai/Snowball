@@ -622,7 +622,8 @@ html, body {
 }
 
 .ikonaMiejsca img,
-#wyborEkwipunku img {
+#wyborEkwipunku img,
+img.ikonaPrzedmiotu {
   height: 30px;
   vertical-align: middle;
 }
