@@ -113,3 +113,4 @@ Odpowiedzi Jakuba (9.12): Kazik nie walczy z nami w tych zadaniach (tylko posta�
 | Mapa | Zadanie | Stan |
 |---|---|---|
 | `p1_podworko` (1500 × 750) | 1.1 Arena na podwórku | ✅ szkic (10.12) |
+| `p1_osiedle` (2000 × 1000) | 1.2 Rzeczy Zosi | ✅ szkic (10.12): ulice na krzyż, rzeczy w trzech kątach |
