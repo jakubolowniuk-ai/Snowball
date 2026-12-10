@@ -12,9 +12,9 @@ Stan na 5.12.2026. Ten dokument opisuje **mechanizmy**. Dokładne liczby są tyl
 - **Edytor:** ostrzeżenia (znak na mapie, pytanie przed grą i eksportem), gdy start albo stanowisko leży poza światem, w przeszkodzie, na ścianie albo zaspie, po złej stronie przekątnej, albo start gracza jest za blisko przeciwników. Przycisk „✂️ Przytnij do śniegu” (zakładka Start, mapa bez przekątnej) zmniejsza świat do tego, co narysowano, co ćwierć pola i bez zapasu.
 - **Menu:** na środku karta bieżącego poziomu kampanii z listą zadań (✓ wykonane, podświetlone następne, „wkrótce” bez treści) i przyciskiem „Graj” (następne zadanie). Po lewej Ustawienia, Ekwipunek i Sklep, po prawej Szybka misja, Przetrwanie i Multiplayer (z 🔒 na razie nieaktywny).
 - **Przetrwanie** (krok 6, `przetrwanie.js`, liczby w `config.js` → `przetrwanie`):
-  - Na wielkiej mapie (`przetrwanie.mapa`) co `odstepMin`–`odstepMax` s wchodzi nowy przeciwnik, zawsze z lewego górnego rogu świata (losowo w kwadracie `rozrzutWejscia`; przy zamieci róg zwężonego świata).
+  - Na wielkiej mapie (`przetrwanie.mapa`) wchodzą nowi przeciwnicy według `tempo` (Jakub 10.12: do 30 s jeden co 4 s, potem jeden co 3 s, od 90 s dwóch co 3 s), zawsze z lewego górnego rogu świata (losowo w kwadracie `rozrzutWejscia`; przy zamieci róg zwężonego świata).
   - Typy przeciwników zależą od poziomu kampanii (`typyPoziomow`). Limit żywych naraz `maxNaraz` (0 = bez limitu). Starsi wyeliminowani znikają ponad `maxLezacych`.
-  - Po `czasDoZwezania` s przychodzi zamieć. Na górze ekranu jest licznik czasu.
+  - Po `czasDoZwezania` s przychodzi zamieć; w Przetrwaniu zwęża świat do `polaPoZamieci` pól areny (powierzchnia), nie do jednego. Na górze ekranu jest licznik czasu.
   - Koniec, gdy gracz padnie albo wyjdzie z pauzy. Nagroda w monetach rośnie z czasem (`monetyNaMinute`, `wzrostNagrody`); zapisujemy rekord.
   - Potem trzeba odczekać `odczekanieMinut`; przejście na kolejny poziom kampanii zeruje czekanie, a w trybie testowym czekania nie ma.
 - **Szybka misja** (krok 6): losowe wykonane zadanie bieżącego poziomu, raz dziennie (w trybie testowym bez limitu). Wygrana daje monety z nagród zadania razy `szybkaMisja.mnoznikNagrody`, bez gwiazdek i bez postępu. Monety w nagłówku.
@@ -51,7 +51,7 @@ Stan na 5.12.2026. Ten dokument opisuje **mechanizmy**. Dokładne liczby są tyl
 Od kroku 3a (5.12) nie ma trybów: mapa ma własność `przekatna` i rozmiar świata w jednostkach. Poniżej „Arena” = mapa z przekątną, „Wielka arena” = mapa bez przekątnej (nazwy zostają w opisach i w `config.js`, `tryby.wielkaArena`).
 - **Arena:** jedno pole. Granica drużyn to przekątna od lewego dolnego do prawego górnego rogu. Gracz w prawym dolnym trójkącie, przeciwnicy w lewym górnym. Nikt nie przechodzi przez przekątną. Kamera stoi.
 - **Wielka arena:** świat o rozmiarze z mapy (`swiat.szerokosc` × `swiat.wysokosc` jednostek), kamera łagodnie jedzie za graczem, bez przekątnej (ograniczają tylko granice świata). Zielone strzałki przy krawędzi ekranu pokazują przeciwników poza widokiem. Zasięg śnieżki najwyżej `zasiegSniezki` (szerokość widoku). Stanowiska są neutralne (jeden stos i jedna armatka dla wszystkich).
-- **Zamieć (Wielka arena):** po `czasDoZwezania` s granice zwężają się przez `czasZwezania` s do jednego pola, `ostrzezenieZamieci` s wcześniej napis „Zamieć się zbliża!”. Poza granicą mgła, przeszkody, stanowiska i bonusy znikają, wiatr spycha postacie do środka (bez obrażeń).
+- **Zamieć (Wielka arena):** po `czasDoZwezania` s granice zwężają się przez `czasZwezania` s do jednego pola (w Przetrwaniu do `przetrwanie.polaPoZamieci` pól), `ostrzezenieZamieci` s wcześniej napis „Zamieć się zbliża!”. Poza granicą mgła, przeszkody, stanowiska i bonusy znikają, wiatr spycha postacie do środka (bez obrażeń).
 - **Do testów:** wybór poziomu w „Mapach testowych”; `poziomStartowy` (poziom domyślnie ustawiony w okienku).
 
 ## Poziomy

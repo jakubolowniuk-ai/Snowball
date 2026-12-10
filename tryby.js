@@ -57,7 +57,11 @@ function aktualizujZamiec(stan, dt) {
   const P = stan.swiatPelny;
   const sx = (P.x0 + P.x1) / 2;
   const sy = (P.y0 + P.y1) / 2;
-  const koniec = { x0: sx - SZEROKOSC_POLA / 2, y0: sy - WYSOKOSC_POLA / 2, x1: sx + SZEROKOSC_POLA / 2, y1: sy + WYSOKOSC_POLA / 2 };
+  // Przetrwanie: do polaPoZamieci pól (Jakub 10.12), inne mapy: do jednego pola; nie więcej niż pełny świat
+  const skala = stan.przetrwanie ? Math.sqrt(CONFIG.przetrwanie.polaPoZamieci) : 1;
+  const pw = Math.min(SZEROKOSC_POLA * skala, P.x1 - P.x0) / 2;
+  const ph = Math.min(WYSOKOSC_POLA * skala, P.y1 - P.y0) / 2;
+  const koniec = { x0: sx - pw, y0: sy - ph, x1: sx + pw, y1: sy + ph };
   for (const k of ["x0", "y0", "x1", "y1"]) stan.swiat[k] = P[k] + (koniec[k] - P[k]) * p;
   if (p <= 0) return;
 

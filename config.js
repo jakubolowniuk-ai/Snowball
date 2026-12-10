@@ -717,8 +717,16 @@ const CONFIG = {
   przetrwanie: {
     mapa: "wielka_1", // mapa zastępcza; zamieć jak w mapach bez przekątnej (tryby.wielkaArena.czasDoZwezania)
     naStart: 3, // tylu przeciwników na start
-    odstepMin: 4, // nowy przeciwnik co odstepMin-odstepMax s (Jakub 7.12: co 4 s)
-    odstepMax: 4,
+    // Tempo (Jakub 10.12): od sekundy "od" co "odstep" s wchodzi "ilu" nowych przeciwników
+    // (do 30 s: 1 co 4 s, potem 1 co 3 s, od 90 s: 2 co 3 s). Czas liczony od startu planszy.
+    tempo: [
+      { od: 0, odstep: 4, ilu: 1 },
+      { od: 30, odstep: 3, ilu: 1 },
+      { od: 90, odstep: 3, ilu: 2 },
+    ],
+    // Zamieć zwęża świat do tylu pól areny (powierzchnia; 2 = boki √2 razy większe niż jedno pole).
+    // W mapach testowych zamieć zwęża do jednego pola, jak dotąd.
+    polaPoZamieci: 2,
     zycia: 1, // życia każdego przeciwnika
     maxNaraz: 0, // limit żywych przeciwników naraz; 0 = bez limitu (sprawdź płynność z ?fps=1)
     maxLezacych: 12, // tylu wyeliminowanych leży na planszy, starsi znikają
