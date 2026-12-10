@@ -531,6 +531,7 @@ function sprawdzKoniec(stan) {
   } else if (celSpelniony(stan)) { // cele.js
     // Po eliminacji wszystkich najpierw chwila na zebranie łupów (lupy.js); na mecie od razu koniec
     if (celPlanszy(stan).typ === "eliminacja" && trwaZbieranie(stan)) return;
+    if (czekaSkrzyniaPoBossie(stan)) return; // cele.js: najpierw rozbij skrzynię z bossa
     stan.koniec = { wynik: "wygrana", czas: 0 };
   }
   if (stan.koniec) {

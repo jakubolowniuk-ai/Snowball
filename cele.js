@@ -69,6 +69,7 @@ function zacznijCel(stan, wszyscy) {
   stan.dialogKolejka = []; // rozmowy do pokazania w trakcie gry (dialog.js): listy linii { kto, tekst }
   stan.pokonani = 0; // ilu przeciwników wyeliminowano (cel "pokonaj")
   stan.kartkiWypadly = 0; // ile kartek z zadania już wypadło (pole kartki w zadaniu)
+  stan.skrzyniaPoBossie = false; // cel "boss": czy skrzynia już wypadła z pokonanego bossa
   zacznijStrefy(stan); // strefy zasadzek (strefy.js)
   // Skrzynie z mapy (krok 8a) w każdym trybie i przy każdym rozegraniu: łupy rozbijane trafieniem
   for (const s of stan.mapa.skrzynie || []) stan.lupy.push({ typ: "skrzynia", rodzaj: s.rodzaj, rzeczy: s.rzeczy || 0, x: j(s.x), y: j(s.y) });
@@ -108,10 +109,28 @@ function poEliminacji(stan, z) {
   stan.pokonani += 1;
   const kartki = (stan.zadanie && ZADANIA[stan.zadanie].kartki) || [];
   if (stan.kartkiWypadly < kartki.length) stan.lupy.push({ typ: "kartka", i: stan.kartkiWypadly++, x: z.x, y: z.y });
+  skrzyniaZBossa(stan, z);
   if (celPlanszy(stan).typ !== "zdobycz" || stan.zdobycz) return;
   if (!stan.przeciwnicy.every((p) => p.wyeliminowany) || stan.kolejka.length) return;
   stan.zdobycz = "lezy";
   stan.lupy.push({ typ: "zdobycz", x: z.x, y: z.y });
+}
+
+// Cel "boss" z polem skrzyniaPoBossie w zadaniu (Jakub 10.12): gdy padł ostatni boss, w jego miejscu
+// pojawia się skrzynia tego rodzaju. Plansza trwa, aż gracz ją rozbije i zbierze zawartość (rdzen.js).
+function skrzyniaZBossa(stan, z) {
+  const rodzaj = stan.zadanie && ZADANIA[stan.zadanie].skrzyniaPoBossie;
+  if (!rodzaj || !czyBoss(z) || stan.skrzyniaPoBossie || celPlanszy(stan).typ !== "boss") return;
+  if (![...stan.przeciwnicy, ...stan.kolejka].filter(czyBoss).every((p) => p.wyeliminowany)) return;
+  stan.skrzyniaPoBossie = true;
+  stan.lupy.push({ typ: "skrzynia", rodzaj, rzeczy: 0, x: z.x, y: z.y, poBossie: true });
+}
+
+// Skrzynia po bossie jeszcze stoi albo leży jej zawartość: wygrana czeka (lupy.js: czas na zbieranie)
+function czekaSkrzyniaPoBossie(stan) {
+  if (!stan.skrzyniaPoBossie) return false;
+  if (stan.lupy.some((l) => l.poBossie)) return true;
+  return trwaZbieranie(stan);
 }
 
 // Czy cel planszy jest spełniony?

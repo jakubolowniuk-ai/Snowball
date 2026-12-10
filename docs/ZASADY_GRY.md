@@ -102,6 +102,7 @@ Typy elitarne (kolory 11–15) są zaplanowane, ale niezrobione (`PLAN_WDROZENIA
 - Każdy jego rzut to wachlarz (`katyWachlarza`, jak Gwiazdka).
 - Trafiony z szansą `szansaOdbicia` odbija śnieżkę w rzucającego, jak Bombka, bez utraty życia. Odbitej śnieżki nie odbija drugi raz.
 - Cel zadania `boss`: wygrana, gdy wszyscy bossowie padną; zwykli przeciwnicy mogą zostać.
+- Skrzynia po bossie (pole `skrzyniaPoBossie` w zadaniu: `mala`, `duza`, `wielka`; 10.12): gdy padnie ostatni boss, w jego miejscu zostaje skrzynia. Wygrana dopiero, gdy gracz ją rozbije trafieniem i zbierze zawartość (albo minie czas na zbieranie łupów). Na górze ekranu napis „📦 Rozbij skrzynię!”. Skrzynia pojawia się przy każdym rozegraniu, jak skrzynie z mapy.
 - Sojusznik nigdy nie bywa bossem.
 - Grafika zastępcza: atlas `granatowy` rysowany większy (`skala`); obszar trafienia śnieżką jest tyle samo większy (9.12), zderzenia w ruchu jak u innych.
 
