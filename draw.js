@@ -685,8 +685,23 @@ function rysujWybuchUpicia(ctx, ch) {
   ctx.restore();
 }
 
+// Grafika Jakuba zamiast znaku zastępczego (krok A): obrazek o szerokości szer, środkiem w (x, y).
+// Zwraca false, gdy grafiki nie ma (ścieżka null) albo się nie wczytała: wtedy rysujemy znak zastępczy.
+function rysujGrafike(ctx, sciezka, x, y, szer) {
+  const obraz = sciezka && OBRAZY[sciezka];
+  if (!obraz) return false;
+  const wys = (szer * obraz.height) / obraz.width;
+  ctx.drawImage(obraz, x - szer / 2, y - wys / 2, szer, wys);
+  return true;
+}
+
+// Grafika przedmiotu z celu "przedmiot": własna zadania (cel.grafika) albo wspólna (plecak)
+function grafikaPrzedmiotu(stan) {
+  return celPlanszy(stan).grafika || CONFIG.przedmiot.grafika;
+}
+
 // Moneta (łup, krok K4): złote kółko ze śnieżynką, lekko podskakuje; cień na ziemi.
-// Na razie rysowana kodem (docelowo grafika).
+// Rysowana kodem, dopóki nie ma grafiki (CONFIG.lupy.grafika).
 function rysujLup(ctx, stan, l) {
   if (l.typ === "przedmiot") {
     const r = j(CONFIG.przedmiot.promien);
@@ -695,7 +710,7 @@ function rysujLup(ctx, stan, l) {
     ctx.beginPath();
     ctx.ellipse(l.x, ziemia, r * 1.1, r * 0.4, 0, 0, Math.PI * 2);
     ctx.fill();
-    rysujPrzedmiot(ctx, l.x, ziemia - r * 1.4 - Math.abs(Math.sin(stan.czasPoziomu * 3 + l.x)) * r * 0.4, r);
+    rysujPrzedmiot(ctx, l.x, ziemia - r * 1.4 - Math.abs(Math.sin(stan.czasPoziomu * 3 + l.x)) * r * 0.4, r, grafikaPrzedmiotu(stan));
     return;
   }
   if (l.typ === "rzecz") {
@@ -710,7 +725,7 @@ function rysujLup(ctx, stan, l) {
   }
   if (l.typ === "skrzynia" || l.typ === "ubranie" || l.typ === "zdobycz" || l.typ === "kartka") {
     // Skrzynia z mapy (krok 8a), przedmiot ekwipunku z niej i zdobycz z ostatniego pokonanego (krok 9c):
-    // ikona (emoji, docelowo grafika), kołysze się
+    // ikona (emoji albo grafika, gdy jest), kołysze się
     const r = j(l.typ === "skrzynia" ? CONFIG.skrzyniaNaMapie.promien : CONFIG.przedmiot.promien);
     const ziemia = l.y + PROMIEN_POSTACI * 0.85;
     ctx.fillStyle = "rgba(60, 80, 120, 0.25)";
@@ -720,6 +735,12 @@ function rysujLup(ctx, stan, l) {
     ctx.save();
     ctx.translate(l.x, ziemia - r);
     ctx.rotate(Math.sin(stan.czasPoziomu * 2.5 + l.x) * 0.08);
+    const grafika =
+      l.typ === "skrzynia" ? CONFIG.sklep.skrzynie[l.rodzaj].grafika : l.typ === "zdobycz" ? celPlanszy(stan).grafika : l.typ === "kartka" ? CONFIG.kartka.grafika : PRZEDMIOTY[l.id].grafika;
+    if (rysujGrafike(ctx, grafika, 0, 0, r * 2.4)) {
+      ctx.restore();
+      return;
+    }
     ctx.font = `${r * 2.2}px sans-serif`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
@@ -747,6 +768,7 @@ function rysujLup(ctx, stan, l) {
   ctx.beginPath();
   ctx.ellipse(l.x, ziemia, r * 0.9, r * 0.35, 0, 0, Math.PI * 2);
   ctx.fill();
+  if (rysujGrafike(ctx, CONFIG.lupy.grafika, l.x, y, r * 2.2)) return;
   ctx.fillStyle = "#f2c230";
   ctx.strokeStyle = "#8a5a10";
   ctx.lineWidth = r * 0.18;
@@ -1077,6 +1099,7 @@ function rysujSniezki(ctx, stan) {
 // Rzecz do zebrania: znak zastępczy do czasu grafiki (docs/GRAFIKI.md): niebieski zeszyt z kartkami.
 // (x, y): środek, r: promień
 function rysujRzecz(ctx, x, y, r) {
+  if (rysujGrafike(ctx, CONFIG.rzeczy.grafika, x, y, r * 2)) return;
   ctx.save();
   ctx.lineWidth = r * 0.16;
   ctx.strokeStyle = "#1c2f52";
@@ -1090,8 +1113,9 @@ function rysujRzecz(ctx, x, y, r) {
   ctx.restore();
 }
 
-// Przedmiot (cel "przedmiot"): znak zastępczy do czasu grafiki: pomarańczowy plecak. (x, y): środek
-function rysujPrzedmiot(ctx, x, y, r) {
+// Przedmiot (cel "przedmiot"): grafika (gdy jest) albo znak zastępczy: pomarańczowy plecak. (x, y): środek
+function rysujPrzedmiot(ctx, x, y, r, grafika) {
+  if (rysujGrafike(ctx, grafika, x, y, r * 2)) return;
   ctx.save();
   ctx.lineWidth = r * 0.14;
   ctx.strokeStyle = "#1c2f52";
@@ -1108,7 +1132,7 @@ function rysujPrzedmiot(ctx, x, y, r) {
   ctx.restore();
 }
 
-// Meta (cel "dojdź do mety"): znak zastępczy do czasu grafiki szkoły (docs/GRAFIKI.md):
+// Meta (cel "dojdź do mety"): grafika (cel.grafika albo CONFIG.meta.grafika) albo znak zastępczy:
 // pulsujący złoty krąg na ziemi i flaga z napisem "Meta" (albo "Start" przy powrocie z przedmiotem)
 function rysujMete(ctx, stan, m) {
   const r = j(CONFIG.meta.promien);
@@ -1121,6 +1145,17 @@ function rysujMete(ctx, stan, m) {
   ctx.ellipse(m.x, m.y, r * puls, r * 0.5 * puls, 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.stroke();
+  // Grafika mety (np. szkoła): własna zadania (cel.grafika) albo wspólna; stoi na środku kręgu.
+  // Przy powrocie na start zostaje flaga "Start".
+  const grafika = m.napis === "Meta" && (celPlanszy(stan).grafika || CONFIG.meta.grafika);
+  const obraz = grafika && OBRAZY[grafika];
+  if (obraz) {
+    const szer = r * 4; // ok. 160 jednostek pola (docs/GRAFIKI.md)
+    const wys = (szer * obraz.height) / obraz.width;
+    ctx.drawImage(obraz, m.x - szer / 2, m.y - wys, szer, wys);
+    ctx.restore();
+    return;
+  }
   // Maszt i flaga
   const h = r * 2.2;
   ctx.strokeStyle = "#2a3a55";
@@ -1208,7 +1243,7 @@ function rysujSwiat(ctx, stan) {
   // Kropki z trafieniami na końcu, żeby żadna postać ich nie zasłoniła
   for (const z of stojacy) rysujZycia(ctx, z);
   // Przeciwnik niesie rzecz (cel "zbieranie"): mały zeszyt nad kropkami żyć
-  for (const z of stojacy) if (z.niesiePrzedmiot) rysujPrzedmiot(ctx, z.x, z.y - PROMIEN_POSTACI * 3.6, j(CONFIG.przedmiot.promien) * 0.8);
+  for (const z of stojacy) if (z.niesiePrzedmiot) rysujPrzedmiot(ctx, z.x, z.y - PROMIEN_POSTACI * 3.6, j(CONFIG.przedmiot.promien) * 0.8, grafikaPrzedmiotu(stan));
   for (const z of stojacy) if (z.niesieRzecz) rysujRzecz(ctx, z.x, z.y - PROMIEN_POSTACI * 3.4, j(CONFIG.rzeczy.promien) * 0.7);
 
   rysujCelowanie(ctx, stan); // nad postaciami, żeby cel na przeciwniku był widoczny

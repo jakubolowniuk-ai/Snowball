@@ -6,7 +6,8 @@
 // - dropMonet: większa szansa na monetę po przeciwniku (+), dropBonusow: większa szansa na bonus (+),
 // - zycia: dodatkowe życia (liczba), kieszen: o ile sztuk kieszeń powiększa limit zapasu rodzaju (liczba).
 // Kieszenie (prawa, lewa) nie mają przedmiotów: wkłada się do nich rodzaj bonusu, działają tylko z kurtką.
-// Ikona: na razie emoji (grafiki przyjdą później).
+// Ikona: emoji. Opcjonalne pole grafika: ścieżka do pliku (np. "assets/ekwipunek/czapka_welniana.webp");
+// z nim gra i ekrany menu pokazują grafikę zamiast emoji.
 
 const MIEJSCA_EKWIPUNKU = ["czapka", "rekawice", "szalik", "kurtka", "buty", "spodnie"];
 const KIESZENIE = ["prawa", "lewa"];

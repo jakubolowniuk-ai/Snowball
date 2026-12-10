@@ -101,6 +101,16 @@ for (const k of Object.values(ZAWODNIK.klatki.tyl)) {
 // Wczytane obrazki: OBRAZY["assets/..."] to gotowy obrazek do rysowania
 const OBRAZY = {};
 
+// Grafiki Jakuba w miejscach znaków zastępczych (krok A): moneta, meta, rzeczy, przedmiot, kartka,
+// skrzynie, przedmioty ekwipunku i grafiki celów zadań. Tylko te z wpisaną ścieżką (null = jeszcze nie ma).
+function grafikiLupowICelow() {
+  const c = CONFIG;
+  const zrodla = [c.lupy, c.meta, c.rzeczy, c.przedmiot, c.kartka, ...Object.values(c.sklep.skrzynie)];
+  if (typeof PRZEDMIOTY !== "undefined") zrodla.push(...Object.values(PRZEDMIOTY));
+  if (typeof ZADANIA !== "undefined") zrodla.push(...Object.values(ZADANIA).map((z) => z.cel || {}));
+  return [...new Set(zrodla.filter((t) => t.grafika).map((t) => t.grafika))];
+}
+
 // Wczytuje wszystkie obrazki z listy SPRITY, potem wywołuje gotowe().
 // Gdy któryś się nie wczyta, piszemy błąd w konsoli, a gra i tak startuje.
 function wczytajObrazy(gotowe) {
@@ -116,6 +126,7 @@ function wczytajObrazy(gotowe) {
     ...CONFIG.bonusy.typy.filter((t) => t.grafika).map((t) => t.grafika),
     ...[CONFIG.stanowiska.stos, CONFIG.stanowiska.armatka].filter((t) => t.grafika).map((t) => t.grafika),
     ...plikiLasu(), // sprite'y lasu (las.js), małe pliki WebP
+    ...grafikiLupowICelow(),
   ];
   let zostalo = sciezki.length;
   const jedenGotowy = () => {

@@ -173,6 +173,23 @@ Prompty do grafik, które gra dziś zastępuje: `docs/PROMPTY_GRAFIK.md`.
 ## Zaspy do rozbicia (K2, 2.12)
 - Dekoracje `zaspa_krucha_a/b/c` w `dane/dekoracje.js` używają na razie grafik zwykłych zasp (wysoka, długa, z sankami), więc w grze wyglądają jak zwykłe zaspy. Docelowo osobna grafika: luźny, puszysty śnieg (inny niż zwykła zaspa) w 3 stanach (cała, nadkruszona, prawie rozbita), ten sam styl, kontur i rozmiar co zwykłe zaspy.
 
+## Miejsca na grafiki (krok A, 10.12)
+Każdy znak zastępczy ma pole `grafika` (ścieżka do pliku). `null` = grafiki jeszcze nie ma, gra rysuje znak zastępczy (kółko, kształt, emoji) i nie szuka pliku, więc w konsoli nie ma błędów. Po wgraniu pliku wpisz ścieżkę, np. `grafika: "assets/lupy/moneta.webp"`; gra wczyta obrazek na starcie i narysuje go w tym miejscu (szerokość jak w opisach niżej, wysokość z proporcji obrazka).
+
+| Co | Gdzie wpisać | Szerokość w grze | Kotwica |
+|---|---|---|---|
+| Moneta | `config.js` → `lupy.grafika` | ok. 31 jednostek | środek |
+| Meta (np. szkoła) | `config.js` → `meta.grafika` (wspólna) albo `cel.grafika` zadania z celem `meta` | ok. 160 jednostek | środek podstawy; przy powrocie na start zostaje flaga „Start” |
+| Rzecz do zebrania | `config.js` → `rzeczy.grafika` | ok. 32 jednostki | środek |
+| Przedmiot do zdobycia (plecak) | `config.js` → `przedmiot.grafika` (wspólny) albo `cel.grafika` zadania z celem `przedmiot` (np. czapka w 1.3) | ok. 40 jednostek | środek; ten sam obrazek nad głową niosącego |
+| Zdobycz (worek w 2.4) | `cel.grafika` zadania z celem `zdobycz` | ok. 48 jednostek | środek |
+| Kartka od Jacka | `config.js` → `kartka.grafika` | ok. 48 jednostek | środek |
+| Skrzynie (sklep i na mapie) | `config.js` → `sklep.skrzynie.mala/duza/wielka.grafika` | ok. 53 jednostki na mapie | środek |
+| Przedmioty ekwipunku | `dane/przedmioty.js` → pole `grafika` przedmiotu (dopisz) | ok. 48 jednostek na planszy | środek; też w ekwipunku, sklepie i na ekranie wyniku |
+| Kolega-cień, bonusy, stos, armatka | `config.js` → `grafika` typu (było już wcześniej) | | |
+
+Twarze do dialogów: `twarz` w `dane/postacie.js` (krok 9a). Po zmianie zawartości pliku, który już był w grze, podbij `WERSJA_GRAFIK` w `sw.js`.
+
 ## Moneta (K4, 2.12)
 - Moneta (łup) jest rysowana kodem w `draw.js` (`rysujLup`): złote kółko ze śnieżynką. Docelowo grafika: przezroczysty PNG ok. 64 × 64 px, ten sam styl i kontur co bonusy.
 
