@@ -55,6 +55,16 @@ Sprite sheet of 3 loose powder snow drifts for a winter snowball-fight mobile ga
 Transparent background, no text, no labels, no drop shadows, no glow, no ground. Each object fully separated with wide empty space around it.
 ```
 
+## Zestaw 6: sterowanie (5 grafik, 10.12)
+Dziś rysowane kodem w `draw.js` (`rysujPad`, `rysujCelowanie`). Kolejność: podstawa joysticka (`assets/sterowanie/pad_podstawa.png`, 256 px), gałka (`pad_galka.png`, 128 px), ikona przeniesienia joysticka na drugą stronę (`pad_ikona.png`, 96 px), pierścień celu pod palcem (`cel_pierscien.png`, 128 px), pierścień siły rzutu (`cel_sila.png`, 128 px; tylko blade tło, kolorowy łuk siły dalej rysuje kod, bo wypełnia się w trakcie trzymania). W grze są półprzezroczyste, więc grafiki mają być jasne i proste.
+
+```
+Sprite sheet of 5 on-screen control elements (HUD) for a winter snowball-fight mobile game, arranged in a grid of 3 columns and 2 rows (last cell empty), each element centered in its own equal square cell, viewed straight from above (flat, not 3/4). Cartoon style matching the attached reference: bold dark navy outline (#14213d), clean cel shading with 2–3 tones, small glossy white highlights, soft colors, very simple and readable at small size, light enough to look good at 50% opacity over a snowy background.
+Row 1: (1) virtual joystick base: a flat round disc of packed snow and ice, pale blue (#2a6fd6 accents) with a slightly raised frosty rim, four tiny snowflake marks at top, bottom, left and right, the middle mostly empty and smooth; (2) joystick knob: one big round snowball with a soft blue shade, a red knitted band around it like a beanie cuff, glossy highlight, looks pleasant to press; (3) small round badge icon: a mini snowball joystick in the middle with two curved arrows around it pointing left and right (meaning "move to the other side"), white badge with a blue rim.
+Row 2: (4) target ring: a thin clean circle made of a dashed frosty blue (#2a6fd6) line with four small snowflake-shaped ticks at top, bottom, left and right, completely empty in the middle; (5) power ring background: a plain thin pale grey-blue circle with a subtle icy texture, completely empty in the middle, no ticks.
+Transparent background, no text, no labels, no drop shadows, no glow, no ground. Each element fully separated with wide empty space around it, nothing overlapping cell borders.
+```
+
 ## Pojedyncza grafika: meta „szkoła”
 `assets/cele/szkola.png`, 320 × 240 px, kotwica: środek podstawy. Za duża do arkusza.
 

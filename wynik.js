@@ -1,5 +1,5 @@
 // Ekran wyniku po planszy (krok 1): gwiazdki, zebrane monety i bonusy, "Jeszcze raz" i "Menu",
-// a w Mapach testowych po wygranej "Następny poziom". Tutaj zadanie kampanii jest zaliczane
+// a po wygranej "Następny poziom" (Mapy testowe) albo "Następne zadanie" (kampania). Tutaj zadanie kampanii jest zaliczane
 // i trafia do statystyk (kampania.js).
 
 const ekranWyniku = document.getElementById("ekranWyniku");
@@ -80,7 +80,11 @@ function pokazWynik(stan) {
     document.getElementById("listaNagrody").appendChild(s);
   }
 
-  document.getElementById("przyciskNastepny").style.display = !stan.zadanie && !stan.przetrwanie && wygrana ? "" : "none";
+  // "Następny poziom" (Mapy testowe) albo "Następne zadanie" (kampania po wygranej, Jakub 10.12)
+  const przyciskNastepny = document.getElementById("przyciskNastepny");
+  const nastepne = kolejneZadanieKampanii(stan, wygrana);
+  przyciskNastepny.textContent = stan.zadanie ? "Następne zadanie ▶" : "Następny poziom ▶";
+  przyciskNastepny.style.display = (!stan.zadanie && !stan.przetrwanie && wygrana) || nastepne ? "" : "none";
   // Powtórka wykonanego zadania tylko raz dziennie (kampania.js); Przetrwanie po odczekaniu;
   // Szybka misja bez powtórki
   const jeszczeRaz = stan.przetrwanie
@@ -93,6 +97,14 @@ function pokazWynik(stan) {
   // Dialog po wygranej zadania kampanii (dialog.js), nad ekranem wyniku; Szybka misja bez dialogu
   const z = stan.zadanie && ZADANIA[stan.zadanie];
   if (wygrana && z && z.dialogPo && !stan.szybkaMisja && !stan.przetrwanie) pokazDialog(z.dialogPo, { tytul: z.nazwa });
+}
+
+// Kampania po wygranej: id następnego zadania do zagrania od razu, albo null
+// (bez Szybkiej misji, Przetrwania i rozdziału Testy; zadanie musi mieć mapę)
+function kolejneZadanieKampanii(stan, wygrana) {
+  if (!wygrana || !stan.zadanie || stan.szybkaMisja || stan.przetrwanie || zadanieTestowe(stan.zadanie)) return null;
+  const id = nastepneZadanie(); // kampania.js: pierwsze niewykonane (także z następnego poziomu)
+  return id && moznaZagrac(id) ? id : null;
 }
 
 // Monety i bonusy (rodzaj → liczba) jako ikony z liczbą; zawszeMonety: pokaż też "+0"
@@ -134,6 +146,19 @@ document.getElementById("przyciskJeszczeRaz").addEventListener("click", () => {
   else zacznijPoziom(stan, stan.poziom);
 });
 document.getElementById("przyciskNastepny").addEventListener("click", () => {
+  const id = kolejneZadanieKampanii(stan, stan.koniec && stan.koniec.wynik === "wygrana");
+  if (id) {
+    // Dialog przed zadaniem (dialog.js) nad ekranem wyniku: "Wróć" wraca do wyniku, "Start" chowa
+    // wynik i zaczyna zadanie. wynikPokazany gaśnie dopiero ze startem nowej planszy (game.js).
+    const z = ZADANIA[id];
+    const start = (bezFabuly) => {
+      ekranWyniku.style.display = "none";
+      zacznijZadanie(stan, id, bezFabuly); // menu.js
+    };
+    if (z.dialogPrzed) pokazDialog(z.dialogPrzed, { tytul: z.nazwa, koniec: "Start ▶", naKoniec: () => start(true), naWroc: () => {} });
+    else start(false);
+    return;
+  }
   schowajWynik();
   zacznijPoziom(stan, stan.poziom + 1);
 });
