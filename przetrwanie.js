@@ -5,7 +5,7 @@
 
 // stan.przetrwanie na start: { typy: lista typów przeciwników (trudność z poziomu kampanii), doNastepnego }
 function nowePrzetrwanie(typy) {
-  return { typy, doNastepnego: CONFIG.przetrwanie.odstepMax };
+  return { typy, doNastepnego: CONFIG.przetrwanie.tempo[0].odstep };
 }
 
 // Skład na start planszy: kilku przeciwników z pierwszego typu
@@ -25,7 +25,7 @@ function miejsceWejscia(stan) {
   return { x: x / SZEROKOSC_POLA, y: y / SZEROKOSC_POLA };
 }
 
-// Co klatkę: odliczanie do następnego przeciwnika; limit naraz (maxNaraz, 0 = bez limitu)
+// Co klatkę: odliczanie do następnych przeciwników (tempo rośnie z czasem); limit naraz (maxNaraz, 0 = bez limitu)
 function aktualizujPrzetrwanie(stan, dt) {
   const p = stan.przetrwanie;
   if (!p) return;
@@ -35,10 +35,19 @@ function aktualizujPrzetrwanie(stan, dt) {
   if (P.maxNaraz && zywych >= P.maxNaraz) return;
   p.doNastepnego -= dt;
   if (p.doNastepnego > 0) return;
-  p.doNastepnego = losuj(P.odstepMin, P.odstepMax);
-  const typ = p.typy[Math.floor(los() * p.typy.length)];
-  const z = nowyPrzeciwnik(stan, { typ, zycia: P.zycia }, miejsceWejscia(stan));
-  stan.przeciwnicy.push(z);
+  const tempo = tempoPrzetrwania(stan);
+  p.doNastepnego = tempo.odstep;
+  for (let i = 0; i < tempo.ilu; i++) {
+    const typ = p.typy[Math.floor(los() * p.typy.length)];
+    stan.przeciwnicy.push(nowyPrzeciwnik(stan, { typ, zycia: P.zycia }, miejsceWejscia(stan)));
+  }
+}
+
+// Obecne tempo: ostatni wpis z CONFIG.przetrwanie.tempo, którego "od" już minęło
+function tempoPrzetrwania(stan) {
+  let wynik = CONFIG.przetrwanie.tempo[0];
+  for (const t of CONFIG.przetrwanie.tempo) if (stan.czasPoziomu >= t.od) wynik = t;
+  return wynik;
 }
 
 // Wyeliminowani leżą na planszy; w długim Przetrwaniu zostawiamy tylko maxLezacych ostatnich

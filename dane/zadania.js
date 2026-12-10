@@ -80,7 +80,7 @@ const ZADANIA = {
   },
   zebrac_rzeczy: {
     nazwa: "Rzeczy Zosi",
-    mapa: "wielka_1",
+    mapa: "p1_osiedle",
     dialogPrzed: [
       { kto: "zosia", tekst: "Zeszyty, piórnik, rękawiczka... Wszystko leży w śniegu, a dwie rzeczy mają chłopaki od Bartka!" },
       { kto: "bohater", tekst: "Trafię je śnieżką i zabiorę. Chłopakom też." },
@@ -104,7 +104,7 @@ const ZADANIA = {
   },
   zdobyc_przedmiot: {
     nazwa: "Czapka Zosi",
-    mapa: "wielka_1",
+    mapa: "p1_czapka",
     dialogPrzed: [
       { kto: "bohater", tekst: "Idę po czapkę Zosi. Trafię ją śnieżką, wezmę i wrócę." },
       { kto: "zosia", tekst: "Uważaj! Z czapką będziesz wolniejszy, a jak cię trafią, upuścisz ją." },
