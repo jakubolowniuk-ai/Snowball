@@ -65,6 +65,69 @@ Row 2: (4) target ring: a thin clean circle made of a dashed frosty blue (#2a6fd
 Transparent background, no text, no labels, no drop shadows, no glow, no ground. Each element fully separated with wide empty space around it, nothing overlapping cell borders.
 ```
 
+## Zabudowania (10.12)
+Zestawy budynków i obiektów do map. Jako wzór dołącz `assets/dekoracje/zima/dom_a.png` (dom 340 × 291 px). Agent tnie arkusz, liczy rozmiar w grze, kotwicę (środek podstawy) i kolizję i dopisuje je do `dane/dekoracje.js`.
+
+## Zestaw 7: osiedle z bloków (mapy 1.2, 2.1)
+Pliki `assets/dekoracje/budynki/osiedle_*.png`.
+
+```
+Sprite sheet of 6 buildings and objects for a winter housing-estate level of a snowball-fight mobile game, arranged in a grid of 3 columns and 2 rows, each object centered in its own equal square cell. 3/4 top-down view from the front-left like the attached reference house, all buildings at the same scale (a normal door is about the height of a 10-year-old kid). Cartoon style matching the attached reference: bold dark navy outline (#14213d), clean cel shading with 2–3 tones, small glossy white highlights, soft saturated colors, thick soft snow caps on every roof and ledge, small snow piles at the base.
+Row 1: (1) small 3-storey apartment block, pale yellow plaster, one entrance with a little canopy and steps, rows of windows with warm light; (2) taller 5-storey apartment block, light blue plaster, small balconies with snow on them, one entrance; (3) neighbourhood corner shop, single storey, green-and-white striped awning, big shop window with jars and bread inside.
+Row 2: (4) metal carpet-beating frame (trzepak): a low green painted pipe bar frame with snow on the top bar; (5) small brick shelter for rubbish bins with a flat roof and a wooden gate, two green bins visible inside; (6) wooden park bench next to an old street lamp with a warm glowing lantern.
+Transparent background, no text, no letters or signs with words, no drop shadows, no glow, no ground plane. Each object fully separated with wide empty space around it, nothing overlapping cell borders.
+```
+
+## Zestaw 8: garaże i zaplecze (mapy 2.4, 3.2, 3.4)
+Pliki `assets/dekoracje/budynki/garaze_*.png`.
+
+```
+Sprite sheet of 6 buildings and objects for a winter back-alley garages level of a snowball-fight mobile game, arranged in a grid of 3 columns and 2 rows, each object centered in its own equal square cell. 3/4 top-down view from the front-left like the attached reference house, all buildings at the same scale (a normal door is about the height of a 10-year-old kid). Cartoon style matching the attached reference: bold dark navy outline (#14213d), clean cel shading with 2–3 tones, small glossy white highlights, soft saturated colors, thick soft snow caps on every roof and ledge, small snow piles at the base.
+Row 1: (1) single corrugated metal garage with a closed rusty red door; (2) single corrugated metal garage with a closed teal door; (3) single corrugated metal garage with the door half open and a sled and boxes visible inside.
+Row 2: (4) small grey concrete electrical transformer box with a lightning symbol plaque (no text); (5) old wooden construction trailer on blocks, one small window, a stove pipe on the roof; (6) group of three old metal barrels and two wooden crates covered with snow.
+Transparent background, no text, no letters or signs with words, no drop shadows, no glow, no ground plane. Each object fully separated with wide empty space around it, nothing overlapping cell borders.
+```
+
+## Zestaw 9: szkoła i boisko (mapy 1.4, 1.5)
+Pliki `assets/dekoracje/budynki/szkola_*.png`.
+
+```
+Sprite sheet of 5 objects for a winter school-yard level of a snowball-fight mobile game, arranged in a grid of 3 columns and 2 rows (last cell empty), each object centered in its own equal square cell. 3/4 top-down view from the front-left like the attached reference house, all buildings at the same scale (a normal door is about the height of a 10-year-old kid). Cartoon style matching the attached reference: bold dark navy outline (#14213d), clean cel shading with 2–3 tones, small glossy white highlights, soft saturated colors, thick soft snow caps on every roof and ledge, small snow piles at the base.
+Row 1: (1) small sports equipment container, red painted wood with a double door; (2) football goal with a white frame and a snow-covered net; (3) small wooden spectator stand with three rows of benches.
+Row 2: (4) bicycle shelter with a curved transparent roof and two kids' bikes inside; (5) school side wing: one-storey brick building with big windows and a gutter, wider than tall.
+Transparent background, no text, no letters or signs with words, no drop shadows, no glow, no ground plane. Each object fully separated with wide empty space around it, nothing overlapping cell borders.
+```
+
+## Zestaw 10: rynek świąteczny (mapy 2.5)
+Pliki `assets/dekoracje/budynki/rynek_*.png`.
+
+```
+Sprite sheet of 6 objects for a winter Christmas market level of a snowball-fight mobile game, arranged in a grid of 3 columns and 2 rows, each object centered in its own equal square cell. 3/4 top-down view from the front-left like the attached reference house, all buildings at the same scale (a normal door is about the height of a 10-year-old kid). Cartoon style matching the attached reference: bold dark navy outline (#14213d), clean cel shading with 2–3 tones, small glossy white highlights, soft saturated colors, thick soft snow caps on every roof and ledge, small snow piles at the base.
+Row 1: (1) wooden Christmas market stall with a red roof, steaming pots of hot cocoa on the counter; (2) wooden market stall with a green roof selling gingerbread hearts hanging from the roof edge; (3) wooden market stall with a blue roof selling colourful glass baubles.
+Row 2: (4) small wooden stage with a big decorated Christmas tree with lights and a star (tree on the stage); (5) Santa's red wooden sleigh full of wrapped gifts, no reindeer; (6) small round newspaper kiosk with a green dome roof and a little window.
+Transparent background, no text, no letters or signs with words, no drop shadows, no glow, no ground plane. Each object fully separated with wide empty space around it, nothing overlapping cell borders.
+```
+
+## Zestaw 11: kryjówka Geralda (mapy poziom 4)
+Pliki `assets/dekoracje/budynki/gerald_*.png`.
+
+```
+Sprite sheet of 5 buildings and objects for a winter hideout level of a snowball-fight mobile game (a runaway elf hides here), arranged in a grid of 3 columns and 2 rows (last cell empty), each object centered in its own equal square cell. 3/4 top-down view from the front-left like the attached reference house, all buildings at the same scale (a normal door is about the height of a 10-year-old kid). Cartoon style matching the attached reference: bold dark navy outline (#14213d), clean cel shading with 2–3 tones, small glossy white highlights, soft saturated colors, thick soft snow caps on every roof and ledge, small snow piles at the base.
+Row 1: (1) old greenhouse with a white metal frame, some glass panes cracked or missing, snow on the roof, dry plants inside, wider than tall; (2) small crooked elf workshop, dark green wooden walls, round window, curly brick chimney with smoke, a pointy roof; (3) snowed-in tool shed with a pickaxe and a shovel leaning on the wall.
+Row 2: (4) pile of stolen wrapped Christmas gifts of different sizes under a torn tarp; (5) workbench with toy parts, a hammer and a half-built wooden toy train.
+Transparent background, no text, no letters or signs with words, no drop shadows, no glow, no ground plane. Each object fully separated with wide empty space around it, nothing overlapping cell borders.
+```
+
+## Zestaw 12: park i stawy (mapy 1.4, 3.1)
+Pliki `assets/dekoracje/budynki/park_*.png`.
+
+```
+Sprite sheet of 6 buildings and objects for a winter park and frozen ponds level of a snowball-fight mobile game, arranged in a grid of 3 columns and 2 rows, each object centered in its own equal square cell. 3/4 top-down view from the front-left like the attached reference house, all buildings at the same scale (a normal door is about the height of a 10-year-old kid). Cartoon style matching the attached reference: bold dark navy outline (#14213d), clean cel shading with 2–3 tones, small glossy white highlights, soft saturated colors, thick soft snow caps on every roof and ledge, small snow piles at the base.
+Row 1: (1) round wooden park gazebo with a pointed roof and benches inside; (2) small arched wooden footbridge with railings, wider than tall; (3) small wooden ice skate rental hut with a counter window and pairs of skates hanging on hooks.
+Row 2: (4) short wooden pier going right, ending on ice; (5) small wooden lookout booth for a park keeper with a pointed roof and a lantern; (6) wooden notice board with a little roof and pinned papers (no readable text).
+Transparent background, no text, no letters or signs with words, no drop shadows, no glow, no ground plane. Each object fully separated with wide empty space around it, nothing overlapping cell borders.
+```
+
 ## Pojedyncza grafika: meta „szkoła”
 `assets/cele/szkola.png`, 320 × 240 px, kotwica: środek podstawy. Za duża do arkusza.
 
