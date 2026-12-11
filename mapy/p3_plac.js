@@ -182,6 +182,16 @@ MAPY.p3_plac = {
   },
   "dekoracje": [
     {
+      "id": "blok_wysoki_a",
+      "x": 1.725,
+      "y": 0.15
+    },
+    {
+      "id": "trzepak_a",
+      "x": 1,
+      "y": 0.85
+    },
+    {
       "id": "fort_1",
       "x": 1,
       "y": 0.42
@@ -247,9 +257,9 @@ MAPY.p3_plac = {
       "y": 0.15
     },
     {
-      "id": "dom_a",
-      "x": 0.3,
-      "y": 0.12
+      "id": "blok_niski_a",
+      "x": 0.103,
+      "y": 0.157
     },
     {
       "id": "trawa_c",

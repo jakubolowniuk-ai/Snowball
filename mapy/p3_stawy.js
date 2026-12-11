@@ -214,6 +214,26 @@ MAPY.p3_stawy = {
   },
   "dekoracje": [
     {
+      "id": "pomost_a",
+      "x": 0.939,
+      "y": 0.481
+    },
+    {
+      "id": "altana_a",
+      "x": 1.901,
+      "y": 0.373
+    },
+    {
+      "id": "tablica_a",
+      "x": 0.55,
+      "y": 1
+    },
+    {
+      "id": "budka_straznika_a",
+      "x": 2.75,
+      "y": 0.8
+    },
+    {
       "id": "kloda_a",
       "x": 0.42,
       "y": 0.93
@@ -284,7 +304,7 @@ MAPY.p3_stawy = {
       "y": 0.38
     },
     {
-      "id": "szopa_d",
+      "id": "wypozyczalnia_a",
       "x": 3.38,
       "y": 0.12
     },
@@ -334,9 +354,9 @@ MAPY.p3_stawy = {
       "y": 1.044
     },
     {
-      "id": "zaspa_mala_a",
-      "x": 0.999,
-      "y": 0.471
+      "id": "kamien_maly_c",
+      "x": 1.515,
+      "y": 0.777
     },
     {
       "id": "galezie_d",
@@ -349,14 +369,14 @@ MAPY.p3_stawy = {
       "y": 0.633
     },
     {
-      "id": "zaspa_mala_b",
-      "x": 1.888,
-      "y": 0.337
+      "id": "galezie_c",
+      "x": 0.118,
+      "y": 0.351
     },
     {
-      "id": "galezie_b",
-      "x": 0.305,
-      "y": 0.084
+      "id": "zaspa_mala_a",
+      "x": 0.809,
+      "y": 0.432
     },
     {
       "id": "galezie_a",

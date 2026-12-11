@@ -214,6 +214,31 @@ MAPY.p1_park = {
   },
   "dekoracje": [
     {
+      "id": "altana_a",
+      "x": 0.9,
+      "y": 0.45
+    },
+    {
+      "id": "tablica_a",
+      "x": 0.4,
+      "y": 0.8
+    },
+    {
+      "id": "budka_straznika_a",
+      "x": 1.738,
+      "y": 0.765
+    },
+    {
+      "id": "wypozyczalnia_a",
+      "x": 2.229,
+      "y": 0.571
+    },
+    {
+      "id": "lawka_latarnia_a",
+      "x": 1.3,
+      "y": 0.85
+    },
+    {
       "id": "plot_1",
       "x": 3,
       "y": 0.14
@@ -229,9 +254,9 @@ MAPY.p1_park = {
       "y": 0.38
     },
     {
-      "id": "szopa_a",
-      "x": 3.27,
-      "y": 0.12
+      "id": "skrzydlo_szkoly_a",
+      "x": 2.801,
+      "y": 0.194
     },
     {
       "id": "fort_1",
@@ -369,19 +394,19 @@ MAPY.p1_park = {
       "y": 0.688
     },
     {
-      "id": "krzak_maly_a",
-      "x": 0.372,
-      "y": 0.756
+      "id": "zaspa_mala_b",
+      "x": 2.912,
+      "y": 0.071
     },
     {
-      "id": "trawa_b",
-      "x": 2.16,
-      "y": 1.012
+      "id": "krzak_maly_d",
+      "x": 2.347,
+      "y": 0.281
     },
     {
-      "id": "galezie_a",
-      "x": 1.606,
-      "y": 0.824
+      "id": "zaspa_mala_b",
+      "x": 1.58,
+      "y": 1.142
     },
     {
       "id": "krzak_maly_d",

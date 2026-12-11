@@ -128,4 +128,6 @@ Odpowiedzi Jakuba (9.12): Kazik nie walczy z nami w tych zadaniach (tylko posta�
 | `p3_arena` (1800 × 900) | 3.4 Koledzy Jacka | ✅ szkic (10.12) |
 | `p3_jacek` (1700 × 900) | 3.5 Jacek z kolegami | ✅ szkic (10.12): skrzynia wielka po bossie |
 
+**Zabudowania (11.12):** na mapach 1.2, 1.4, 1.5, 2.1, 2.4, 2.5, 3.1, 3.2, 3.3 i 3.4 stoją budynki z nowych zestawów (osiedle, garaże, szkoła, rynek, park), w miejscu części domów i szop. Zestaw Geralda czeka na mapy poziomu 4. Joystick i celownik mają własne grafiki (`docs/GRAFIKI.md`, „Sterowanie”).
+
 Trudność (10.12): poziom 1 kolory zielony i limonkowy; poziom 2 dochodzi żółty (część z 2 życiami); poziom 3 dochodzą pomarańczowy i błękitny (2–3 życia).

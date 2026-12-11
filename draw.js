@@ -840,6 +840,15 @@ function rysujChmurki(ctx, stan) {
   }
 }
 
+// Obrazek sterowania (config.js, grafikiSterowania) środkiem w (x, y), kwadrat o połowie boku r;
+// false, gdy grafiki nie ma albo się nie wczytała (wtedy rysujemy kodem)
+function rysujGrafikeSterowania(ctx, sciezka, x, y, r) {
+  const obraz = sciezka && OBRAZY[sciezka];
+  if (!obraz) return false;
+  ctx.drawImage(obraz, x - r, y - r, 2 * r, 2 * r);
+  return true;
+}
+
 // Joystick: półprzezroczysta podstawa i gałka przesunięta o wychylenie
 function rysujPad(ctx) {
   const s = pozycjaPada();
@@ -849,6 +858,18 @@ function rysujPad(ctx) {
   const gy = s.y + pad.wychylY * R;
   ctx.save();
   ctx.globalAlpha = pad.dotykany ? CONFIG.przezroczystoscPaduAktywnego : CONFIG.przezroczystoscPadu;
+  // Grafiki (11.12): śnieżny krążek, śnieżka z czerwonym paskiem, ikona ze strzałkami; gałka i ikona
+  // mniej przezroczyste niż podstawa, żeby było je widać na śniegu
+  const G = CONFIG.grafikiSterowania || {};
+  if (rysujGrafikeSterowania(ctx, G.podstawa, s.x, s.y, R)) {
+    ctx.globalAlpha = Math.min(1, ctx.globalAlpha + 0.3);
+    rysujGrafikeSterowania(ctx, G.galka, gx, gy, rg);
+    const ik = pozycjaIkonyPada();
+    ctx.globalAlpha = CONFIG.przezroczystoscPaduAktywnego + 0.2;
+    rysujGrafikeSterowania(ctx, G.ikona, ik.x, ik.y, jSterowania(CONFIG.promienIkonyPadu) * 1.3);
+    ctx.restore();
+    return;
+  }
   // Podstawa: pierścień z lekko wypełnionym środkiem
   ctx.fillStyle = CONFIG.kolorPadu;
   ctx.globalAlpha *= 0.35;
@@ -1009,12 +1030,16 @@ function rysujCelowanie(ctx, stan) {
   ctx.lineTo(c.x, c.y);
   ctx.stroke();
 
-  // Pierścień celu dokładnie pod palcem
-  ctx.strokeStyle = CONFIG.kolorCelu;
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.arc(c.x, c.y, rCelu, 0, Math.PI * 2);
-  ctx.stroke();
+  // Pierścień celu dokładnie pod palcem (grafika ze śnieżynkami albo kodem)
+  const G = CONFIG.grafikiSterowania || {};
+  const pc = G.celPierscien;
+  if (!pc || !rysujGrafikeSterowania(ctx, pc.plik, c.x, c.y, rCelu / pc.promien)) {
+    ctx.strokeStyle = CONFIG.kolorCelu;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(c.x, c.y, rCelu, 0, Math.PI * 2);
+    ctx.stroke();
+  }
 
   // Siła na pierścieniu celu (gdy zasięg nie zależy od siły): blady okrąg
   // i łuk od góry, który wypełnia się proporcjonalnie do siły
@@ -1022,10 +1047,14 @@ function rysujCelowanie(ctx, stan) {
     const s = sila(c.czas);
     const rLuku = rCelu * 1.35;
     ctx.lineWidth = 4;
-    ctx.strokeStyle = "rgba(120, 140, 160, 0.35)";
-    ctx.beginPath();
-    ctx.arc(c.x, c.y, rLuku, 0, Math.PI * 2);
-    ctx.stroke();
+    // Tło łuku: blady pierścień z grafiki albo kodem
+    const ps = G.celSila;
+    if (!ps || !rysujGrafikeSterowania(ctx, ps.plik, c.x, c.y, rLuku / ps.promien)) {
+      ctx.strokeStyle = "rgba(120, 140, 160, 0.35)";
+      ctx.beginPath();
+      ctx.arc(c.x, c.y, rLuku, 0, Math.PI * 2);
+      ctx.stroke();
+    }
     if (s > 0) {
       ctx.strokeStyle = s >= 1 ? CONFIG.kolorZasieguDoleci : CONFIG.kolorZasiegu;
       ctx.beginPath();

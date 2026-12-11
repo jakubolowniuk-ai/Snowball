@@ -166,6 +166,16 @@ MAPY.p3_arena = {
   },
   "dekoracje": [
     {
+      "id": "beczki_a",
+      "x": 1.4,
+      "y": 0.35
+    },
+    {
+      "id": "barakowoz_a",
+      "x": 1.554,
+      "y": 0.346
+    },
+    {
       "id": "fort_2",
       "x": 0.65,
       "y": 0.56
@@ -201,12 +211,12 @@ MAPY.p3_arena = {
       "y": 0.42
     },
     {
-      "id": "szopa_b",
+      "id": "garaz_a",
       "x": 0.23,
       "y": 0.56
     },
     {
-      "id": "szopa_c",
+      "id": "garaz_c",
       "x": 0.4,
       "y": 0.565
     },
@@ -236,29 +246,19 @@ MAPY.p3_arena = {
       "y": 0.599
     },
     {
-      "id": "kamien_maly_a",
-      "x": 1.604,
-      "y": 0.303
+      "id": "galezie_c",
+      "x": 0.448,
+      "y": 0.747
     },
     {
-      "id": "krzak_maly_b",
-      "x": 0.232,
-      "y": 0.25
+      "id": "krzak_maly_c",
+      "x": 0.617,
+      "y": 0.217
     },
     {
-      "id": "krzak_maly_b",
-      "x": 0.551,
-      "y": 0.236
-    },
-    {
-      "id": "trawa_d",
-      "x": 1.601,
-      "y": 0.669
-    },
-    {
-      "id": "kamien_maly_b",
-      "x": 1.749,
-      "y": 0.61
+      "id": "krzak_maly_d",
+      "x": 1.349,
+      "y": 0.16
     },
     {
       "id": "trawa_b",
@@ -269,6 +269,16 @@ MAPY.p3_arena = {
       "id": "trawa_c",
       "x": 0.255,
       "y": 0.34
+    },
+    {
+      "id": "kamien_maly_b",
+      "x": 1.076,
+      "y": 0.766
+    },
+    {
+      "id": "galezie_c",
+      "x": 1.109,
+      "y": 0.331
     }
   ],
   "stanowiska": {
