@@ -183,17 +183,27 @@ MAPY.p1_osiedle = {
   },
   "dekoracje": [
     {
-      "id": "dom_a",
-      "x": 0.65,
+      "id": "trzepak_a",
+      "x": 1.082,
+      "y": 0.774
+    },
+    {
+      "id": "lawka_latarnia_a",
+      "x": 1.6,
+      "y": 0.56
+    },
+    {
+      "id": "blok_niski_a",
+      "x": 0.675,
       "y": 0.215
     },
     {
-      "id": "dom_d",
-      "x": 0.85,
+      "id": "blok_wysoki_a",
+      "x": 0.9,
       "y": 0.22
     },
     {
-      "id": "dom_b",
+      "id": "sklepik_a",
       "x": 1.35,
       "y": 0.235
     },
@@ -208,7 +218,7 @@ MAPY.p1_osiedle = {
       "y": 0.8
     },
     {
-      "id": "dom_a",
+      "id": "blok_niski_a",
       "x": 0.56,
       "y": 0.815
     },
@@ -218,9 +228,9 @@ MAPY.p1_osiedle = {
       "y": 0.83
     },
     {
-      "id": "szopa_c",
+      "id": "smietnik_a",
       "x": 1.79,
-      "y": 0.85
+      "y": 0.8
     },
     {
       "id": "szopa_a",

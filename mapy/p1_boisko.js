@@ -166,6 +166,26 @@ MAPY.p1_boisko = {
   },
   "dekoracje": [
     {
+      "id": "bramka_a",
+      "x": 0.388,
+      "y": 0.385
+    },
+    {
+      "id": "bramka_a",
+      "x": 1.475,
+      "y": 0.45
+    },
+    {
+      "id": "trybuna_a",
+      "x": 0.8,
+      "y": 0.77
+    },
+    {
+      "id": "wiata_rowery_a",
+      "x": 1.227,
+      "y": 0.238
+    },
+    {
       "id": "fort_1",
       "x": 0.38,
       "y": 0.47
@@ -216,7 +236,7 @@ MAPY.p1_boisko = {
       "y": 0.56
     },
     {
-      "id": "szopa_c",
+      "id": "kontener_a",
       "x": 1.56,
       "y": 0.83
     },

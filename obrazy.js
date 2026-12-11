@@ -111,6 +111,12 @@ function grafikiLupowICelow() {
   return [...new Set(zrodla.filter((t) => t.grafika).map((t) => t.grafika))];
 }
 
+// Grafiki joysticka i celownika (config.js, grafikiSterowania); tylko wpisane
+function grafikiSterowania() {
+  const g = CONFIG.grafikiSterowania || {};
+  return [g.podstawa, g.galka, g.ikona, g.celPierscien && g.celPierscien.plik, g.celSila && g.celSila.plik].filter(Boolean);
+}
+
 // Wczytuje wszystkie obrazki z listy SPRITY, potem wywołuje gotowe().
 // Gdy któryś się nie wczyta, piszemy błąd w konsoli, a gra i tak startuje.
 function wczytajObrazy(gotowe) {
@@ -127,6 +133,7 @@ function wczytajObrazy(gotowe) {
     ...[CONFIG.stanowiska.stos, CONFIG.stanowiska.armatka].filter((t) => t.grafika).map((t) => t.grafika),
     ...plikiLasu(), // sprite'y lasu (las.js), małe pliki WebP
     ...grafikiLupowICelow(),
+    ...grafikiSterowania(),
   ];
   let zostalo = sciezki.length;
   const jedenGotowy = () => {

@@ -182,34 +182,49 @@ MAPY.p3_garaze = {
   },
   "dekoracje": [
     {
-      "id": "szopa_a",
+      "id": "trafo_a",
+      "x": 1.55,
+      "y": 0.16
+    },
+    {
+      "id": "beczki_a",
+      "x": 2.7,
+      "y": 0.6
+    },
+    {
+      "id": "barakowoz_a",
+      "x": 2,
+      "y": 0.7
+    },
+    {
+      "id": "garaz_a",
       "x": 1,
       "y": 0.15
     },
     {
-      "id": "szopa_b",
+      "id": "garaz_b",
       "x": 1.17,
       "y": 0.155
     },
     {
-      "id": "szopa_c",
+      "id": "garaz_c",
       "x": 1.34,
       "y": 0.15
     },
     {
-      "id": "szopa_d",
+      "id": "garaz_b",
       "x": 2.2,
       "y": 0.88
     },
     {
-      "id": "szopa_a",
+      "id": "garaz_a",
       "x": 2.37,
       "y": 0.885
     },
     {
-      "id": "szopa_b",
+      "id": "garaz_c",
       "x": 2.54,
-      "y": 0.88
+      "y": 0.93
     },
     {
       "id": "dom_b",
@@ -337,9 +352,9 @@ MAPY.p3_garaze = {
       "y": 0.509
     },
     {
-      "id": "kamien_maly_c",
-      "x": 1.58,
-      "y": 0.182
+      "id": "krzak_maly_c",
+      "x": 2.067,
+      "y": 0.892
     },
     {
       "id": "kamien_maly_a",
@@ -372,9 +387,9 @@ MAPY.p3_garaze = {
       "y": 0.555
     },
     {
-      "id": "zaspa_mala_c",
-      "x": 2.087,
-      "y": 0.89
+      "id": "zaspa_mala_b",
+      "x": 1.813,
+      "y": 0.528
     },
     {
       "id": "galezie_a",

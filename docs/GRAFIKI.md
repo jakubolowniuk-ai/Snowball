@@ -216,3 +216,9 @@ Na razie grafika zastępcza: atlas `bordowy` rysowany 1,4× większy (`skala` w 
 
 ## Boss Jacek i kartki (krok 9d, 9.12)
 Jacek: zastępczo atlas `pomaranczowy`, 1,2× większy (typ `jacek`). Kartka od Jacka na planszy i jako „twarz” w dialogu: na razie emoji 📜.
+
+## Sterowanie: joystick i celownik (11.12)
+Pliki w `assets/sterowanie/` (kwadratowe WebP, przezroczyste tło): `pad_podstawa` (podstawa joysticka), `pad_galka` (gałka), `pad_ikona` (ikona przeniesienia pada na drugą stronę), `cel_pierscien` (pierścień w miejscu celu), `cel_sila` (tło koła siły rzutu). Ścieżki w `grafikiSterowania` w `config.js`; `promien` mówi, jaką część połowy obrazka zajmuje rysowane koło (pierścień wypada wtedy na tym samym promieniu co dawne koło z kodu). Pomarańczowy łuk siły dalej rysuje kod. Gdy pliku brak, `draw.js` rysuje dawne koła.
+
+## Zabudowania (11.12)
+Pliki w `assets/dekoracje/budynki/`, wpisy w `dane/dekoracje.js` (kategorie `osiedle`, `garaze`, `szkola`, `rynek`, `gerald`, `park`; w edytorze Zabudowa → Budynki). Wycięte z zestawów 7–12 z `docs/PROMPTY_GRAFIK.md` (szachownica usunięta automatycznie), 2 px na jednostkę jak `dom_a`. Kotwice, podstawy kolizji i warstwy są szacunkowe: sprawdź w edytorze (widok owali) i popraw liczby w `dane/dekoracje.js`. Znane wady: szklarnia (`szklarnia_a`) ma przycięty śnieg po prawej (stykała się z domkiem elfa). Zestaw Geralda jest tylko w palecie, bo map poziomu 4 jeszcze nie ma.

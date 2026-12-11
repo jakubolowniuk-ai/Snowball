@@ -166,6 +166,36 @@ MAPY.p2_rynek = {
   },
   "dekoracje": [
     {
+      "id": "budka_a",
+      "x": 0.35,
+      "y": 0.57
+    },
+    {
+      "id": "budka_b",
+      "x": 0.52,
+      "y": 0.74
+    },
+    {
+      "id": "budka_c",
+      "x": 1.3,
+      "y": 0.2
+    },
+    {
+      "id": "choinka_podest_a",
+      "x": 0.738,
+      "y": 0.685
+    },
+    {
+      "id": "sanie_a",
+      "x": 1.398,
+      "y": 0.485
+    },
+    {
+      "id": "kiosk_a",
+      "x": 0.2,
+      "y": 0.4
+    },
+    {
       "id": "choinka_1",
       "x": 0.87,
       "y": 0.38
@@ -231,24 +261,14 @@ MAPY.p2_rynek = {
       "y": 0.65
     },
     {
-      "id": "dom_d",
-      "x": 1,
+      "id": "scena_a",
+      "x": 0.975,
       "y": 0.12
     },
     {
-      "id": "galezie_c",
-      "x": 1.293,
-      "y": 0.181
-    },
-    {
-      "id": "kamien_maly_c",
-      "x": 1.634,
-      "y": 0.683
-    },
-    {
-      "id": "krzak_maly_c",
-      "x": 1.394,
-      "y": 0.82
+      "id": "krzak_maly_b",
+      "x": 1.302,
+      "y": 0.636
     },
     {
       "id": "trawa_b",
@@ -284,6 +304,16 @@ MAPY.p2_rynek = {
       "id": "zaspa_mala_a",
       "x": 0.947,
       "y": 0.419
+    },
+    {
+      "id": "kamien_maly_a",
+      "x": 0.505,
+      "y": 0.314
+    },
+    {
+      "id": "kamien_maly_b",
+      "x": 0.238,
+      "y": 0.483
     }
   ],
   "stanowiska": {

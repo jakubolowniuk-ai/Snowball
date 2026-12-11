@@ -198,7 +198,22 @@ MAPY.p2_koniec = {
   },
   "dekoracje": [
     {
-      "id": "dom_a",
+      "id": "trzepak_a",
+      "x": 0.8,
+      "y": 0.3
+    },
+    {
+      "id": "smietnik_a",
+      "x": 2.5,
+      "y": 0.55
+    },
+    {
+      "id": "lawka_latarnia_a",
+      "x": 1.2,
+      "y": 0.9
+    },
+    {
+      "id": "blok_niski_a",
       "x": 0.2,
       "y": 0.42
     },
@@ -208,13 +223,13 @@ MAPY.p2_koniec = {
       "y": 0.82
     },
     {
-      "id": "dom_b",
+      "id": "blok_wysoki_a",
       "x": 1.32,
       "y": 0.38
     },
     {
-      "id": "dom_d",
-      "x": 2.05,
+      "id": "sklepik_a",
+      "x": 2,
       "y": 0.9
     },
     {
@@ -228,12 +243,12 @@ MAPY.p2_koniec = {
       "y": 0.9
     },
     {
-      "id": "szopa_a",
+      "id": "garaz_a",
       "x": 1.95,
       "y": 0.3
     },
     {
-      "id": "szopa_b",
+      "id": "garaz_b",
       "x": 2.17,
       "y": 0.33
     },

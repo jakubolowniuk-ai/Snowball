@@ -8,7 +8,8 @@ const NARZEDZIA_DEKORACJI = [
   { id: "zaznacz", ikona: "👆", nazwa: "Zaznacz: stuknij dekorację, przeciągnij, żeby przesunąć" },
 ];
 const NAZWY_KATEGORII = {
-  budynek: "Budynki", mur: "Mury", fort: "Forty", plot: "Płotki", choinka: "Choinki", balwan: "Bałwany",
+  budynek: "Domy i szopy", osiedle: "Osiedle", garaze: "Garaże", szkola: "Szkoła", rynek: "Rynek", gerald: "Kryjówka Geralda", park: "Park",
+  mur: "Mury", fort: "Forty", plot: "Płotki", choinka: "Choinki", balwan: "Bałwany",
   kamien: "Kamienie", drewno: "Drewno", zaspa: "Zaspy", zaspa_krucha: "Zaspy do rozbicia", krzak: "Krzaki", roslina: "Rośliny", lod: "Lód",
 };
 
@@ -24,7 +25,15 @@ const DRZEWO_DEKORACJI = [
       { nazwa: "Śnieg i lód", dzieci: [{ kat: "zaspa" }, { kat: "zaspa_krucha" }, { kat: "lod" }] },
     ],
   },
-  { nazwa: "Zabudowa", dzieci: [{ kat: "budynek" }, { kat: "mur" }, { kat: "plot" }, { kat: "fort" }] },
+  {
+    nazwa: "Zabudowa",
+    dzieci: [
+      { nazwa: "Budynki", dzieci: [{ kat: "budynek" }, { kat: "osiedle" }, { kat: "garaze" }, { kat: "szkola" }, { kat: "rynek" }, { kat: "gerald" }, { kat: "park" }] },
+      { kat: "mur" },
+      { kat: "plot" },
+      { kat: "fort" },
+    ],
+  },
   { kat: "balwan" },
 ];
 edytor.sciezkaDekoracji = []; // otwarte węzły drzewa (numery dzieci od korzenia)

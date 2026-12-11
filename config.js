@@ -25,6 +25,15 @@ const CONFIG = {
   strefaMartwaPadu: 0.12, // wychylenie mniejsze niż to (0-1) nie rusza zawodnika; większe = pełna prędkość
   przezroczystoscPadu: 0.35, // gdy nikt go nie dotyka
   przezroczystoscPaduAktywnego: 0.6, // gdy kciuk jest na padzie
+  // Grafiki sterowania (11.12; null = rysowanie kodem jak dawniej). Pierścienie: promien = gdzie w obrazku
+  // (ułamek połowy szerokości) leży linia pierścienia, żeby wypadła tam, gdzie dawny okrąg.
+  grafikiSterowania: {
+    podstawa: "assets/sterowanie/pad_podstawa.webp",
+    galka: "assets/sterowanie/pad_galka.webp",
+    ikona: "assets/sterowanie/pad_ikona.webp",
+    celPierscien: { plik: "assets/sterowanie/cel_pierscien.webp", promien: 0.854 },
+    celSila: { plik: "assets/sterowanie/cel_sila.webp", promien: 0.92 },
+  },
 
   // Rzut
   MAX_CHARGE: 1.5, // ile sekund ładuje się pełna siła
