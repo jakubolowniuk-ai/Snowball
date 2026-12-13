@@ -52,6 +52,7 @@ function klatka(teraz) {
   if (pokazFps) zapiszPomiar(pomiar.klatki, teraz - poprzedniCzas);
   poprzedniCzas = teraz;
 
+  sprawdzRozmiarEkranu(); // ekran.js: po obrocie albo zmianie paska systemu
   aktualizujWarstweTla(); // tło na osobnej warstwie: rysowane od nowa tylko po zmianie
   wyczyscPlansze();
   if (!stan.wMenu) {

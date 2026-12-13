@@ -33,13 +33,37 @@ function gestoscJakosci() {
   return (jakosc !== "wysoka" && CONFIG.gestoscJakosci[jakosc]) || CONFIG.maxGestoscEkranu;
 }
 
+// Widoczna wysokość ekranu w pikselach CSS (visualViewport: część strony, którą naprawdę widać)
+function wysokoscEkranu() {
+  const vv = window.visualViewport;
+  return Math.floor(Math.min(window.innerHeight, vv ? vv.height : Infinity));
+}
+// Rozmiar ekranu jako napis, żeby co klatkę łatwo sprawdzić, czy się zmienił
+function rozmiarEkranu() {
+  return window.innerWidth + "x" + wysokoscEkranu();
+}
+let zmierzonyEkran = "";
+
+// Co klatkę (game.js): gdy ekran zmienił rozmiar, a zdarzenie resize nie przyszło albo przyszło
+// za wcześnie (obrót telefonu), dopasuj płótno jeszcze raz
+function sprawdzRozmiarEkranu() {
+  if (rozmiarEkranu() === zmierzonyEkran) return;
+  dopasujDoEkranu();
+  aktualizujWidok();
+}
+
 function dopasujDoEkranu() {
   // Gęstość ekranu (devicePixelRatio): ile pikseli ekranu na jeden piksel CSS. Ograniczona,
   // bo przy gęstości 3 płótno ma 2,25 razy więcej pikseli niż przy 2, a różnicę trudno zobaczyć.
   const dpr = Math.min(window.devicePixelRatio || 1, gestoscJakosci());
   gestoscEkranu = dpr;
+  // Wysokość płótna = naprawdę widoczna część ekranu. Sam CSS (100dvh) na niektórych telefonach
+  // po obrocie albo przy pasku systemu dawał płótno wyższe niż ekran i joystick chował się
+  // pod dolną krawędzią (uwaga Jakuba 13.12).
+  canvas.style.height = wysokoscEkranu() + "px";
   const w = canvas.clientWidth;
   const h = canvas.clientHeight;
+  zmierzonyEkran = rozmiarEkranu();
   canvas.width = Math.round(w * dpr);
   canvas.height = Math.round(h * dpr);
 
