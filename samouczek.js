@@ -1,6 +1,6 @@
 // Samouczek w pierwszym zadaniu (krok 4b): krótkie podpowiedzi na ekranie. Najpierw przy
 // joysticku „Przesuń, żeby chodzić”, potem przy przeciwniku „Przytrzymaj tu i puść, żeby rzucić”,
-// a gdy na planszy pojawi się moneta albo bonus: „Traf śnieżką, żeby zabrać” (do pierwszego zebrania).
+// a gdy na planszy pojawi się moneta albo bonus: „Wejdź albo traf śnieżką” (do pierwszego zebrania).
 // Przeciwnicy czekają, aż gracz się ruszy i rzuci (rdzen.js). Pokazuje się tylko za pierwszym razem
 // (ZAPIS.kampania.samouczek); w Ustawieniach można go włączyć od nowa (decyzja Jakuba 6.12).
 
@@ -68,7 +68,7 @@ function podpowiedzZbierania(ctx, stan) {
   const y = cel.y - stan.kamera.y;
   const r = j(CONFIG.rozmiarPostaci) * 0.45;
   pierscienSamouczka(ctx, x, y, r * (1.2 + 0.3 * puls));
-  napisSamouczka(ctx, "Traf śnieżką, żeby zabrać", x, y - r * 2.6); // nad rzeczą
+  napisSamouczka(ctx, "Wejdź albo traf śnieżką", x, y - r * 2.6); // nad rzeczą
 }
 
 // Najbliższa graczowi moneta albo bonus (łup po przeciwniku albo bonus na planszy, bez Upicia)
