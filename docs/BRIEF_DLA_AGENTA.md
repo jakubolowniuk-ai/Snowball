@@ -22,7 +22,7 @@ Wszystko z `CLAUDE.md` zostaje (po polsku, małe kroki, plan przed większą zmi
 ## 4. Decyzje Jakuba
 
 ### Menu i kampania
-- Menu główne: **na środku bieżący poziom** (lista zadań, wygaszone = niewykonane, podświetlone = wykonane, przycisk „Graj”), po bokach opcje: Ustawienia, Sklep, Ekwipunek, Szybka misja, Przetrwanie, Arena multiplayer (później, nieaktywna). W wersji testowej także Edytor i „Mapy testowe” (za flagą `?test=1`).
+- Menu główne: **na środku bieżący poziom** (od 13.12 jako mapa planszowa z polami zadań zamiast listy; wykonane z gwiazdkami, następne podświetlone, przycisk „Graj”), po bokach opcje: Ustawienia, Sklep, Ekwipunek, Szybka misja, Przetrwanie, Arena multiplayer (później, nieaktywna). W wersji testowej także Edytor i „Mapy testowe” (za flagą `?test=1`).
 - Zadania wykonujemy **po kolei**. Po wykonaniu wszystkich zadań poziomu wchodzimy na następny. Zadania można **powtarzać raz dziennie na zadanie**, bez kosztu.
 - Po każdej planszy: **ekran wyniku** (gwiazdki 1–3, zdobyte monety i bonusy, „Jeszcze raz”), potem menu.
 - **Pauza** z możliwością powrotu do tej samej planszy. Wyjście z planszy bez powrotu (albo zamknięcie aplikacji) = plansza przegrana. Pauza też automatycznie, gdy aplikacja idzie w tło.
@@ -72,7 +72,8 @@ Dziś jest tylko „wyeliminuj wszystkich”. Dodaj cele jako dane zadania: wyel
 - 8 miejsc: czapka, rękawice, szalik, kurtka, buty, spodnie, kieszeń prawa, kieszeń lewa. Efekty się **sumują**, ale **suma każdej statystyki ma górny limit w `config.js`**.
 - Statystyki: prędkość biegu, czas ogłuszenia, życia, przeładowanie, czas bonusów, limit zapasu, drop monet, poślizg na lodzie. Nie ruszamy prędkości śnieżki.
 - Startowe efekty (do strojenia): czapka (krótsze ogłuszenie), rękawice (przeładowanie, ładowanie siły), szalik (czas bonusów), kurtka (+1 życie albo odporność), buty (bieg, poślizg), spodnie (mniejsze spowolnienie), kieszenie (limit zapasu, drop monet albo dodatkowy slot).
-- Przedmioty dostaje się ze sklepu, za wykonane poziomy i ze skrzyń. **Bez poziomów ulepszeń** na razie. Parametry przeciwników, gracza i ekwipunku będą dostrajane (poziom 15 w obecnej postaci jest tymczasowy).
+- Przedmioty dostaje się ze sklepu, za wykonane poziomy i ze skrzyń. **Bez poziomów ulepszeń** na razie.
+- **12–13.12:** przedmioty można sprzedać (za połowę ceny); wypadają też z bossów; im trudniejszy poziom, tym lepsze przedmioty (stopnie, bez kolorów rzadkości); przedmioty nie zmieniają wyglądu postaci; dotknięcie przedmiotu pokazuje różnicę względem założonego. Zasada wypadania: pytanie otwarte w `PLAN_WDROZENIA.md` (krok B). Parametry przeciwników, gracza i ekwipunku będą dostrajane (poziom 15 w obecnej postaci jest tymczasowy).
 
 ### Skórki
 - **Rozdzielone od ekwipunku.** W menu można wybrać kolor **każdego elementu ubrania**, nieodblokowane są wygaszone. Kolory kurtek przeciwników **mogą** być użyte przez gracza (bez znacznika nad głową).
@@ -123,6 +124,7 @@ Dźwięku, multiplayera online, kont, prawdziwych płatności, poziomów ulepsze
 - Czas działania Kolegi-cienia.
 - Czy minimalna wartość monety to zawsze 1.
 - Maksymalna długość mapy-ścieżki (pamięć telefonu).
+- Zasada wypadania przedmiotów według poziomu (stopnie czy sztuki, `PLAN_WDROZENIA.md`, krok B).
 
 ## 10. Ryzyka komercyjne (do wiadomości, bez działania teraz)
 Zmiana nazwy gry przed sklepami. Płatności tylko przez Apple i Google. Konta dzieci (RODO, zgoda rodzica, usuwanie konta w aplikacji). Zapis w telefonie da się podrobić, więc przy kontach monety i zakupy musi zatwierdzać serwer.

@@ -451,21 +451,26 @@ ZADANIA.test_pokonaj = { ...ZADANIA.sam_na_wszystkich, nazwa: "Test: sam na wszy
 ZADANIA.test_jacek = { ...ZADANIA.jacek_boss, nazwa: "Test: boss Jacek", nagrody: [] };
 
 // Poziomy kampanii po kolei; zadania w poziomie też po kolei
+// Mapa poziomu w menu (nowa szata 13.12): obrazek planszy i pola zadań w procentach obrazka
+// (x od lewej, y od góry), w kolejności zadań poziomu.
 const KAMPANIA = [
   {
     id: "poziom_1",
     nazwa: "Poziom 1: Za siostrę",
     // Kolejność według fabuły Jakuba (9.12); id zadań bez zmian, żeby zapisany postęp został
     zadania: ["wygrac_z_ekipa", "zebrac_rzeczy", "zdobyc_przedmiot", "dojsc_do_szkoly", "huligan_bartek"],
+    mapa: { grafika: "assets/menu/mapa_poziom_1.webp", pola: [[14.6, 75.6], [32.2, 54.0], [48.8, 68.7], [67.4, 80.6], [90.8, 60.4]] },
   },
   {
     id: "poziom_2",
     nazwa: "Poziom 2: Pomyłka Mikołaja",
     zadania: ["po_rzeczy_marysi", "bitwa_w_parku", "trening_z_kazikiem", "worek_marysi", "pomylka_mikolaja"],
+    mapa: { grafika: "assets/menu/mapa_poziom_2.webp", pola: [[8.8, 55.9], [27.3, 59.5], [48.8, 64.1], [68.4, 66.8], [85.9, 70.5]] },
   },
   {
     id: "poziom_3",
     nazwa: "Poziom 3: Na tropie Geralda",
     zadania: ["dolina_stawow", "trop_jacka", "sam_na_wszystkich", "arena_jacka", "jacek_boss"],
+    mapa: { grafika: "assets/menu/mapa_poziom_3.webp", pola: [[14.6, 58.2], [33.2, 60.4], [51.8, 65.9], [70.3, 68.7], [89.8, 64.1]] },
   },
 ];

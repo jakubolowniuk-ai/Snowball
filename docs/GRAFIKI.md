@@ -1,6 +1,6 @@
 # Snowcraft: grafiki
 
-Stan na 26.11.2026. Skala, kotwice, pliki grafik w grze i umowa dla nowych grafik. Wszystkie grafiki są własne (nie kopiujemy z oryginału), wycięte, z przezroczystym tłem, bez wypalonych cieni.
+Stan na 13.12.2026. Skala, kotwice, pliki grafik w grze i umowa dla nowych grafik. Wszystkie grafiki są własne (nie kopiujemy z oryginału), wycięte, z przezroczystym tłem, bez wypalonych cieni.
 
 ## Skala
 - Pole gry ma 1000 x 500 jednostek (tyle co w `podstawy.js`). **2 piksele pliku = 1 jednostka pola**, czyli pole to 2000 x 1000 px.
@@ -206,10 +206,10 @@ Do czasu dodania gra rysuje znaczki zastępcze. Przezroczysty PNG, bez cienia, c
 Na razie grafika zastępcza: atlas `granatowy` rysowany 1,3× większy (`skala` w typie `bartek`). Docelowo Bartek ma własny atlas, w tym samym układzie klatek co zawodnicy: wpisz jego nazwę w `kolor` typu `bartek` i dobierz `skala`.
 
 ## Kolega-cień (krok 7b, 7.12)
-Ikona bonusu do zrobienia (jak inne w `assets/bonusy/`). Po dodaniu wpisz ścieżkę w `grafika` typu `kolegaCien` w `config.js`. Sam cień rysuje kod (postać właściciela, ciemna i półprzezroczysta).
+Ikona bonusu: `assets/bonusy/kolega_cien.png` (13.12), ścieżka w `grafika` typu `kolegaCien` w `config.js`. Sam cień rysuje kod (postać właściciela, ciemna i półprzezroczysta).
 
 ## Twarze postaci do dialogów (krok 9a, 9.12)
-Do czasu dodania dialog pokazuje emoji w kolorowym kółku. Kwadratowy PNG, np. 256 × 256 px, przezroczyste tło albo jednolite, twarz z ramionami na środku (gra przycina do koła). Pliki np. `assets/twarze/zosia.png`; po wgraniu wpisz ścieżkę w polu `twarz` postaci w `dane/postacie.js`. Dziś postacie: bohater, Zosia, Bartek; dojdą Mama, Kazik, Marysia, Mikołaj, Jacek, Gerald.
+Twarze są już w grze (13.12, `assets/twarze/`). Kwadratowy PNG, np. 256 × 256 px, przezroczyste tło albo jednolite, twarz z ramionami na środku (gra przycina do koła). Pliki np. `assets/twarze/zosia.png`; po wgraniu wpisz ścieżkę w polu `twarz` postaci w `dane/postacie.js`. Dziś postacie: bohater, Zosia, Bartek; dojdą Mama, Kazik, Marysia, Mikołaj, Jacek, Gerald.
 
 ## Boss Mikołaj (krok 9c, 9.12)
 Na razie grafika zastępcza: atlas `bordowy` rysowany 1,4× większy (`skala` w typie `mikolaj`; czerwony ma gracz). Docelowo własny atlas w tym samym układzie klatek co zawodnicy: wpisz nazwę w `kolor` typu `mikolaj`. Worek (zdobycz w zadaniu 2.4) to na razie emoji 💰.
@@ -222,3 +222,12 @@ Pliki w `assets/sterowanie/` (kwadratowe WebP, przezroczyste tło): `pad_podstaw
 
 ## Zabudowania (11.12)
 Pliki w `assets/dekoracje/budynki/`, wpisy w `dane/dekoracje.js` (kategorie `osiedle`, `garaze`, `szkola`, `rynek`, `gerald`, `park`; w edytorze Zabudowa → Budynki). Wycięte z zestawów 7–12 z `docs/PROMPTY_GRAFIK.md` (szachownica usunięta automatycznie), 2 px na jednostkę jak `dom_a`. Kotwice, podstawy kolizji i warstwy są szacunkowe: sprawdź w edytorze (widok owali) i popraw liczby w `dane/dekoracje.js`. Znane wady: szklarnia (`szklarnia_a`) ma przycięty śnieg po prawej (stykała się z domkiem elfa). Zestaw Geralda jest tylko w palecie, bo map poziomu 4 jeszcze nie ma.
+
+## Szata graficzna menu (krok B, 13.12)
+Grafiki od Jakuba, przycięte i zapisane jako WebP (jakość 90). Rysunek i ramki są na stałe w obrazkach; tekst na przyciskach pisze kod (czcionka Baloo 2 ExtraBold, licencja SIL OFL, plik `assets/czcionki/OFL.txt`).
+- `assets/menu/`: przyciski (`btn`, `btn_wcisniety`, `btn_wygaszony`, `btn_szeroki`), `wstega` (tytuły), `ramka` (ramka mapy), `panel` (granatowa tablica ze śniegiem), pola mapy (`pole`, `pole_klodka`), zakładki, przełącznik, małe ikony (strzałka, zamknij, wróć, moneta, gwiazdki, kłódka) i ikony kafli (`ik_*`), tło menu `tlo` i mapy poziomów `mapa_poziom_1..3`. Ramki, panele, wstęgi i szerokie przyciski są rozciągane metodą 9 części (CSS `border-image`: rogi zostają, boki się rozciągają); liczby wycięcia są w `style.css`.
+- `assets/twarze/`: twarze 256 × 256 do dialogów (bohater, Zosia, Mama, Kazik, Bartek, Jacek, Mikołaj, Kolega). Kartka zostaje emoji.
+- `assets/ekwipunek/`: sylwetka, ramka miejsca, komórka plecaka, ikony pustych miejsc (`puste_*`) i 36 przedmiotów `{miejsce}_{1..6}` (miejsca: czapka, rękawice, szalik, kurtka, spodnie, buty; numer = stopień). Dziś w grze jest 6 przedmiotów ze stopniem 1; reszta czeka na krok z przedmiotami.
+- `assets/sklep/`: ikony kategorii i skrzynie (mała, duża, wielka; te same na mapie).
+- `assets/bonusy/kolega_cien.png`: ikona Kolegi-cienia.
+- Mapy poziomów mają małą rozdzielczość (wygenerowane), na dużym ekranie mogą być lekko rozmyte. Nowa mapa poziomu: obraz w `assets/menu/` i pole `mapa` poziomu w `dane/zadania.js` (`grafika` i `pola`: położenie pól zadań w procentach obrazka).

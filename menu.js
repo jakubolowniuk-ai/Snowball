@@ -1,34 +1,121 @@
-// Menu główne (krok 1): na środku bieżący poziom kampanii z listą zadań i przyciskiem "Graj",
-// po bokach Ustawienia i opcje na później. Tryb testowy (?test=1, zapis.js): Mapy testowe i Edytor
-// (na dole bocznych kolumn).
+// Menu główne (krok 1, nowa szata 13.12): na środku mapa poziomu kampanii z polami zadań
+// (jak gra planszowa) i przyciskiem "Graj", po bokach opcje, strzałki zmieniają oglądany poziom.
+// Tryb testowy (?test=1, zapis.js): Mapy testowe i Edytor (małe przyciski u góry).
 // Okno Ustawień: wibracja, jakość grafiki, samouczek od nowa, kod zapisu.
 
-// Lista zadań i przycisk "Graj" według postępu (kampania.js)
+// Skala sceny menu (844 x 390 jednostek, jak makieta) do ekranu telefonu: CSS --skala (style.css)
+function dopasujMenu() {
+  const skala = Math.min(window.innerWidth / 844, window.innerHeight / 390);
+  document.documentElement.style.setProperty("--skala", skala.toFixed(4));
+}
+window.addEventListener("resize", dopasujMenu);
+dopasujMenu();
+
+// --- Mapa poziomu: pola zadań jak w grze planszowej, zawodnik stoi na polu następnego zadania ---
+let poziomWidoku = null; // indeks oglądanego poziomu w KAMPANIA (strzałki); null = bieżący
+let wybranePole = null; // id zadania wybranego na mapie (dymek nad polem, "Graj" startuje je)
+let poziomZawodnika = null; // na którym poziomie zawodnik stał ostatnio (bez przejścia przy zmianie poziomu)
+
+// Stan pola: "wykonane", "nastepne", "wkrotce" (zadanie bez mapy) albo "zamkniete"
+function stanPola(id) {
+  if (!zadanieGotowe(id)) return "wkrotce";
+  if (zadanieWykonane(id)) return "wykonane";
+  return id === nastepneZadanie() ? "nastepne" : "zamkniete";
+}
+
+// Pole, na którym stoi zawodnik: następne zadanie, a gdy poziom wykonany, ostatnie pole
+function poleZawodnika(poziom) {
+  return poziom.zadania.find((id) => !zadanieWykonane(id)) || poziom.zadania[poziom.zadania.length - 1];
+}
+
+// Położenie pola i (procent obrazka mapy); bez danych pola równo w poprzek mapy
+function polozeniePola(poziom, i) {
+  const p = poziom.mapa && poziom.mapa.pola[i];
+  return p || [10 + (80 * i) / Math.max(1, poziom.zadania.length - 1), 60];
+}
+
 function odswiezMenu() {
-  document.getElementById("monetyMenu").textContent = `🪙 ${monety()}`;
+  document.querySelector("#monetyMenu span").textContent = monety();
   for (const b of document.querySelectorAll("#menu .testowy")) b.style.display = ZAPIS.ustawienia.test ? "" : "none";
-  const poziom = biezacyPoziom();
+  const iBiezacy = KAMPANIA.indexOf(biezacyPoziom());
+  if (poziomWidoku === null || poziomWidoku > iBiezacy) poziomWidoku = iBiezacy;
+  const poziom = KAMPANIA[poziomWidoku];
   document.getElementById("nazwaPoziomu").textContent = poziom.nazwa;
-  const lista = document.getElementById("listaZadan");
-  lista.innerHTML = "";
-  const nastepne = nastepneZadanie();
-  for (const id of poziom.zadania) {
+  document.getElementById("poziomWstecz").disabled = poziomWidoku === 0;
+  document.getElementById("poziomDalej").disabled = poziomWidoku >= iBiezacy;
+  document.getElementById("tloMapy").style.backgroundImage = poziom.mapa ? `url(${poziom.mapa.grafika})` : "";
+  const naPolu = poleZawodnika(poziom);
+  if (!poziom.zadania.includes(wybranePole)) wybranePole = naPolu;
+
+  const pola = document.getElementById("polaZadan");
+  pola.querySelectorAll(".poleZadania, #dymekPola").forEach((el) => el.remove());
+  poziom.zadania.forEach((id, i) => {
+    const [x, y] = polozeniePola(poziom, i);
+    const st = stanPola(id);
     const b = document.createElement("button");
-    const wykonane = zadanieWykonane(id);
-    b.className = wykonane ? "wykonane" : id === nastepne ? "nastepne" : "";
-    const znak = wykonane ? "✓" : id === nastepne ? "▶" : "•";
-    const gwiazdki = wykonane ? " " + "★".repeat(gwiazdkiZadania(id)) + "☆".repeat(3 - gwiazdkiZadania(id)) : "";
-    const dopisek = !zadanieGotowe(id) ? " (wkrótce)" : wykonane && powtorkaZuzyta(id) ? " (jutro)" : "";
-    b.textContent = `${znak} ${ZADANIA[id].nazwa}${gwiazdki}${dopisek}`;
-    b.disabled = !moznaZagrac(id);
-    b.addEventListener("click", () => zacznijZadanie(stan, id));
-    lista.appendChild(b);
-  }
+    b.className = "poleZadania napis" + (st === "zamkniete" || st === "wkrotce" ? " zamkniete" : "") + (id === wybranePole ? " wybrane" : "") + (st === "wykonane" && powtorkaZuzyta(id) ? " jutro" : "");
+    b.style.left = x + "%";
+    b.style.top = y + "%";
+    if (st === "wykonane" || st === "nastepne") b.innerHTML = `<span>${i + 1}</span>`;
+    if (st === "wykonane") {
+      const g = gwiazdkiZadania(id);
+      const gw = document.createElement("div");
+      gw.className = "gwiazdkiPola";
+      for (let k = 1; k <= 3; k++) gw.insertAdjacentHTML("beforeend", `<img src="assets/menu/${k <= g ? "gwiazda" : "gwiazda_pusta"}.webp" alt="">`);
+      b.appendChild(gw);
+    }
+    b.addEventListener("click", () => {
+      wybranePole = id;
+      odswiezMenu();
+    });
+    pola.appendChild(b);
+    if (id === wybranePole) {
+      const d = document.createElement("div");
+      d.id = "dymekPola";
+      d.className = "napis";
+      const dopisek = { wkrotce: "wkrótce", zamkniete: "najpierw poprzednie zadania", wykonane: powtorkaZuzyta(id) ? "powtórka jutro" : "" }[st] || "";
+      d.innerHTML = `${poziomWidoku + 1}.${i + 1} ${ZADANIA[id].nazwa}${dopisek ? `<br><small>${dopisek}</small>` : ""}`;
+      d.style.left = x + "%";
+      d.style.top = `calc(${y}% - ${id === naPolu ? 46 : 22}px)`;
+      pola.appendChild(d);
+    }
+  });
+  ustawZawodnika(poziom, naPolu);
   odswiezTrybyMenu();
   const graj = document.getElementById("przyciskGraj");
-  graj.disabled = !nastepne || !zadanieGotowe(nastepne);
-  graj.textContent = graj.disabled ? "Kolejne zadania wkrótce" : "Graj ▶";
+  const st = stanPola(wybranePole);
+  graj.disabled = !moznaZagrac(wybranePole);
+  graj.querySelector("span").textContent = !graj.disabled ? "Graj ▶" : st === "wkrotce" ? "Wkrótce" : st === "wykonane" ? "Jutro" : "Zablokowane";
 }
+
+// Zawodnik w wybranej skórce na polu; po wygranej przechodzi na następne pole (przejście CSS)
+function ustawZawodnika(poziom, id) {
+  let z = document.getElementById("zawodnikMapy");
+  if (!z) {
+    z = document.createElement("canvas");
+    z.id = "zawodnikMapy";
+  }
+  if (z.dataset.kolor !== ZAPIS.skorki.wybrane.kurtka) rysujSkorke(z, ZAPIS.skorki.wybrane.kurtka); // skorkiEkran.js
+  const [x, y] = polozeniePola(poziom, poziom.zadania.indexOf(id));
+  if (poziomZawodnika !== poziom.id) z.style.transition = "none"; // inny poziom: bez przejścia
+  z.style.left = x + "%";
+  z.style.top = y + "%";
+  document.getElementById("polaZadan").appendChild(z);
+  z.getBoundingClientRect(); // przeglądarka ustawia położenie od razu
+  z.style.transition = "";
+  poziomZawodnika = poziom.id;
+}
+
+document.getElementById("poziomWstecz").addEventListener("click", () => {
+  poziomWidoku = Math.max(0, poziomWidoku - 1);
+  wybranePole = null;
+  odswiezMenu();
+});
+document.getElementById("poziomDalej").addEventListener("click", () => {
+  poziomWidoku++;
+  wybranePole = null;
+  odswiezMenu();
+});
 
 // --- Przetrwanie i Szybka misja (krok 6) ---
 const przyciskPrzetrwanie = document.getElementById("przyciskPrzetrwanie");
@@ -36,12 +123,11 @@ const przyciskSzybka = document.getElementById("przyciskSzybka");
 
 function odswiezTrybyMenu() {
   const czekaj = czekanieNaPrzetrwanie();
-  const rekord = ZAPIS.przetrwanie.najlepszy ? ` · rekord ${czasMinuty(ZAPIS.przetrwanie.najlepszy)}` : "";
   przyciskPrzetrwanie.disabled = czekaj > 0;
-  przyciskPrzetrwanie.textContent = czekaj > 0 ? `⏱️ Przetrwanie (za ${Math.ceil(czekaj / 60000)} min)` : `⏱️ Przetrwanie${rekord}`;
+  przyciskPrzetrwanie.querySelector(".dopisek").textContent = czekaj > 0 ? `za ${Math.ceil(czekaj / 60000)} min` : ZAPIS.przetrwanie.najlepszy ? `rekord ${czasMinuty(ZAPIS.przetrwanie.najlepszy)}` : "";
   const szybka = szybkaMisjaDostepna();
   przyciskSzybka.disabled = !szybka;
-  przyciskSzybka.textContent = szybka ? "⚡ Szybka misja" : zadaniaSzybkiejMisji().length ? "⚡ Szybka misja (jutro)" : "⚡ Szybka misja (najpierw zadanie)";
+  przyciskSzybka.querySelector(".dopisek").textContent = szybka ? "" : zadaniaSzybkiejMisji().length ? "jutro" : "najpierw zadanie";
 }
 
 function zacznijPrzetrwanie(stan) {
@@ -106,8 +192,7 @@ document.getElementById("przyciskWrocFabuly").addEventListener("click", () => (k
 rozliczZadanieWToku();
 
 document.getElementById("przyciskGraj").addEventListener("click", () => {
-  const id = nastepneZadanie();
-  if (id) zacznijZadanie(stan, id);
+  if (wybranePole && moznaZagrac(wybranePole)) zacznijZadanie(stan, wybranePole);
 });
 
 // --- Ustawienia ---
@@ -123,14 +208,15 @@ function pokazUstawienia() {
 
 function odswiezUstawienia() {
   const u = ZAPIS.ustawienia;
-  document.getElementById("przyciskWibracja").textContent = u.wibracja ? "Włączona" : "Wyłączona";
+  document.getElementById("przyciskWibracja").className = "przelacznik" + (u.wibracja ? " wlaczony" : "");
+  document.getElementById("przyciskWibracja").title = u.wibracja ? "Włączona" : "Wyłączona";
   document.getElementById("przyciskSamouczek").textContent = ZAPIS.kampania.samouczek === false ? "Pokaże się" : "Pokaż od nowa";
   const jakosci = document.getElementById("wyborJakosci");
   jakosci.innerHTML = "";
   for (const [id, nazwa] of Object.entries(NAZWY_JAKOSCI)) {
     const b = document.createElement("button");
     b.textContent = nazwa;
-    b.className = u.jakosc === id ? "wybrane" : "";
+    b.className = "zakladka" + (u.jakosc === id ? " wybrane" : "");
     b.addEventListener("click", () => {
       u.jakosc = id;
       zapiszZapis();

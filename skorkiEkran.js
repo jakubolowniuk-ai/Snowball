@@ -1,58 +1,82 @@
-// Ekran skórek w menu (krok 7e): 16 kolorów kurtki z podglądem postaci. Odblokowane można wybrać,
-// zablokowane są wygaszone z ceną; dotknięcie zablokowanego kupuje go (gdy starcza monet).
+// Ekran skórek w menu (krok 7e, nowa szata 13.12): po lewej duży podgląd (przymierzanie), po prawej
+// siatka 16 kolorów kurtki. Dotknięcie koloru go przymierza; przycisk pod podglądem kupuje
+// zablokowany kolor albo zakłada odblokowany. Logika i zapis: skorki.js.
 
 const okienkoSkorek = document.getElementById("okienkoSkorek");
+let przymierzana = null; // kolor w podglądzie
 
 function pokazSkorki() {
   document.getElementById("komunikatSkorek").textContent = "";
+  przymierzana = ZAPIS.skorki.wybrane.kurtka;
   odswiezSkorki();
-  okienkoSkorek.style.display = "flex";
+  okienkoSkorek.style.display = "block";
 }
 
-// Podgląd: klatka "stanie" z przodu z atlasu koloru, na małym płótnie
-function podgladSkorki(kolor) {
+// Klatka "stanie" z przodu z atlasu koloru na płótnie c (podgląd skórki, zawodnik na mapie menu)
+function rysujSkorke(c, kolor) {
   const k = ZAWODNIK.klatki.przod.stanie;
-  const c = document.createElement("canvas");
   c.width = k.aw;
   c.height = k.ah;
-  c.className = "podgladSkorki";
+  c.dataset.kolor = kolor;
   const img = new Image();
-  img.onload = () => c.getContext("2d").drawImage(img, k.ax, k.ay, k.aw, k.ah, 0, 0, k.aw, k.ah);
+  img.onload = () => {
+    if (c.dataset.kolor !== kolor) return; // w międzyczasie inny kolor
+    const ctx = c.getContext("2d");
+    ctx.clearRect(0, 0, k.aw, k.ah);
+    ctx.drawImage(img, k.ax, k.ay, k.aw, k.ah, 0, 0, k.aw, k.ah);
+  };
   img.src = ZAWODNIK.atlas(kolor);
-  return c;
 }
 
 function odswiezSkorki() {
   const element = "kurtka"; // dziś tylko kurtka (dane/skorki.js)
-  document.getElementById("monetySkorek").textContent = `🪙 ${monety()}`;
+  okienkoSkorek.querySelector(".ileMonet").textContent = monety();
+  const odblokowanych = KOLORY_SKOREK.filter(({ id }) => skorkaOdblokowana(element, id)).length;
+  document.getElementById("ileSkorek").textContent = `${odblokowanych} / ${KOLORY_SKOREK.length} odblokowane`;
+  // Podgląd przymierzanego koloru i przycisk: Kup / Załóż / Założona
+  const duza = document.getElementById("duzaSkorka");
+  if (duza.dataset.kolor !== przymierzana) rysujSkorke(duza, przymierzana);
+  document.getElementById("nazwaSkorki").textContent = nazwaKoloru(przymierzana);
+  const przycisk = document.getElementById("przyciskKupSkorke");
+  const odblokowana = skorkaOdblokowana(element, przymierzana);
+  const zalozona = ZAPIS.skorki.wybrane[element] === przymierzana;
+  przycisk.disabled = zalozona;
+  przycisk.querySelector("span").innerHTML = zalozona ? "Założona ✔" : odblokowana ? "Załóż" : `Kup <img src="assets/menu/moneta.webp" alt="">${CONFIG.skorki.cena}`;
+  // Siatka kolorów
   const lista = document.getElementById("listaSkorek");
   lista.innerHTML = "";
   for (const { id, nazwa } of KOLORY_SKOREK) {
-    const odblokowana = skorkaOdblokowana(element, id);
-    const wybrana = ZAPIS.skorki.wybrane[element] === id;
+    const otwarta = skorkaOdblokowana(element, id);
     const b = document.createElement("button");
-    b.className = "skorka" + (wybrana ? " wybrane" : "") + (odblokowana ? "" : " zablokowana");
-    const podpis = document.createElement("small");
-    podpis.textContent = wybrana ? "✓ założona" : odblokowana ? "załóż" : `🪙 ${CONFIG.skorki.cena}`;
-    const n = document.createElement("b");
-    n.textContent = nazwa;
-    b.append(podgladSkorki(id), n, podpis);
+    b.className = "skorka" + (id === przymierzana ? " wybrane" : "") + (otwarta ? "" : " zablokowana");
+    b.title = nazwa;
+    const c = document.createElement("canvas");
+    rysujSkorke(c, id);
+    b.appendChild(c);
+    if (!otwarta) b.insertAdjacentHTML("beforeend", '<img class="klodkaSkorki" src="assets/menu/klodka.webp" alt="">');
+    else if (ZAPIS.skorki.wybrane[element] === id) b.insertAdjacentHTML("beforeend", '<span class="zalozona">✔</span>');
     b.addEventListener("click", () => {
-      const komunikat = document.getElementById("komunikatSkorek");
-      if (odblokowana) wybierzSkorke(element, id);
-      else if (kupSkorke(element, id)) {
-        wybierzSkorke(element, id);
-        komunikat.textContent = `Odblokowano: ${nazwa}`;
-      } else komunikat.textContent = `Za mało monet (potrzeba ${CONFIG.skorki.cena})`;
+      przymierzana = id;
+      document.getElementById("komunikatSkorek").textContent = otwarta ? "" : "Dotknij przycisku pod postacią, żeby kupić ten kolor.";
       odswiezSkorki();
     });
     lista.appendChild(b);
   }
 }
 
+document.getElementById("przyciskKupSkorke").addEventListener("click", () => {
+  const element = "kurtka";
+  const komunikat = document.getElementById("komunikatSkorek");
+  if (skorkaOdblokowana(element, przymierzana)) wybierzSkorke(element, przymierzana);
+  else if (kupSkorke(element, przymierzana)) {
+    wybierzSkorke(element, przymierzana);
+    komunikat.textContent = `Odblokowano: ${nazwaKoloru(przymierzana)}`;
+  } else komunikat.textContent = `Za mało monet (potrzeba ${CONFIG.skorki.cena})`;
+  odswiezSkorki();
+});
 document.getElementById("przyciskSkorki").addEventListener("click", pokazSkorki);
 document.getElementById("zamknijSkorki").addEventListener("click", () => {
   okienkoSkorek.style.display = "none";
-  odswiezMenu(); // licznik monet w menu
-  if (okienkoSklepu.style.display === "flex") odswiezSklep(); // otwarte ze sklepu
+  odswiezMenu(); // licznik monet i kolor zawodnika na mapie
+  if (okienkoSklepu.style.display === "block") odswiezSklep(); // otwarte ze sklepu
 });

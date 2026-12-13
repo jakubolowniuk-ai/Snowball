@@ -66,6 +66,23 @@ function zalozPrzedmiot(miejsce, id) {
   zapiszZapis();
 }
 
+// Sprzedaje przedmiot id (zdejmuje go, gdy założony) za część ceny (config.js → sklep.sprzedaz);
+// zwraca liczbę monet albo 0, gdy gracz go nie ma
+function sprzedajPrzedmiot(id) {
+  const ekw = ZAPIS.ekwipunek;
+  if (!ekw.posiadane.includes(id)) return 0;
+  const cena = cenaSprzedazy(id);
+  ekw.posiadane = ekw.posiadane.filter((x) => x !== id);
+  for (const m of MIEJSCA_EKWIPUNKU) if (ekw.zalozone[m] === id) delete ekw.zalozone[m];
+  dodajMonety(cena); // lupy.js, zapisuje
+  zapiszZapis();
+  return cena;
+}
+
+function cenaSprzedazy(id) {
+  return Math.round(CONFIG.sklep.cenaPrzedmiotu * CONFIG.sklep.sprzedaz);
+}
+
 // Wkłada rodzaj bonusu do kieszeni (null = pusta); bez kurtki nie można
 function wlozDoKieszeni(kieszen, idBonusu) {
   const ekw = ZAPIS.ekwipunek;
