@@ -86,10 +86,11 @@ const CONFIG = {
   sklep: {
     cenaBonusu: 20,
     cenaPrzedmiotu: 150,
+    sprzedaz: 0.5, // sprzedaż przedmiotu w Ekwipunku: taka część ceny przedmiotu (decyzja Jakuba 13.12)
     skrzynie: {
-      mala: { nazwa: "Mała skrzynia", ikona: "📦", cena: 60, losowania: 1, monety: [20, 60], szanse: { monety: 0.6, bonus: 0.35, przedmiot: 0.05 }, grafika: null },
-      duza: { nazwa: "Duża skrzynia", ikona: "🎁", cena: 150, losowania: 2, monety: [40, 120], szanse: { monety: 0.45, bonus: 0.4, przedmiot: 0.15 }, grafika: null },
-      wielka: { nazwa: "Wielka skrzynia", ikona: "💎", cena: 350, losowania: 3, monety: [80, 200], szanse: { monety: 0.3, bonus: 0.4, przedmiot: 0.3 }, grafika: null },
+      mala: { nazwa: "Mała skrzynia", ikona: "📦", cena: 60, losowania: 1, monety: [20, 60], szanse: { monety: 0.6, bonus: 0.35, przedmiot: 0.05 }, grafika: "assets/sklep/skrzynia_mala.webp" },
+      duza: { nazwa: "Duża skrzynia", ikona: "🎁", cena: 150, losowania: 2, monety: [40, 120], szanse: { monety: 0.45, bonus: 0.4, przedmiot: 0.15 }, grafika: "assets/sklep/skrzynia_duza.webp" },
+      wielka: { nazwa: "Wielka skrzynia", ikona: "💎", cena: 350, losowania: 3, monety: [80, 200], szanse: { monety: 0.3, bonus: 0.4, przedmiot: 0.3 }, grafika: "assets/sklep/skrzynia_wielka.webp" },
     },
   },
   // Skórki (krok 7e, dane/skorki.js; liczby robocze): cena odblokowania koloru kurtki w monetach,
@@ -700,7 +701,7 @@ const CONFIG = {
       // od zbierającego, w stronę najbliższego przeciwnika, i zbija śnieżki drużyny przeciwnej
       // (w promieniu promienZbijania); śnieżki swojej drużyny lecą przez niego, nie da się go trafić.
       // Ikona zastępcza (kula w kolorze), docelowo grafika Jakuba.
-      { id: "kolegaCien", nazwa: "Kolega-cień", kolor: "#4a4a5a", czasTrwania: 10, waga: 2, grafika: null, odleglosc: 0.07, promienZbijania: 0.035 },
+      { id: "kolegaCien", nazwa: "Kolega-cień", kolor: "#4a4a5a", czasTrwania: 10, waga: 2, grafika: "assets/bonusy/kolega_cien.png", odleglosc: 0.07, promienZbijania: 0.035 },
       // Upicie: bonus wybucha, wszyscy żywi w kręgu idą krzywo (czas i reszta w sekcji upicie wyżej)
       { id: "upicie", nazwa: "Upicie", kolor: "#a64ad6", waga: 2, grafika: "assets/bonusy/upicie.png" },
     ],
