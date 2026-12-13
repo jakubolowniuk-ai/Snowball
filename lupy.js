@@ -95,6 +95,39 @@ function zostawLup(stan, z) {
   }
 }
 
+// Promień łupu (jednostki pola) według rodzaju; ten sam przy trafieniu śnieżką i przy wejściu
+function promienLupu(l) {
+  if (l.typ === "bonus") return j(CONFIG.bonusy.promienTrafienia);
+  if (l.typ === "rzecz") return j(CONFIG.rzeczy.promien);
+  if (l.typ === "przedmiot" || l.typ === "zdobycz" || l.typ === "kartka" || l.typ === "ubranie") return j(CONFIG.przedmiot.promien);
+  if (l.typ === "skrzynia") return j(CONFIG.skrzyniaNaMapie.promien);
+  return j(CONFIG.lupy.promien);
+}
+
+// Zbieranie wejściem (decyzja Jakuba 13.12): drużyna gracza (gracz, sojusznik, Kolega-cień) zbiera łupy
+// i bonusy z planszy, gdy na nie wejdzie; rzut śnieżką dalej działa. Skrzynie z mapy tylko trafieniem.
+// Przedmiot z celu "przedmiot" (niesie go gracz) podnosi wejściem tylko sam gracz.
+function zbierajWejsciem(stan) {
+  if (!CONFIG.lupy.zbieranieWejsciem) return;
+  const zbierajacy = [];
+  for (const z of wszystkiePostacie(stan)) {
+    if (z.druzyna !== stan.gracz.druzyna || z.wyeliminowany) continue;
+    zbierajacy.push({ z, x: z.x, y: z.y });
+    const cien = z.bonusy.find((ab) => ab.typ === "kolegaCien");
+    if (cien && cien.x !== undefined) zbierajacy.push({ z, x: cien.x, y: cien.y, cien: true });
+  }
+  for (const k of zbierajacy) {
+    for (const l of stan.lupy.slice()) {
+      if (l.typ === "skrzynia") continue;
+      if (l.typ === "przedmiot" && (k.z !== stan.gracz || k.cien)) continue;
+      if (odleglosc(k.x, k.y, l.x, l.y) <= PROMIEN_POSTACI + promienLupu(l)) zbierzLup(stan, l);
+    }
+    for (const b of stan.bonusy.slice()) {
+      if (odleglosc(k.x, k.y, b.x, b.y) <= PROMIEN_POSTACI + j(CONFIG.bonusy.promienTrafienia)) zdobadzBonus(stan, k.z, b);
+    }
+  }
+}
+
 // Śnieżka sn może zebrać łup? Tylko drużyna gracza (gracz, sojusznik)
 function sniezkaZbieraLupy(stan, sn) {
   return sn.druzyna === stan.gracz.druzyna;
