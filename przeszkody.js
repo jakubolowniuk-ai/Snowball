@@ -170,22 +170,33 @@ function stopyWScianie(x, y) {
 
 // Wypycha stopy (punkt x, y) ze ścian najkrótszą drogą (w poziomie albo w pionie), kilka razy,
 // żeby przy narożnikach też wyszło. Zwraca nowe { x, y }.
-function wypchnijStopyZeScian(x, y) {
+// g: dozwolone miejsca stóp { x0, x1, y0, y1 } (w świecie); kierunku, który wypchnąłby poza nie,
+// nie wybieramy (C2, 14.12: ściana przy krawędzi świata wypychała gracza poza świat i ten się zacinał).
+function wypchnijStopyZeScian(x, y, g = null) {
   const s = scianyPoziomu();
   if (!s.wiersze.length) return { x, y };
   const { rx, ry } = _stopyProstokat();
+  const wGranicach = (nx, ny) => !g || (nx >= g.x0 && nx <= g.x1 && ny >= g.y0 && ny <= g.y1);
   for (let proba = 0; proba < 4; proba++) {
     let ruszone = false;
     for (let w = Math.floor((y - ry) / s.r); w <= Math.floor((y + ry) / s.r) && !ruszone; w++) {
       for (let k = Math.floor((x - rx) / s.r); k <= Math.floor((x + rx) / s.r) && !ruszone; k++) {
         if (!scianaWKratce(k, w)) continue;
         // Nakładanie się prostokąta stóp i kratki w obu osiach
-        const lewo = x + rx - k * s.r; // o tyle trzeba w lewo
-        const prawo = (k + 1) * s.r - (x - rx); // o tyle w prawo
-        const gora = y + ry - w * s.r;
-        const dol = (w + 1) * s.r - (y - ry);
+        let lewo = x + rx - k * s.r; // o tyle trzeba w lewo
+        let prawo = (k + 1) * s.r - (x - rx); // o tyle w prawo
+        let gora = y + ry - w * s.r;
+        let dol = (w + 1) * s.r - (y - ry);
+        if (Math.min(lewo, prawo, gora, dol) <= 0) continue;
+        // Kierunki poza świat odpadają (chyba że żaden nie zostaje)
+        const zle = [!wGranicach(x - lewo - 0.01, y), !wGranicach(x + prawo + 0.01, y), !wGranicach(x, y - gora - 0.01), !wGranicach(x, y + dol + 0.01)];
+        if (!zle.every(Boolean)) {
+          if (zle[0]) lewo = Infinity;
+          if (zle[1]) prawo = Infinity;
+          if (zle[2]) gora = Infinity;
+          if (zle[3]) dol = Infinity;
+        }
         const m = Math.min(lewo, prawo, gora, dol);
-        if (m <= 0) continue;
         if (m === lewo) x -= lewo + 0.01;
         else if (m === prawo) x += prawo + 0.01;
         else if (m === gora) y -= gora + 0.01;
@@ -197,12 +208,12 @@ function wypchnijStopyZeScian(x, y) {
   }
   if (!stopyWScianie(x, y)) return { x, y };
   // Dalej w ścianie (np. głęboko w ukośnej ścianie): najbliższe wolne miejsce dookoła
-  for (let d = s.r / 4; d <= s.r * 8; d += s.r / 4) {
+  for (let d = s.r / 4; d <= s.r * 16; d += s.r / 4) {
     for (let n = 0; n < 16; n++) {
       const kat = (n * Math.PI) / 8;
       const nx = x + Math.cos(kat) * d;
       const ny = y + Math.sin(kat) * d;
-      if (!stopyWScianie(nx, ny)) return { x: nx, y: ny };
+      if (!stopyWScianie(nx, ny) && wGranicach(nx, ny)) return { x: nx, y: ny };
     }
   }
   return { x, y };
@@ -292,6 +303,10 @@ function stopyWPrzeszkodzie(x, y) {
 // Wypycha zawodnika z przeszkód na brzeg owalu (dzięki temu "ślizga się" po przeszkodzie)
 function wypchnijZPrzeszkod(z) {
   const przesuniecieStop = PROMIEN_POSTACI * 0.85; // stopy są niżej niż środek zawodnika
+  // Dozwolone miejsca środka postaci: świat bez promienia postaci (jak ograniczDoSwojejStrony w rdzen.js)
+  const sw = stan.swiat;
+  const r = PROMIEN_POSTACI;
+  const g = sw ? { x0: sw.x0 + r, x1: sw.x1 - r, y0: sw.y0 + r, y1: sw.y1 - r } : null;
   for (const p of przeszkody()) {
     const o = owalDlaStop(p);
     let dx = (z.x - p.x) / o.rx;
@@ -300,11 +315,25 @@ function wypchnijZPrzeszkod(z) {
     if (d2 >= 1) continue;
     if (d2 === 0) dy = -1; // dokładnie w środku: wypychamy do góry
     const k = 1 / Math.sqrt(dx * dx + dy * dy);
-    z.x = p.x + dx * k * o.rx;
-    z.y = p.y + dy * k * o.ry - przesuniecieStop;
+    let nx = p.x + dx * k * o.rx;
+    let ny = p.y + dy * k * o.ry - przesuniecieStop;
+    // Wypchnięcie poza świat: zostajemy przy krawędzi i wychodzimy z owalu wzdłuż niej (C2, 14.12)
+    if (g && (nx < g.x0 || nx > g.x1)) {
+      nx = Math.min(Math.max(nx, g.x0), g.x1);
+      const ex = (nx - p.x) / o.rx;
+      ny = p.y + (dy < 0 ? -1 : 1) * Math.sqrt(Math.max(0, 1 - ex * ex)) * o.ry - przesuniecieStop;
+    }
+    if (g && (ny < g.y0 || ny > g.y1)) {
+      ny = Math.min(Math.max(ny, g.y0), g.y1);
+      const ey = (ny + przesuniecieStop - p.y) / o.ry;
+      nx = p.x + (dx < 0 ? -1 : 1) * Math.sqrt(Math.max(0, 1 - ey * ey)) * o.rx;
+    }
+    z.x = nx;
+    z.y = ny;
   }
-  // Ściany: wypychamy stopy z kratek (zawodnik "ślizga się" wzdłuż ściany)
-  const st = wypchnijStopyZeScian(z.x, z.y + przesuniecieStop);
+  // Ściany: wypychamy stopy z kratek (zawodnik "ślizga się" wzdłuż ściany), nie poza świat
+  const gs = g && { x0: g.x0, x1: g.x1, y0: g.y0 + przesuniecieStop, y1: g.y1 + przesuniecieStop };
+  const st = wypchnijStopyZeScian(z.x, z.y + przesuniecieStop, gs);
   z.x = st.x;
   z.y = st.y - przesuniecieStop;
 }
