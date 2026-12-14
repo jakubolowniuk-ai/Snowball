@@ -710,7 +710,8 @@ function predkoscPostaci(z) {
   const laska = maEfekt(z, "laska") ? typBonusu("laska").mnoznikPredkosci : 1;
   const wolno = maEfekt(z, "spowolnieniePrzeciwnikow") ? typBonusu("spowolnieniePrzeciwnikow").mnoznikPredkosci : 1;
   const ciezar = z.mnoznikNiesienia || 1; // niesiony przedmiot z modyfikatorem "spowolnienie" (cele.js)
-  return j(CONFIG.predkoscZawodnika) * z.mnoznikPredkosci * laska * wolno * ciezar; // z.mnoznikPredkosci: z typu
+  const baza = z.gracz ? CONFIG.predkoscGracza : CONFIG.predkoscZawodnika; // gracz wolniej (Jakub 14.12)
+  return j(baza) * z.mnoznikPredkosci * laska * wolno * ciezar; // z.mnoznikPredkosci: z typu
 }
 
 // Krok postaci w stronę punktu, z limitem prędkości. Zwraca true, gdy doszła.

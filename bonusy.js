@@ -22,17 +22,28 @@ function zacznijBonusy(stan) {
   stan.doBonusu = B().pierwszyPoSekundach;
 }
 
-// Losowanie typu według wag. Sojusznik nie losuje się, gdy gracz już ma żywego sojusznika.
-function losujTypBonusu(stan) {
+// Wybór typu bonusu z listy typy według udziału ze źródła zrodlo ("plansza", "przeciwnik", "skrzynia";
+// config.js → bonusy.typy[].udzial). losuj: funkcja 0..1 (los() w grze, Math.random w menu).
+// Zwraca null, gdy żaden typ z listy nie ma udziału.
+function typWedlugUdzialu(typy, zrodlo, losuj) {
+  const udzial = (t) => (t.udzial && t.udzial[zrodlo]) || 0;
+  const zUdzialem = typy.filter((t) => udzial(t) > 0);
+  if (!zUdzialem.length) return null;
+  const suma = zUdzialem.reduce((s, t) => s + udzial(t), 0);
+  let r = losuj() * suma;
+  for (const t of zUdzialem) {
+    r -= udzial(t);
+    if (r < 0) return t;
+  }
+  return zUdzialem[zUdzialem.length - 1];
+}
+
+// Losowanie typu bonusu w grze (zrodlo: "plansza" albo "przeciwnik"). Sojusznik nie losuje się,
+// gdy gracz już ma żywego sojusznika. Zwraca null, gdy nie ma czego losować.
+function losujTypBonusu(stan, zrodlo = "plansza") {
   if (B().wymusTyp) return typBonusu(B().wymusTyp); // tryb testowy: zawsze ten typ
   const typy = B().typy.filter((t) => t.id !== "sojusznik" || !maSojusznika(stan, "czerwoni"));
-  const suma = typy.reduce((s, t) => s + t.waga, 0);
-  let r = los() * suma;
-  for (const t of typy) {
-    r -= t.waga;
-    if (r <= 0) return t;
-  }
-  return typy[typy.length - 1];
+  return typWedlugUdzialu(typy, zrodlo, los);
 }
 
 // Czy w punkcie (x, y) można położyć bonus?
@@ -87,7 +98,8 @@ function polozBonus(stan) {
     const x = t * W + nx * o;
     const y = (1 - t) * H + ny * o;
     if (dobreMiejsceBonusu(stan, x, y)) {
-      const typ = losujTypBonusu(stan);
+      const typ = losujTypBonusu(stan, "plansza");
+      if (!typ) return false;
       stan.bonusy.push({ id: noweId(stan), typ: typ.id, x, y, zostalo: B().czasZycia });
       return true;
     }
@@ -102,7 +114,9 @@ function polozBonusWielka(stan) {
     const x = losuj(sw.x0, sw.x1);
     const y = losuj(sw.y0, sw.y1);
     if (dobreMiejsceBonusu(stan, x, y)) {
-      stan.bonusy.push({ id: noweId(stan), typ: losujTypBonusu(stan).id, x, y, zostalo: B().czasZycia });
+      const typ = losujTypBonusu(stan, "plansza");
+      if (!typ) return false;
+      stan.bonusy.push({ id: noweId(stan), typ: typ.id, x, y, zostalo: B().czasZycia });
       return true;
     }
   }

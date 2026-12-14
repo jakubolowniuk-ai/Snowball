@@ -140,7 +140,7 @@ Ustalenia Jakuba (12–13.12) do następnego kroku z przedmiotami (jeszcze nie z
 ### Krok C: ustalenia Jakuba z 14.12 (do zrobienia, zaczynamy w nowym czacie) 🔨
 Kolejność: C1 → C2 → C3 → C4, każdy krok osobno (commit, PR, link do scalenia). Jakub prosił, żeby niczego nie scalać bez jego zgody. Pytania do C3 są otwarte (niżej).
 
-**C1: liczby i drobne zmiany** (zgoda Jakuba 14.12)
+**C1: liczby i drobne zmiany** (zgoda Jakuba 14.12) ✅ (14.12): osobne `predkoscGracza`, udziały bonusów `udzial` (plansza, przeciwnik, skrzynia), bonusy w nagrodach zadań bez `id` (losowane jak ze skrzyni), skórki z polem `poziom` w `dane/skorki.js`
 - Kolega-cień: `czasTrwania` 20 s.
 - Gracz chodzi o 20% wolniej: tylko gracz (przeciwnicy bez zmian), czyli 0,24 zamiast 0,3 szerokości pola na sekundę (`predkoscZawodnika` dziś wspólne, potrzebne osobne pole dla gracza).
 - Gwiazdki: kryteria zostają (3★ bez trafienia, 2★ jedno trafienie, 1★ reszta). Nowe: na mapie od A do B (cel `meta`, też z powrotem), gdy przy wygranej na planszy zostali żywi przeciwnicy, tylko 1★.

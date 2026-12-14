@@ -28,7 +28,8 @@
 //   "gubienie" (trafiony gracz upuszcza przedmiot), "spowolnienie" (z przedmiotem wolniej),
 // - sklad: przeciwnicy na start ({ typ, ile, zycia } jak skladPoziomow w config.js; może być pusty),
 // - grupy: zasadzki (strefy.js): { strefa, wejscie (id z mapy), sklad, powrot (tylko z przedmiotem) },
-// - nagrody: za pierwsze wykonanie, lista { typ: "monety", ile }, { typ: "bonus", id, ile } albo
+// - nagrody: za pierwsze wykonanie, lista { typ: "monety", ile }, { typ: "bonus", ile } (bonus losowany
+//   jak ze skrzyni, Jakub 14.12; z id: ten rodzaj, np. { typ: "bonus", id: "kakao", ile: 1 }) albo
 //   { typ: "przedmiot", id } (ekwipunek, id z dane/przedmioty.js) albo { typ: "skrzynia", id }
 //   (mala, duza, wielka z config.js → sklep; otwiera się od razu) albo
 //   { typ: "skorka", element: "kurtka", kolor } (kolor z dane/skorki.js),
@@ -55,7 +56,7 @@ const ZADANIA = {
     modyfikatory: [],
     nagrody: [
       { typ: "monety", ile: 10 },
-      { typ: "bonus", id: "kakao", ile: 1 },
+      { typ: "bonus", ile: 1 },
     ],
     gwiazdki: { trzyMaxTrafien: 0, dwieMaxTrafien: 1 },
   },
@@ -100,7 +101,7 @@ const ZADANIA = {
     modyfikatory: [],
     nagrody: [
       { typ: "monety", ile: 20 },
-      { typ: "bonus", id: "gwiazdka", ile: 1 },
+      { typ: "bonus", ile: 1 },
     ],
     gwiazdki: { trzyMaxTrafien: 0, dwieMaxTrafien: 1 },
   },
@@ -131,7 +132,7 @@ const ZADANIA = {
     modyfikatory: ["gubienie", "spowolnienie"],
     nagrody: [
       { typ: "monety", ile: 25 },
-      { typ: "bonus", id: "pierniczek", ile: 1 },
+      { typ: "bonus", ile: 1 },
     ],
     gwiazdki: { trzyMaxTrafien: 0, dwieMaxTrafien: 1 },
   },
@@ -158,7 +159,7 @@ const ZADANIA = {
     modyfikatory: [],
     nagrody: [
       { typ: "monety", ile: 40 },
-      { typ: "bonus", id: "bombka", ile: 1 },
+      { typ: "bonus", ile: 1 },
     ],
     gwiazdki: { trzyMaxTrafien: 1, dwieMaxTrafien: 3 },
   },
@@ -209,7 +210,7 @@ const ZADANIA = {
     dialogPo: [
       { kto: "kazik", tekst: "Przyszedłeś! Ale tu się dzieje! Zanim pójdziemy dalej, potrenujesz ze mną?" },
     ],
-    nagrody: [{ typ: "monety", ile: 30 }, { typ: "bonus", id: "laska", ile: 1 }],
+    nagrody: [{ typ: "monety", ile: 30 }, { typ: "bonus", ile: 1 }],
     gwiazdki: { trzyMaxTrafien: 0, dwieMaxTrafien: 1 },
   },
   trening_z_kazikiem: {
@@ -250,7 +251,7 @@ const ZADANIA = {
       { kto: "bohater", tekst: "Mam worek! Zeszyty Marysi, jej szalik... i paczki z kokardami?" },
       { kto: "mikolaj", tekst: "HO, HO, STOP! Złodzieju! To mój worek z prezentami!" },
     ],
-    nagrody: [{ typ: "monety", ile: 40 }, { typ: "bonus", id: "bombka", ile: 1 }],
+    nagrody: [{ typ: "monety", ile: 40 }, { typ: "bonus", ile: 1 }],
     gwiazdki: { trzyMaxTrafien: 0, dwieMaxTrafien: 1 },
   },
   pomylka_mikolaja: {
@@ -318,7 +319,7 @@ const ZADANIA = {
     dialogPo: [
       { kto: "bohater", tekst: "Jacek. To on rozkazuje chłopakom. A nad nim jest jakiś „szef”... Gerald!" },
     ],
-    nagrody: [{ typ: "monety", ile: 45 }, { typ: "bonus", id: "niewidzialnosc", ile: 1 }],
+    nagrody: [{ typ: "monety", ile: 45 }, { typ: "bonus", ile: 1 }],
     gwiazdki: { trzyMaxTrafien: 0, dwieMaxTrafien: 1 },
   },
   sam_na_wszystkich: {
@@ -354,7 +355,7 @@ const ZADANIA = {
     ],
     modyfikatory: [],
     dialogPo: [{ kto: "jacek", tekst: "No dobra. Teraz ja się tobą zajmę." }],
-    nagrody: [{ typ: "monety", ile: 50 }, { typ: "bonus", id: "pelnaSila", ile: 1 }],
+    nagrody: [{ typ: "monety", ile: 50 }, { typ: "bonus", ile: 1 }],
     gwiazdki: { trzyMaxTrafien: 0, dwieMaxTrafien: 1 },
   },
   jacek_boss: {
