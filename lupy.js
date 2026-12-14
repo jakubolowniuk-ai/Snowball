@@ -104,26 +104,20 @@ function promienLupu(l) {
   return j(CONFIG.lupy.promien);
 }
 
-// Zbieranie wejściem (decyzja Jakuba 13.12): drużyna gracza (gracz, sojusznik, Kolega-cień) zbiera łupy
-// i bonusy z planszy, gdy na nie wejdzie; rzut śnieżką dalej działa. Skrzynie z mapy tylko trafieniem.
-// Przedmiot z celu "przedmiot" (niesie go gracz) podnosi wejściem tylko sam gracz.
+// Zbieranie wejściem (decyzje Jakuba 13.12): gracz zbiera łupy i bonusy z planszy, gdy na nie wejdzie;
+// rzut śnieżką dalej działa. Sojusznik i Kolega-cień wejściem nie zbierają. Skrzynie z mapy tylko
+// trafieniem, Upicie wybucha tylko po trafieniu śnieżką.
 function zbierajWejsciem(stan) {
   if (!CONFIG.lupy.zbieranieWejsciem) return;
-  const zbierajacy = [];
-  for (const z of wszystkiePostacie(stan)) {
-    if (z.druzyna !== stan.gracz.druzyna || z.wyeliminowany) continue;
-    zbierajacy.push({ z, x: z.x, y: z.y });
-    const cien = z.bonusy.find((ab) => ab.typ === "kolegaCien");
-    if (cien && cien.x !== undefined) zbierajacy.push({ z, x: cien.x, y: cien.y, cien: true });
-  }
-  for (const k of zbierajacy) {
+  for (const g of stan.gracze) {
+    if (g.wyeliminowany) continue;
     for (const l of stan.lupy.slice()) {
       if (l.typ === "skrzynia") continue;
-      if (l.typ === "przedmiot" && (k.z !== stan.gracz || k.cien)) continue;
-      if (odleglosc(k.x, k.y, l.x, l.y) <= PROMIEN_POSTACI + promienLupu(l)) zbierzLup(stan, l);
+      if (odleglosc(g.x, g.y, l.x, l.y) <= PROMIEN_POSTACI + promienLupu(l)) zbierzLup(stan, l);
     }
     for (const b of stan.bonusy.slice()) {
-      if (odleglosc(k.x, k.y, b.x, b.y) <= PROMIEN_POSTACI + j(CONFIG.bonusy.promienTrafienia)) zdobadzBonus(stan, k.z, b);
+      if (b.typ === "upicie") continue;
+      if (odleglosc(g.x, g.y, b.x, b.y) <= PROMIEN_POSTACI + j(CONFIG.bonusy.promienTrafienia)) zdobadzBonus(stan, g, b);
     }
   }
 }

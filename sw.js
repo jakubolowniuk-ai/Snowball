@@ -6,7 +6,7 @@
 // Gdy zmienią się grafiki (ten sam plik, nowa zawartość), podbij WERSJA_GRAFIK.
 
 const WERSJA_KODU = "kod-2";
-const WERSJA_GRAFIK = "grafiki-2";
+const WERSJA_GRAFIK = "grafiki-3";
 const CZEKAJ_NA_SIEC = 4000; // ms: dłużej czekamy na internet, potem bierzemy z pamięci
 
 // Przy instalacji: strony gry i edytora oraz wszystkie skrypty i style, które wczytują

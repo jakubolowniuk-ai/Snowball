@@ -70,7 +70,7 @@ const CONFIG = {
   // szansaBonusu = prawdopodobieństwo bonusu zamiast monety (do zapasu); maxZapasu = najwięcej sztuk
   // jednego rodzaju bonusu w zapasie gracza (krok K5); sloty = ile rodzajów bonusów gracz bierze
   // na planszę (krok 7a; zebrane na planszy dochodzą ponad ten limit)
-  // zbieranieWejsciem: drużyna gracza zbiera łupy i bonusy, wchodząc na nie (też trafieniem śnieżką)
+  // zbieranieWejsciem: gracz zbiera łupy i bonusy, wchodząc na nie (oprócz Upicia; też trafieniem śnieżką)
   lupy: { zbieranieWejsciem: true, sloty: 3, szansaMonety: 0.6, szansaBonusu: 0.15, rozrzut: 0.02, promien: 0.014, czasZbierania: 5, czasNapisu: 1, maxZapasu: 3, grafika: null },
   // Ekwipunek (krok 7c, ekwipunek.js, przedmioty w dane/przedmioty.js): górny limit sumy każdej
   // statystyki z założonych przedmiotów. Ułamki (0.3 = 30%): predkosc (szybszy bieg), ogluszenie
@@ -549,6 +549,10 @@ const CONFIG = {
       szansaBonusu: 0,
       szansaStanowiska: 0,
       szansaOdbicia: 0,
+      // Powielenie (rdzen.js, powielPoTrafieniu): gdy stracił co najmniej "prog" życia (0.5 = połowę),
+      // następne trafienie z szansą "szansa" (1 = zawsze) robi obok kopię z tą samą liczbą żyć; raz.
+      // Zwykłe typy mogą dostać to samo pole (np. { szansa: 0.1, prog: 0 }); bez pola nie powielają się.
+      powielenie: { szansa: 1, prog: 0.5 },
     },
   },
   // Skład poziomu: lista { typ, ile, zycia } (zycia = ile trafień eliminuje; 1 = od razu,

@@ -9,12 +9,12 @@ let sprzedazPotwierdz = null; // id przedmiotu po pierwszym dotknięciu "Sprzeda
 
 // Pola na sylwetce (x, y w panelu 330 x 336) i punkt na ciele, do którego idzie kreska
 const MIEJSCA_SYLWETKI = {
-  czapka: { x: 52, y: 58, cel: [158, 62] },
-  szalik: { x: 52, y: 128, cel: [170, 108] },
-  rekawice: { x: 52, y: 198, cel: [134, 204] },
+  czapka: { x: 52, y: 58, cel: [162, 41] },
+  szalik: { x: 52, y: 128, cel: [170, 104] },
+  rekawice: { x: 52, y: 198, cel: [137, 154] },
   kurtka: { x: 278, y: 58, cel: [214, 132] },
-  spodnie: { x: 278, y: 128, cel: [206, 210] },
-  buty: { x: 278, y: 198, cel: [224, 256] },
+  spodnie: { x: 278, y: 128, cel: [211, 178] },
+  buty: { x: 278, y: 198, cel: [225, 225] },
   lewa: { x: 120, y: 272 },
   prawa: { x: 210, y: 272 },
 };

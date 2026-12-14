@@ -315,12 +315,37 @@ function skalaPostaci(z) {
   return (typ && typ.skala) || 1;
 }
 
+// Powielenie (decyzja Jakuba 13.12, pole "powielenie" typu w config.js): przeciwnik, który stracił
+// już co najmniej część "prog" życia, po kolejnym trafieniu z szansą "szansa" robi obok swoją kopię
+// z tą samą liczbą żyć. Każdy najwyżej raz, kopia już się nie powiela. Kopia bossa też jest bossem.
+function powielPoTrafieniu(stan, z, trafieniaPrzed) {
+  const p = z.typ && CONFIG.typy[z.typ].powielenie;
+  if (!p || z.druzyna === stan.gracz.druzyna || z.powielony) return;
+  if (trafieniaPrzed < z.maxTrafien * p.prog) return;
+  if (p.szansa < 1 && los() >= p.szansa) return;
+  z.powielony = true;
+  const k = nowyPrzeciwnik(stan, { typ: z.typ, zycia: z.maxTrafien }, { x: 0, y: 0 });
+  const kat = los() * Math.PI * 2;
+  const d = j(CONFIG.rozmiarPostaci) * skalaPostaci(z) * 1.5;
+  k.x = z.x + Math.cos(kat) * d;
+  k.y = z.y + Math.sin(kat) * d;
+  ograniczDoSwojejStrony(k);
+  wypchnijZPrzeszkod(k);
+  k.trafienia = z.trafienia;
+  k.powielony = true; // kopia się nie powiela
+  k.kopia = true;
+  stan.przeciwnicy.push(k);
+  chmurkaSniegu(stan, k.x, k.y);
+}
+
 // sn: śnieżka, która trafiła (Bombka może ją odbić); może być pusta
 function trafienie(stan, z, sn) {
   // Bombka (tarcza) zatrzymuje trafienie (odbija albo pochłania): bez zliczenia i ogłuszenia
   if (tarczaPochlania(stan, z, sn)) return;
   if (odbicieTypu(stan, z, sn)) return; // boss: odbicie z szansą (bonusy.js)
+  const trafieniaPrzed = z.trafienia;
   z.trafienia += 1;
+  if (czyBoss(z)) stan.ostatniBossId = z.id; // pasek u góry pokazuje bossa, w którego trafiono (draw.js)
   if (z.trafienia >= z.maxTrafien) {
     z.wyeliminowany = true;
     zostawLup(stan, z); // przeciwnik może zostawić monetę (lupy.js)
@@ -329,6 +354,7 @@ function trafienie(stan, z, sn) {
     z.bonusy = []; // wyeliminowanych efekty bonusów nie obejmują
   } else {
     z.ogluszenie = z.czasOgluszenia;
+    powielPoTrafieniu(stan, z, trafieniaPrzed);
   }
   if (z.gracz) poTrafieniuGracza(stan, z); // niesiony przedmiot może spaść (cele.js)
   zacznijAnimacjeTrafienia(z, z.wyeliminowany); // ogłuszenie albo upadek

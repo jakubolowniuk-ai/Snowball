@@ -969,7 +969,9 @@ function rysujLicznikRzeczy(ctx, stan) {
 
 // Pasek życia bossa u góry ekranu, na środku: imię i pasek (zostało żyć / wszystkie)
 function rysujPasekBossa(ctx, stan) {
-  const b = stan.przeciwnicy.find((p) => czyBoss(p) && !p.wyeliminowany);
+  // Boss, w którego ostatnio trafiono (przy kopii bossa są dwa), inaczej pierwszy żywy
+  const zywi = stan.przeciwnicy.filter((p) => czyBoss(p) && !p.wyeliminowany);
+  const b = zywi.find((p) => p.id === stan.ostatniBossId) || zywi[0];
   if (!b) return;
   const czesc = Math.max(0, b.maxTrafien - b.trafienia) / b.maxTrafien;
   const szer = j(0.34);
