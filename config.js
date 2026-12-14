@@ -735,7 +735,7 @@ const CONFIG = {
 
   // Przetrwanie (krok 6, brief 4.12; przetrwanie.js). Liczby nagrody i odczekania są robocze (do decyzji Jakuba).
   przetrwanie: {
-    mapa: "wielka_1", // mapa zastępcza; zamieć jak w mapach bez przekątnej (tryby.wielkaArena.czasDoZwezania)
+    mapa: "przetrwanie_1", // mapa Przetrwania (krok C3, 14.12); zamieć jak w mapach bez przekątnej (tryby.wielkaArena.czasDoZwezania)
     naStart: 3, // tylu przeciwników na start
     // Tempo (Jakub 10.12): od sekundy "od" co "odstep" s wchodzi "ilu" nowych przeciwników
     // (do 30 s: 1 co 4 s, potem 1 co 3 s, od 90 s: 2 co 3 s). Czas liczony od startu planszy.
@@ -747,15 +747,26 @@ const CONFIG = {
     // Zamieć zwęża świat do tylu pól areny (powierzchnia; 2 = boki √2 razy większe niż jedno pole).
     // W mapach testowych zamieć zwęża do jednego pola, jak dotąd.
     polaPoZamieci: 2,
-    zycia: 1, // życia każdego przeciwnika
     maxNaraz: 0, // limit żywych przeciwników naraz; 0 = bez limitu (sprawdź płynność z ?fps=1)
     maxLezacych: 12, // tylu wyeliminowanych leży na planszy, starsi znikają
     rozrzutWejscia: 0.15, // nowi wchodzą tylko z lewego górnego rogu świata, losowo w kwadracie o tym boku (Jakub 7.12)
-    // Trudność: typy przeciwników według poziomu kampanii (id z dane/zadania.js), losowane po równo
-    typyPoziomow: {
-      domyslne: ["zielony", "limonkowy"],
-      poziom_1: ["zielony", "limonkowy"],
+    // Trudność (Jakub 14.12, krok C3). Przed zamiecią (tryby.wielkaArena.czasDoZwezania) kolory i życia
+    // z poziomu kampanii (id z dane/zadania.js; poziom bez wpisu bierze ostatni wpis): kolory = udziały
+    // (liczby względne, jak udzial bonusów), zycia = życia przeciwnika tego koloru.
+    poziomy: {
+      poziom_1: { kolory: { zielony: 60, limonkowy: 40 }, zycia: { zielony: 1, limonkowy: 1 } },
+      poziom_2: { kolory: { zielony: 30, limonkowy: 40, zolty: 30 }, zycia: { zielony: 1, limonkowy: 1, zolty: 2 } },
+      poziom_3: {
+        kolory: { zielony: 10, limonkowy: 30, zolty: 30, pomaranczowy: 15, blekitny: 15 },
+        zycia: { zielony: 1, limonkowy: 1, zolty: 2, pomaranczowy: 2, blekitny: 3 }, // jak w zadaniach poziomu 3
+      },
     },
+    // Od zamieci co "co" sekund obie szanse rosną o "krok" (pierwszy wzrost w chwili zamieci), najwyżej
+    // do "maxSzansy". szansa lepszego koloru: kolor o jeden wyżej w "kolejnosc"; gdy wypadnie, drugie
+    // losowanie z tą samą szansą daje jeszcze jeden wyżej. Nie wyżej niż "kolorowPonad" kolory ponad
+    // najlepszy kolor poziomu. Szansa +1 życia osobno; najwyżej maxZyc żyć.
+    wzrost: { co: 30, krok: 0.1, maxSzansy: 0.6, kolorowPonad: 2, maxZyc: 3 },
+    kolejnosc: ["zielony", "limonkowy", "zolty", "pomaranczowy", "turkusowy", "blekitny", "szary", "fioletowy", "brazowy", "magenta"],
     // Nagroda: minuty × monetyNaMinute × (1 + wzrostNagrody × minuty), np. 1 min = 5, 3 min = 21, 5 min = 45
     monetyNaMinute: 4,
     wzrostNagrody: 0.25,

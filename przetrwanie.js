@@ -1,17 +1,66 @@
 // Przetrwanie (krok 6, brief 4.12): wielka mapa, przeciwnicy dochodzą co chwilę bez końca, po
 // czasDoZwezania s zamieć (tryby.js). Koniec, gdy gracz padnie; nagroda rośnie z czasem przetrwania.
-// Logika bez rysowania i bez zapisu: stan.przetrwanie ustawia menu (typy z poziomu kampanii).
+// Logika bez rysowania i bez zapisu: stan.przetrwanie ustawia menu (trudność z poziomu kampanii).
 // Odczekanie między grami i nagroda w monetach: przetrwanieDostepne, nagrodaPrzetrwania (zapis w menu.js).
 
-// stan.przetrwanie na start: { typy: lista typów przeciwników (trudność z poziomu kampanii), doNastepnego }
-function nowePrzetrwanie(typy) {
-  return { typy, doNastepnego: CONFIG.przetrwanie.tempo[0].odstep };
+// stan.przetrwanie na start: { poziom: trudność z poziomu kampanii (config.js → przetrwanie.poziomy,
+// kopia, żeby stan dał się zapisać do JSON), doNastepnego }
+function nowePrzetrwanie(poziom) {
+  return { poziom: JSON.parse(JSON.stringify(poziom)), doNastepnego: CONFIG.przetrwanie.tempo[0].odstep };
 }
 
-// Skład na start planszy: kilku przeciwników z pierwszego typu
-function skladPrzetrwania(stan) {
+// Trudność dla id poziomu kampanii; poziom bez wpisu bierze ostatni wpis (dalsze poziomy jeszcze nie ustalone)
+function poziomPrzetrwania(id) {
+  const p = CONFIG.przetrwanie.poziomy;
+  return p[id] || Object.values(p)[Object.values(p).length - 1];
+}
+
+// Szansa lepszego koloru i +1 życia w chwili czas (s): 0 przed zamiecią, potem co wzrost.co s o krok
+function szansaWzrostu(czas) {
+  const W = CONFIG.przetrwanie.wzrost;
+  const od = CONFIG.tryby.wielkaArena.czasDoZwezania; // zamieć
+  if (czas < od) return 0;
+  return Math.min(W.maxSzansy, (Math.floor((czas - od) / W.co) + 1) * W.krok);
+}
+
+// Nowy przeciwnik Przetrwania: kolor według udziałów poziomu, po zamieci z szansą lepszy kolor
+// (o jeden, a z drugim losowaniem o dwa) i +1 życie. czas: sekundy planszy. Zwraca wpis składu { typ, zycia }.
+function losujPrzeciwnikaPrzetrwania(stan, czas) {
   const P = CONFIG.przetrwanie;
-  return [{ typ: stan.przetrwanie.typy[0], ile: P.naStart, zycia: P.zycia }];
+  const { kolory, zycia } = stan.przetrwanie.poziom;
+  const typy = Object.keys(kolory);
+  let r = los() * typy.reduce((s, t) => s + kolory[t], 0);
+  let typ = typy[typy.length - 1];
+  for (const t of typy) {
+    r -= kolory[t];
+    if (r < 0) {
+      typ = t;
+      break;
+    }
+  }
+  let ile = zycia[typ] || 1;
+  const szansa = szansaWzrostu(czas);
+  if (szansa > 0) {
+    const kol = P.kolejnosc;
+    const najlepszy = Math.max(...typy.map((t) => kol.indexOf(t)));
+    const granica = Math.min(kol.length - 1, najlepszy + P.wzrost.kolorowPonad);
+    let i = kol.indexOf(typ);
+    if (los() < szansa) {
+      i++;
+      if (los() < szansa) i++; // przy dłuższej grze nawet o dwa
+    }
+    typ = kol[Math.min(Math.max(i, kol.indexOf(typ)), granica)];
+    if (los() < szansa) ile++;
+    ile = Math.min(ile, P.wzrost.maxZyc);
+  }
+  return { typ, zycia: ile };
+}
+
+// Skład na start planszy: naStart przeciwników wylosowanych jak nowi
+function skladPrzetrwania(stan) {
+  const sklad = [];
+  for (let i = 0; i < CONFIG.przetrwanie.naStart; i++) sklad.push({ ...losujPrzeciwnikaPrzetrwania(stan, 0), ile: 1 }); // start planszy: czas 0
+  return sklad;
 }
 
 // Miejsce wejścia nowego przeciwnika: lewy górny róg obecnego świata (zamieć go przesuwa),
@@ -38,8 +87,7 @@ function aktualizujPrzetrwanie(stan, dt) {
   const tempo = tempoPrzetrwania(stan);
   p.doNastepnego = tempo.odstep;
   for (let i = 0; i < tempo.ilu; i++) {
-    const typ = p.typy[Math.floor(los() * p.typy.length)];
-    stan.przeciwnicy.push(nowyPrzeciwnik(stan, { typ, zycia: P.zycia }, miejsceWejscia(stan)));
+    stan.przeciwnicy.push(nowyPrzeciwnik(stan, losujPrzeciwnikaPrzetrwania(stan, stan.czasPoziomu), miejsceWejscia(stan)));
   }
 }
 
