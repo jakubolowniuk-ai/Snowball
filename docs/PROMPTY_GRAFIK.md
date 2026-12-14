@@ -137,3 +137,34 @@ Single game object for a winter snowball-fight mobile game: front entrance of a 
 
 ## Brakuje, ale bez zastępstwa w grze
 Z `docs/GRAFIKI.md`, gra dziś po prostu ich nie ma: mur ze śnieżnych bloków w stylu gry, ślady na śniegu, latarnia. Prompty dopiszę, gdy Jakub zdecyduje, że mają wejść do gry.
+
+## 14.12: bossowie, kartka, worek
+Bossowie mają dziś zastępcze atlasy (inny kolor kurtki). Generator nie zrobi 33 pasujących klatek animacji, więc prosimy o arkusz 12 kluczowych póz; brakujące klatki dobierzemy z najbliższych. Dołącz jako referencję atlas zawodnika (`assets/gracze/atlasy/czerwony.webp`) i twarz bossa z `assets/twarze/`.
+
+```
+Sprite sheet for a cute winter snowball-fight mobile game, same art style, outline thickness, shading
+and proportions as the attached player sprite atlas (chibi kid, big head, thick dark outline, soft
+cel shading). Character: [OPIS]. Keep the character identical in every pose (same outfit, colors,
+face, size). 12 poses in a 4x3 grid, equal cells, each pose centered in its cell with feet on the
+same baseline:
+Row 1 (facing the viewer): standing; walking step left foot; walking step right foot; winding up a
+throw with the arm raised behind the head.
+Row 2 (facing the viewer): throwing (arm forward, released); hit and dizzy (stars or swirl); falling
+backwards; lying on the snow defeated.
+Row 3 (seen from behind): standing; walking step; winding up a throw; throwing.
+The throwing hand is always the character's left hand (right side of the image when facing the viewer)
+and holds no snowball. Plain flat pure white background, no shadows on the ground, no text,
+no grid lines, no other objects.
+```
+- Bartek: `a big chubby teenage bully, a head taller than the other kids, dark navy winter jacket, navy beanie pulled low, smug grin, fingerless gloves`
+- Mikołaj: `Santa Claus as a short chibi figure, red coat with white fur trim, big white beard, red hat with a pompom, black belt and boots, angry but comical expression`
+- Jacek: `a confident teenage gang leader, orange winter jacket, navy baseball cap worn backwards, sly smirk, athletic build`
+
+Kartka i worek (referencja np. `assets/sklep/skrzynia_mala.webp`):
+```
+Game item icon for a cute winter snowball-fight mobile game, same style as the attached icons
+(thick dark navy outline, soft cel shading, bright colors). [OPIS]. Centered, filling about 80% of
+a square 512x512 canvas, plain flat pure white background, no shadow, no text.
+```
+- Kartka: `A folded, slightly crumpled paper note with a few scribbled lines and a small torn corner, slightly tilted`
+- Worek: `A big brown burlap sack tied with a red ribbon, bulging with wrapped presents peeking out of the top`

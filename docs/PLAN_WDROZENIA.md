@@ -1,6 +1,6 @@
 # Snowcraft: plan wdrożenia
 
-Stan na 4.12.2026. Ten dokument mówi **co i w jakiej kolejności robimy**. Dlaczego, jest w `STRATEGIA.md`. Jak, jest w `INSTRUKCJA_WDRAZANIA.md`.
+Stan na 14.12.2026. Ten dokument mówi **co i w jakiej kolejności robimy**. Dlaczego, jest w `STRATEGIA.md`. Jak, jest w `INSTRUKCJA_WDRAZANIA.md`.
 
 Statusy: ✅ zrobione · 🔨 teraz · ⏳ później · ❓ do decyzji.
 
@@ -136,5 +136,45 @@ Jedno scalenie (decyzja Jakuba 13.12): przyciski, panele, wstęgi i ikony z `ass
 Po kroku B (13.12, osobne scalenia): zbieranie łupów i bonusów wejściem (tylko gracz; Upicie i skrzynie tylko trafieniem), powielenie przeciwnika (Jacek po połowie życia, raz; zwykłe typy szansa 0 na razie), nowa sylwetka w ekwipunku.
 
 Ustalenia Jakuba (12–13.12) do następnego kroku z przedmiotami (jeszcze nie zrobione): 36 przedmiotów (6 miejsc × 6 stopni, grafiki są już w `assets/ekwipunek/`), bez kolorów rzadkości; jeden główny efekt na miejsce, stopnie 4–6 dodają drugi efekt; przedmioty nie zmieniają wyglądu postaci; wypadają ze skrzyń sklepu i z bossów, im trudniejszy poziom, tym lepsze. **Pytanie otwarte:** zasada wypadania. Jakub: „poziom 1 2-3 przedmiotów, poziom 2 kolejne 2-3 ewentualnie jakiś z poprzedniego, poziom 3 1-2 lepsze i z najsłabszych 1-2, żeby rozgrywka nie kończyła się na 3 poziomie”. Do potwierdzenia, czy „2-3” to stopnie czy sztuki (propozycja: poziom 1 stopnie 1–2, poziom 2 stopnie 3–4 i czasem 2, poziom 3 stopień 5 i czasem 1–2, stopień 6 na dalsze poziomy).
+
+### Krok C: ustalenia Jakuba z 14.12 (do zrobienia, zaczynamy w nowym czacie) 🔨
+Kolejność: C1 → C2 → C3 → C4, każdy krok osobno (commit, PR, link do scalenia). Jakub prosił, żeby niczego nie scalać bez jego zgody. Pytania do C3 są otwarte (niżej).
+
+**C1: liczby i drobne zmiany** (zgoda Jakuba 14.12)
+- Kolega-cień: `czasTrwania` 20 s.
+- Gracz chodzi o 20% wolniej: tylko gracz (przeciwnicy bez zmian), czyli 0,24 zamiast 0,3 szerokości pola na sekundę (`predkoscZawodnika` dziś wspólne, potrzebne osobne pole dla gracza).
+- Gwiazdki: kryteria zostają (3★ bez trafienia, 2★ jedno trafienie, 1★ reszta). Nowe: na mapie od A do B (cel `meta`, też z powrotem), gdy przy wygranej na planszy zostali żywi przeciwnicy, tylko 1★.
+- Moneta z przeciwnika: wartość losowa od połowy (w górę) do pełnej granicy (życia × `wartoscMonety`), nie od 1.
+- Ceny: bonus 40, skrzynie 120 / 300 / 700, skórka 250. Po poziomie 1 Jakub miał ok. 100 monet.
+- Skórki odblokowują się po przejściu poziomu kampanii i dopiero wtedy można je kupić: zielona i limonkowa po poziomie 1, żółta i pomarańczowa po 2, turkusowa i błękitna po 3, szara i fioletowa po 4, brązowa i magenta po 5, dalej po dwie z pozostałych (bordowa, złota, niebieska, granatowa, różowa). Czerwona od początku. Zablokowana: napis „Przejdź poziom N”.
+- Bonusy: udział procentowy osobno na planszy, z przeciwnika i ze skrzyni (w `config.js` przy każdym typie, gra przelicza, suma nie musi być 100). Nagrody bonusowe za zadanie losowane jak ze skrzyni (zamiast stałego bonusu w `nagrody`). Wartości Jakuba (14.12):
+
+| Bonus | Na planszy | Z przeciwnika | Ze skrzyni |
+|---|---|---|---|
+| Bombka | 5 | 7 | 15 |
+| Gwiazdka | 10 | 11 | 8 |
+| Laska cukrowa | 10 | 11 | 8 |
+| Kakao | 10 | 11 | 8 |
+| Pełna siła | 10 | 11 | 8 |
+| Spowolnienie przeciwników | 7 | 7 | 8 |
+| Spowolnienie śnieżek | 7 | 7 | 8 |
+| Miotacz | 7 | 7 | 8 |
+| Kolega-cień | 7 | 7 | 8 |
+| Pierniczek | 4 | 4 | 8 |
+| Niewidzialność | 4 | 4 | 8 |
+| Wieżyczka | 4 | 4 | 8 |
+| Sojusznik | 4 | 4 | 8 |
+| Upicie | 6 | 0 | 0 |
+
+Bez zmian: przeciwnik zostawia monetę z szansą 60%, bonus 15%; skrzynie: szanse monety/bonus/przedmiot 60/35/5 (mała), 45/40/15 (duża), 30/40/30 (wielka).
+- Twarz Bartka: zrobione 14.12 (wersja z plastrem, bez granatowych cieni przy oczach).
+
+**C2: mapy bez ścian śniegu.** Z 15 map zadań (`mapy/p1_*`, `p2_*`, `p3_*`) usunąć ściany śniegu (Jakub: słabo wyglądają), w ich miejsce inne dekoracje (forty, płoty, kamienie, krzaki, bałwany), tyle samo osłon. Błąd na `p1_boisko` (zadanie 1.5, przy prawej bramce): ściana przy prawej krawędzi świata wypycha gracza poza świat (`wypchnijZPrzeszkod`), potem świat wciąga go z powrotem, gracz się zacina. Poprawić też samo wypychanie, żeby nie wyrzucało poza świat.
+
+**C3: Przetrwanie.** Nowa mapa większa od `wielka_1`, dużo budynków, osłon i dekoracji, bez ścian śniegu. Tempo pojawiania się zostaje (`tempo`). Trudność (Jakub 14.12): przed zamiecią (90 s) kolory i życia z poziomu kampanii; potem co 30 s rośnie procentowa szansa, że kolejny przeciwnik będzie lepszy (kolor) i dostanie więcej żyć; kolory też losowane z udziałem procentowym. **Parametry do przegadania z Jakubem przed kodem:** start udziałów kolorów na każdym poziomie, o ile rosną co 30 s, ile żyć najwięcej.
+
+**C4: przedmioty (36 sztuk).** Nazwy i parametry robocze; do dokumentacji punkt „Jakub poprawia robocze nazwy i parametry przedmiotów”. Grafiki są w `assets/ekwipunek/{miejsce}_{1..6}.webp`. Jeden główny efekt na miejsce, rośnie ze stopniem; od stopnia 4 drugi efekt. Wypadanie (Jakub 14.12: „2-3” to sztuki nowych, jeszcze nieznalezionych przedmiotów na poziom): każdy poziom kampanii ma listę 2–3 nowych przedmiotów (poziom 1: 3 stopnia 1, poziom 2: 3 kolejne stopnia 1, poziom 3: 2 stopnia 2 i 1 z pozostałych słabych, dalej podobnie; 36 wystarczy na ok. 12 poziomów). Boss poziomu daje zawsze 1 nieposiadany z listy; skrzynie losują z list odblokowanych poziomów. Kategoria „Przedmioty” w sklepie zostaje (Jakub 14.12).
+
+**Czeka na Jakuba:** poprawione dialogi (dokument „Snowcraft: fabuła i dialogi” w Claude Docs: https://claude.ai/artifact/SVUbSmqwng2UBHqiTgFp6z), grafiki bossów, kartki i worka (prompty w `docs/PROMPTY_GRAFIK.md`, sekcja „14.12”). Poziom 4 i dalej odłożone.
 
 Trudność (10.12): poziom 1 kolory zielony i limonkowy; poziom 2 dochodzi żółty (część z 2 życiami); poziom 3 dochodzą pomarańczowy i błękitny (2–3 życia).
