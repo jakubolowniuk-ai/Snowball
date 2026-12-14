@@ -40,24 +40,37 @@ function odswiezSkorki() {
   const przycisk = document.getElementById("przyciskKupSkorke");
   const odblokowana = skorkaOdblokowana(element, przymierzana);
   const zalozona = ZAPIS.skorki.wybrane[element] === przymierzana;
-  przycisk.disabled = zalozona;
-  przycisk.querySelector("span").innerHTML = zalozona ? "Założona ✔" : odblokowana ? "Załóż" : `Kup <img src="assets/menu/moneta.webp" alt="">${CONFIG.skorki.cena}`;
+  const wSprzedazy = skorkaWSprzedazy(przymierzana); // skorki.js: po przejściu poziomu kampanii
+  przycisk.disabled = zalozona || (!odblokowana && !wSprzedazy);
+  przycisk.querySelector("span").innerHTML = zalozona
+    ? "Założona ✔"
+    : odblokowana
+      ? "Załóż"
+      : wSprzedazy
+        ? `Kup <img src="assets/menu/moneta.webp" alt="">${CONFIG.skorki.cena}`
+        : `Przejdź poziom ${poziomSkorki(przymierzana)}`;
   // Siatka kolorów
   const lista = document.getElementById("listaSkorek");
   lista.innerHTML = "";
   for (const { id, nazwa } of KOLORY_SKOREK) {
     const otwarta = skorkaOdblokowana(element, id);
+    const wSprzedazy = otwarta || skorkaWSprzedazy(id);
     const b = document.createElement("button");
-    b.className = "skorka" + (id === przymierzana ? " wybrane" : "") + (otwarta ? "" : " zablokowana");
+    b.className = "skorka" + (id === przymierzana ? " wybrane" : "") + (otwarta ? "" : " zablokowana") + (wSprzedazy ? "" : " niedostepna");
     b.title = nazwa;
     const c = document.createElement("canvas");
     rysujSkorke(c, id);
     b.appendChild(c);
     if (!otwarta) b.insertAdjacentHTML("beforeend", '<img class="klodkaSkorki" src="assets/menu/klodka.webp" alt="">');
+    if (!wSprzedazy) b.insertAdjacentHTML("beforeend", `<span class="poziomSkorki">Poz. ${poziomSkorki(id)}</span>`);
     else if (ZAPIS.skorki.wybrane[element] === id) b.insertAdjacentHTML("beforeend", '<span class="zalozona">✔</span>');
     b.addEventListener("click", () => {
       przymierzana = id;
-      document.getElementById("komunikatSkorek").textContent = otwarta ? "" : "Dotknij przycisku pod postacią, żeby kupić ten kolor.";
+      document.getElementById("komunikatSkorek").textContent = otwarta
+        ? ""
+        : wSprzedazy
+          ? "Dotknij przycisku pod postacią, żeby kupić ten kolor."
+          : `Ten kolor można kupić po przejściu poziomu ${poziomSkorki(id)}.`;
       odswiezSkorki();
     });
     lista.appendChild(b);
@@ -71,7 +84,7 @@ document.getElementById("przyciskKupSkorke").addEventListener("click", () => {
   else if (kupSkorke(element, przymierzana)) {
     wybierzSkorke(element, przymierzana);
     komunikat.textContent = `Odblokowano: ${nazwaKoloru(przymierzana)}`;
-  } else komunikat.textContent = `Za mało monet (potrzeba ${CONFIG.skorki.cena})`;
+  } else if (skorkaWSprzedazy(przymierzana)) komunikat.textContent = `Za mało monet (potrzeba ${CONFIG.skorki.cena})`;
   odswiezSkorki();
 });
 document.getElementById("przyciskSkorki").addEventListener("click", pokazSkorki);

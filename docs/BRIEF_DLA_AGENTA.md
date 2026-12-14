@@ -59,7 +59,7 @@ Dziś jest tylko „wyeliminuj wszystkich”. Dodaj cele jako dane zadania: wyel
 - Jedna z wybranych misji danego poziomu (mapa, cel i nagrody z zadania).
 
 ### Monety i łupy
-- Moneta wypada **z szansą** (`szansaMonety`), a jej wartość jest losowana w przedziale **od 1 do (życia × wartość koloru)**. Wartość koloru rośnie o 1 wraz z kolejnymi kolorami (pole `wartoscMonety` w typie przeciwnika w `config.js`).
+- Moneta wypada **z szansą** (`szansaMonety`), a jej wartość jest losowana w przedziale **od połowy do (życia × wartość koloru)** (14.12; wcześniej od 1). Wartość koloru rośnie o 1 wraz z kolejnymi kolorami (pole `wartoscMonety` w typie przeciwnika w `config.js`).
 
 ### Bonusy i sloty
 - **Przed startem mapy gracz wybiera 3 rodzaje bonusów** do użycia na tę mapę. Ilość sztuk każdego rodzaju to tyle, ile ma w zapasie (limit 3 sztuki rodzaju, do rozwinięcia przez kieszenie ekwipunku).

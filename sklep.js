@@ -109,9 +109,17 @@ function wybierzZeSkrzyni(rodzaj, sk, losuj, zajete) {
     return { typ: "przedmiot", id: brak[Math.floor(losuj() * brak.length)] };
   }
   // Bonus: tylko rodzaj, którego zapas nie jest pełny
-  const wolne = bonusyDoZapasu().filter((id) => (zapas()[id] || 0) < limitZapasu(id));
-  if (!wolne.length) return null;
-  return { typ: "bonus", id: wolne[Math.floor(losuj() * wolne.length)], ile: 1 };
+  const id = losujBonusZeSkrzyni(losuj);
+  return id ? { typ: "bonus", id, ile: 1 } : null;
+}
+
+// Bonus jak ze skrzyni (udział "skrzynia" w config.js → bonusy.typy), tylko rodzaj, którego zapas
+// nie jest pełny; pomin: rodzaj, którego nie losujemy. Zwraca id albo null, gdy wszystkie są pełne.
+// Też bonusy w nagrodach zadań (kampania.js).
+function losujBonusZeSkrzyni(losuj, pomin = null) {
+  const wolne = CONFIG.bonusy.typy.filter((t) => t.id !== "upicie" && t.id !== pomin && (zapas()[t.id] || 0) < limitZapasu(t.id));
+  const t = typWedlugUdzialu(wolne, "skrzynia", losuj); // bonusy.js
+  return t ? t.id : null;
 }
 
 // Szanse skrzyni jako tekst (skrzynie losowe muszą je ujawniać)

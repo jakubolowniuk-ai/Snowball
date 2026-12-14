@@ -12,7 +12,8 @@ const CONFIG = {
 
   // Zawodnik
   rozmiarPostaci: 1 / 16, // średnica okręgu trafień (hitbox) zawodnika
-  predkoscZawodnika: 0.3, // limit prędkości: szerokości pola na sekundę
+  predkoscZawodnika: 0.3, // limit prędkości przeciwników i sojusznika: szerokości pola na sekundę
+  predkoscGracza: 0.24, // limit prędkości gracza (Jakub 14.12: o 20% wolniej niż przeciwnicy)
 
   // Joystick (pad) do ruchu: w dolnym rogu widocznego ekranu, prawym albo lewym. W drugim rogu
   // mała ikona: jej dotknięcie przenosi pad na tę stronę (wybór zapamiętany w telefonie).
@@ -64,7 +65,7 @@ const CONFIG = {
   // potem znikają. Przeciwnicy ich nie rozbijają. Po trafieniu zaspa drży (czasDrzenia s) i maleje.
   krucheZaspy: { zycia: 3, czasDrzenia: 0.25, zmniejszenie: 0.15 },
   // Łupy z pokonanych przeciwników (krok K4): szansaMonety = prawdopodobieństwo monety (wartość
-  // losowa od 1 do życia × wartoscMonety typu, krok 4a), rozrzut = jak daleko od leżącego, promien = wielkość i okrąg trafienia,
+  // losowa od połowy, w górę, do życia × wartoscMonety typu; Jakub 14.12), rozrzut = jak daleko od leżącego, promien = wielkość i okrąg trafienia,
   // czasZbierania = sekundy na zbieranie po wygranej (przycisk "Dalej" kończy wcześniej),
   // czasNapisu = jak długo widać "+N" po zebraniu
   // szansaBonusu = prawdopodobieństwo bonusu zamiast monety (do zapasu); maxZapasu = najwięcej sztuk
@@ -84,19 +85,20 @@ const CONFIG = {
   // Sklep (krok 7d, sklep.js; ceny robocze, decyzja Jakuba 8.12): ceny w monetach. Skrzynia daje
   // "losowania" nagród; każde losowanie: monety (od-do), bonus albo przedmiot, według szans (razem 1).
   // Przedmiot, który gracz już ma, i bonus przy pełnym zapasie: losujemy coś innego.
+  // Który bonus: według udzial.skrzynia w bonusy.typy (też bonusy w nagrodach zadań).
   sklep: {
-    cenaBonusu: 20,
+    cenaBonusu: 40, // ceny Jakuba 14.12 (po poziomie 1 gracz ma ok. 100 monet)
     cenaPrzedmiotu: 150,
     sprzedaz: 0.5, // sprzedaż przedmiotu w Ekwipunku: taka część ceny przedmiotu (decyzja Jakuba 13.12)
     skrzynie: {
-      mala: { nazwa: "Mała skrzynia", ikona: "📦", cena: 60, losowania: 1, monety: [20, 60], szanse: { monety: 0.6, bonus: 0.35, przedmiot: 0.05 }, grafika: "assets/sklep/skrzynia_mala.webp" },
-      duza: { nazwa: "Duża skrzynia", ikona: "🎁", cena: 150, losowania: 2, monety: [40, 120], szanse: { monety: 0.45, bonus: 0.4, przedmiot: 0.15 }, grafika: "assets/sklep/skrzynia_duza.webp" },
-      wielka: { nazwa: "Wielka skrzynia", ikona: "💎", cena: 350, losowania: 3, monety: [80, 200], szanse: { monety: 0.3, bonus: 0.4, przedmiot: 0.3 }, grafika: "assets/sklep/skrzynia_wielka.webp" },
+      mala: { nazwa: "Mała skrzynia", ikona: "📦", cena: 120, losowania: 1, monety: [20, 60], szanse: { monety: 0.6, bonus: 0.35, przedmiot: 0.05 }, grafika: "assets/sklep/skrzynia_mala.webp" },
+      duza: { nazwa: "Duża skrzynia", ikona: "🎁", cena: 300, losowania: 2, monety: [40, 120], szanse: { monety: 0.45, bonus: 0.4, przedmiot: 0.15 }, grafika: "assets/sklep/skrzynia_duza.webp" },
+      wielka: { nazwa: "Wielka skrzynia", ikona: "💎", cena: 700, losowania: 3, monety: [80, 200], szanse: { monety: 0.3, bonus: 0.4, przedmiot: 0.3 }, grafika: "assets/sklep/skrzynia_wielka.webp" },
     },
   },
-  // Skórki (krok 7e, dane/skorki.js; liczby robocze): cena odblokowania koloru kurtki w monetach,
-  // kolory odblokowane na start
-  skorki: { cena: 100, darmowe: ["czerwony"] },
+  // Skórki (krok 7e, dane/skorki.js): cena koloru kurtki w monetach, kolory odblokowane na start.
+  // Pozostałe kolory można kupić dopiero po przejściu poziomu kampanii z pola "poziom" w dane/skorki.js.
+  skorki: { cena: 250, darmowe: ["czerwony"] },
   ekwipunek: {
     limity: { predkosc: 0.3, ogluszenie: 0.5, przeladowanie: 0.4, czasBonusow: 1, poslizg: 0.8, dropMonet: 0.5, dropBonusow: 1, zycia: 2, kieszen: 3 },
   },
@@ -667,48 +669,51 @@ const CONFIG = {
     szybkoscKolysaniaUpicia: 3, // jak szybko (większe = szybciej)
     poswiataSpowolnionejSniezki: "rgba(58, 207, 176, 0.45)", // poświata wolniejszych śnieżek
     wymusTyp: null, // do testów: id bonusu (np. "kakao"), wtedy każdy nowy bonus jest tego typu; null = losowo
+    // udzial: jak często bonus się losuje (Jakub 14.12), osobno: leżący na planszy, z pokonanego
+    // przeciwnika, ze skrzyni (i w nagrodzie zadania). Liczby względne: gra je przelicza, suma nie musi
+    // być 100 (np. 10 przy sumie 50 to 20%). 0 = z tego źródła nigdy.
     typy: [
       // grafika: ikona bonusu (to jedyne miejsce przypisania bonus -> ikona) albo null = kula zastępcza
       // Bombka: tarcza przez czasTrwania s. odbija: true = odbija śnieżkę w rzucającego,
       // false = tylko pochłania trafienie. jednorazowa: true = znika po pierwszym trafieniu,
       // false = działa na wszystkie trafienia do końca czasu (decyzja Jakuba 1.12)
-      { id: "bombka", nazwa: "Bombka", kolor: "#3a7de0", czasTrwania: 15, waga: 3, grafika: "assets/bonusy/bombka.png", odbija: true, jednorazowa: false },
+      { id: "bombka", nazwa: "Bombka", kolor: "#3a7de0", czasTrwania: 15, udzial: { plansza: 5, przeciwnik: 7, skrzynia: 15 }, grafika: "assets/bonusy/bombka.png", odbija: true, jednorazowa: false },
       // Gwiazdka: następne rzuty (najwyżej "rzuty", najdłużej czasTrwania s) to wachlarz śnieżek
-      { id: "gwiazdka", nazwa: "Gwiazdka", kolor: "#f2c417", czasTrwania: 8, waga: 3, grafika: "assets/bonusy/gwiazdka.png", rzuty: 3, katyWachlarza: [-10, 0, 10] },
+      { id: "gwiazdka", nazwa: "Gwiazdka", kolor: "#f2c417", czasTrwania: 8, udzial: { plansza: 10, przeciwnik: 11, skrzynia: 8 }, grafika: "assets/bonusy/gwiazdka.png", rzuty: 3, katyWachlarza: [-10, 0, 10] },
       // Laska cukrowa: szybszy bieg
-      { id: "laska", nazwa: "Laska cukrowa", kolor: "#e03a3a", czasTrwania: 6, waga: 3, grafika: "assets/bonusy/laska_cukrowa.png", mnoznikPredkosci: 1.4 },
+      { id: "laska", nazwa: "Laska cukrowa", kolor: "#e03a3a", czasTrwania: 6, udzial: { plansza: 10, przeciwnik: 11, skrzynia: 8 }, grafika: "assets/bonusy/laska_cukrowa.png", mnoznikPredkosci: 1.4 },
       // Pierniczek: od razu dodaje jedno życie, bez limitu (czasTrwania 0 = działa natychmiast)
-      { id: "pierniczek", nazwa: "Pierniczek", kolor: "#b5733a", czasTrwania: 0, waga: 1, grafika: "assets/bonusy/pierniczek.png" },
+      { id: "pierniczek", nazwa: "Pierniczek", kolor: "#b5733a", czasTrwania: 0, udzial: { plansza: 4, przeciwnik: 4, skrzynia: 8 }, grafika: "assets/bonusy/pierniczek.png" },
       // Kakao: krótsze przeładowanie (ze stosem/armatką liczy się najmniejszy mnożnik, nie iloczyn)
-      { id: "kakao", nazwa: "Kakao", kolor: "#6b3f26", czasTrwania: 10, waga: 3, grafika: "assets/bonusy/kakao.png", mnoznikPrzeladowania: 0.3 },
+      { id: "kakao", nazwa: "Kakao", kolor: "#6b3f26", czasTrwania: 10, udzial: { plansza: 10, przeciwnik: 11, skrzynia: 8 }, grafika: "assets/bonusy/kakao.png", mnoznikPrzeladowania: 0.3 },
       // Pełna siła: najwyżej "rzuty" rzutów albo czasTrwania s każdy rzut z maksymalną prędkością
-      { id: "pelnaSila", nazwa: "Pełna siła", kolor: "#ff8c1a", czasTrwania: 10, waga: 3, grafika: "assets/bonusy/pelna_sila.png", rzuty: 10 },
+      { id: "pelnaSila", nazwa: "Pełna siła", kolor: "#ff8c1a", czasTrwania: 10, udzial: { plansza: 10, przeciwnik: 11, skrzynia: 8 }, grafika: "assets/bonusy/pelna_sila.png", rzuty: 10 },
       // Spowolnienie przeciwników: wszyscy żywi z drużyny przeciwnej wolniej chodzą i przeładowują
-      { id: "spowolnieniePrzeciwnikow", nazwa: "Spowolnienie przeciwników", kolor: "#7fd6ff", czasTrwania: 8, waga: 2, grafika: "assets/bonusy/spowolnienie_przeciwnikow.png", mnoznikPredkosci: 0.33, mnoznikPrzeladowania: 3 },
+      { id: "spowolnieniePrzeciwnikow", nazwa: "Spowolnienie przeciwników", kolor: "#7fd6ff", czasTrwania: 8, udzial: { plansza: 7, przeciwnik: 7, skrzynia: 8 }, grafika: "assets/bonusy/spowolnienie_przeciwnikow.png", mnoznikPredkosci: 0.33, mnoznikPrzeladowania: 3 },
       // Spowolnienie śnieżek: śnieżki drużyny przeciwnej lecą wolniej (także te już w locie)
-      { id: "spowolnienieSniezek", nazwa: "Spowolnienie śnieżek", kolor: "#3acfb0", czasTrwania: 8, waga: 2, grafika: "assets/bonusy/spowolnienie_sniezek.png", mnoznikPredkosci: 0.33 },
+      { id: "spowolnienieSniezek", nazwa: "Spowolnienie śnieżek", kolor: "#3acfb0", czasTrwania: 8, udzial: { plansza: 7, przeciwnik: 7, skrzynia: 8 }, grafika: "assets/bonusy/spowolnienie_sniezek.png", mnoznikPredkosci: 0.33 },
       // Niewidzialność: postać półprzezroczysta (alfa), przeciwnicy rzucają na oślep w koło
       // o promieniu promienPoszukiwania wokół miejsca, gdzie gracz był w chwili zebrania
-      { id: "niewidzialnosc", nazwa: "Niewidzialność", kolor: "#bfe9ff", czasTrwania: 6, waga: 1, grafika: "assets/bonusy/niewidzialnosc.png", alfa: 0.35, promienPoszukiwania: 0.12 },
+      { id: "niewidzialnosc", nazwa: "Niewidzialność", kolor: "#bfe9ff", czasTrwania: 6, udzial: { plansza: 4, przeciwnik: 4, skrzynia: 8 }, grafika: "assets/bonusy/niewidzialnosc.png", alfa: 0.35, promienPoszukiwania: 0.12 },
       // Miotacz (armatka ręczna): "rzuty" = gałki; przytrzymany palec strzela co odstepStrzalow
       // z siłą silaStrzalu, bez przeładowania; czasTrwania = bezpiecznik czasu (decyzja: 20 s).
       // Przeciwnik strzela seriami po seriaAI strzałów, potem zwykła przerwa.
-      { id: "miotacz", nazwa: "Miotacz", kolor: "#ff9a2e", czasTrwania: 20, waga: 2, grafika: "assets/bonusy/miotacz.png", rzuty: 20, odstepStrzalow: 0.3, silaStrzalu: 0.7, seriaAI: 5 },
+      { id: "miotacz", nazwa: "Miotacz", kolor: "#ff9a2e", czasTrwania: 20, udzial: { plansza: 7, przeciwnik: 7, skrzynia: 8 }, grafika: "assets/bonusy/miotacz.png", rzuty: 20, odstepStrzalow: 0.3, silaStrzalu: 0.7, seriaAI: 5 },
       // Wieżyczka: po trafieniu staje w miejscu bonusu (drużyna trafiającego). zycia, amunicja (gałki),
       // strzał co odstepStrzalow s z siłą silaStrzalu i rozrzutem; z szansą szansaNajblizszego
       // w najbliższego z drużyny przeciwnej, inaczej w losowego; promien trafienia wieżyczki.
-      { id: "wiezyczka", nazwa: "Wieżyczka", kolor: "#6e6e7a", czasTrwania: 0, waga: 1, grafika: "assets/bonusy/wiezyczka.png", zycia: 3, amunicja: 30, odstepStrzalow: 3, silaStrzalu: 0.5, rozrzut: 0.05, szansaNajblizszego: 0.6, promienTrafienia: 0.025 },
+      { id: "wiezyczka", nazwa: "Wieżyczka", kolor: "#6e6e7a", czasTrwania: 0, udzial: { plansza: 4, przeciwnik: 4, skrzynia: 8 }, grafika: "assets/bonusy/wiezyczka.png", zycia: 3, amunicja: 30, odstepStrzalow: 3, silaStrzalu: 0.5, rozrzut: 0.05, szansaNajblizszego: 0.6, promienTrafienia: 0.025 },
       // Sojusznik: obok zbierającego pojawia się zawodnik jego drużyny sterowany przez komputer,
       // z parametrami losowego typu i zycia życiami, do końca poziomu (sojusznik gracza w kurtce
       // w kolorze gracza). Najwyżej jeden naraz na drużynę. odleglosc: jak daleko od zbierającego.
-      { id: "sojusznik", nazwa: "Sojusznik", kolor: "#d93a3a", czasTrwania: 0, waga: 1, grafika: "assets/bonusy/czapka.png", zycia: 3, odleglosc: 0.1 },
+      { id: "sojusznik", nazwa: "Sojusznik", kolor: "#d93a3a", czasTrwania: 0, udzial: { plansza: 4, przeciwnik: 4, skrzynia: 8 }, grafika: "assets/bonusy/czapka.png", zycia: 3, odleglosc: 0.1 },
       // Kolega-cień (krok 7b, brief 4.12): przez czasTrwania s towarzysz stoi w odległości "odleglosc"
       // od zbierającego, w stronę najbliższego przeciwnika, i zbija śnieżki drużyny przeciwnej
       // (w promieniu promienZbijania); śnieżki swojej drużyny lecą przez niego, nie da się go trafić.
       // Ikona zastępcza (kula w kolorze), docelowo grafika Jakuba.
-      { id: "kolegaCien", nazwa: "Kolega-cień", kolor: "#4a4a5a", czasTrwania: 10, waga: 2, grafika: "assets/bonusy/kolega_cien.png", odleglosc: 0.07, promienZbijania: 0.035 },
+      { id: "kolegaCien", nazwa: "Kolega-cień", kolor: "#4a4a5a", czasTrwania: 20, udzial: { plansza: 7, przeciwnik: 7, skrzynia: 8 }, grafika: "assets/bonusy/kolega_cien.png", odleglosc: 0.07, promienZbijania: 0.035 },
       // Upicie: bonus wybucha, wszyscy żywi w kręgu idą krzywo (czas i reszta w sekcji upicie wyżej)
-      { id: "upicie", nazwa: "Upicie", kolor: "#a64ad6", waga: 2, grafika: "assets/bonusy/upicie.png" },
+      { id: "upicie", nazwa: "Upicie", kolor: "#a64ad6", udzial: { plansza: 6, przeciwnik: 0, skrzynia: 0 }, grafika: "assets/bonusy/upicie.png" },
     ],
   },
 

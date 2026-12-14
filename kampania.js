@@ -50,10 +50,13 @@ function zuzyjPowtorke(id) {
   if (zadanieWykonane(id) && !zadanieTestowe(id)) ZAPIS.kampania.powtorki[id] = dzisiaj();
 }
 
-// Gwiazdki za wygraną planszę: ile razy trafiono gracza (kryteria w zadaniu albo CONFIG.gwiazdki)
+// Gwiazdki za wygraną planszę: ile razy trafiono gracza (kryteria w zadaniu albo CONFIG.gwiazdki).
+// Mapa od A do B (cel "meta", też z powrotem): gdy na planszy zostali żywi przeciwnicy, tylko 1 (Jakub 14.12).
 function gwiazdkiZaWynik(stan) {
   const t = stan.gracz.trafienia;
-  const k = ZADANIA[stan.zadanie].gwiazdki || CONFIG.gwiazdki; // kryteria zadania albo domyślne
+  const zadanie = ZADANIA[stan.zadanie];
+  if (celPlanszy(stan).typ === "meta" && stan.przeciwnicy.some((p) => !p.wyeliminowany)) return 1;
+  const k = zadanie.gwiazdki || CONFIG.gwiazdki; // kryteria zadania albo domyślne
   if (t <= k.trzyMaxTrafien) return 3;
   if (t <= k.dwieMaxTrafien) return 2;
   return 1;
@@ -82,18 +85,13 @@ function zaliczZadanie(id, gwiazdki) {
   return nagrody;
 }
 
-// Nagrody z listy zadania: monety i bonusy do zapasu (ekwipunek, skrzynie i skórki w kroku 7).
-// Bonus ponad limit zapasu (lupy.maxZapasu, z kieszenią więcej) przepada. Przedmiot do ekwipunku
-// (ekwipunek.js); przedmiot, który gracz już ma, pomijamy.
-// Zapas bonusu z nagrody jest pełny: zamiast niego losowy inny bonus, którego zapas nie jest pełny
-// (decyzja Jakuba 6.12). Wkłada go do zapasu i zwraca jego id; null, gdy wszystkie są pełne.
+// Nagrody z listy zadania: monety, bonusy do zapasu, przedmiot, skórka, skrzynia.
+// Bonus bez id losuje się jak ze skrzyni (Jakub 14.12: udział "skrzynia" w config.js, tylko rodzaj
+// z niepełnym zapasem); bonus z id: ten rodzaj, a przy pełnym zapasie losowy inny (decyzja Jakuba 6.12).
+// Gdy zapas wszystkich jest pełny, bonus przepada. Przedmiot, który gracz już ma, pomijamy.
 function bonusZamiast(pelny) {
-  const z = zapas(); // lupy.js
-  // Upicie nie trafia do zapasu (wybucha od razu), więc go nie losujemy
-  const wolne = CONFIG.bonusy.typy.filter((t) => t.id !== pelny && t.id !== "upicie" && (z[t.id] || 0) < limitZapasu(t.id));
-  if (!wolne.length) return null;
-  const id = wolne[Math.floor(los() * wolne.length)].id;
-  dodajDoZapasu(id);
+  const id = losujBonusZeSkrzyni(los, pelny); // sklep.js
+  if (id) dodajDoZapasu(id);
   return id;
 }
 
@@ -105,7 +103,7 @@ function przyznajNagrody(id) {
       przyznane.push(n);
     } else if (n.typ === "bonus") {
       for (let k = 0; k < n.ile; k++) {
-        const id = dodajDoZapasu(n.id) ? n.id : bonusZamiast(n.id);
+        const id = n.id && dodajDoZapasu(n.id) ? n.id : bonusZamiast(n.id || null);
         if (id) przyznane.push({ typ: "bonus", id, ile: 1 });
       }
     } else if (n.typ === "przedmiot") {

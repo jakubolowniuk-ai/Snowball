@@ -83,15 +83,17 @@ function zostawLup(stan, z) {
   const szansaMonety = Math.min(1, L.szansaMonety * (1 + (e ? e.dropMonet : 0)));
   const szansaBonusu = Math.min(1 - szansaMonety, L.szansaBonusu * (1 + (e ? e.dropBonusow : 0)));
   if (traf < szansaMonety) {
-    // Wartość losowa od 1 do (życia × wartoscMonety typu); kolejne kolory są cenniejsze (brief 4.12)
+    // Wartość losowa od połowy (w górę) do (życia × wartoscMonety typu); kolejne kolory są cenniejsze
+    // (brief 4.12, Jakub 14.12: nie od 1)
     const typ = CONFIG.typy[z.typ];
     const max = z.maxTrafien * ((typ && typ.wartoscMonety) || 1);
-    stan.lupy.push({ typ: "moneta", wartosc: 1 + Math.floor(los() * max), x, y });
+    const min = Math.ceil(max / 2);
+    stan.lupy.push({ typ: "moneta", wartosc: min + Math.floor(los() * (max - min + 1)), x, y });
   }
   else if (traf < szansaMonety + szansaBonusu) {
-    let typ = losujTypBonusu(stan);
-    for (let i = 0; i < 10 && typ.id === "upicie"; i++) typ = losujTypBonusu(stan);
-    if (typ.id !== "upicie") stan.lupy.push({ typ: "bonus", bonus: typ.id, x, y });
+    // Udział "przeciwnik" (config.js); Upicie nie wypada z przeciwnika (nie trafia do zapasu)
+    const typ = losujTypBonusu(stan, "przeciwnik");
+    if (typ && typ.id !== "upicie") stan.lupy.push({ typ: "bonus", bonus: typ.id, x, y });
   }
 }
 

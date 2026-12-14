@@ -1,5 +1,6 @@
 // Skórki (krok 7e): odblokowanie i wybór koloru kurtki gracza. Kolory darmowe (config.js → skorki)
-// są odblokowane zawsze, resztę kupuje się za monety albo dostaje w nagrodę
+// są odblokowane zawsze, resztę kupuje się za monety (po przejściu poziomu kampanii z dane/skorki.js)
+// albo dostaje w nagrodę
 // ({ typ: "skorka", element: "kurtka", kolor }). Dane: dane/skorki.js; ekran: skorkiEkran.js.
 
 function skorkaOdblokowana(element, kolor) {
@@ -15,9 +16,24 @@ function odblokujSkorke(element, kolor) {
   return true;
 }
 
-// Zakup koloru za monety (sklep.js: zaplac)
+// Poziom kampanii, po którego przejściu kolor można kupić (dane/skorki.js, pole poziom; 0 = od początku)
+function poziomSkorki(kolor) {
+  const k = KOLORY_SKOREK.find((x) => x.id === kolor);
+  return (k && k.poziom) || 0;
+}
+
+// Czy kolor jest już w sprzedaży: poziom kampanii z pola poziom przejdzony (wszystkie jego zadania
+// wykonane, kampania.js). Poziomu, którego jeszcze nie ma w KAMPANIA, nie da się przejść.
+function skorkaWSprzedazy(kolor) {
+  const n = poziomSkorki(kolor);
+  if (!n) return true;
+  const poziom = KAMPANIA[n - 1];
+  return !!poziom && poziom.zadania.every(zadanieWykonane);
+}
+
+// Zakup koloru za monety (sklep.js: zaplac); tylko kolor w sprzedaży
 function kupSkorke(element, kolor) {
-  if (skorkaOdblokowana(element, kolor) || !zaplac(CONFIG.skorki.cena)) return false;
+  if (skorkaOdblokowana(element, kolor) || !skorkaWSprzedazy(kolor) || !zaplac(CONFIG.skorki.cena)) return false;
   return odblokujSkorke(element, kolor);
 }
 
