@@ -14,9 +14,9 @@ function bonusyDoZapasu() {
   return CONFIG.bonusy.typy.filter((t) => t.id !== "upicie").map((t) => t.id);
 }
 
-// Przedmioty, których gracz jeszcze nie ma
+// Przedmioty z odblokowanych poziomów (ekwipunek.js), których gracz jeszcze nie ma
 function brakujacePrzedmioty() {
-  return Object.keys(PRZEDMIOTY).filter((id) => !ZAPIS.ekwipunek.posiadane.includes(id));
+  return przedmiotyOdblokowane().filter((id) => !ZAPIS.ekwipunek.posiadane.includes(id));
 }
 
 // Płaci ile monet; false, gdy nie starcza
@@ -34,7 +34,7 @@ function kupBonus(id) {
 }
 
 function kupPrzedmiot(id) {
-  if (ZAPIS.ekwipunek.posiadane.includes(id) || !zaplac(S().cenaPrzedmiotu)) return false;
+  if (ZAPIS.ekwipunek.posiadane.includes(id) || !przedmiotyOdblokowane().includes(id) || !zaplac(cenaPrzedmiotu(id))) return false;
   dodajPrzedmiot(id); // ekwipunek.js
   return true;
 }

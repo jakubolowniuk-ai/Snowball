@@ -88,7 +88,8 @@ const CONFIG = {
   // Który bonus: według udzial.skrzynia w bonusy.typy (też bonusy w nagrodach zadań).
   sklep: {
     cenaBonusu: 40, // ceny Jakuba 14.12 (po poziomie 1 gracz ma ok. 100 monet)
-    cenaPrzedmiotu: 150,
+    // Cena przedmiotu ekwipunku według stopnia 1..6 (krok C4, robocze)
+    cenyPrzedmiotow: [150, 250, 400, 600, 850, 1150],
     sprzedaz: 0.5, // sprzedaż przedmiotu w Ekwipunku: taka część ceny przedmiotu (decyzja Jakuba 13.12)
     skrzynie: {
       mala: { nazwa: "Mała skrzynia", ikona: "📦", cena: 120, losowania: 1, monety: [20, 60], szanse: { monety: 0.6, bonus: 0.35, przedmiot: 0.05 }, grafika: "assets/sklep/skrzynia_mala.webp" },

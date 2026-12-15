@@ -91,16 +91,17 @@ function towaryKategorii(id, lista) {
       });
     }
   } else if (id === "przedmioty") {
-    // Przedmioty ekwipunku (posiadanych nie da się kupić drugi raz)
-    for (const [pid, p] of Object.entries(PRZEDMIOTY)) {
+    // Przedmioty ekwipunku z odblokowanych poziomów (posiadanych nie da się kupić drugi raz)
+    for (const pid of przedmiotyOdblokowane()) {
+      const p = PRZEDMIOTY[pid];
       const ma = ZAPIS.ekwipunek.posiadane.includes(pid);
       towar(lista, {
         ikona: p.ikona,
         grafika: p.grafika,
         nazwa: p.nazwa,
-        opis: Object.entries(p.efekty).map(([n, ile]) => tekstStatystyki(n, ile)).join(", "), // ekwipunekEkran.js
-        cena: ma ? "✓ masz" : S().cenaPrzedmiotu,
-        mozna: !ma && monety() >= S().cenaPrzedmiotu,
+        opis: `stopień ${p.stopien} · ` + Object.entries(p.efekty).map(([n, ile]) => tekstStatystyki(n, ile)).join(", "), // ekwipunekEkran.js
+        cena: ma ? "✓ masz" : cenaPrzedmiotu(pid),
+        mozna: !ma && monety() >= cenaPrzedmiotu(pid),
         akcja: () => kupPrzedmiot(pid) && (komunikat.textContent = `Kupiono: ${p.nazwa} (załóż w Ekwipunku)`),
       });
     }

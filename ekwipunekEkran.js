@@ -211,7 +211,7 @@ function szczegolyPrzedmiotu(el, id, zalozony) {
     }
     efekty += `<div class="efekt"><span>${NAZWY_EFEKTOW[r.nazwa]}</span><span>${r.nowa ? wartoscEfektu(r.nazwa, r.nowa) : "-"} ${znacznik}</span></div>`;
   }
-  const dopisek = zalozony ? "założony" : stary ? `zamiast: ${stary.nazwa}` : NAZWY_MIEJSC[p.miejsce];
+  const dopisek = `stopień ${p.stopien} · ` + (zalozony ? "założony" : stary ? `zamiast: ${stary.nazwa}` : NAZWY_MIEJSC[p.miejsce]);
   wiersz.innerHTML = `<div class="komorka wybrane">${obrazekPrzedmiotu(p)}</div><div class="opisSzczegolow"><b class="napis">${p.nazwa}</b> <small>${dopisek}</small>${efekty}</div>`;
   el.appendChild(wiersz);
   const przyciski = document.createElement("div");

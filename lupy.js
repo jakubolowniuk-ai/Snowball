@@ -186,9 +186,14 @@ function zbierzLup(stan, l) {
 function rozbijSkrzynie(stan, l) {
   // Przedmiotów, które już leżą na planszy, nie losujemy drugi raz
   const leza = stan.lupy.filter((x) => x.typ === "ubranie").map((x) => x.id);
+  // Skrzynia po bossie: zawsze 1 nieposiadany przedmiot z listy poziomu zadania (krok C4, ekwipunek.js).
+  // Ma znacznik poBossie, więc wygrana czeka, aż gracz go zbierze (cele.js).
+  const zBossa = l.poBossie && stan.zadanie && !zadanieTestowe(stan.zadanie) ? przedmiotZBossa(stan.zadanie, los, leza) : null;
+  if (zBossa) leza.push(zBossa);
   const lupy = wylosujZawartosc(l.rodzaj, los, leza).map((n) =>
     n.typ === "monety" ? { typ: "moneta", wartosc: n.ile } : n.typ === "bonus" ? { typ: "bonus", bonus: n.id } : { typ: "ubranie", id: n.id }
   );
+  if (zBossa) lupy.push({ typ: "ubranie", id: zBossa, poBossie: true });
   if (celPlanszy(stan).typ === "zbieranie") for (let i = 0; i < (l.rzeczy || 0); i++) lupy.push({ typ: "rzecz" });
   const [od, doIlu] = CONFIG.skrzyniaNaMapie.rozrzut;
   const s = stan.swiat;

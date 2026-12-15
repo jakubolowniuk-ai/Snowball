@@ -79,8 +79,29 @@ function sprzedajPrzedmiot(id) {
   return cena;
 }
 
+// Cena przedmiotu w sklepie: według stopnia (config.js → sklep.cenyPrzedmiotow)
+function cenaPrzedmiotu(id) {
+  const ceny = CONFIG.sklep.cenyPrzedmiotow;
+  return ceny[Math.min((PRZEDMIOTY[id].stopien || 1), ceny.length) - 1];
+}
+
 function cenaSprzedazy(id) {
-  return Math.round(CONFIG.sklep.cenaPrzedmiotu * CONFIG.sklep.sprzedaz);
+  return Math.round(cenaPrzedmiotu(id) * CONFIG.sklep.sprzedaz);
+}
+
+// Przedmioty z list poziomów już odblokowanych (dane/przedmioty.js → PRZEDMIOTY_POZIOMOW):
+// od pierwszego poziomu kampanii do bieżącego (kampania.js). Tylko te są w skrzyniach i w sklepie.
+function przedmiotyOdblokowane() {
+  const ile = KAMPANIA.indexOf(biezacyPoziom()) + 1;
+  return KAMPANIA.slice(0, ile).flatMap((p) => PRZEDMIOTY_POZIOMOW[p.id] || []);
+}
+
+// Przedmiot z bossa: nieposiadany z listy poziomu, do którego należy zadanie (pomin: już leżą na planszy).
+// losuj: funkcja 0..1. Zwraca id albo null (zadanie spoza kampanii, cała lista już zdobyta).
+function przedmiotZBossa(zadanie, losuj, pomin = []) {
+  const poziom = KAMPANIA.find((p) => p.zadania.includes(zadanie));
+  const lista = ((poziom && PRZEDMIOTY_POZIOMOW[poziom.id]) || []).filter((id) => !ZAPIS.ekwipunek.posiadane.includes(id) && !pomin.includes(id));
+  return lista.length ? lista[Math.floor(losuj() * lista.length)] : null;
 }
 
 // Wkłada rodzaj bonusu do kieszeni (null = pusta); bez kurtki nie można
