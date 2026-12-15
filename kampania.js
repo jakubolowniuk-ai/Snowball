@@ -155,10 +155,9 @@ function czekanieNaPrzetrwanie() {
   return Math.max(0, p.ostatnio + CONFIG.przetrwanie.odczekanieMinut * 60000 - Date.now());
 }
 
-// Typy przeciwników Przetrwania według bieżącego poziomu kampanii
-function typyPrzetrwania() {
-  const t = CONFIG.przetrwanie.typyPoziomow;
-  return t[biezacyPoziom().id] || t.domyslne;
+// Trudność Przetrwania według bieżącego poziomu kampanii
+function trudnoscPrzetrwania() {
+  return poziomPrzetrwania(biezacyPoziom().id); // przetrwanie.js
 }
 
 // Start Przetrwania: zapamiętujemy czas (zamknięcie aplikacji w trakcie nie omija czekania)

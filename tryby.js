@@ -322,7 +322,7 @@ function pokazMenu(stan) {
 // Start gry z menu: nowe losowe ziarno (każda rozgrywka inna; kolejne poziomy idą dalej tym ciągiem).
 // zadanie: id zadania kampanii (menu.js; mapa z zadania) albo null (mapa z Map testowych
 // albo z adresu ?mapa=, mapy.js)
-// tryb (opcjonalnie): { przetrwanie: typy przeciwników } albo { szybkaMisja: true } (krok 6)
+// tryb (opcjonalnie): { przetrwanie: trudność (config.js → przetrwanie.poziomy) } albo { szybkaMisja: true } (krok 6)
 // Najpierw wybór slotów bonusów (sloty.js), potem plansza. tryb.naStart (opcjonalnie): co zapisać
 // przy starcie (zużycie powtórki, odliczanie Przetrwania); "Wróć" w wyborze bonusów tego nie robi.
 function zacznijMape(stan, poziom = CONFIG.poziomStartowy, zadanie = null, tryb = {}) {

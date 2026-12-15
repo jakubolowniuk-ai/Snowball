@@ -133,7 +133,7 @@ function odswiezTrybyMenu() {
 function zacznijPrzetrwanie(stan) {
   if (czekanieNaPrzetrwanie() > 0) return;
   // Odliczanie rusza dopiero po "Start" w wyborze bonusów ("Wróć" niczego nie zużywa)
-  zacznijMape(stan, 1, null, { przetrwanie: typyPrzetrwania(), naStart: zapiszStartPrzetrwania });
+  zacznijMape(stan, 1, null, { przetrwanie: trudnoscPrzetrwania(), naStart: zapiszStartPrzetrwania });
 }
 
 przyciskPrzetrwanie.addEventListener("click", () => zacznijPrzetrwanie(stan));
