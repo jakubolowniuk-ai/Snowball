@@ -130,13 +130,13 @@ Nie ma osobnych klatek z boku. Ruch w bok = klatki z przodu odbite w poziomie.
 - Ikony pochodzą z dwóch arkuszy (świąteczne i bojowe), styl jest spójny.
 
 
-## Stanowiska (grafiki do zrobienia)
-Do czasu dodania gra rysuje kształty zastępcze (białe kule, szara armatka). Przezroczysty PNG, ok. 128 x 128 px, bez cienia. Po wgraniu ustaw w `config.js` w `stanowiska.stos.grafika` i `stanowiska.armatka.grafika` ścieżki plików.
+## Stanowiska
+Grafiki od Jakuba (16.12), ścieżki w `stanowiska.stos.grafika` i `stanowiska.armatka.grafika`. Pliki są kwadratowe (przezroczyste tło, podstawa obiektu na ok. 92% wysokości), bo `draw.js` rysuje je w kwadracie. Armatka ma lufę w lewo-górę; u zielonych gra ją odbija.
 
 | Plik | Co to | Opis |
 | --- | --- | --- |
-| `assets/stanowiska/stos_sniegu.png` | Stos gałek (krótsze przeładowanie) | piramida śnieżek; gra zmniejsza obrazek, gdy ubywa gałek |
-| `assets/stanowiska/armatka.png` | Armatka na śnieżki (szybki ogień) | mała armatka na kołach, lufa skierowana w lewo-górę (dla drugiej drużyny gra ją odbija) |
+| `assets/stanowiska/stos_sniegu.webp` | Stos gałek (krótsze przeładowanie) | piramida śnieżek; gra zmniejsza obrazek, gdy ubywa gałek |
+| `assets/stanowiska/armatka.webp` | Armatka na śnieżki (szybki ogień) | mała armatka na kołach, lufa skierowana w lewo-górę (dla drugiej drużyny gra ją odbija) |
 
 Prompty do grafik, które gra dziś zastępuje: `docs/PROMPTY_GRAFIK.md`.
 
@@ -171,7 +171,7 @@ Prompty do grafik, które gra dziś zastępuje: `docs/PROMPTY_GRAFIK.md`.
 - `assets/ikony/ikona-192.png`, `ikona-512.png` (też jako maskowalna: postać w środkowych ok. 62%, bo telefon przycina brzegi), `apple-touch-icon.png` (180 px). Zrobione z klatki „stanie” czerwonego zawodnika na śnieżnym tle (1.12).
 
 ## Zaspy do rozbicia (K2, 2.12)
-- Dekoracje `zaspa_krucha_a/b/c` w `dane/dekoracje.js` używają na razie grafik zwykłych zasp (wysoka, długa, z sankami), więc w grze wyglądają jak zwykłe zaspy. Docelowo osobna grafika: luźny, puszysty śnieg (inny niż zwykła zaspa) w 3 stanach (cała, nadkruszona, prawie rozbita), ten sam styl, kontur i rozmiar co zwykłe zaspy.
+- Dekoracje `zaspa_krucha_a/b/c` mają własne grafiki od Jakuba (16.12): `assets/dekoracje/zima/zaspa_krucha_a/b/c.webp`, luźny śnieg w grudkach, 2 px na jednostkę. Jeden stan (bez grafik nadkruszonych).
 
 ## Miejsca na grafiki (krok A, 10.12)
 Każdy znak zastępczy ma pole `grafika` (ścieżka do pliku). `null` = grafiki jeszcze nie ma, gra rysuje znak zastępczy (kółko, kształt, emoji) i nie szuka pliku, więc w konsoli nie ma błędów. Po wgraniu pliku wpisz ścieżkę, np. `grafika: "assets/lupy/moneta.webp"`; gra wczyta obrazek na starcie i narysuje go w tym miejscu (szerokość jak w opisach niżej, wysokość z proporcji obrazka).
@@ -191,12 +191,28 @@ Każdy znak zastępczy ma pole `grafika` (ścieżka do pliku). `null` = grafiki 
 Twarze do dialogów: `twarz` w `dane/postacie.js` (krok 9a). Po zmianie zawartości pliku, który już był w grze, podbij `WERSJA_GRAFIK` w `sw.js`.
 
 ## Moneta (K4, 2.12)
-- Moneta (łup) jest rysowana kodem w `draw.js` (`rysujLup`): złote kółko ze śnieżynką. Docelowo grafika: przezroczysty PNG ok. 64 × 64 px, ten sam styl i kontur co bonusy.
+- Moneta (łup): `assets/lupy/moneta.webp` (16.12, 128 px), ścieżka w `lupy.grafika`. Bez grafiki `draw.js` (`rysujLup`) rysuje złote kółko ze śnieżynką.
 
-## Stanowiska: stan 2.12
-- Grafiki armatki i stosu z 27.11 są na czarnym tle z niebieską poświatą. Do gry potrzebne z przezroczystym tłem (albo wycięcie tła; poświata utrudnia czyste brzegi). Do czasu podpięcia gra rysuje kształty zastępcze.
+## Stanowiska: stan 16.12
+- Stos i armatka w grze (opis wyżej). Wieżyczka (bonus) dalej rysowana kodem: grafiki podstawy i lufy od Jakuba są, ale podpięcie wymaga zmiany kodu (kopułka w kolorze drużyny, obracana lufa).
 
-## Krok 2: grafiki do zadań (do zrobienia)
+## Grafiki celów od Jakuba (16.12)
+Wycięte z arkusza Jakuba (przezroczyste tło, WebP jakość 90), pliki w `assets/cele/`:
+- `zeszyt`, `piornik`, `rekawiczka` (128 px): rzeczy do zebrania. `rzeczy.grafika` w `config.js` to lista; rzecz z mapy bierze obrazek według kolejności na mapie, rzecz niesiona przez przeciwnika według jego numeru (`wzor` łupu).
+- `plecak` (160 px): wspólny przedmiot do zdobycia (`przedmiot.grafika`). Zadanie 1.3 ma własną: czapkę z ekwipunku (`assets/ekwipunek/czapka_1.webp`).
+- `szkola` (480 px): meta tylko zadania 1.4 „Przez park” (`cel.grafika`); pozostałe mety zostają flagą (`meta.grafika` = `null`).
+- Ikonę Kolegi-cienia z tego arkusza pominięto: jest już w grze (`assets/bonusy/kolega_cien.png`).
+- `worek` (zdobycz w 2.4, `cel.grafika`) i `kartka` (`kartka.grafika` oraz twarz postaci „kartka” w `dane/postacie.js`), 160 px.
+
+## Przedmioty świąteczne na zapas (16.12)
+Pliki w `assets/swieta/` (160 px, przezroczyste tło), wybrane z dwóch wersji arkuszy Jakuba. W grze jeszcze nieużywane, czekają na zadania kolejnych poziomów:
+- prezenty i fabuła: `prezent_czerwony`, `prezent_zielony`, `prezent_fioletowy`, `list_do_mikolaja`, `lampki`, `klucz`, `dzwonek`;
+- ozdoby choinkowe: `bombka_czerwona`, `bombka_zlota`, `bombka_fioletowa`, `gwiazda_na_czubek`, `sopel_szklany`, `szyszka`, `lancuch`, `aniolek`, `kokarda`;
+- słodycze: `cukierek`, `lizak`, `czekolada`, `mikolaj_czekoladowy`, `sloik_zelkow`, `babeczka`, `pianki`, `torebka_cukierkow`;
+- skarpety na kominek: `skarpeta_{czerwona, zielona, niebieska, zolta, fioletowa, pomaranczowa, rozowa, turkusowa}`.
+Uwaga: bombka, gwiazdka, pierniczek i laska cukrowa są już ikonami bonusów, więc ozdoby i słodycze celowo mają inne kolory i kształty (bez niebieskiej bombki i żółtej gwiazdy).
+
+## Krok 2: grafiki do zadań (wykonane 16.12, opis wyżej)
 Do czasu dodania gra rysuje znaczki zastępcze. Przezroczysty PNG, bez cienia, ciemnogranatowy obrys jak u ikon bonusów. Kotwica: środek podstawy (meta) albo środek obrazka (rzeczy, przedmiot).
 - **Meta „szkoła”** (cel „dojdź do mety”, 2b): wejście do szkoły albo brama, ok. 160 × 120 jednostek pola (320 × 240 px).
 - **Rzeczy do zebrania** (2c): drobne przedmioty, np. zeszyt, piórnik, rękawiczka, ok. 24 jednostki (ok. 64 × 64 px).
@@ -212,10 +228,10 @@ Ikona bonusu: `assets/bonusy/kolega_cien.png` (13.12), ścieżka w `grafika` typ
 Twarze są już w grze (13.12, `assets/twarze/`). Kwadratowy PNG, np. 256 × 256 px, przezroczyste tło albo jednolite, twarz z ramionami na środku (gra przycina do koła). Pliki np. `assets/twarze/zosia.png`; po wgraniu wpisz ścieżkę w polu `twarz` postaci w `dane/postacie.js`. Dziś postacie: bohater, Zosia, Bartek; dojdą Mama, Kazik, Marysia, Mikołaj, Jacek, Gerald.
 
 ## Boss Mikołaj (krok 9c, 9.12)
-Na razie grafika zastępcza: atlas `bordowy` rysowany 1,4× większy (`skala` w typie `mikolaj`; czerwony ma gracz). Docelowo własny atlas w tym samym układzie klatek co zawodnicy: wpisz nazwę w `kolor` typu `mikolaj`. Worek (zdobycz w zadaniu 2.4) to na razie emoji 💰.
+Na razie grafika zastępcza: atlas `bordowy` rysowany 1,4× większy (`skala` w typie `mikolaj`; czerwony ma gracz). Docelowo własny atlas w tym samym układzie klatek co zawodnicy: wpisz nazwę w `kolor` typu `mikolaj`. Worek (zdobycz w zadaniu 2.4): `assets/cele/worek.webp` (16.12).
 
 ## Boss Jacek i kartki (krok 9d, 9.12)
-Jacek: zastępczo atlas `pomaranczowy`, 1,2× większy (typ `jacek`). Kartka od Jacka na planszy i jako „twarz” w dialogu: na razie emoji 📜.
+Jacek: zastępczo atlas `pomaranczowy`, 1,2× większy (typ `jacek`). Kartka od Jacka na planszy i jako „twarz” w dialogu: `assets/cele/kartka.webp` (16.12).
 
 ## Sterowanie: joystick i celownik (11.12)
 Pliki w `assets/sterowanie/` (kwadratowe WebP, przezroczyste tło): `pad_podstawa` (podstawa joysticka), `pad_galka` (gałka), `pad_ikona` (ikona przeniesienia pada na drugą stronę), `cel_pierscien` (pierścień w miejscu celu), `cel_sila` (tło koła siły rzutu). Ścieżki w `grafikiSterowania` w `config.js`; `promien` mówi, jaką część połowy obrazka zajmuje rysowane koło (pierścień wypada wtedy na tym samym promieniu co dawne koło z kodu). Pomarańczowy łuk siły dalej rysuje kod. Gdy pliku brak, `draw.js` rysuje dawne koła.

@@ -108,7 +108,7 @@ function grafikiLupowICelow() {
   const zrodla = [c.lupy, c.meta, c.rzeczy, c.przedmiot, c.kartka, ...Object.values(c.sklep.skrzynie)];
   if (typeof PRZEDMIOTY !== "undefined") zrodla.push(...Object.values(PRZEDMIOTY));
   if (typeof ZADANIA !== "undefined") zrodla.push(...Object.values(ZADANIA).map((z) => z.cel || {}));
-  return [...new Set(zrodla.filter((t) => t.grafika).map((t) => t.grafika))];
+  return [...new Set(zrodla.filter((t) => t.grafika).flatMap((t) => t.grafika))]; // grafika: ścieżka albo lista
 }
 
 // Grafiki joysticka i celownika (config.js, grafikiSterowania); tylko wpisane

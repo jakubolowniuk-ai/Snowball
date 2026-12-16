@@ -391,7 +391,11 @@ function rysujArmatke(ctx, st) {
   ctx.fill();
   if (obraz) {
     const rozmiar = 56;
-    ctx.drawImage(obraz, st.x - rozmiar / 2, st.y - rozmiar * 0.9, rozmiar, rozmiar);
+    ctx.save();
+    ctx.translate(st.x, st.y);
+    if (st.druzyna === "zieloni") ctx.scale(-1, 1); // lufa w stronę czerwonych
+    ctx.drawImage(obraz, -rozmiar / 2, -rozmiar * 0.9, rozmiar, rozmiar);
+    ctx.restore();
   } else {
     // Lufa: w lewo-górę u czerwonych, w prawo-dół u zielonych
     // (neutralna armatka w Wielkiej arenie celuje w lewo-górę, jak armatka gracza)
@@ -426,7 +430,7 @@ function rysujArmatke(ctx, st) {
     ctx.font = `bold 15px "Helvetica Neue", Roboto, "Segoe UI", sans-serif`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText(String(st.amunicja), st.x, st.y - 42);
+    ctx.fillText(String(st.amunicja), st.x, st.y - (obraz ? 58 : 42)); // nad grafiką, żeby nie zasłaniać lufy
   }
 }
 
@@ -700,8 +704,8 @@ function grafikaPrzedmiotu(stan) {
   return celPlanszy(stan).grafika || CONFIG.przedmiot.grafika;
 }
 
-// Moneta (łup, krok K4): złote kółko ze śnieżynką, lekko podskakuje; cień na ziemi.
-// Rysowana kodem, dopóki nie ma grafiki (CONFIG.lupy.grafika).
+// Moneta (łup, krok K4): grafika CONFIG.lupy.grafika (bez niej złote kółko ze śnieżynką
+// rysowane kodem), lekko podskakuje; cień na ziemi.
 function rysujLup(ctx, stan, l) {
   if (l.typ === "przedmiot") {
     const r = j(CONFIG.przedmiot.promien);
@@ -720,7 +724,7 @@ function rysujLup(ctx, stan, l) {
     ctx.beginPath();
     ctx.ellipse(l.x, ziemia, r * 1.1, r * 0.4, 0, 0, Math.PI * 2);
     ctx.fill();
-    rysujRzecz(ctx, l.x, ziemia - r * 1.8 - Math.abs(Math.sin(stan.czasPoziomu * 3 + l.x)) * r * 0.5, r);
+    rysujRzecz(ctx, l.x, ziemia - r * 1.8 - Math.abs(Math.sin(stan.czasPoziomu * 3 + l.x)) * r * 0.5, r, l.wzor);
     return;
   }
   if (l.typ === "skrzynia" || l.typ === "ubranie" || l.typ === "zdobycz" || l.typ === "kartka") {
@@ -1131,8 +1135,11 @@ function rysujSniezki(ctx, stan) {
 
 // Rzecz do zebrania: znak zastępczy do czasu grafiki (docs/GRAFIKI.md): niebieski zeszyt z kartkami.
 // (x, y): środek, r: promień
-function rysujRzecz(ctx, x, y, r) {
-  if (rysujGrafike(ctx, CONFIG.rzeczy.grafika, x, y, r * 2)) return;
+// wzor: numer obrazka z listy CONFIG.rzeczy.grafika (kolejne rzeczy wyglądają różnie)
+function rysujRzecz(ctx, x, y, r, wzor = 0) {
+  const g = CONFIG.rzeczy.grafika;
+  const sciezka = Array.isArray(g) ? g[wzor % g.length] : g;
+  if (rysujGrafike(ctx, sciezka, x, y, r * 2.4)) return;
   ctx.save();
   ctx.lineWidth = r * 0.16;
   ctx.strokeStyle = "#1c2f52";
@@ -1277,7 +1284,7 @@ function rysujSwiat(ctx, stan) {
   for (const z of stojacy) rysujZycia(ctx, z);
   // Przeciwnik niesie rzecz (cel "zbieranie"): mały zeszyt nad kropkami żyć
   for (const z of stojacy) if (z.niesiePrzedmiot) rysujPrzedmiot(ctx, z.x, z.y - PROMIEN_POSTACI * 3.6, j(CONFIG.przedmiot.promien) * 0.8, grafikaPrzedmiotu(stan));
-  for (const z of stojacy) if (z.niesieRzecz) rysujRzecz(ctx, z.x, z.y - PROMIEN_POSTACI * 3.4, j(CONFIG.rzeczy.promien) * 0.7);
+  for (const z of stojacy) if (z.niesieRzecz) rysujRzecz(ctx, z.x, z.y - PROMIEN_POSTACI * 3.4, j(CONFIG.rzeczy.promien) * 0.7, z.id);
 
   rysujCelowanie(ctx, stan); // nad postaciami, żeby cel na przeciwniku był widoczny
   rysujSniezki(ctx, stan); // śnieżki są w powietrzu, więc nad postaciami

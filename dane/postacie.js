@@ -13,6 +13,6 @@ const POSTACIE = {
   kazik: { imie: "Kazik", kolor: "#2a9a5a", twarz: "assets/twarze/kazik.webp", zastepcza: "🧑", strona: "prawa" },
   mikolaj: { imie: "Mikołaj", kolor: "#c0282e", twarz: "assets/twarze/mikolaj.webp", zastepcza: "🎅", strona: "prawa" },
   jacek: { imie: "Jacek", kolor: "#e07a1a", twarz: "assets/twarze/jacek.webp", zastepcza: "😎", strona: "prawa" },
-  kartka: { imie: "Kartka od Jacka", kolor: "#8a6a3a", twarz: null, zastepcza: "📜", strona: "prawa" },
+  kartka: { imie: "Kartka od Jacka", kolor: "#8a6a3a", twarz: "assets/cele/kartka.webp", zastepcza: "📜", strona: "prawa" },
   kolega: { imie: "Kolega Bartka", kolor: "#7a6a2a", twarz: "assets/twarze/kolega.webp", zastepcza: "😏", strona: "prawa" },
 };

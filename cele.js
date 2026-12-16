@@ -78,7 +78,7 @@ function zacznijCel(stan, wszyscy) {
     stan.lupy.push({ typ: "przedmiot", x: j(stan.mapa.przedmiot.x), y: j(stan.mapa.przedmiot.y) });
   }
   if (cel.typ !== "zbieranie") return;
-  for (const r of stan.mapa.rzeczy || []) stan.lupy.push({ typ: "rzecz", x: j(r.x), y: j(r.y) });
+  (stan.mapa.rzeczy || []).forEach((r, i) => stan.lupy.push({ typ: "rzecz", x: j(r.x), y: j(r.y), wzor: i }));
   wszyscy.slice(0, cel.zPrzeciwnikow || 0).forEach((p) => (p.niesieRzecz = true));
 }
 
