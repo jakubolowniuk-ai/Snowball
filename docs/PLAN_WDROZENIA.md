@@ -213,6 +213,15 @@ Jakub 16.12: gra długo się ładuje, start mapy długo trwa, zacina się przy s
   - usunięte mapy `arena_2`, `wielka_1`, `test_lod`, `test_las`, `test_oslony`, `test_podloza`.
 
   Pomiar (komputer z procesorem spowolnionym 4×, jak telefon): zamrożenia 3–5 s zniknęły, łączny czas ładowania bez zmian (ok. 5–6 s). Przy ciągłym biegu w jedną stronę budowa czasem nie nadąża i gra na chwilę pokazuje „Ładowanie…”.
-- **E2: płynność, część 2** (do zgody Jakuba): budowa terenu i lasu w tle, na innych rdzeniach procesora (Web Worker), żeby ładowanie było krótsze, a gra nie czekała.
-- **E3: mapa Przetrwania** (o 40% mniej zabudowań, osłon i dekoracji, nowe podłoża).
-- **E4–E6: mapy zadań rozdziałów 1–3** z nowymi podłożami i dekoracjami (układ i cele bez zmian).
+- **E2: Web Worker** ❌ (Jakub 16.12: zamiast tego wypiekanie map, kroki W1–W4).
+- **E3: mapy z nowymi podłożami** ✅ (16.12, wszystkie w jednym PR, Jakub sprawdza przed wypiekaniem):
+  - teren map zadań i Przetrwania przerobiony skryptem (układ, ściany, cele i starty bez zmian): ścieżki z ubitego śniegu → kamień (podwórko, park, skwer, plac, dziedziniec), asfalt (osiedla, garaże, arena, Przetrwanie; ulice poszerzone o kratkę z każdej strony), błoto w trawie (bitwa w parku, groble w Dolinie Stawów); boisko i polana z trawy pod śniegiem; trawniki przy lesie i brzegi stawów z trawy i błota, z zaśnieżeniem; dekoracje podłoża (kępy, kamyki, kałuże) dochodzą same z terenu;
+  - nowe dekoracje w wolnych miejscach (z kontrolą przejść: start, meta, rzeczy, wejścia i stanowiska dalej osiągalne): średnie krzaki, pagórki, szopa `szopa_c`, zaspy do rozbicia (bitwa w parku, garaże, plac, arena, dziedziniec Jacka);
+  - Przetrwanie: o 40% mniej przeszkód (28 z 72, z każdej kategorii najbardziej stłoczone), ozdoby bez kolizji zostają, rozmiar mapy i rzeczy bez zmian;
+  - zaśnieżenie: cień, dolna krawędź i obwódka pokrywy tylko nad trawą i błotem (przy brzegu gruntu rysowały linię wyglądającą jak obrys trawnika).
+- **Wypiekanie map** (plan zgodzony 16.12, po sprawdzeniu map przez Jakuba): teren i las liczone raz i zapisane jako obrazki, gra je tylko wczytuje.
+  - **W1: gra czyta obrazki.** Każdy kawałek mapy (teren 250 × 125, ściany i las 1000 × 500 jednostek) ma plik WebP w `assets/mapy/<mapa>/`; spis `dane/wypieczone.js` z podpisem mapy (kod liczony z jej zawartości). Inny podpis (mapa zmieniona po wypieczeniu) = budowa jak dziś. Dekoracje podłoża stojące między postaciami liczone dalej z danych mapy.
+  - **W2: narzędzie** `narzedzia/wypiecz.js` (przeglądarka bez okna, uruchamia agent) i próba na jednej mapie: wygląd, czas startu, rozmiar plików.
+  - **W3: wszystkie mapy wypieczone**, service worker zapisuje obrazki w telefonie, pomiar przed i po.
+  - **W4: ostrzeżenie w edytorze**, gdy wypieczenie mapy jest nieaktualne.
+  - Ustalenie Jakuba 16.12: wypiekamy w pełnej jakości; ustawienie jakości dekoracji zostaje tylko dla dekoracji niewypieczonych. Wersje robocze z edytora (✱) grają się bez wypieczenia.
