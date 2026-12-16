@@ -252,5 +252,5 @@ Grafiki od Jakuba, przycięte i zapisane jako WebP (jakość 90). Rysunek i ramk
 Paczka Jakuba „snowball-podloza”, przerobiona w D0 do `assets/teren/podloza/` (WebP; spis i rozmiary w jednostkach w `dane/podloza.js`, specyfikacja `docs/ground-renderer.md`):
 - `snieg/`, `asfalt/`, `trawa/`, `bloto/`: bezszwowe kafle (3 śniegu, po 4 pozostałych), 2 px na jednostkę przy skali z prototypu, zmniejszone z zawinięciem brzegów; śnieg bezstratnie (D1: stratny WebP gubił ziarno, było widać pasy). Od D1 śnieg z paczki zastępuje `assets/tlo/tlo_plansza.png` w grze i edytorze (stary plik zostaje, gra go nie wczytuje); `szron/`: 2 maski szronu (biały z przezroczystością).
 - `kamienie/k00..k16_<stan>.webp`: 17 kamieni w 6 stanach (`clean, cap, half, snow, ice, crack`), ten sam kształt i środek w obrębie kamienia, zmniejszone do wysokości kamienia w wypieku.
-- `sprite/<kategoria>/`: 321 sprite'ów dekoracji w 15 kategoriach i 8 płatków (`platek`, pełny rozmiar, bo rysowane na ekranie).
+- `sprite/<kategoria>/`: 321 sprite'ów dekoracji w 15 kategoriach i 8 płatków (`platek`, pełny rozmiar, bo rysowane na ekranie). Gra (D7) wczytuje i używa pierwszych 10 z każdej kategorii (`PODLOZA.dekoracje.naKategorie`), żeby telefon pobierał mniej plików; kotwica sprite'a to jego środek, skale jak w paczce (`PODLOZA.dekoracje.skale`). Płatki (D8): wszystkie 8.
 

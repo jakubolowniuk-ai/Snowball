@@ -10,20 +10,20 @@
 // kratki (jednostki pola), miekkosc = szerokość przejścia brzegu (0..1, więcej = łagodniej),
 // falowanie = siła nieregularności brzegu, prog = gdzie leży brzeg (powyżej 0,5 = obszar węższy).
 // Kolejność w MATERIALY = kolejność rysowania: ostatni jest na wierzchu (lód nad ubitym).
-// Trawa, błoto, asfalt, kamień (krok D2, docs/ground-renderer.md): na razie zwykła tekstura z miękkim
-// brzegiem; wygląd z paczki (kołnierz śniegu, kamienie, zaśnieżenie) przyjdzie w krokach D3–D6.
+// Trawa, błoto, asfalt, kamień (kroki D2–D6, docs/ground-renderer.md): wygląd z paczki podłoży.
 // podSpodem: materiały, pod które ten sięga (jego kratki liczą się też tam, rysuje się pod nimi).
-// zimowa: ścieżka zimowa z paczki (podloza.js, kroki D3–D4): kołnierz śnieżny, cień, obwódka; asfalt ze
-// splatem 4 kafli i szronem, kamień z kamieni w 6 stanach. plik/kolor służą wtedy tylko do szybkiego
+// zimowa: podłoże zimowe z paczki (podloza.js, kroki D3–D5): kołnierz śnieżny, cień, obwódka; asfalt ze
+// splatem 4 kafli i szronem, kamień z kamieni w 6 stanach, trawa i błoto ze splatem 4 kafli (błoto
+// z kołnierzem błota na trawie). Zaśnieżenie trawy i błota: mapa.teren.snieg (krok D6). plik/kolor służą wtedy tylko do szybkiego
 // podglądu w edytorze w trakcie malowania.
 const MATERIALY = {
   trawa: {
-    znak: "t", nazwa: "Trawa", plik: "assets/teren/podloza/trawa/trawa_1.webp", szer: 296, wlasciwosci: {},
+    znak: "t", nazwa: "Trawa", plik: "assets/teren/podloza/trawa/trawa_1.webp", szer: 296, wlasciwosci: {}, zimowa: "trawa",
     podSpodem: ["bloto"], // trawa leży też pod błotem (bez śniegu w szczelinie)
     ksztalt: { rozmycie: 6, miekkosc: 0.3, falowanie: 0.35, prog: 0.5 },
   },
   bloto: {
-    znak: "b", nazwa: "Błoto", plik: "assets/teren/podloza/bloto/bloto_1.webp", szer: 296, wlasciwosci: {},
+    znak: "b", nazwa: "Błoto", plik: "assets/teren/podloza/bloto/bloto_1.webp", szer: 296, wlasciwosci: {}, zimowa: "bloto",
     ksztalt: { rozmycie: 6, miekkosc: 0.3, falowanie: 0.35, prog: 0.5 },
   },
   ubity: {

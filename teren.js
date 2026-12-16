@@ -43,6 +43,7 @@ function materialPola(teren, kol, wiersz) {
 // za wolne. Kawałki powstają tylko blisko kamery, dalekie wyrzucamy z pamięci (krok 3d).
 let _bufor = null; // pamięć kawałków (kawalki.js)
 let _buforMapa = null;
+let _buforIlosc = null; // ilość dekoracji podłoża (jakość grafiki), dla której zbudowano bufor
 
 // Czy mapa ma jakikolwiek materiał (bez materiałów nie budujemy bufora, rysuje się samo tło)
 function mapaMaTeren(mapa) {
@@ -187,8 +188,8 @@ function rysujTerenMiekki(c, mapa, x0, y0, W, H, R, tylko = null) {
   const wierszy = Math.ceil((mapa.swiat.wysokosc) / r);
   const ziarno = teren.ziarno || 0;
   const doPiksela = (x, x0p) => x0p + Math.floor((x - x0p) * R) / R; // na całe piksele płótna c
-  for (const [id, m] of Object.entries(MATERIALY)) {
-    if (tylko && id !== tylko) continue;
+  // Jeden materiał (krok budowy kawałka albo część całości w edytorze)
+  const rysujMaterial = (id, m) => {
     const k = m.ksztalt;
     const znaki = znakiMaterialu(m);
     // Margines na rozmycie (ścieżka zimowa: także na kołnierz i cień, podloza.js)
@@ -212,7 +213,7 @@ function rysujTerenMiekki(c, mapa, x0, y0, W, H, R, tylko = null) {
         bk1 = Math.max(bk1, i);
       }
     }
-    if (bw1 < 0) continue;
+    if (bw1 < 0) return;
     // Obszar w świecie (kratki przy brzegu świata ciągną się dalej, bo poza światem = kratka brzegowa)
     const ox0 = bk0 === 0 ? -Infinity : bk0 * r;
     const ox1 = bk1 === kolumn - 1 ? Infinity : (bk1 + 1) * r;
@@ -223,7 +224,7 @@ function rysujTerenMiekki(c, mapa, x0, y0, W, H, R, tylko = null) {
     const ly0 = doPiksela(Math.max(y0, oy0 - M), y0);
     const lx1 = Math.min(x0 + W, ox1 + M);
     const ly1 = Math.min(y0 + H, oy1 + M);
-    if (lx1 <= lx0 || ly1 <= ly0) continue;
+    if (lx1 <= lx0 || ly1 <= ly0) return;
     const lW = Math.min(x0 + W - lx0, Math.ceil((lx1 - lx0) * R) / R);
     const lH = Math.min(y0 + H - ly0, Math.ceil((ly1 - ly0) * R) / R);
     const ax = lx0 - M;
@@ -258,7 +259,7 @@ function rysujTerenMiekki(c, mapa, x0, y0, W, H, R, tylko = null) {
     const siatka = { ax, ay, nx, ny, S };
     if (m.zimowa) {
       rysujSciezkeZimowa(c, mapa, m, alfa, siatka, lx0, ly0, lW, lH, R, ziarno); // podloza.js: asfalt, kamień
-      continue;
+      return;
     }
     if (m.detale && m.detale.cienPod) {
       c.save();
@@ -293,6 +294,13 @@ function rysujTerenMiekki(c, mapa, x0, y0, W, H, R, tylko = null) {
       if (m.detale.polysk) rysujPolyski(lc, alfa, siatka, m.detale.polysk, lx0, ly0, lW, lH, ziarno);
     }
     c.drawImage(warstwa, lx0, ly0, lW, lH);
+  };
+  for (const [id, m] of Object.entries(MATERIALY)) {
+    if (tylko && id !== tylko) continue;
+    rysujMaterial(id, m);
+    // Zaśnieżenie trawy i błota (podloza.js, krok D6): zaraz po ostatnim z tych gruntów
+    // (kawałki gry robią je osobnym krokiem, zbudujKawalekTerenu)
+    if (!tylko && id === OSTATNI_ZASNIEZALNY) rysujZasniezenie(c, mapa, x0, y0, W, H, R);
   }
 }
 
@@ -428,24 +436,45 @@ function zbudujKawalekTerenu(mapa, x0, y0, W, H) {
   c.translate(-x0, -y0);
   // Najpierw śnieg (pod polami bez materiału, podloza.js), żeby w grze nie rysować go drugi raz
   const kroki = [() => rysujSnieg(c, x0, y0, W, H)];
-  for (const id of Object.keys(MATERIALY)) kroki.push(() => rysujTerenMiekki(c, mapa, x0, y0, W, H, R, id));
-  return { plotno, kroki };
+  for (const id of Object.keys(MATERIALY)) {
+    kroki.push(() => rysujTerenMiekki(c, mapa, x0, y0, W, H, R, id));
+    if (id === OSTATNI_ZASNIEZALNY) kroki.push(() => rysujZasniezenie(c, mapa, x0, y0, W, H, R)); // osobny krok: krótsze klatki
+  }
+  // Dekoracje podłoża (podlozaDekoracje.js): płaskie wypalone w kawałku, stojące do rysowania z zawodnikami
+  const stojace = [];
+  kroki.push(() => {
+    const d = dekoracjePodloza(mapa, x0, y0, W, H);
+    for (const e of d.plaskie) rysujDekoracjePodloza(c, e);
+    stojace.push(...d.stojace);
+  });
+  return { plotno, kroki, stojace };
 }
 
 // Gotowy bufor terenu tej mapy albo null (mapa bez materiałów albo tekstury jeszcze się wczytują)
 function buforTerenu() {
   const mapa = stan.mapa;
   if (!mapa || !mapa.teren) return null;
-  if (_buforMapa !== mapa) {
+  if (_buforMapa !== mapa || _buforIlosc !== iloscDekoracjiPodloza()) {
     if (!mapaMaTeren(mapa)) return null;
     // Bufor budujemy dopiero, gdy tekstury i śnieg są wczytane (inaczej zostałby pusty)
     if (!podlozaGotowe() || Object.values(MATERIALY).some((m) => m.plik && !OBRAZY[m.plik])) return null;
+    if (!plikiDekoracjiPodloza().every((p) => OBRAZY[p])) return null;
     zwolnijKawalki(_bufor); // kawalki.js: płótna poprzedniej mapy
     pomiarKawalkow.max = 0; // licznik ?fps=1 liczy od nowa dla tej mapy
     _bufor = nowaPamiecKawalkow(mapa, (x0, y0, W, H) => zbudujKawalekTerenu(mapa, x0, y0, W, H), CONFIG.kawalekMapy);
     _buforMapa = mapa;
+    _buforIlosc = iloscDekoracjiPodloza();
   }
   return _bufor;
+}
+
+// Stojące dekoracje podłoża (kępy, kamyki, zaspy) z gotowych kawałków terenu: draw.js rysuje je razem
+// z zawodnikami, według y. Kawałki są tylko blisko kamery, więc lista jest krótka.
+function stojaceDekoracjePodloza() {
+  if (!_bufor || _buforMapa !== stan.mapa) return [];
+  const wynik = [];
+  for (const k of _bufor.kawalki.values()) if (k && k.stojace) wynik.push(...k.stojace);
+  return wynik;
 }
 
 // Rysuje teren razem z tłem pod nim (we współrzędnych świata) w prostokącie o: kopiuje kawałki

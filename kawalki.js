@@ -4,8 +4,8 @@
 // Bez tego 8 pól to ok. 64 MB samego terenu, za dużo dla telefonu.
 // Kawałek na zapas budujemy w kilku klatkach (krok = jeden materiał), żeby gra się nie zacinała.
 
-// Pamięć kawałków jednej mapy. buduj(x0, y0, w, h) zwraca { plotno, kroki: [funkcje] } albo null
-// (pusto). ulamek: wielkość kawałka (ułamek pola gry w każdą stronę).
+// Pamięć kawałków jednej mapy. buduj(x0, y0, w, h) zwraca { plotno, kroki: [funkcje], stojace } albo null
+// (pusto; stojace: dekoracje podłoża rysowane z zawodnikami, lista wypełniana przez kroki). ulamek: wielkość kawałka (ułamek pola gry w każdą stronę).
 function nowaPamiecKawalkow(mapa, buduj, ulamek) {
   return { mapa, buduj, ulamek, kawalki: new Map(), wToku: null, wersja: 0 };
 }
@@ -30,7 +30,7 @@ function zakresKawalkow(p, o) {
 function zacznijKawalek(p, k, w) {
   const { kw, kh } = rozmiarKawalka(p);
   const b = p.buduj(k * kw, w * kh, kw, kh);
-  p.wToku = { klucz: k + "," + w, kawalek: b && { x: k * kw, y: w * kh, w: kw, h: kh, plotno: b.plotno }, kroki: b ? b.kroki : [] };
+  p.wToku = { klucz: k + "," + w, kawalek: b && { x: k * kw, y: w * kh, w: kw, h: kh, plotno: b.plotno, stojace: b.stojace }, kroki: b ? b.kroki : [] };
 }
 
 // Robi kroki kawałka w toku (ile = najwyżej tyle); po ostatnim kawałek jest gotowy

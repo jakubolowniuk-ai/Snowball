@@ -1194,6 +1194,7 @@ function rysujScene(ctx, stan) {
   ctx.save();
   ctx.translate(-stan.kamera.x, -stan.kamera.y);
   rysujSwiat(ctx, stan);
+  rysujPlatki(ctx, stan); // platki.js: płatki śniegu nad światem (przed restore: wiedzą, ile pikseli ma jednostka)
   ctx.restore();
   rysujStrzalki(ctx, stan);
   rysujPad(ctx);
@@ -1241,6 +1242,8 @@ function rysujSwiat(ctx, stan) {
       rysuj: () => rysujKolegeCien(ctx, z, ab),
     }))),
     ...wszystkieDekoracje().filter((p) => !p.naZiemi).map((p) => ({ x: p.x, y: p.y, rysuj: () => rysujDekoracje(ctx, p) })),
+    // Kępy trawy, kamyki i zaspy z podłoża (podlozaDekoracje.js), y = ich podstawa
+    ...stojaceDekoracjePodloza().map((e) => ({ x: e.x, y: e.podstawa, rysuj: () => rysujDekoracjePodloza(ctx, e) })),
     ...widoczneStanowiska(stan).map((st) => ({ x: st.x, y: st.y, rysuj: () => rysujStanowisko(ctx, st) })),
     ...stan.bonusy.map((b) => ({ x: b.x, y: b.y + PROMIEN_POSTACI * 0.85, rysuj: () => rysujBonusNaPlanszy(ctx, stan, b) })),
     ...stan.lupy.map((l) => ({ x: l.x, y: l.y + PROMIEN_POSTACI * 0.85, rysuj: () => rysujLup(ctx, stan, l) })),
