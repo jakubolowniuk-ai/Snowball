@@ -13,11 +13,13 @@
 // Trawa, błoto, asfalt, kamień (krok D2, docs/ground-renderer.md): na razie zwykła tekstura z miękkim
 // brzegiem; wygląd z paczki (kołnierz śniegu, kamienie, zaśnieżenie) przyjdzie w krokach D3–D6.
 // podSpodem: materiały, pod które ten sięga (jego kratki liczą się też tam, rysuje się pod nimi).
-// Kamień nie ma jeszcze tekstury (kamienie układa krok D4): kolor = jednolity kolor zastępczy.
+// zimowa: ścieżka zimowa z paczki (podloza.js, kroki D3–D4): kołnierz śnieżny, cień, obwódka; asfalt ze
+// splatem 4 kafli i szronem, kamień z kamieni w 6 stanach. plik/kolor służą wtedy tylko do szybkiego
+// podglądu w edytorze w trakcie malowania.
 const MATERIALY = {
   trawa: {
     znak: "t", nazwa: "Trawa", plik: "assets/teren/podloza/trawa/trawa_1.webp", szer: 296, wlasciwosci: {},
-    podSpodem: ["bloto", "asfalt", "kamien"], // trawa leży też pod tymi gruntami (bez śniegu w szczelinie)
+    podSpodem: ["bloto"], // trawa leży też pod błotem (bez śniegu w szczelinie)
     ksztalt: { rozmycie: 6, miekkosc: 0.3, falowanie: 0.35, prog: 0.5 },
   },
   bloto: {
@@ -29,11 +31,11 @@ const MATERIALY = {
     ksztalt: { rozmycie: 7, miekkosc: 0.35, falowanie: 0.3, prog: 0.5 },
   },
   asfalt: {
-    znak: "a", nazwa: "Asfalt", plik: "assets/teren/podloza/asfalt/asfalt_1.webp", szer: 296, wlasciwosci: {},
+    znak: "a", nazwa: "Asfalt", plik: "assets/teren/podloza/asfalt/asfalt_1.webp", szer: 296, wlasciwosci: {}, zimowa: "asfalt",
     ksztalt: { rozmycie: 4, miekkosc: 0.14, falowanie: 0.25, prog: 0.5 },
   },
   kamien: {
-    znak: "k", nazwa: "Kamień", kolor: "rgb(104, 122, 152)", wlasciwosci: {},
+    znak: "k", nazwa: "Kamień", kolor: "rgb(104, 122, 152)", wlasciwosci: {}, zimowa: "kamien",
     ksztalt: { rozmycie: 4, miekkosc: 0.14, falowanie: 0.25, prog: 0.5 },
   },
   lod: {

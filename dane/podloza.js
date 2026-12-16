@@ -15,6 +15,36 @@ const PODLOZA = {
     przesuniecia: [[5, 11], [50, 30], [95, 59]],
     krokMaski: 6,
   },
+  // Ścieżki zimowe: asfalt i kamień (kroki D3, D4). Wszystkie odległości i skale szumu w pikselach
+  // paczki (pxPaczki = ile jednostek pola ma 1 px paczki); kod przelicza je na jednostki.
+  // margines: ile jednostek wokół kratek ścieżki liczymy (kołnierz i cień sięgają poza brzeg).
+  sciezka: {
+    pxPaczki: 50 / 108, margines: 32, krok: 2, // krok: brzeg liczony co tyle próbek kształtu (2 = co 2 jednostki)
+    // Powierzchnia przyciemniona przy brzegu: kolor, głębokość (px), siła
+    brzeg: { kolor: [40, 48, 70], glebokosc: 10, sila: 0.35 },
+    // Kołnierz śnieżny: f = (srodek − sd)/stromosc + grudki·(n24 + 0,7·n10 + 0,3·n4); śnieg, gdy f > 0 i sd > −zasieg
+    kolnierz: { srodek: 20, stromosc: 6, grudki: 1.7, zasieg: 12 },
+    // Cień pod kołnierzem (przesunięcie w px paczki, rozmycie, siła), niebieskawa dolna krawędź zaspy, obwódka od strony ścieżki
+    cien: { dx: 2, dy: 7, rozmycie: 3.2, sila: 0.5 },
+    dolKrawedzi: { kolor: [206, 220, 244], przesuniecie: 5 },
+    obwodka: { kolor: [96, 122, 176], sila: 0.85 },
+    // Obok trawy i błota kołnierza nie ma (sam miękki brzeg): rozmycie sąsiedztwa w jednostkach
+    bezKolnierzaObokGruntu: { znaki: "tb", rozmycie: 5 },
+  },
+  // Asfalt (krok D3): splat 4 kafli jak śnieg (skala szumu 110 px paczki), szron w strefach szumu(55)
+  asfalt: {
+    skalaPlam: 131, prog: 0.1, szerokosc: 0.35, przesuniecia: [[0, 0], [41, 23], [97, 61], [143, 17]],
+    cien: [44, 58, 98],
+    szron: { kolor: [190, 214, 240], sila: 0.9, przezroczystosc: 0.8, skala: 65.5, prog: 0.1, szerokosc: 0.5, przesuniecia: [[13.9, 23.1], [138.9, 55.6]] },
+  },
+  // Kamień (krok D4): rzędy kamieni (wysokość rzędu, kafel układu w px paczki), kamień 1..1,18 rzędu,
+  // najwyżej 165 px szerokości; fuga w kolorze fugi, pod lodem jaśniejsza. Stan kamienia ze świata:
+  // lód = (n70 − 0,35)/0,3, śnieg = (n90 − 0,1)/0,45 (skale w jednostkach: 83, 107).
+  kamien: {
+    rzad: 62, kafel: 620, wysokosc: [1, 1.18], maxSzer: 165, obrot: 0.05, drganie: 2,
+    fuga: [104, 122, 152], fugaLod: [116, 164, 204], cien: [70, 84, 120],
+    skalaLodu: 83, progLodu: 0.35, szerLodu: 0.3, skalaSniegu: 107, progSniegu: 0.1, szerSniegu: 0.45,
+  },
   // Bezszwowe kafle: śnieg (3, mieszane szumem), asfalt, trawa, błoto (po 4), szron (2, biały z przezroczystością)
   kafle: {
     snieg: [

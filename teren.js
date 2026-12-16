@@ -133,9 +133,19 @@ function maskaKratek(wiersze, znak, ax, ay, nx, ny, S, r, kolumn, wierszy) {
     kp[i] = Math.min(kolumn - 1, Math.max(0, c + 1));
   }
   const maska = new Float32Array(nx * ny);
-  const jeden = znak.length === 1;
-  const jest = jeden ? (linia, k) => (linia && linia[k] === znak ? 1 : 0) : (linia, k) => (linia && znak.includes(linia[k]) ? 1 : 0);
-  const ma = jeden ? (linia) => linia && linia.includes(znak) : (linia) => linia && [...znak].some((z) => linia.includes(z));
+  // Kilka znaków: wiersz zamieniony na jeden znak "\u0001" tam, gdzie jest któryś z nich (raz na wiersz)
+  if (znak.length > 1) {
+    const wzor = new RegExp("[" + znak.replace(/[\]\\^-]/g, "\\$&") + "]", "g");
+    const pamiec = new Map();
+    const zamien = (linia) => {
+      if (!linia) return linia;
+      if (!pamiec.has(linia)) pamiec.set(linia, linia.replace(wzor, "\u0001"));
+      return pamiec.get(linia);
+    };
+    return maskaKratek(wiersze.map(zamien), "\u0001", ax, ay, nx, ny, S, r, kolumn, wierszy);
+  }
+  const jest = (linia, k) => (linia && linia[k] === znak ? 1 : 0);
+  const ma = (linia) => linia && linia.includes(znak);
   for (let j = 0; j < ny; j++) {
     const f = (ay + (j + 0.5) * S) / r - 0.5;
     const c = Math.floor(f);
@@ -156,7 +166,7 @@ function maskaKratek(wiersze, znak, ax, ay, nx, ny, S, r, kolumn, wierszy) {
 
 // Ile jednostek poza zmienionymi kratkami może się zmienić wygląd (do przerysowania w edytorze)
 function zasiegMiekkichBrzegow() {
-  return Math.max(...Object.values(MATERIALY).map((m) => 3 * m.ksztalt.rozmycie)) + 4;
+  return Math.max(PODLOZA.sciezka.margines, ...Object.values(MATERIALY).map((m) => 3 * m.ksztalt.rozmycie)) + 4;
 }
 
 // Rysuje materiały terenu z miękkimi brzegami w prostokącie świata (x0, y0, W, H) na płótnie c
@@ -181,7 +191,8 @@ function rysujTerenMiekki(c, mapa, x0, y0, W, H, R, tylko = null) {
     if (tylko && id !== tylko) continue;
     const k = m.ksztalt;
     const znaki = znakiMaterialu(m);
-    const M = Math.ceil((3 * k.rozmycie + 2) / S) * S; // margines na rozmycie
+    // Margines na rozmycie (ścieżka zimowa: także na kołnierz i cień, podloza.js)
+    const M = Math.ceil(Math.max(3 * k.rozmycie + 2, m.zimowa ? PODLOZA.sciezka.margines : 0) / S) * S;
     // Kratki z tym materiałem w pobliżu prostokąta: liczymy tylko wokół nich (krok T5)
     const k0 = Math.max(0, Math.floor((x0 - M) / r));
     const k1 = Math.min(kolumn - 1, Math.floor((x0 + W + M) / r));
@@ -245,6 +256,10 @@ function rysujTerenMiekki(c, mapa, x0, y0, W, H, R, tylko = null) {
       }
     }
     const siatka = { ax, ay, nx, ny, S };
+    if (m.zimowa) {
+      rysujSciezkeZimowa(c, mapa, m, alfa, siatka, lx0, ly0, lW, lH, R, ziarno); // podloza.js: asfalt, kamień
+      continue;
+    }
     if (m.detale && m.detale.cienPod) {
       c.save();
       c.beginPath();
@@ -424,8 +439,9 @@ function buforTerenu() {
   if (_buforMapa !== mapa) {
     if (!mapaMaTeren(mapa)) return null;
     // Bufor budujemy dopiero, gdy tekstury i śnieg są wczytane (inaczej zostałby pusty)
-    if (!sniegGotowy() || Object.values(MATERIALY).some((m) => m.plik && !OBRAZY[m.plik])) return null;
+    if (!podlozaGotowe() || Object.values(MATERIALY).some((m) => m.plik && !OBRAZY[m.plik])) return null;
     zwolnijKawalki(_bufor); // kawalki.js: płótna poprzedniej mapy
+    pomiarKawalkow.max = 0; // licznik ?fps=1 liczy od nowa dla tej mapy
     _bufor = nowaPamiecKawalkow(mapa, (x0, y0, W, H) => zbudujKawalekTerenu(mapa, x0, y0, W, H), CONFIG.kawalekMapy);
     _buforMapa = mapa;
   }

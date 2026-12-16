@@ -123,7 +123,7 @@ function wczytajObrazy(gotowe) {
     ...Object.keys(SPRITY).filter((s) => !s.startsWith("assets/dekoracje/")),
     ...dekoracjeUzyteWMapach().map((id) => DEKORACJE[id].plik),
     ...Object.values(MATERIALY).map((m) => m.plik).filter(Boolean), // tekstury terenu
-    ...plikiSniegu(), // kafle śniegu (podloza.js)
+    ...plikiPodlozy(), // kafle śniegu, asfaltu i szronu, kamienie (podloza.js)
     // Set (zbiór) usuwa powtórzone kolory, żeby nie wczytywać atlasu dwa razy
     ...[...new Set([CONFIG.kolorGracza, CONFIG.kolorPrzeciwnika, ZAPIS.skorki.wybrane.kurtka, ...Object.values(CONFIG.typy).map((t) => t.kolor)])].map(
       ZAWODNIK.atlas
