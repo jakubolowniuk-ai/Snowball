@@ -398,6 +398,15 @@ const ZADANIA = {
     modyfikatory: [],
     nagrody: [],
   },
+  test_podloza: {
+    nazwa: "Test: podłoża zimowe",
+    mapa: "test_podloza",
+    fabula: "Test podłoży (krok D): od lewej kamień, asfalt, trawa ze ścieżką błota, trawa w śniegu, błoto z trawą w śniegu. Na razie zwykłe tekstury, wygląd z paczki przyjdzie w kolejnych krokach.",
+    cel: { typ: "eliminacja" },
+    sklad: [{ typ: "zielony", ile: 2, zycia: 1 }],
+    modyfikatory: [],
+    nagrody: [],
+  },
   test_las: {
     nazwa: "Test: las",
     mapa: "test_las",
@@ -438,7 +447,7 @@ const ZADANIA = {
 
 // Rozdział Testy (decyzja Jakuba 7.12): zadania na mapach testowych agenta, do sprawdzania nowych
 // rzeczy przed mapami Jakuba. W trybie testowym w okienku "Mapy testowe"; bez nagród i postępu.
-const ZADANIA_TESTOWE = ["test_lod", "test_las", "test_oslony", "test_boss", "test_powrot", "test_przetrwaj", "test_worek", "test_mikolaj", "test_kartki", "test_pokonaj", "test_jacek"];
+const ZADANIA_TESTOWE = ["test_podloza", "test_lod", "test_las", "test_oslony", "test_boss", "test_powrot", "test_przetrwaj", "test_worek", "test_mikolaj", "test_kartki", "test_pokonaj", "test_jacek"];
 
 // Testy kroku 9b: kopie zadań poziomu 2 (dojdź i wróć, przetrwaj), do sprawdzenia bez przechodzenia poziomu 1
 ZADANIA.test_powrot = { ...ZADANIA.po_rzeczy_marysi, nazwa: "Test: dojdź i wróć", nagrody: [] };

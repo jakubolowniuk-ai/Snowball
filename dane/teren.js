@@ -3,17 +3,38 @@
 // Plik .js, a nie .json, bo przeglądarka nie wczyta JSON-a z dysku.
 // Pola: znak (litera w mapie), nazwa (dla edytora), plik (tekstura), szer (ile jednostek pola
 // zajmuje jedno powtórzenie tekstury), wlasciwosci (na później: ślizg, spowolnienie; gra ich nie używa).
-// Znak "." w mapie = śnieg, czyli zwykłe tło (assets/tlo/tlo_plansza.png). Osobnego materiału
+// Znak "." w mapie = śnieg, czyli zwykłe tło (śnieg z paczki podłoży, podloza.js). Osobnego materiału
 // "śnieg" już nie ma (decyzja Jakuba 29.11): starsze mapy ze znakiem "s" mają tam śnieg-tło.
 
 // ksztalt (miękki brzeg, krok T2, docs/terrain-renderer.md): rozmycie = jak bardzo zaokrąglić
 // kratki (jednostki pola), miekkosc = szerokość przejścia brzegu (0..1, więcej = łagodniej),
 // falowanie = siła nieregularności brzegu, prog = gdzie leży brzeg (powyżej 0,5 = obszar węższy).
 // Kolejność w MATERIALY = kolejność rysowania: ostatni jest na wierzchu (lód nad ubitym).
+// Trawa, błoto, asfalt, kamień (krok D2, docs/ground-renderer.md): na razie zwykła tekstura z miękkim
+// brzegiem; wygląd z paczki (kołnierz śniegu, kamienie, zaśnieżenie) przyjdzie w krokach D3–D6.
+// podSpodem: materiały, pod które ten sięga (jego kratki liczą się też tam, rysuje się pod nimi).
+// Kamień nie ma jeszcze tekstury (kamienie układa krok D4): kolor = jednolity kolor zastępczy.
 const MATERIALY = {
+  trawa: {
+    znak: "t", nazwa: "Trawa", plik: "assets/teren/podloza/trawa/trawa_1.webp", szer: 296, wlasciwosci: {},
+    podSpodem: ["bloto", "asfalt", "kamien"], // trawa leży też pod tymi gruntami (bez śniegu w szczelinie)
+    ksztalt: { rozmycie: 6, miekkosc: 0.3, falowanie: 0.35, prog: 0.5 },
+  },
+  bloto: {
+    znak: "b", nazwa: "Błoto", plik: "assets/teren/podloza/bloto/bloto_1.webp", szer: 296, wlasciwosci: {},
+    ksztalt: { rozmycie: 6, miekkosc: 0.3, falowanie: 0.35, prog: 0.5 },
+  },
   ubity: {
     znak: "u", nazwa: "Ubity śnieg", plik: "assets/teren/zima/ubity.jpg", szer: 600, wlasciwosci: {},
     ksztalt: { rozmycie: 7, miekkosc: 0.35, falowanie: 0.3, prog: 0.5 },
+  },
+  asfalt: {
+    znak: "a", nazwa: "Asfalt", plik: "assets/teren/podloza/asfalt/asfalt_1.webp", szer: 296, wlasciwosci: {},
+    ksztalt: { rozmycie: 4, miekkosc: 0.14, falowanie: 0.25, prog: 0.5 },
+  },
+  kamien: {
+    znak: "k", nazwa: "Kamień", kolor: "rgb(104, 122, 152)", wlasciwosci: {},
+    ksztalt: { rozmycie: 4, miekkosc: 0.14, falowanie: 0.25, prog: 0.5 },
   },
   lod: {
     znak: "l", nazwa: "Lód", plik: "assets/teren/zima/lod.jpg", szer: 400, wlasciwosci: {},

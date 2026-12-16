@@ -7,6 +7,7 @@
 > - **Trawa i błoto to osobne grunty** (znaki `t`, `b`), asfalt `a`, kamień `k`. Sceny „trawa w śniegu” i „błoto + trawa w śniegu” robi osobna warstwa **zaśnieżenia** (`teren.snieg`, cyfry 0–9 na kratkę, malowana pędzlem z suwakiem w edytorze): próg pokrywy śnieżnej zależy od tej cyfry i płynnie przechodzi między kratkami. Brak warstwy = 0 (bez śniegu na trawie).
 > - Brzeg zależy od sąsiada: asfalt, kamień i błoto obok śniegu mają kołnierz śnieżny; błoto obok trawy kołnierz błotny; asfalt i kamień obok trawy miękki brzeg z cieniem.
 > - **Płatki śniegu robimy**, z przełącznikiem w Ustawieniach.
+> - **Stan po D1 i D2 (16.12):** śnieg z paczki rysuje `podloza.js` (`rysujSnieg`: kafel bazowy, dwa kolejne w plamach szumu n(140), jasnoniebieskie plamy n(70); szum ze współrzędnych świata, `szumTerenu`/0,43 przy siatce 1,2·σ jednostek; liczby w `PODLOZA.snieg`). Kafle śniegu są zapisane bezstratnie (stratny WebP gubił ziarno i było widać pasy i brzegi kafli); lekki szew na brzegach kafli `snow_b1`/`snow_b3` jest już w paczce. Grunty `t`, `b`, `a`, `k` rysują się na razie zwykłą teksturą z miękkim brzegiem (pierwszy kafel), kamień jednolitym kolorem; trawa sięga pod błoto, asfalt i kamień (`podSpodem` w `dane/teren.js`), żeby między nimi nie prześwitywał śnieg. Warstwa `teren.snieg` jest w mapach i edytorze, gra jej jeszcze nie rysuje (D6).
 > - Kolejność prac: kroki D0–D9 w `docs/PLAN_WDROZENIA.md` (sekcja „Krok D”).
 
 # Podłoża zimowe — specyfikacja renderera

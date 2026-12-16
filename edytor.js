@@ -5,7 +5,6 @@
 
 const widokPlotno = document.getElementById("widok");
 const wctx = widokPlotno.getContext("2d");
-const TLO_EDYTORA = "assets/tlo/tlo_plansza.png";
 
 const edytor = {
   idMapy: null,
@@ -21,9 +20,9 @@ const edytor = {
 // Miejsce na ekranie zajęte przez paski (pikseli CSS): góra, lewo (narzędzia), prawo (paleta)
 const MARGINES = { gora: 60, lewo: 64, prawo: 76, dol: 40 };
 
-// --- Wczytanie grafik (tło, wszystkie dekoracje, tekstury terenu) ---
+// --- Wczytanie grafik (kafle śniegu, wszystkie dekoracje, tekstury terenu) ---
 function wczytajGrafikiEdytora(gotowe) {
-  const sciezki = [TLO_EDYTORA, ...Object.values(DEKORACJE).map((d) => d.plik), ...Object.values(MATERIALY).map((m) => m.plik), ...plikiLasu()];
+  const sciezki = [...plikiSniegu(), ...Object.values(DEKORACJE).map((d) => d.plik), ...Object.values(MATERIALY).map((m) => m.plik).filter(Boolean), ...plikiLasu()];
   let zostalo = sciezki.length;
   for (const sciezka of sciezki) {
     const img = new Image();
@@ -58,7 +57,7 @@ function wczytajMape(id) {
   edytor.doNarysowania = true;
 }
 
-// Tło (śnieg z obrazka tła powtórzony) i teren całej mapy, raz do bufora
+// Śnieg (podloza.js) i teren całej mapy, raz do bufora
 function zbudujBuforEdytora() {
   const mapa = edytor.mapa;
   const { w, h } = rozmiarSwiata(mapa);
@@ -69,25 +68,13 @@ function zbudujBuforEdytora() {
   plotno.height = Math.ceil(h * R);
   const c = plotno.getContext("2d");
   c.scale(R, R);
-  const obraz = OBRAZY[TLO_EDYTORA];
-  if (obraz) {
-    // Wycinek tła z samym polem gry, powtarzany jak kafelki (jak w Wielkiej arenie w grze)
-    const s = SPRITY[TLO_EDYTORA];
-    const px = obraz.width / s.szer;
-    const wycinek = document.createElement("canvas");
-    wycinek.width = Math.round(SZEROKOSC_POLA * px);
-    wycinek.height = Math.round(WYSOKOSC_POLA * px);
-    wycinek.getContext("2d").drawImage(obraz, s.poleX * px, s.poleY * px, wycinek.width, wycinek.height, 0, 0, wycinek.width, wycinek.height);
-    const wzor = c.createPattern(wycinek, "repeat");
-    wzor.setTransform(new DOMMatrix().scale(1 / px));
-    edytor.wzorTla = wzor;
-  } else {
-    edytor.wzorTla = CONFIG.kolorSniegu;
-  }
   edytor.buforCtx = c;
   edytor.wzory = {}; // wzory materiałów dla tego bufora
-  c.fillStyle = edytor.wzorTla;
+  // Szybki śnieg (sam pierwszy kafel) pod kratkami w trakcie malowania; pełny śnieg z paczki (podloza.js)
+  edytor.wzorTla = wzorSniegu(c) || CONFIG.kolorSniegu;
+  c.fillStyle = CONFIG.kolorSniegu;
   c.fillRect(0, 0, w, h);
+  rysujSnieg(c, 0, 0, w, h);
   // Teren z miękkimi brzegami (jak w grze, teren.js)
   rysujTerenMiekki(c, mapa, 0, 0, w, h, R);
   rysujSciany(c, mapa, 0, 0, w, h, R);
@@ -112,8 +99,9 @@ function przerysujTerenObszaru(k0, w0, k1, w1) {
   c.beginPath();
   c.rect(x, y, x2 - x, y2 - y);
   c.clip();
-  c.fillStyle = edytor.wzorTla;
+  c.fillStyle = CONFIG.kolorSniegu;
   c.fillRect(x, y, x2 - x, y2 - y);
+  rysujSnieg(c, x, y, x2 - x, y2 - y);
   rysujTerenMiekki(c, edytor.mapa, x, y, x2 - x, y2 - y, R);
   rysujSciany(c, edytor.mapa, x, y, x2 - x, y2 - y, R);
   c.restore();
@@ -313,6 +301,7 @@ function rysujEdytor() {
 
   if (edytor.bufor) wctx.drawImage(edytor.bufor, 0, 0, w, h);
   rysujScianyEdytora(wctx); // podstawy ścian (kratki), gdy wybrana Ściana albo trwa malowanie ścian
+  rysujZasniezenieEdytora(wctx); // edytorTeren.js: warstwa zaśnieżenia, gdy wybrana w palecie
 
   // Siatka pól terenu (gdy pola nie są za małe na ekranie)
   const r = mapa.teren.rozmiarPola;
