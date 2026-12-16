@@ -24,8 +24,9 @@ function nowyZapis() {
     // Skórki (krok 7e, skorki.js): wybrany kolor elementu (element → kolor) i odblokowane kolory
     // (element → lista; kolory darmowe z config.js są odblokowane zawsze)
     skorki: { wybrane: { kurtka: "czerwony" }, odblokowane: { kurtka: [] } },
-    // Ustawienia: joystick po lewej, tryb testowy (?test=1), wibracja, jakość grafiki (niska, srednia, wysoka)
-    ustawienia: { padLewy: false, test: false, wibracja: true, jakosc: "wysoka" },
+    // Ustawienia: joystick po lewej, tryb testowy (?test=1), wibracja, jakość grafiki (niska, srednia, wysoka),
+    // płatki śniegu na ekranie (platki.js)
+    ustawienia: { padLewy: false, test: false, wibracja: true, jakosc: "wysoka", platki: true },
     // Kampania: id bieżącego poziomu (dane/zadania.js), lista id wykonanych zadań, najlepsze gwiazdki
     // (id → 1-3), zadanie w toku (zamknięcie aplikacji w trakcie = przegrana przy następnym starcie)
     // i dzień ostatniej powtórki wykonanego zadania (id → "2026-12-05", powtórka raz dziennie);

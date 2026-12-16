@@ -210,6 +210,8 @@ function odswiezUstawienia() {
   const u = ZAPIS.ustawienia;
   document.getElementById("przyciskWibracja").className = "przelacznik" + (u.wibracja ? " wlaczony" : "");
   document.getElementById("przyciskWibracja").title = u.wibracja ? "Włączona" : "Wyłączona";
+  document.getElementById("przyciskPlatki").className = "przelacznik" + (u.platki !== false ? " wlaczony" : "");
+  document.getElementById("przyciskPlatki").title = u.platki !== false ? "Włączone" : "Wyłączone";
   document.getElementById("przyciskSamouczek").textContent = ZAPIS.kampania.samouczek === false ? "Pokaże się" : "Pokaż od nowa";
   const jakosci = document.getElementById("wyborJakosci");
   jakosci.innerHTML = "";
@@ -238,6 +240,13 @@ document.getElementById("przyciskSamouczek").addEventListener("click", () => {
 });
 document.getElementById("przyciskWibracja").addEventListener("click", () => {
   ZAPIS.ustawienia.wibracja = !ZAPIS.ustawienia.wibracja;
+  zapiszZapis();
+  odswiezUstawienia();
+});
+
+// Płatki śniegu na ekranie (platki.js)
+document.getElementById("przyciskPlatki").addEventListener("click", () => {
+  ZAPIS.ustawienia.platki = ZAPIS.ustawienia.platki === false;
   zapiszZapis();
   odswiezUstawienia();
 });

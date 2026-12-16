@@ -536,6 +536,11 @@ html, body {
   flex: 1;
 }
 
+/* Drugi przełącznik w tym samym wierszu (Płatki śniegu obok Wibracji) */
+.wierszUstawien > .drugiPrzelacznik {
+  margin-left: 18px;
+}
+
 .przelacznik {
   width: 66px;
   height: 30px;

@@ -28,13 +28,14 @@ const PODLOZA = {
     cien: { dx: 2, dy: 7, rozmycie: 3.2, sila: 0.5 },
     dolKrawedzi: { kolor: [206, 220, 244], przesuniecie: 5 },
     obwodka: { kolor: [96, 122, 176], sila: 0.85 },
-    // Obok trawy i błota kołnierza nie ma (sam miękki brzeg): rozmycie sąsiedztwa w jednostkach
-    bezKolnierzaObokGruntu: { znaki: "tb", rozmycie: 5 },
+    // Obok niektórych gruntów kołnierza nie ma (sam miękki brzeg; znaki w bezKolnierza każdego podłoża):
+    // rozmycie sąsiedztwa w jednostkach
+    bezKolnierzaObokGruntu: { rozmycie: 5 },
   },
   // Asfalt (krok D3): splat 4 kafli jak śnieg (skala szumu 110 px paczki), szron w strefach szumu(55)
   asfalt: {
     skalaPlam: 131, prog: 0.1, szerokosc: 0.35, przesuniecia: [[0, 0], [41, 23], [97, 61], [143, 17]],
-    cien: [44, 58, 98],
+    cien: [44, 58, 98], bezKolnierza: "tb", brzeg: true,
     szron: { kolor: [190, 214, 240], sila: 0.9, przezroczystosc: 0.8, skala: 65.5, prog: 0.1, szerokosc: 0.5, przesuniecia: [[13.9, 23.1], [138.9, 55.6]] },
   },
   // Kamień (krok D4): rzędy kamieni (wysokość rzędu, kafel układu w px paczki), kamień 1..1,18 rzędu,
@@ -42,8 +43,45 @@ const PODLOZA = {
   // lód = (n70 − 0,35)/0,3, śnieg = (n90 − 0,1)/0,45 (skale w jednostkach: 83, 107).
   kamien: {
     rzad: 62, kafel: 620, wysokosc: [1, 1.18], maxSzer: 165, obrot: 0.05, drganie: 2,
-    fuga: [104, 122, 152], fugaLod: [116, 164, 204], cien: [70, 84, 120],
+    fuga: [104, 122, 152], fugaLod: [116, 164, 204], cien: [70, 84, 120], bezKolnierza: "tb", brzeg: true,
     skalaLodu: 83, progLodu: 0.35, szerLodu: 0.3, skalaSniegu: 107, progSniegu: 0.1, szerSniegu: 0.45,
+  },
+  // Trawa i błoto (krok D5): splat 4 kafli jak asfalt; kołnierz śnieżny jak na ścieżkach, z cieniem w ich
+  // kolorze. Trawa leży też pod błotem, więc kołnierz trawy otacza cały obszar trawy i błota; obok asfaltu
+  // i kamienia go nie ma (one mają własny). Błoto ma kołnierz śnieżny tylko tam, gdzie obok jest śnieg
+  // (kolnierzTylkoPrzySniegu: rozmycie sąsiedztwa w jednostkach). Błoto: przyciemnione przy brzegu (czarny, glebokosc px, sila)
+  // i wylewa się na trawę kołnierzem błota (kolnierzBlota, px paczki: szerokość od + do·poszarpanie^1,3,
+  // ciemny brzeg, im dalej od błota, tym jaśniejsze i bardziej dziurawe).
+  trawa: {
+    skalaPlam: 131, prog: 0.1, szerokosc: 0.3, przesuniecia: [[0, 0], [53, 29], [113, 71], [167, 13]],
+    cien: [44, 60, 50], bezKolnierza: "ak", brzeg: false,
+  },
+  bloto: {
+    skalaPlam: 131, prog: 0.1, szerokosc: 0.3, przesuniecia: [[23, 7], [71, 43], [131, 89], [181, 31]],
+    cien: [40, 52, 48], bezKolnierza: "t", kolnierzTylkoPrzySniegu: 8, brzeg: { kolor: [0, 0, 0], glebokosc: 12, sila: 0.22 },
+    kolnierzBlota: { od: 6, do: 24, przyciemnienie: 0.08, kolor: [120, 86, 54], dalekoSila: 0.4, dalekoPx: 24, krawedz: [70, 48, 30], silaKrawedzi: 0.75, pelnyDo: 8, zanik: 26, margines: 16 },
+  },
+  // Zaśnieżenie trawy i błota (krok D6, suwak w edytorze): pokrywa śnieżna = próg na szumie
+  // n70 + 0,55·n24 + 0,25·n8 (skale w px paczki); cyfra 1..9 w mapie = jaka część pokryta (cyfra/9).
+  // powiekszenie: plamy większe niż w paczce (na ekranie telefonu paczka dawała za drobne plamy),
+  // odchylenie: rozrzut tej sumy szumów (do progu z cyfry), ostrosc: ile px paczki na jednostkę szumu (brzeg),
+  // rozmycie: przejście między kratkami o różnych cyfrach (jednostki), cien: kolor cienia pod śniegiem.
+  zasniezenie: { skale: [70, 24, 8], udzialy: [1, 0.55, 0.25], odchylenie: 1.17, ostrosc: 40, powiekszenie: 2, rozmycie: 6, cien: [44, 60, 50], margines: 24, krok: 2 },
+  // Dekoracje podłoża (krok D7): siatka co `siatka` jednostek, w każdym oczku najwyżej jedna rzecz (miejsce
+  // i wybór z hasha, zawsze te same). szanse: prawdopodobieństwo w oczku dla danego miejsca, skale: [od, do]
+  // (jak w paczce), ilosc: mnożnik szans dla jakości grafiki (Ustawienia). naKategorie: ile sprite'ów
+  // z każdej kategorii wczytujemy (mniej plików do pobrania na telefonie).
+  dekoracje: {
+    siatka: 22, naKategorie: 10,
+    ilosc: { niska: 0.4, srednia: 0.7, wysoka: 1 },
+    szanse: { trawa: 0.4, sucha: 0.18, galazka: 0.04, kamyk: 0.03, kepaSpodSniegu: 0.5, zaspa: 0.04, grudka: 0.07, kaluza: 0.05, koleina: 0.06, plamaTrawy: 0.03, plamaBlota: 0.05, granica: 0.35, lod: 0.05, lata: 0.08, sniezek: 0.12 },
+    skale: { kepa: [0.38, 0.52], kepaMala: [0.34, 0.48], zaspa: [0.4, 0.55], grudka: [0.4, 0.55], kaluza: [0.38, 0.5], koleina: [0.5, 0.62], plama: [0.4, 0.55], lod: [0.32, 0.42], lata: [0.3, 0.45], sniezek: [0.35, 0.55], kamyk: [0.3, 0.45], galazka: [0.35, 0.5] },
+  },
+  // Płatki śniegu na ekranie (krok D8): ile na 1400 x 840 px ekranu, wagi rodzajów (numer sprite'a: waga),
+  // skala (płatek 0 większy), przezroczystość, prędkość spadania (px ekranu na s), paralaksa (ułamek ruchu kamery)
+  platki: {
+    naEkran: 95, wagi: { 0: 0.34, 2: 0.16, 3: 0.16, 4: 0.12, 5: 0.1, 6: 0.07, 7: 0.05 },
+    skala: [0.3, 0.55], skalaDuzego: [0.6, 1], alfa: [0.6, 1], spadanie: [18, 42], kolysanie: 10, paralaksa: 0.3,
   },
   // Bezszwowe kafle: śnieg (3, mieszane szumem), asfalt, trawa, błoto (po 4), szron (2, biały z przezroczystością)
   kafle: {

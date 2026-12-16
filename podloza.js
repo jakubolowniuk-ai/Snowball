@@ -9,10 +9,10 @@ function plikiSniegu() {
   return PODLOZA.kafle.snieg.map((k) => k.plik);
 }
 
-// Wszystkie grafiki podłoży potrzebne do rysowania terenu (śnieg, asfalt, szron, kamienie)
+// Wszystkie grafiki podłoży potrzebne do rysowania terenu (śnieg, asfalt, szron, trawa, błoto, kamienie)
 function plikiPodlozy() {
   const k = PODLOZA.kafle;
-  return [...k.snieg, ...k.asfalt, ...k.szron, ...PODLOZA.kamienie.flat()].map((p) => p.plik);
+  return [...k.snieg, ...k.asfalt, ...k.szron, ...k.trawa, ...k.bloto, ...PODLOZA.kamienie.flat()].map((p) => p.plik);
 }
 
 // Czy wszystkie kafle śniegu są wczytane
@@ -311,13 +311,16 @@ function rysujKamienie(c, x0, y0, W, H, ziarno, lodFugi) {
   });
 }
 
-// Ścieżka zimowa (asfalt albo kamień) w prostokącie warstwy (lx0, ly0, lW, lH) na płótnie c.
-// alfa: miękki kształt ścieżki na siatce próbek s = { ax, ay, nx, ny, S } (z rysujTerenMiekki).
-// Kolejno: powierzchnia (przyciemniona przy brzegu, asfalt ze szronem) przez miękki kształt, cień
-// pod kołnierzem, kołnierz w kolorze śniegu dookoła (z niebieskawą dolną krawędzią), obwódka od strony ścieżki.
+// Podłoże zimowe (asfalt, kamień, trawa, błoto) w prostokącie warstwy (lx0, ly0, lW, lH) na płótnie c.
+// alfa: miękki kształt podłoża na siatce próbek s = { ax, ay, nx, ny, S } (z rysujTerenMiekki).
+// Kolejno: (błoto: kołnierz błota na trawie), powierzchnia (przyciemniona przy brzegu, asfalt ze szronem)
+// przez miękki kształt, cień pod kołnierzem, kołnierz w kolorze śniegu dookoła (z niebieskawą dolną
+// krawędzią), obwódka od strony podłoża. Ustawienia rodzaju: PODLOZA[m.zimowa] (dane/podloza.js).
 function rysujSciezkeZimowa(c, mapa, m, alfaDokladna, s, lx0, ly0, lW, lH, R, ziarno) {
   const P = PODLOZA.sciezka.pxPaczki;
   const ps = PODLOZA.sciezka;
+  const rodzaj = PODLOZA[m.zimowa];
+  const brzeg = rodzaj.brzeg === true ? ps.brzeg : rodzaj.brzeg || null; // przyciemnienie przy brzegu
   // Brzeg liczymy na rzadszej siatce (co ps.krok próbek kształtu), bo na telefonie dokładna była za wolna
   const kr = ps.krok;
   const { ax, ay } = s;
@@ -348,17 +351,27 @@ function rysujSciezkeZimowa(c, mapa, m, alfaDokladna, s, lx0, ly0, lW, lH, R, zi
   const dw = _odleglosci(jest, nx, ny);
   for (let i = 0; i < n; i++) jest[i] = 1 - jest[i];
   const dz = _odleglosci(jest, nx, ny);
-  // Sąsiedztwo trawy i błota: tam bez kołnierza
+  // Sąsiedztwo gruntów z rodzaj.bezKolnierza: tam bez kołnierza
   const t = mapa.teren;
   const r = t.rozmiarPola;
-  const obce = maskaKratek(t.wiersze, ps.bezKolnierzaObokGruntu.znaki, ax, ay, nx, ny, S, r, Math.ceil(mapa.swiat.szerokosc / r), Math.ceil(mapa.swiat.wysokosc / r));
-  _rozmyj(obce, nx, ny, ps.bezKolnierzaObokGruntu.rozmycie / S);
+  const kolumn = Math.ceil(mapa.swiat.szerokosc / r), wierszy = Math.ceil(mapa.swiat.wysokosc / r);
+  let obce;
+  if (rodzaj.kolnierzTylkoPrzySniegu) {
+    // Błoto: kołnierz tylko tam, gdzie obok jest śnieg (poza trawą i błotem), bo trawa leży też pod błotem
+    obce = maskaKratek(t.wiersze, MATERIALY.trawa.znak + MATERIALY.bloto.znak, ax, ay, nx, ny, S, r, kolumn, wierszy);
+    for (let i = 0; i < n; i++) obce[i] = 1 - obce[i];
+    _rozmyj(obce, nx, ny, rodzaj.kolnierzTylkoPrzySniegu / S);
+    for (let i = 0; i < n; i++) obce[i] = 1 - Math.min(1, obce[i] * 3);
+  } else {
+    obce = maskaKratek(t.wiersze, rodzaj.bezKolnierza, ax, ay, nx, ny, S, r, kolumn, wierszy);
+    _rozmyj(obce, nx, ny, ps.bezKolnierzaObokGruntu.rozmycie / S);
+  }
   const asfalt = m.zimowa === "asfalt";
   const kol = ps.kolnierz;
   const ciemno = new Float32Array(n), snieg = new Float32Array(n), wewn = new Float32Array(n), sd = new Float32Array(n);
   const sz = PODLOZA.asfalt.szron, kp = PODLOZA.kamien;
   const szron = asfalt ? new Float32Array(n) : null;
-  const lodFugi = asfalt ? null : new Float32Array(n);
+  const lodFugi = m.zimowa === "kamien" ? new Float32Array(n) : null;
   // Kołnierz liczymy jako płynne pole (przejście na 3 próbki), a ostry brzeg dopiero w pikselach
   // (_kolnierzWPikselach): tak brzeg jest gładki i wyraźny, bez schodków rzadkiej siatki.
   const Wp = 3 * naPx; // szerokość przejścia pola w px paczki
@@ -371,12 +384,12 @@ function rysujSciezkeZimowa(c, mapa, m, alfaDokladna, s, lx0, ly0, lW, lH, R, zi
       const d = dw[o] * naPx;
       const sdo = d - dz[o] * naPx;
       sd[o] = sdo;
-      ciemno[o] = Math.max(0, 1 - d / ps.brzeg.glebokosc) * ps.brzeg.sila * alfa[o];
+      if (brzeg) ciemno[o] = Math.max(0, 1 - d / brzeg.glebokosc) * brzeg.sila * alfa[o];
       wewn[o] = Math.min(1, Math.max(0, (sdo + 1) / 3));
-      zgoda[o] = 1 - Math.min(1, obce[o] * 2); // obok trawy i błota bez kołnierza
+      zgoda[o] = 1 - Math.min(1, obce[o] * 2); // obok gruntów z bezKolnierza bez kołnierza
       if (szron && sdo > -2) szron[o] = Math.min(1, Math.max(0, (_szumPodloza(x, y, sz.skala, ziarno + 71) - sz.prog) / sz.szerokosc)) * sz.sila * alfa[o];
       if (lodFugi) lodFugi[o] = Math.min(1, Math.max(0, (_szumPodloza(x, y, kp.skalaLodu, ziarno + 81) - kp.progLodu) / kp.szerLodu));
-      if (sdo < -kol.zasieg - Wp || sdo > kol.srodek + 40) continue; // daleko od brzegu: bez kołnierza
+      if (sdo < -kol.zasieg - Wp || sdo > kol.srodek + 40 || zgoda[o] <= 0) continue; // daleko od brzegu albo obok obcego gruntu: bez kołnierza
       // Grudki: szum drobniejszy niż 2 próbki pomijamy (na rzadkiej siatce dawałby postrzępione plamki)
       let grudki = _szumPodloza(x, y, skala(24), ziarno + 21) + 0.7 * _szumPodloza(x, y, skala(10), ziarno + 22);
       if (skala(4) >= 2 * S) grudki += 0.3 * _szumPodloza(x, y, skala(4), ziarno + 23);
@@ -385,6 +398,9 @@ function rysujSciezkeZimowa(c, mapa, m, alfaDokladna, s, lx0, ly0, lW, lH, R, zi
       snieg[o] = Math.min(1, Math.max(0, (pole[o] - 0.5) * (Wp / naPx) + 0.5)) * zgoda[o];
     }
   }
+  // Czy gdziekolwiek jest kołnierz (błoto w środku trawy go nie ma: wtedy bez cienia i kołnierza, szybciej)
+  let jestKolnierz = false;
+  for (let o = 0; o < n && !jestKolnierz; o++) if (snieg[o] > 0) jestKolnierz = true;
   // Cień pod kołnierzem: kołnierz przesunięty w prawo i w dół, rozmyty, minus sam kołnierz
   const c2 = ps.cien;
   const cien = _przesun(snieg, nx, ny, Math.round((c2.dx * P) / S), Math.round((c2.dy * P) / S));
@@ -398,12 +414,14 @@ function rysujSciezkeZimowa(c, mapa, m, alfaDokladna, s, lx0, ly0, lW, lH, R, zi
   }
   const naSiatke = (plotno, cel) => cel.drawImage(plotno, ax, ay, nx * S, ny * S);
   // Śnieg dookoła (na kołnierz): kopia tego, co już jest na płótnie c pod ścieżką (śnieg z kawałka)
-  const kolnierz = _warstwaSwiata(lx0, ly0, lW, lH, R);
+  const kolnierz = jestKolnierz && _warstwaSwiata(lx0, ly0, lW, lH, R);
   const tc = c.getTransform();
-  kolnierz.c.drawImage(c.canvas, lx0 * tc.a + tc.e, ly0 * tc.d + tc.f, lW * tc.a, lH * tc.d, lx0, ly0, lW, lH);
+  if (kolnierz) kolnierz.c.drawImage(c.canvas, lx0 * tc.a + tc.e, ly0 * tc.d + tc.f, lW * tc.a, lH * tc.d, lx0, ly0, lW, lH);
   // 1. Powierzchnia
   const pow = _warstwaSwiata(lx0, ly0, lW, lH, R);
   if (asfalt) rysujSplat(pow.c, PODLOZA.kafle.asfalt, PODLOZA.asfalt, lx0, ly0, lW, lH, ziarno + 90);
+  else if (m.zimowa === "trawa") rysujSplat(pow.c, PODLOZA.kafle.trawa, rodzaj, lx0, ly0, lW, lH, ziarno + 110);
+  else if (m.zimowa === "bloto") rysujSplat(pow.c, PODLOZA.kafle.bloto, rodzaj, lx0, ly0, lW, lH, ziarno + 120);
   else rysujKamienie(pow.c, lx0, ly0, lW, lH, ziarno, { plotno: _plotnoZAlfy(lodFugi, nx, ny, kp.fugaLod), x: ax, y: ay, w: nx * S, h: ny * S });
   if (asfalt) {
     // Szron: dwa kafle szronu (biały z przezroczystością) tylko w strefach szumu
@@ -422,17 +440,20 @@ function rysujSciezkeZimowa(c, mapa, m, alfaDokladna, s, lx0, ly0, lW, lH, R, zi
     sw.c.fillRect(lx0, ly0, lW, lH);
     pow.c.drawImage(sw.plotno, lx0, ly0, lW, lH);
   }
-  naSiatke(_plotnoZAlfy(ciemno, nx, ny, ps.brzeg.kolor), pow.c);
+  // Błoto wylewa się na trawę (przed powierzchnią błota, która przykrywa jego wnętrze)
+  if (rodzaj.kolnierzBlota) _kolnierzBlota(c, mapa, rodzaj.kolnierzBlota, pow.plotno, alfaDokladna, s, lx0, ly0, lW, lH, R, ziarno);
+  if (brzeg) naSiatke(_plotnoZAlfy(ciemno, nx, ny, brzeg.kolor), pow.c);
   pow.c.globalCompositeOperation = "destination-in";
   pow.c.drawImage(_plotnoZAlfy(alfaDokladna, s.nx, s.ny, [255, 255, 255]), ax, ay, s.nx * s.S, s.ny * s.S);
   c.drawImage(pow.plotno, lx0, ly0, lW, lH);
+  if (!kolnierz) return;
   // 2–4. Cień, kołnierz (śnieg dookoła z niebieskawą dolną krawędzią), obwódka; tylko w warstwie
   c.save();
   c.beginPath();
   c.rect(lx0, ly0, lW, lH);
   c.clip();
   c.imageSmoothingEnabled = true;
-  naSiatke(_plotnoZAlfy(cien, nx, ny, asfalt ? PODLOZA.asfalt.cien : kp.cien), c);
+  naSiatke(_plotnoZAlfy(cien, nx, ny, rodzaj.cien), c);
   naSiatke(_plotnoZAlfy(dol, nx, ny, ps.dolKrawedzi.kolor), kolnierz.c);
   const piksele = _kolnierzWPikselach(pole, zgoda, wewn, { ax, ay, nx, ny, S }, lx0, ly0, lW, lH, kolnierz.plotno.width, kolnierz.plotno.height, Wp, ps.obwodka);
   kolnierz.c.globalCompositeOperation = "destination-in";
@@ -442,13 +463,76 @@ function rysujSciezkeZimowa(c, mapa, m, alfaDokladna, s, lx0, ly0, lW, lH, R, zi
   c.restore();
 }
 
+// Kołnierz błota (krok D5): błoto wylewa się na trawę poszarpanym paskiem z ciemnym brzegiem; im dalej
+// od błota, tym jaśniejsze i bardziej dziurawe. Liczony na dokładnej siatce kształtu s (co 1 jednostkę),
+// ostry brzeg dopiero w pikselach (_kolnierzWPikselach). powierzchnia: płótno z błotem (warstwa lx0, ly0, lW, lH).
+function _kolnierzBlota(c, mapa, kb, powierzchnia, alfa, s, lx0, ly0, lW, lH, R, ziarno) {
+  const P = PODLOZA.sciezka.pxPaczki;
+  const { ax, ay, nx, ny, S } = s;
+  const n = nx * ny;
+  const naPx = S / P; // próbka -> px paczki
+  const skala = (sigmaPx) => 1.19 * sigmaPx * P;
+  const miedzy = (v) => Math.min(1, Math.max(0, v));
+  // Odległość od błota (px paczki)
+  const jest = new Uint8Array(n);
+  for (let i = 0; i < n; i++) jest[i] = alfa[i] > 0.5 ? 0 : 1;
+  const dz = _odleglosci(jest, nx, ny);
+  // Kołnierz tylko na trawie (trawa leży też pod błotem, więc maska trawy i błota razem)
+  const t = mapa.teren;
+  const r = t.rozmiarPola;
+  const grunt = maskaKratek(t.wiersze, MATERIALY.trawa.znak + MATERIALY.bloto.znak, ax, ay, nx, ny, S, r, Math.ceil(mapa.swiat.szerokosc / r), Math.ceil(mapa.swiat.wysokosc / r));
+  _rozmyj(grunt, nx, ny, MATERIALY.trawa.ksztalt.rozmycie / S);
+  const Wp = 3 * naPx; // szerokość przejścia pola (px paczki)
+  const zasieg = kb.od + kb.do + Wp;
+  const pole = new Float32Array(n), zgoda = new Float32Array(n), wewn = new Float32Array(n);
+  const ziarnistosc = new Float32Array(n), odcien = new Float32Array(n);
+  for (let j = 0; j < ny; j++) {
+    const y = ay + (j + 0.5) * S;
+    for (let i = 0; i < nx; i++) {
+      const o = j * nx + i;
+      const d = dz[o] * naPx;
+      wewn[o] = 1 - alfa[o];
+      zgoda[o] = miedzy((grunt[o] - 0.5) / 0.2);
+      odcien[o] = miedzy(d / kb.dalekoPx) * kb.dalekoSila;
+      if (d > zasieg) continue;
+      if (d <= 0) {
+        pole[o] = ziarnistosc[o] = 1;
+        continue;
+      }
+      const x = ax + (i + 0.5) * S;
+      const poszarpanie = miedzy(0.7 * _szumPodloza(x, y, skala(5), ziarno + 41) + 0.8 * _szumPodloza(x, y, skala(2), ziarno + 42) + 0.5);
+      pole[o] = miedzy((kb.od + kb.do * Math.pow(poszarpanie, 1.3) - d) / Wp + 0.5);
+      const ziarno2 = miedzy(0.9 * _szumPodloza(x, y, skala(2), ziarno + 47) + 0.5);
+      ziarnistosc[o] = miedzy(1 - (Math.max(0, d - kb.pelnyDo) / kb.zanik) * (1 - ziarno2 * 0.5));
+    }
+  }
+  const naSiatke = (plotno, cel) => cel.drawImage(plotno, ax, ay, nx * S, ny * S);
+  // Treść: błoto lekko przyciemnione, dalej od błota przybarwione na jaśniejszy brąz
+  const kol = _warstwaSwiata(lx0, ly0, lW, lH, R);
+  kol.c.drawImage(powierzchnia, lx0, ly0, lW, lH);
+  kol.c.fillStyle = `rgba(0, 0, 0, ${kb.przyciemnienie})`;
+  kol.c.fillRect(lx0, ly0, lW, lH);
+  naSiatke(_plotnoZAlfy(odcien, nx, ny, kb.kolor), kol.c);
+  const piksele = _kolnierzWPikselach(pole, zgoda, wewn, s, lx0, ly0, lW, lH, kol.plotno.width, kol.plotno.height, Wp, { kolor: kb.krawedz, sila: kb.silaKrawedzi }, 1.5);
+  kol.c.globalCompositeOperation = "destination-in";
+  kol.c.drawImage(piksele.snieg, lx0, ly0, lW, lH);
+  naSiatke(_plotnoZAlfy(ziarnistosc, nx, ny, [255, 255, 255]), kol.c);
+  c.save();
+  c.beginPath();
+  c.rect(lx0, ly0, lW, lH);
+  c.clip();
+  c.drawImage(piksele.obwodka, lx0, ly0, lW, lH);
+  c.drawImage(kol.plotno, lx0, ly0, lW, lH);
+  c.restore();
+}
+
 // Kołnierz i obwódka w pełnej rozdzielczości warstwy (szer x wys pikseli nad prostokątem świata x0, y0, W, H):
 // pole kołnierza z rzadkiej siatki g (gładko, dwuliniowo), potem ostry brzeg (ok. 2 px paczki).
-// Obwódka: kołnierz poszerzony o 2 px paczki minus kołnierz, tylko od strony ścieżki (wewn).
-function _kolnierzWPikselach(pole, zgoda, wewn, g, x0, y0, W, H, szer, wys, Wp, obwodka) {
+// Obwódka: kołnierz poszerzony o grubosc px paczki minus kołnierz, tylko tam, gdzie wewn (np. od strony ścieżki).
+function _kolnierzWPikselach(pole, zgoda, wewn, g, x0, y0, W, H, szer, wys, Wp, obwodka, grubosc = 2) {
   const sn = new ImageData(szer, wys), ob = new ImageData(szer, wys);
   const ps = sn.data, po = ob.data;
-  const k = Wp / 2, rr = 2 / Wp;
+  const k = Wp / 2, rr = grubosc / Wp;
   const { ax, ay, nx, ny, S } = g;
   const [cr, cg, cb] = obwodka.kolor;
   const i0 = new Int32Array(szer), i1 = new Int32Array(szer), tx = new Float32Array(szer);
@@ -495,4 +579,130 @@ function _kolnierzWPikselach(pole, zgoda, wewn, g, x0, y0, W, H, szer, wys, Wp, 
     return p;
   };
   return { snieg: naPlotno(sn), obwodka: naPlotno(ob) };
+}
+
+// --- Zaśnieżenie trawy i błota (krok D6) ---
+
+// Po którym materiale rysujemy zaśnieżenie (rysujTerenMiekki): nad trawą i błotem, pod asfaltem i resztą
+const OSTATNI_ZASNIEZALNY = "bloto";
+
+// Odwrotność rozkładu normalnego (przybliżenie Acklama): taki próg p, że P(X < p) = q dla X o rozkładzie N(0, 1)
+function _kwantylNormalny(q) {
+  const a = [-39.6968302866538, 220.946098424521, -275.928510446969, 138.357751867269, -30.6647980661472, 2.50662827745924];
+  const b = [-54.4760987982241, 161.585836858041, -155.698979859887, 66.8013118877197, -13.2806815528857];
+  const cc = [-0.00778489400243029, -0.322396458041136, -2.40075827716184, -2.54973253934373, 4.37466414146497, 2.93816398269878];
+  const d = [0.00778469570904146, 0.32246712907004, 2.445134137143, 3.75440866190742];
+  const ogon = (r) => (((((cc[0] * r + cc[1]) * r + cc[2]) * r + cc[3]) * r + cc[4]) * r + cc[5]) / ((((d[0] * r + d[1]) * r + d[2]) * r + d[3]) * r + 1);
+  if (q < 0.02425) return ogon(Math.sqrt(-2 * Math.log(q)));
+  if (q > 1 - 0.02425) return -ogon(Math.sqrt(-2 * Math.log(1 - q)));
+  const r0 = q - 0.5, r = r0 * r0;
+  return ((((((a[0] * r + a[1]) * r + a[2]) * r + a[3]) * r + a[4]) * r + a[5]) * r0) / (((((b[0] * r + b[1]) * r + b[2]) * r + b[3]) * r + b[4]) * r + 1);
+}
+
+// Cyfra zaśnieżenia kratki (0..9) albo 0
+function cyfraZasniezenia(teren, kol, wiersz) {
+  const linia = (teren.snieg || [])[wiersz];
+  const z = linia ? linia.charCodeAt(kol) - 48 : 0;
+  return z > 0 && z <= 9 ? z : 0;
+}
+
+// Cyfry zaśnieżenia / 9 na siatce próbek (nx x ny co S jednostek od ax, ay), płynnie między środkami kratek
+function _poleCyfr(teren, ax, ay, nx, ny, S, kolumn, wierszy) {
+  const r = teren.rozmiarPola;
+  const wynik = new Float32Array(nx * ny);
+  for (let j = 0; j < ny; j++) {
+    const f = (ay + (j + 0.5) * S) / r - 0.5;
+    const w = Math.floor(f), ty = f - w;
+    const wg = Math.min(wierszy - 1, Math.max(0, w)), wd = Math.min(wierszy - 1, Math.max(0, w + 1));
+    for (let i = 0; i < nx; i++) {
+      const g = (ax + (i + 0.5) * S) / r - 0.5;
+      const k = Math.floor(g), tx = g - k;
+      const kl = Math.min(kolumn - 1, Math.max(0, k)), kp = Math.min(kolumn - 1, Math.max(0, k + 1));
+      const gora = cyfraZasniezenia(teren, kl, wg) + (cyfraZasniezenia(teren, kp, wg) - cyfraZasniezenia(teren, kl, wg)) * tx;
+      const dol = cyfraZasniezenia(teren, kl, wd) + (cyfraZasniezenia(teren, kp, wd) - cyfraZasniezenia(teren, kl, wd)) * tx;
+      wynik[j * nx + i] = (gora + (dol - gora) * ty) / 9;
+    }
+  }
+  return wynik;
+}
+
+// Pokrywa śnieżna w punkcie świata: dodatnia = śnieg, wartość ~ odległość od brzegu pokrywy w px paczki.
+// pokrycie: część obszaru pod śniegiem (0..1, z cyfry). Wspólne dla rysowania i dekoracji (D7).
+function pokrywaSniezna(x, y, pokrycie, ziarno) {
+  if (pokrycie <= 0.005) return -100;
+  if (pokrycie >= 0.995) return 100;
+  const z = PODLOZA.zasniezenie;
+  const P = PODLOZA.sciezka.pxPaczki;
+  let fs = 0;
+  for (let k = 0; k < z.skale.length; k++) fs += z.udzialy[k] * _szumPodloza(x, y, 1.19 * z.skale[k] * P * z.powiekszenie, ziarno + 81 + k);
+  return (fs - z.odchylenie * _kwantylNormalny(1 - pokrycie)) * z.ostrosc;
+}
+
+// Zaśnieżenie (cyfry z mapa.teren.snieg) w prostokącie świata (x0, y0, W, H) na płótnie c: śnieg z paczki
+// w plamach szumu nad trawą i błotem, z cieniem, niebieskawą dolną krawędzią i obwódką (jak kołnierz ścieżek)
+function rysujZasniezenie(c, mapa, x0, y0, W, H, R) {
+  const t = mapa.teren;
+  if (!t.snieg || !t.snieg.length || !sniegGotowy()) return;
+  const z = PODLOZA.zasniezenie, ps = PODLOZA.sciezka;
+  const P = ps.pxPaczki;
+  const r = t.rozmiarPola;
+  const kolumn = Math.ceil(mapa.swiat.szerokosc / r), wierszy = Math.ceil(mapa.swiat.wysokosc / r);
+  const M = z.margines, S = z.krok;
+  // Czy w pobliżu jest jakakolwiek zaśnieżona kratka
+  const k0 = Math.max(0, Math.floor((x0 - M) / r)), k1 = Math.min(kolumn - 1, Math.floor((x0 + W + M) / r));
+  const w0 = Math.max(0, Math.floor((y0 - M) / r)), w1 = Math.min(wierszy - 1, Math.floor((y0 + H + M) / r));
+  let jest = false;
+  for (let w = w0; w <= w1 && !jest; w++) {
+    const linia = t.snieg[w];
+    if (linia && /[1-9]/.test(linia.slice(k0, k1 + 1))) jest = true;
+  }
+  if (!jest) return;
+  const ax = Math.floor((x0 - M) / S) * S, ay = Math.floor((y0 - M) / S) * S;
+  const nx = Math.ceil((x0 + W + M - ax) / S), ny = Math.ceil((y0 + H + M - ay) / S);
+  const n = nx * ny;
+  const cyfry = _poleCyfr(t, ax, ay, nx, ny, S, kolumn, wierszy);
+  _rozmyj(cyfry, nx, ny, z.rozmycie / S);
+  const grunt = maskaKratek(t.wiersze, MATERIALY.trawa.znak + MATERIALY.bloto.znak, ax, ay, nx, ny, S, r, kolumn, wierszy);
+  _rozmyj(grunt, nx, ny, MATERIALY.trawa.ksztalt.rozmycie / S);
+  const ziarno = t.ziarno || 0;
+  const naPx = S / P;
+  const Wp = 3 * naPx;
+  const pole = new Float32Array(n), snieg = new Float32Array(n);
+  const jeden = new Float32Array(n).fill(1);
+  for (let j = 0; j < ny; j++) {
+    const y = ay + (j + 0.5) * S;
+    for (let i = 0; i < nx; i++) {
+      const o = j * nx + i;
+      const pokrycie = cyfry[o] * Math.min(1, Math.max(0, (grunt[o] - 0.5) / 0.2));
+      const odl = pokrywaSniezna(ax + (i + 0.5) * S, y, pokrycie, ziarno);
+      pole[o] = Math.min(1, Math.max(0, odl / Wp + 0.5));
+      snieg[o] = Math.min(1, Math.max(0, (pole[o] - 0.5) * (Wp / naPx) + 0.5));
+    }
+  }
+  // Cień (przesunięty w prawo i w dół, rozmyty, minus sam śnieg) i dolna krawędź jak przy kołnierzu
+  const c2 = ps.cien;
+  const cien = _przesun(snieg, nx, ny, Math.round((c2.dx * P) / S), Math.round((c2.dy * P) / S));
+  _rozmyj(cien, nx, ny, (c2.rozmycie * P) / S);
+  const pod = _przesun(snieg, nx, ny, 0, -Math.max(1, Math.round((ps.dolKrawedzi.przesuniecie * P) / S)));
+  const dol = new Float32Array(n);
+  for (let o = 0; o < n; o++) {
+    cien[o] = Math.min(1, Math.max(0, cien[o] - snieg[o])) * c2.sila;
+    dol[o] = Math.min(1, Math.max(0, (snieg[o] - pod[o]) * 1.1));
+  }
+  const naSiatke = (plotno, cel) => cel.drawImage(plotno, ax, ay, nx * S, ny * S);
+  const warstwa = _warstwaSwiata(x0, y0, W, H, R);
+  rysujSnieg(warstwa.c, x0, y0, W, H);
+  naSiatke(_plotnoZAlfy(dol, nx, ny, ps.dolKrawedzi.kolor), warstwa.c);
+  const piksele = _kolnierzWPikselach(pole, jeden, jeden, { ax, ay, nx, ny, S }, x0, y0, W, H, warstwa.plotno.width, warstwa.plotno.height, Wp, ps.obwodka);
+  warstwa.c.globalCompositeOperation = "destination-in";
+  warstwa.c.drawImage(piksele.snieg, x0, y0, W, H);
+  c.save();
+  c.beginPath();
+  c.rect(x0, y0, W, H);
+  c.clip();
+  c.imageSmoothingEnabled = true;
+  naSiatke(_plotnoZAlfy(cien, nx, ny, z.cien), c);
+  c.drawImage(warstwa.plotno, x0, y0, W, H);
+  c.drawImage(piksele.obwodka, x0, y0, W, H);
+  c.restore();
 }
