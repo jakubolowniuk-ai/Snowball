@@ -130,13 +130,13 @@ Nie ma osobnych klatek z boku. Ruch w bok = klatki z przodu odbite w poziomie.
 - Ikony pochodzą z dwóch arkuszy (świąteczne i bojowe), styl jest spójny.
 
 
-## Stanowiska (grafiki do zrobienia)
-Do czasu dodania gra rysuje kształty zastępcze (białe kule, szara armatka). Przezroczysty PNG, ok. 128 x 128 px, bez cienia. Po wgraniu ustaw w `config.js` w `stanowiska.stos.grafika` i `stanowiska.armatka.grafika` ścieżki plików.
+## Stanowiska
+Grafiki od Jakuba (16.12), ścieżki w `stanowiska.stos.grafika` i `stanowiska.armatka.grafika`. Pliki są kwadratowe (przezroczyste tło, podstawa obiektu na ok. 92% wysokości), bo `draw.js` rysuje je w kwadracie. Armatka ma lufę w lewo-górę; u zielonych gra ją odbija.
 
 | Plik | Co to | Opis |
 | --- | --- | --- |
-| `assets/stanowiska/stos_sniegu.png` | Stos gałek (krótsze przeładowanie) | piramida śnieżek; gra zmniejsza obrazek, gdy ubywa gałek |
-| `assets/stanowiska/armatka.png` | Armatka na śnieżki (szybki ogień) | mała armatka na kołach, lufa skierowana w lewo-górę (dla drugiej drużyny gra ją odbija) |
+| `assets/stanowiska/stos_sniegu.webp` | Stos gałek (krótsze przeładowanie) | piramida śnieżek; gra zmniejsza obrazek, gdy ubywa gałek |
+| `assets/stanowiska/armatka.webp` | Armatka na śnieżki (szybki ogień) | mała armatka na kołach, lufa skierowana w lewo-górę (dla drugiej drużyny gra ją odbija) |
 
 Prompty do grafik, które gra dziś zastępuje: `docs/PROMPTY_GRAFIK.md`.
 
@@ -171,7 +171,7 @@ Prompty do grafik, które gra dziś zastępuje: `docs/PROMPTY_GRAFIK.md`.
 - `assets/ikony/ikona-192.png`, `ikona-512.png` (też jako maskowalna: postać w środkowych ok. 62%, bo telefon przycina brzegi), `apple-touch-icon.png` (180 px). Zrobione z klatki „stanie” czerwonego zawodnika na śnieżnym tle (1.12).
 
 ## Zaspy do rozbicia (K2, 2.12)
-- Dekoracje `zaspa_krucha_a/b/c` w `dane/dekoracje.js` używają na razie grafik zwykłych zasp (wysoka, długa, z sankami), więc w grze wyglądają jak zwykłe zaspy. Docelowo osobna grafika: luźny, puszysty śnieg (inny niż zwykła zaspa) w 3 stanach (cała, nadkruszona, prawie rozbita), ten sam styl, kontur i rozmiar co zwykłe zaspy.
+- Dekoracje `zaspa_krucha_a/b/c` mają własne grafiki od Jakuba (16.12): `assets/dekoracje/zima/zaspa_krucha_a/b/c.webp`, luźny śnieg w grudkach, 2 px na jednostkę. Jeden stan (bez grafik nadkruszonych).
 
 ## Miejsca na grafiki (krok A, 10.12)
 Każdy znak zastępczy ma pole `grafika` (ścieżka do pliku). `null` = grafiki jeszcze nie ma, gra rysuje znak zastępczy (kółko, kształt, emoji) i nie szuka pliku, więc w konsoli nie ma błędów. Po wgraniu pliku wpisz ścieżkę, np. `grafika: "assets/lupy/moneta.webp"`; gra wczyta obrazek na starcie i narysuje go w tym miejscu (szerokość jak w opisach niżej, wysokość z proporcji obrazka).
@@ -193,8 +193,8 @@ Twarze do dialogów: `twarz` w `dane/postacie.js` (krok 9a). Po zmianie zawarto�
 ## Moneta (K4, 2.12)
 - Moneta (łup): `assets/lupy/moneta.webp` (16.12, 128 px), ścieżka w `lupy.grafika`. Bez grafiki `draw.js` (`rysujLup`) rysuje złote kółko ze śnieżynką.
 
-## Stanowiska: stan 2.12
-- Grafiki armatki i stosu z 27.11 są na czarnym tle z niebieską poświatą. Do gry potrzebne z przezroczystym tłem (albo wycięcie tła; poświata utrudnia czyste brzegi). Do czasu podpięcia gra rysuje kształty zastępcze.
+## Stanowiska: stan 16.12
+- Stos i armatka w grze (opis wyżej). Wieżyczka (bonus) dalej rysowana kodem: grafiki podstawy i lufy od Jakuba są, ale podpięcie wymaga zmiany kodu (kopułka w kolorze drużyny, obracana lufa).
 
 ## Grafiki celów od Jakuba (16.12)
 Wycięte z arkusza Jakuba (przezroczyste tło, WebP jakość 90), pliki w `assets/cele/`:

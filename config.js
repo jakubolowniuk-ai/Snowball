@@ -722,7 +722,7 @@ const CONFIG = {
   // Stanowiska: stos gałek i armatka, osobno dla każdej drużyny. Nie blokują ruchu ani śnieżek.
   stanowiska: {
     // Stos: postać w promieniu ma przeładowanie razy mnoznikPrzeladowania; każdy taki rzut = 1 gałka
-    stos: { amunicjaMin: 7, amunicjaMax: 9, promien: 0.06, mnoznikPrzeladowania: 0.3, grafika: null },
+    stos: { amunicjaMin: 7, amunicjaMax: 9, promien: 0.06, mnoznikPrzeladowania: 0.3, grafika: "assets/stanowiska/stos_sniegu.webp" },
     // Armatka: postać w miejscu stania (za armatką) rzuca bez przeładowania, ale nie częściej
     // niż co minOdstepStrzalow sekund; każdy rzut = 1 gałka; pusta zostaje jako dekoracja
     armatka: {
@@ -731,7 +731,7 @@ const CONFIG = {
       minOdstepStrzalow: 0.2,
       miejsceStania: { x: 0.025, y: 0.025 }, // przesunięcie od armatki (dla zielonych lustrzanie)
       promienStania: 0.035,
-      grafika: null,
+      grafika: "assets/stanowiska/armatka.webp", // lufa w lewo-górę; u zielonych gra ją odbija
     },
   },
 

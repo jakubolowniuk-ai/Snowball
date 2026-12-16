@@ -391,7 +391,11 @@ function rysujArmatke(ctx, st) {
   ctx.fill();
   if (obraz) {
     const rozmiar = 56;
-    ctx.drawImage(obraz, st.x - rozmiar / 2, st.y - rozmiar * 0.9, rozmiar, rozmiar);
+    ctx.save();
+    ctx.translate(st.x, st.y);
+    if (st.druzyna === "zieloni") ctx.scale(-1, 1); // lufa w stronę czerwonych
+    ctx.drawImage(obraz, -rozmiar / 2, -rozmiar * 0.9, rozmiar, rozmiar);
+    ctx.restore();
   } else {
     // Lufa: w lewo-górę u czerwonych, w prawo-dół u zielonych
     // (neutralna armatka w Wielkiej arenie celuje w lewo-górę, jak armatka gracza)
@@ -426,7 +430,7 @@ function rysujArmatke(ctx, st) {
     ctx.font = `bold 15px "Helvetica Neue", Roboto, "Segoe UI", sans-serif`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText(String(st.amunicja), st.x, st.y - 42);
+    ctx.fillText(String(st.amunicja), st.x, st.y - (obraz ? 58 : 42)); // nad grafiką, żeby nie zasłaniać lufy
   }
 }
 
