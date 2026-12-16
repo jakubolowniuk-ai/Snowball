@@ -71,7 +71,7 @@ function zostawLup(stan, z) {
   // Niesiona rzecz (cel "zbieranie") zawsze spada w miejscu przeciwnika
   if (z.niesieRzecz) {
     z.niesieRzecz = false;
-    stan.lupy.push({ typ: "rzecz", x: z.x, y: z.y });
+    stan.lupy.push({ typ: "rzecz", x: z.x, y: z.y, wzor: z.id }); // wzor: który obrazek rzeczy
   }
   const traf = los(); // jedna liczba wybiera: moneta, bonus albo nic
   const L = CONFIG.lupy;
@@ -194,7 +194,7 @@ function rozbijSkrzynie(stan, l) {
     n.typ === "monety" ? { typ: "moneta", wartosc: n.ile } : n.typ === "bonus" ? { typ: "bonus", bonus: n.id } : { typ: "ubranie", id: n.id }
   );
   if (zBossa) lupy.push({ typ: "ubranie", id: zBossa, poBossie: true });
-  if (celPlanszy(stan).typ === "zbieranie") for (let i = 0; i < (l.rzeczy || 0); i++) lupy.push({ typ: "rzecz" });
+  if (celPlanszy(stan).typ === "zbieranie") for (let i = 0; i < (l.rzeczy || 0); i++) lupy.push({ typ: "rzecz", wzor: i });
   const [od, doIlu] = CONFIG.skrzyniaNaMapie.rozrzut;
   const s = stan.swiat;
   const m = PROMIEN_POSTACI;

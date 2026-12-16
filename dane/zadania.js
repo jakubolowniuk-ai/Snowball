@@ -65,13 +65,13 @@ const ZADANIA = {
     mapa: "p1_park",
     dialogPrzed: [
       { kto: "bohater", tekst: "Kryjówka Bartka jest na boisku szkolnym. Najkrótsza droga prowadzi przez park." },
-      { kto: "bohater", tekst: "Pewnie jego banda czeka między drzewami. Biegnę do złotej flagi." },
+      { kto: "bohater", tekst: "Pewnie jego banda czeka między drzewami. Biegnę do szkoły." },
     ],
     dialogPo: [
       { kto: "bartek", tekst: "Kto śmie wchodzić na moje boisko?!" },
       { kto: "bohater", tekst: "Brat Zosi. Przyszedłem po rzeczy Marysi." },
     ],
-    cel: { typ: "meta" },
+    cel: { typ: "meta", grafika: "assets/cele/szkola.webp" },
     sklad: [{ typ: "zielony", ile: 1, zycia: 1 }],
     grupy: [
       { strefa: "S1", wejscie: "W1", sklad: [{ typ: "zielony", ile: 2, zycia: 1 }] },
@@ -118,7 +118,7 @@ const ZADANIA = {
       { kto: "bohater", tekst: "Gdzie jest ta kryjówka?" },
       { kto: "zosia", tekst: "Na boisku szkolnym, za parkiem." },
     ],
-    cel: { typ: "przedmiot", nazwa: "czapkę", ikona: "🧢", grafika: null },
+    cel: { typ: "przedmiot", nazwa: "czapkę", ikona: "🧢", grafika: "assets/ekwipunek/czapka_1.webp" },
     sklad: [
       { typ: "zielony", ile: 2, zycia: 1 },
       { typ: "limonkowy", ile: 1, zycia: 1 },

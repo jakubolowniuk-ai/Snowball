@@ -191,12 +191,19 @@ Każdy znak zastępczy ma pole `grafika` (ścieżka do pliku). `null` = grafiki 
 Twarze do dialogów: `twarz` w `dane/postacie.js` (krok 9a). Po zmianie zawartości pliku, który już był w grze, podbij `WERSJA_GRAFIK` w `sw.js`.
 
 ## Moneta (K4, 2.12)
-- Moneta (łup) jest rysowana kodem w `draw.js` (`rysujLup`): złote kółko ze śnieżynką. Docelowo grafika: przezroczysty PNG ok. 64 × 64 px, ten sam styl i kontur co bonusy.
+- Moneta (łup): `assets/lupy/moneta.webp` (16.12, 128 px), ścieżka w `lupy.grafika`. Bez grafiki `draw.js` (`rysujLup`) rysuje złote kółko ze śnieżynką.
 
 ## Stanowiska: stan 2.12
 - Grafiki armatki i stosu z 27.11 są na czarnym tle z niebieską poświatą. Do gry potrzebne z przezroczystym tłem (albo wycięcie tła; poświata utrudnia czyste brzegi). Do czasu podpięcia gra rysuje kształty zastępcze.
 
-## Krok 2: grafiki do zadań (do zrobienia)
+## Grafiki celów od Jakuba (16.12)
+Wycięte z arkusza Jakuba (przezroczyste tło, WebP jakość 90), pliki w `assets/cele/`:
+- `zeszyt`, `piornik`, `rekawiczka` (128 px): rzeczy do zebrania. `rzeczy.grafika` w `config.js` to lista; rzecz z mapy bierze obrazek według kolejności na mapie, rzecz niesiona przez przeciwnika według jego numeru (`wzor` łupu).
+- `plecak` (160 px): wspólny przedmiot do zdobycia (`przedmiot.grafika`). Zadanie 1.3 ma własną: czapkę z ekwipunku (`assets/ekwipunek/czapka_1.webp`).
+- `szkola` (480 px): meta tylko zadania 1.4 „Przez park” (`cel.grafika`); pozostałe mety zostają flagą (`meta.grafika` = `null`).
+- Ikonę Kolegi-cienia z tego arkusza pominięto: jest już w grze (`assets/bonusy/kolega_cien.png`).
+
+## Krok 2: grafiki do zadań (wykonane 16.12, opis wyżej)
 Do czasu dodania gra rysuje znaczki zastępcze. Przezroczysty PNG, bez cienia, ciemnogranatowy obrys jak u ikon bonusów. Kotwica: środek podstawy (meta) albo środek obrazka (rzeczy, przedmiot).
 - **Meta „szkoła”** (cel „dojdź do mety”, 2b): wejście do szkoły albo brama, ok. 160 × 120 jednostek pola (320 × 240 px).
 - **Rzeczy do zebrania** (2c): drobne przedmioty, np. zeszyt, piórnik, rękawiczka, ok. 24 jednostki (ok. 64 × 64 px).

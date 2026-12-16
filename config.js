@@ -72,7 +72,7 @@ const CONFIG = {
   // jednego rodzaju bonusu w zapasie gracza (krok K5); sloty = ile rodzajów bonusów gracz bierze
   // na planszę (krok 7a; zebrane na planszy dochodzą ponad ten limit)
   // zbieranieWejsciem: gracz zbiera łupy i bonusy, wchodząc na nie (oprócz Upicia; też trafieniem śnieżką)
-  lupy: { zbieranieWejsciem: true, sloty: 3, szansaMonety: 0.6, szansaBonusu: 0.15, rozrzut: 0.02, promien: 0.014, czasZbierania: 5, czasNapisu: 1, maxZapasu: 3, grafika: null },
+  lupy: { zbieranieWejsciem: true, sloty: 3, szansaMonety: 0.6, szansaBonusu: 0.15, rozrzut: 0.02, promien: 0.014, czasZbierania: 5, czasNapisu: 1, maxZapasu: 3, grafika: "assets/lupy/moneta.webp" },
   // Ekwipunek (krok 7c, ekwipunek.js, przedmioty w dane/przedmioty.js): górny limit sumy każdej
   // statystyki z założonych przedmiotów. Ułamki (0.3 = 30%): predkosc (szybszy bieg), ogluszenie
   // (krótsze), przeladowanie (krótsze), czasBonusow (dłuższe), poslizg (mniejszy na lodzie),
@@ -130,8 +130,9 @@ const CONFIG = {
   gwiazdki: { trzyMaxTrafien: 0, dwieMaxTrafien: 1 },
   // Meta (cel "dojdź do mety"): gracz wygrywa, gdy jego środek jest bliżej mety niż promien
   meta: { promien: 0.04, kolor: "#f2b900", strzalka: true, grafika: null },
-  // Rzeczy do zebrania (cel "zbieranie"): podnosi się je trafieniem śnieżką, jak łupy
-  rzeczy: { promien: 0.016, kolor: "#2a6fd6", grafika: null },
+  // Rzeczy do zebrania (cel "zbieranie"): podnosi się je trafieniem śnieżką, jak łupy.
+  // grafika: jedna ścieżka albo lista; z listy kolejne rzeczy biorą kolejne obrazki (zeszyt, piórnik, rękawiczka...)
+  rzeczy: { promien: 0.016, kolor: "#2a6fd6", grafika: ["assets/cele/zeszyt.webp", "assets/cele/piornik.webp", "assets/cele/rekawiczka.webp"] },
   // Przedmiot (cel "przedmiot": zdobądź i wróć na start): podnosi się go trafieniem śnieżką.
   // Modyfikator "spowolnienie": z przedmiotem gracz biega z mnoznikPredkosci; "gubienie": trafiony
   // gracz upuszcza przedmiot w odległości odrzut (w losowym kierunku)
@@ -141,7 +142,7 @@ const CONFIG = {
   // planszę jako łupy do zebrania trafieniem, w odległości rozrzut[0]..rozrzut[1] (ułamki szerokości
   // pola) od skrzyni; do tego "rzeczy" z mapy, gdy cel zadania to zbieranie.
   skrzyniaNaMapie: { promien: 0.022, rozrzut: [0.03, 0.06] },
-  przedmiot: { promien: 0.02, kolor: "#e8742a", mnoznikPredkosci: 0.75, odrzut: 0.08, grafika: null },
+  przedmiot: { promien: 0.02, kolor: "#e8742a", mnoznikPredkosci: 0.75, odrzut: 0.08, grafika: "assets/cele/plecak.webp" },
   // Kartka od Jacka (łup z fabułą, krok 9d)
   kartka: { grafika: null },
   // Strefy zasadzek (strefy.js): grupa wychodzi w kółku o tym promieniu wokół miejsca wejścia
