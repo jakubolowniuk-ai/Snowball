@@ -202,6 +202,15 @@ Wycięte z arkusza Jakuba (przezroczyste tło, WebP jakość 90), pliki w `asset
 - `plecak` (160 px): wspólny przedmiot do zdobycia (`przedmiot.grafika`). Zadanie 1.3 ma własną: czapkę z ekwipunku (`assets/ekwipunek/czapka_1.webp`).
 - `szkola` (480 px): meta tylko zadania 1.4 „Przez park” (`cel.grafika`); pozostałe mety zostają flagą (`meta.grafika` = `null`).
 - Ikonę Kolegi-cienia z tego arkusza pominięto: jest już w grze (`assets/bonusy/kolega_cien.png`).
+- `worek` (zdobycz w 2.4, `cel.grafika`) i `kartka` (`kartka.grafika` oraz twarz postaci „kartka” w `dane/postacie.js`), 160 px.
+
+## Przedmioty świąteczne na zapas (16.12)
+Pliki w `assets/swieta/` (160 px, przezroczyste tło), wybrane z dwóch wersji arkuszy Jakuba. W grze jeszcze nieużywane, czekają na zadania kolejnych poziomów:
+- prezenty i fabuła: `prezent_czerwony`, `prezent_zielony`, `prezent_fioletowy`, `list_do_mikolaja`, `lampki`, `klucz`, `dzwonek`;
+- ozdoby choinkowe: `bombka_czerwona`, `bombka_zlota`, `bombka_fioletowa`, `gwiazda_na_czubek`, `sopel_szklany`, `szyszka`, `lancuch`, `aniolek`, `kokarda`;
+- słodycze: `cukierek`, `lizak`, `czekolada`, `mikolaj_czekoladowy`, `sloik_zelkow`, `babeczka`, `pianki`, `torebka_cukierkow`;
+- skarpety na kominek: `skarpeta_{czerwona, zielona, niebieska, zolta, fioletowa, pomaranczowa, rozowa, turkusowa}`.
+Uwaga: bombka, gwiazdka, pierniczek i laska cukrowa są już ikonami bonusów, więc ozdoby i słodycze celowo mają inne kolory i kształty (bez niebieskiej bombki i żółtej gwiazdy).
 
 ## Krok 2: grafiki do zadań (wykonane 16.12, opis wyżej)
 Do czasu dodania gra rysuje znaczki zastępcze. Przezroczysty PNG, bez cienia, ciemnogranatowy obrys jak u ikon bonusów. Kotwica: środek podstawy (meta) albo środek obrazka (rzeczy, przedmiot).
@@ -219,10 +228,10 @@ Ikona bonusu: `assets/bonusy/kolega_cien.png` (13.12), ścieżka w `grafika` typ
 Twarze są już w grze (13.12, `assets/twarze/`). Kwadratowy PNG, np. 256 × 256 px, przezroczyste tło albo jednolite, twarz z ramionami na środku (gra przycina do koła). Pliki np. `assets/twarze/zosia.png`; po wgraniu wpisz ścieżkę w polu `twarz` postaci w `dane/postacie.js`. Dziś postacie: bohater, Zosia, Bartek; dojdą Mama, Kazik, Marysia, Mikołaj, Jacek, Gerald.
 
 ## Boss Mikołaj (krok 9c, 9.12)
-Na razie grafika zastępcza: atlas `bordowy` rysowany 1,4× większy (`skala` w typie `mikolaj`; czerwony ma gracz). Docelowo własny atlas w tym samym układzie klatek co zawodnicy: wpisz nazwę w `kolor` typu `mikolaj`. Worek (zdobycz w zadaniu 2.4) to na razie emoji 💰.
+Na razie grafika zastępcza: atlas `bordowy` rysowany 1,4× większy (`skala` w typie `mikolaj`; czerwony ma gracz). Docelowo własny atlas w tym samym układzie klatek co zawodnicy: wpisz nazwę w `kolor` typu `mikolaj`. Worek (zdobycz w zadaniu 2.4): `assets/cele/worek.webp` (16.12).
 
 ## Boss Jacek i kartki (krok 9d, 9.12)
-Jacek: zastępczo atlas `pomaranczowy`, 1,2× większy (typ `jacek`). Kartka od Jacka na planszy i jako „twarz” w dialogu: na razie emoji 📜.
+Jacek: zastępczo atlas `pomaranczowy`, 1,2× większy (typ `jacek`). Kartka od Jacka na planszy i jako „twarz” w dialogu: `assets/cele/kartka.webp` (16.12).
 
 ## Sterowanie: joystick i celownik (11.12)
 Pliki w `assets/sterowanie/` (kwadratowe WebP, przezroczyste tło): `pad_podstawa` (podstawa joysticka), `pad_galka` (gałka), `pad_ikona` (ikona przeniesienia pada na drugą stronę), `cel_pierscien` (pierścień w miejscu celu), `cel_sila` (tło koła siły rzutu). Ścieżki w `grafikiSterowania` w `config.js`; `promien` mówi, jaką część połowy obrazka zajmuje rysowane koło (pierścień wypada wtedy na tym samym promieniu co dawne koło z kodu). Pomarańczowy łuk siły dalej rysuje kod. Gdy pliku brak, `draw.js` rysuje dawne koła.

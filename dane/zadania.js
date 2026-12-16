@@ -240,7 +240,7 @@ const ZADANIA = {
       { kto: "bohater", tekst: "W środku są rzeczy Marysi. Oddawajcie!" },
     ],
     // Worek wypada z ostatniego pokonanego (Jakub 9.12) i trzeba go zebrać trafieniem
-    cel: { typ: "zdobycz", nazwa: "worek", ikona: "💰", grafika: null },
+    cel: { typ: "zdobycz", nazwa: "worek", ikona: "💰", grafika: "assets/cele/worek.webp" },
     sklad: [
       { typ: "limonkowy", ile: 2, zycia: 2 },
       { typ: "zolty", ile: 2, zycia: 2 },

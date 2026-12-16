@@ -144,7 +144,7 @@ const CONFIG = {
   skrzyniaNaMapie: { promien: 0.022, rozrzut: [0.03, 0.06] },
   przedmiot: { promien: 0.02, kolor: "#e8742a", mnoznikPredkosci: 0.75, odrzut: 0.08, grafika: "assets/cele/plecak.webp" },
   // Kartka od Jacka (łup z fabułą, krok 9d)
-  kartka: { grafika: null },
+  kartka: { grafika: "assets/cele/kartka.webp" },
   // Strefy zasadzek (strefy.js): grupa wychodzi w kółku o tym promieniu wokół miejsca wejścia
   strefy: { rozrzutGrupy: 0.03 },
   statystykiCzasow: 10, // tryb testowy: ile ostatnich czasów przegranych pamiętać dla każdego zadania
