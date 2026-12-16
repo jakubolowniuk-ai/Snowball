@@ -693,16 +693,20 @@ function* rysujZasniezenie(c, mapa, x0, y0, W, H, R) {
   _rozmyj(cien, nx, ny, (c2.rozmycie * P) / S);
   const pod = _przesun(snieg, nx, ny, 0, -Math.max(1, Math.round((ps.dolKrawedzi.przesuniecie * P) / S)));
   const dol = new Float32Array(n);
+  // Cień, dolna krawędź i obwódka tylko nad trawą i błotem (wewn): przy brzegu gruntu śnieg pokrywy
+  // styka się ze zwykłym śniegiem i rysowały się tam linie wyglądające jak obrys trawnika
+  const wewn = new Float32Array(n);
   for (let o = 0; o < n; o++) {
-    cien[o] = Math.min(1, Math.max(0, cien[o] - snieg[o])) * c2.sila;
-    dol[o] = Math.min(1, Math.max(0, (snieg[o] - pod[o]) * 1.1));
+    wewn[o] = Math.min(1, Math.max(0, (grunt[o] - 0.6) / 0.3));
+    cien[o] = Math.min(1, Math.max(0, cien[o] - snieg[o])) * c2.sila * wewn[o];
+    dol[o] = Math.min(1, Math.max(0, (snieg[o] - pod[o]) * 1.1)) * wewn[o];
   }
   const naSiatke = (plotno, cel) => cel.drawImage(plotno, ax, ay, nx * S, ny * S);
   const warstwa = _warstwaSwiata(x0, y0, W, H, R);
   rysujSnieg(warstwa.c, x0, y0, W, H);
   yield;
   naSiatke(_plotnoZAlfy(dol, nx, ny, ps.dolKrawedzi.kolor), warstwa.c);
-  const piksele = _kolnierzWPikselach(pole, jeden, jeden, { ax, ay, nx, ny, S }, x0, y0, W, H, warstwa.plotno.width, warstwa.plotno.height, Wp, ps.obwodka);
+  const piksele = _kolnierzWPikselach(pole, jeden, wewn, { ax, ay, nx, ny, S }, x0, y0, W, H, warstwa.plotno.width, warstwa.plotno.height, Wp, ps.obwodka);
   warstwa.c.globalCompositeOperation = "destination-in";
   warstwa.c.drawImage(piksele.snieg, x0, y0, W, H);
   c.save();
