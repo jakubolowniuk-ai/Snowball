@@ -1,11 +1,18 @@
-// Podłoża zimowe (krok D, docs/ground-renderer.md). Na razie: śnieg z paczki (krok D1).
-// Śnieg = 3 bezszwowe kafle (dane/podloza.js) zmieszane w dużych plamach szumu i jasnoniebieskie
-// plamy na wierzchu. Szum liczymy ze współrzędnych świata (szumTerenu z teren.js), więc kawałki
-// terenu, warstwa tła i edytor rysują ten sam śnieg w tym samym miejscu, bez szwów.
+// Podłoża zimowe (krok D, docs/ground-renderer.md): śnieg z paczki (D1) i ścieżki zimowe, czyli
+// asfalt (D3) i kamień (D4) z kołnierzem śnieżnym. Śnieg = 3 bezszwowe kafle (dane/podloza.js)
+// zmieszane w dużych plamach szumu i jasnoniebieskie plamy na wierzchu. Szum liczymy ze
+// współrzędnych świata (szumTerenu z teren.js), więc kawałki terenu, warstwa tła i edytor
+// rysują to samo w tym samym miejscu, bez szwów.
 
 // Ścieżki kafli śniegu (do wczytania razem z innymi grafikami)
 function plikiSniegu() {
   return PODLOZA.kafle.snieg.map((k) => k.plik);
+}
+
+// Wszystkie grafiki podłoży potrzebne do rysowania terenu (śnieg, asfalt, szron, kamienie)
+function plikiPodlozy() {
+  const k = PODLOZA.kafle;
+  return [...k.snieg, ...k.asfalt, ...k.szron, ...PODLOZA.kamienie.flat()].map((p) => p.plik);
 }
 
 // Czy wszystkie kafle śniegu są wczytane
@@ -13,15 +20,24 @@ function sniegGotowy() {
   return plikiSniegu().every((p) => OBRAZY[p]);
 }
 
-// Wzór (pattern: obrazek powtarzany bez końca) kafla śniegu nr i, przyklejony do współrzędnych świata
-function wzorKaflaSniegu(ctx, i) {
-  const k = PODLOZA.kafle.snieg[i];
-  const obraz = OBRAZY[k.plik];
+// Czy wszystkie grafiki podłoży są wczytane (wtedy można budować teren)
+function podlozaGotowe() {
+  return plikiPodlozy().every((p) => OBRAZY[p]);
+}
+
+// Wzór (pattern: obrazek powtarzany bez końca) kafla, przyklejony do współrzędnych świata,
+// przesunięty o (dx, dy) jednostek; null, gdy obrazek się nie wczytał
+function wzorKafla(ctx, kafel, dx = 0, dy = 0) {
+  const obraz = OBRAZY[kafel.plik];
   if (!obraz) return null;
   const wzor = ctx.createPattern(obraz, "repeat");
-  const [dx, dy] = PODLOZA.snieg.przesuniecia[i] || [0, 0];
-  wzor.setTransform(new DOMMatrix().translate(dx, dy).scale(k.szer / obraz.width));
+  wzor.setTransform(new DOMMatrix().translate(dx, dy).scale(kafel.szer / obraz.width));
   return wzor;
+}
+
+function wzorKaflaSniegu(ctx, i) {
+  const [dx, dy] = PODLOZA.snieg.przesuniecia[i] || [0, 0];
+  return wzorKafla(ctx, PODLOZA.kafle.snieg[i], dx, dy);
 }
 
 // Szybki śnieg: sam pierwszy kafel (w edytorze w trakcie malowania); null, gdy się nie wczytał
@@ -70,23 +86,28 @@ function _maskaPodloza(x0, y0, W, H, S, wartosc, kolor) {
 let _blokSniegu = null;
 const BLOK_SNIEGU = 512; // pikseli: duże obszary (warstwa tła, edytor) robimy blokami tej wielkości
 
+// Splat: pierwszy kafel to baza, kolejne nakładane w plamach szumu (p.skalaPlam, p.prog, p.szerokosc),
+// żeby nie było widać powtórzeń. c rysuje we współrzędnych świata (bez obrotu).
+function rysujSplat(c, kafle, p, x0, y0, W, H, ziarno) {
+  const [dx, dy] = p.przesuniecia[0] || [0, 0];
+  c.fillStyle = wzorKafla(c, kafle[0], dx, dy);
+  c.fillRect(x0, y0, W, H);
+  const t = c.getTransform(); // świat -> piksele płótna (a = pikseli na jednostkę)
+  for (let i = 1; i < kafle.length; i++) {
+    const maska = _maskaPodloza(x0, y0, W, H, PODLOZA.snieg.krokMaski, (x, y) => (_szumPodloza(x, y, p.skalaPlam, ziarno + i) - p.prog) / p.szerokosc, [255, 255, 255]);
+    const [ex, ey] = p.przesuniecia[i] || [0, 0];
+    if (maska) _nalozWzorPrzezMaske(c, t, x0, y0, W, H, maska, (b) => wzorKafla(b, kafle[i], ex, ey));
+  }
+}
+
 // Rysuje śnieg w prostokącie świata (x0, y0, W, H) na płótnie c, które rysuje we współrzędnych
 // świata (bez obrotu). Nic nie robi, gdy kafle się nie wczytały.
 function rysujSnieg(c, x0, y0, W, H, ziarno = 0) {
   if (!sniegGotowy() || W <= 0 || H <= 0) return;
   const p = PODLOZA.snieg;
-  // 1. Baza: pierwszy kafel
-  c.fillStyle = wzorKaflaSniegu(c, 0);
-  c.fillRect(x0, y0, W, H);
-  // 2. Kolejne kafle w plamach szumu: maska -> blok z wzorem kafla tylko tam, gdzie maska
-  const S = p.krokMaski;
-  const t = c.getTransform(); // świat -> piksele płótna (a = pikseli na jednostkę)
-  for (let i = 1; i < PODLOZA.kafle.snieg.length; i++) {
-    const maska = _maskaPodloza(x0, y0, W, H, S, (x, y) => (_szumPodloza(x, y, p.skalaPlam, ziarno + 50 + i) - p.prog) / p.szerokosc, [255, 255, 255]);
-    if (maska) _nalozWzorPrzezMaske(c, t, x0, y0, W, H, maska, i);
-  }
-  // 3. Jasnoniebieskie plamy (od razu kolorem, bez bloków)
-  const niebieskie = _maskaPodloza(x0, y0, W, H, S, (x, y) => (p.udzialNiebieskich * _szumPodloza(x, y, p.skalaNiebieskich, ziarno + 31) - p.progNiebieskich) * p.silaNiebieskich, p.kolorNiebieskich);
+  rysujSplat(c, PODLOZA.kafle.snieg, p, x0, y0, W, H, ziarno + 50);
+  // Jasnoniebieskie plamy (od razu kolorem, bez bloków)
+  const niebieskie = _maskaPodloza(x0, y0, W, H, p.krokMaski, (x, y) => (p.udzialNiebieskich * _szumPodloza(x, y, p.skalaNiebieskich, ziarno + 31) - p.progNiebieskich) * p.silaNiebieskich, p.kolorNiebieskich);
   if (niebieskie) {
     c.save();
     c.beginPath();
@@ -98,9 +119,9 @@ function rysujSnieg(c, x0, y0, W, H, ziarno = 0) {
   }
 }
 
-// Kafel nr i przez maskę, blokami w pikselach płótna c (t = przekształcenie świat -> piksele).
+// Wzór (z funkcji wzor(ctx)) przez maskę, blokami w pikselach płótna c (t = przekształcenie świat -> piksele).
 // Brzegi bloków leżą na całych pikselach, więc bloki łączą się bez szwów.
-function _nalozWzorPrzezMaske(c, t, x0, y0, W, H, maska, i) {
+function _nalozWzorPrzezMaske(c, t, x0, y0, W, H, maska, wzor) {
   const a = t.a;
   const px0 = Math.floor(a * x0 + t.e), py0 = Math.floor(t.d * y0 + t.f);
   const px1 = Math.ceil(a * (x0 + W) + t.e), py1 = Math.ceil(t.d * (y0 + H) + t.f);
@@ -120,7 +141,7 @@ function _nalozWzorPrzezMaske(c, t, x0, y0, W, H, maska, i) {
       b.imageSmoothingEnabled = true;
       b.drawImage(maska.plotno, maska.x, maska.y, maska.w, maska.h);
       b.globalCompositeOperation = "source-in";
-      b.fillStyle = wzorKaflaSniegu(b, i);
+      b.fillStyle = wzor(b);
       b.fillRect(maska.x, maska.y, maska.w, maska.h);
       // Na płótno c w pikselach (bez przekształcenia świata)
       c.save();
@@ -129,4 +150,349 @@ function _nalozWzorPrzezMaske(c, t, x0, y0, W, H, maska, i) {
       c.restore();
     }
   }
+}
+
+// --- Ścieżki zimowe: asfalt i kamień (kroki D3, D4) ---
+
+// Odległość każdej próbki z jest=1 do najbliższej próbki z jest=0 (w próbkach), dokładna
+// odległość euklidesowa (EDT, metoda Felzenszwalba: najpierw wiersze, potem kolumny)
+function _odleglosci(jest, nx, ny) {
+  const DUZO = 1e20;
+  const n = Math.max(nx, ny);
+  const f = new Float64Array(n), d = new Float64Array(n), z = new Float64Array(n + 1);
+  const v = new Int32Array(n);
+  const wynik = new Float64Array(nx * ny);
+  const jeden = (dl) => {
+    let k = 0;
+    v[0] = 0;
+    z[0] = -Infinity;
+    z[1] = Infinity;
+    for (let q = 1; q < dl; q++) {
+      let s = (f[q] + q * q - (f[v[k]] + v[k] * v[k])) / (2 * q - 2 * v[k]);
+      while (s <= z[k]) {
+        k--;
+        s = (f[q] + q * q - (f[v[k]] + v[k] * v[k])) / (2 * q - 2 * v[k]);
+      }
+      k++;
+      v[k] = q;
+      z[k] = s;
+      z[k + 1] = Infinity;
+    }
+    k = 0;
+    for (let q = 0; q < dl; q++) {
+      while (z[k + 1] < q) k++;
+      d[q] = (q - v[k]) * (q - v[k]) + f[v[k]];
+    }
+  };
+  for (let j = 0; j < ny; j++) {
+    for (let i = 0; i < nx; i++) f[i] = jest[j * nx + i] ? DUZO : 0;
+    jeden(nx);
+    for (let i = 0; i < nx; i++) wynik[j * nx + i] = d[i];
+  }
+  for (let i = 0; i < nx; i++) {
+    for (let j = 0; j < ny; j++) f[j] = wynik[j * nx + i];
+    jeden(ny);
+    for (let j = 0; j < ny; j++) wynik[j * nx + i] = Math.sqrt(d[j]);
+  }
+  return wynik;
+}
+
+// Tablica przesunięta o (dx, dy) próbek: wynik[j][i] = a[j − dy][i − dx] (poza tablicą: brzeg)
+function _przesun(a, nx, ny, dx, dy) {
+  const w = new Float32Array(nx * ny);
+  for (let j = 0; j < ny; j++) {
+    const jj = Math.min(ny - 1, Math.max(0, j - dy));
+    for (let i = 0; i < nx; i++) w[j * nx + i] = a[jj * nx + Math.min(nx - 1, Math.max(0, i - dx))];
+  }
+  return w;
+}
+
+// Nowe płótno z warstwą w prostokącie świata (x, y, w, h) przy R pikselach na jednostkę
+function _warstwaSwiata(x, y, w, h, R) {
+  const p = document.createElement("canvas");
+  p.width = Math.max(1, Math.round(w * R));
+  p.height = Math.max(1, Math.round(h * R));
+  const c = p.getContext("2d");
+  c.scale(p.width / w, p.height / h);
+  c.translate(-x, -y);
+  c.imageSmoothingEnabled = true;
+  return { plotno: p, c };
+}
+
+// Prosty generator liczb z ziarnem (mulberry32): ten sam układ kamieni przy każdym starcie
+function _generator(ziarno) {
+  let a = ziarno >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+// Układ kamieni w kaflu (raz, potem z pamięci): rzędy kamieni jak w wypieku paczki (bake_states).
+// Każdy kamień: nr (0..16), środek (x, y), skala (do wymiarów z dane/podloza.js), obrót, odbicie.
+// Kafel powtarza się w świecie; kamień przy brzegu kafla wystaje do sąsiedniego (rysujemy go z każdym powtórzeniem).
+let _ukladKamieni = null;
+function ukladKamieni() {
+  if (_ukladKamieni) return _ukladKamieni;
+  const k = PODLOZA.kamien;
+  const P = PODLOZA.sciezka.pxPaczki;
+  const los = _generator(3);
+  const lista = [];
+  for (let y = 0; y < k.kafel; y += k.rzad) {
+    const rzad = [];
+    let suma = 0;
+    while (suma < k.kafel - 30) {
+      const nr = Math.floor(los() * PODLOZA.kamienie.length);
+      const czysty = PODLOZA.kamienie[nr][0];
+      const h = k.rzad * (k.wysokosc[0] + los() * (k.wysokosc[1] - k.wysokosc[0]));
+      let sk = h / (czysty.wys / P); // skala: px paczki kamienia -> px w kaflu
+      if ((czysty.szer / P) * sk > k.maxSzer) sk = k.maxSzer / (czysty.szer / P);
+      const szer = (czysty.szer / P) * sk * 0.95;
+      rzad.push({ nr, sk, szer });
+      suma += szer;
+    }
+    const kk = k.kafel / suma; // rozciągnięcie rzędu do szerokości kafla
+    let x = -rzad[0].szer * 0.5 * (rzad.length % 2);
+    for (const r of rzad) {
+      const w = r.szer * kk;
+      const drganie = (los() * 2 - 1) * k.drganie;
+      const obrot = (los() * 2 - 1) * k.obrot;
+      const odbicie = los() < 0.5;
+      los(); // odcień (paczka: 0,96..1,04) pomijamy, żeby nie zmieniać kolorów
+      lista.push({ nr: r.nr, x: (x + w / 2) * P, y: (y + k.rzad / 2 + drganie) * P, skala: r.sk * kk, obrot, odbicie });
+      x += w;
+    }
+  }
+  _ukladKamieni = { lista, kafel: k.kafel * P };
+  return _ukladKamieni;
+}
+
+// Stan kamienia (0 czysty, 1 czapka, 2 pół, 3 śnieg, 4 lód, 5 pęknięty) ze świata: strefy lodu i śniegu
+// z szumu, a w strefie los z hasha (ten sam kamień w tym samym miejscu ma zawsze ten sam stan)
+function stanKamienia(x, y, nr, i, j, ziarno) {
+  const k = PODLOZA.kamien;
+  const lod = Math.min(1, Math.max(0, (_szumPodloza(x, y, k.skalaLodu, ziarno + 81) - k.progLodu) / k.szerLodu));
+  const snieg = Math.min(1, Math.max(0, (_szumPodloza(x, y, k.skalaSniegu, ziarno + 82) - k.progSniegu) / k.szerSniegu));
+  const q = (_losTerenu(nr * 7919 + i, j * 104729 + nr, ziarno + 91) + 1) / 2;
+  if (lod > 0.55) return q < 0.6 ? 4 : 5;
+  if (snieg > 0.5) return q < 0.35 ? 1 : q < 0.7 ? 2 : 3;
+  return q < 0.25 ? 1 : q < 0.32 ? 2 : 0;
+}
+
+// Powierzchnia kamienia w prostokącie świata (x0, y0, W, H): fuga (pod lodem jaśniejsza) i kamienie
+function rysujKamienie(c, x0, y0, W, H, ziarno, lodFugi) {
+  const k = PODLOZA.kamien;
+  c.fillStyle = `rgb(${k.fuga.join(",")})`;
+  c.fillRect(x0, y0, W, H);
+  if (lodFugi) c.drawImage(lodFugi.plotno, lodFugi.x, lodFugi.y, lodFugi.w, lodFugi.h);
+  const { lista, kafel: T } = ukladKamieni();
+  const zapas = 60; // jednostek: kamień wystaje najwyżej tyle poza swój środek
+  const i0 = Math.floor((x0 - zapas) / T), i1 = Math.floor((x0 + W + zapas) / T);
+  const j0 = Math.floor((y0 - zapas) / T), j1 = Math.floor((y0 + H + zapas) / T);
+  lista.forEach((s, nr) => {
+    for (let j = j0; j <= j1; j++) {
+      for (let i = i0; i <= i1; i++) {
+        const x = i * T + s.x, y = j * T + s.y;
+        if (x < x0 - zapas || x > x0 + W + zapas || y < y0 - zapas || y > y0 + H + zapas) continue;
+        const stan = PODLOZA.kamienie[s.nr][stanKamienia(x, y, nr, i, j, ziarno)];
+        const obraz = OBRAZY[stan.plik];
+        if (!obraz) continue;
+        const w = stan.szer * s.skala, h = stan.wys * s.skala;
+        c.save();
+        c.translate(x, y);
+        c.rotate(s.obrot);
+        if (s.odbicie) c.scale(-1, 1);
+        c.drawImage(obraz, -w / 2, -h / 2, w, h);
+        c.restore();
+      }
+    }
+  });
+}
+
+// Ścieżka zimowa (asfalt albo kamień) w prostokącie warstwy (lx0, ly0, lW, lH) na płótnie c.
+// alfa: miękki kształt ścieżki na siatce próbek s = { ax, ay, nx, ny, S } (z rysujTerenMiekki).
+// Kolejno: powierzchnia (przyciemniona przy brzegu, asfalt ze szronem) przez miękki kształt, cień
+// pod kołnierzem, kołnierz w kolorze śniegu dookoła (z niebieskawą dolną krawędzią), obwódka od strony ścieżki.
+function rysujSciezkeZimowa(c, mapa, m, alfaDokladna, s, lx0, ly0, lW, lH, R, ziarno) {
+  const P = PODLOZA.sciezka.pxPaczki;
+  const ps = PODLOZA.sciezka;
+  // Brzeg liczymy na rzadszej siatce (co ps.krok próbek kształtu), bo na telefonie dokładna była za wolna
+  const kr = ps.krok;
+  const { ax, ay } = s;
+  const nx = Math.ceil(s.nx / kr), ny = Math.ceil(s.ny / kr), S = s.S * kr;
+  const n = nx * ny;
+  const alfa = new Float32Array(n);
+  for (let j = 0; j < ny; j++) {
+    for (let i = 0; i < nx; i++) {
+      let suma = 0, ile = 0;
+      for (let b = 0; b < kr; b++) {
+        const jj = j * kr + b;
+        if (jj >= s.ny) continue;
+        for (let a = 0; a < kr; a++) {
+          const ii = i * kr + a;
+          if (ii >= s.nx) continue;
+          suma += alfaDokladna[jj * s.nx + ii];
+          ile++;
+        }
+      }
+      alfa[j * nx + i] = suma / ile;
+    }
+  }
+  const naPx = S / P; // próbka -> px paczki
+  const skala = (sigmaPx) => 1.19 * sigmaPx * P; // szum paczki n(sigma px) -> skala szumTerenu w jednostkach
+  // Odległość od brzegu: d w środku, dz na zewnątrz, sd = d − dz (px paczki)
+  const jest = new Uint8Array(n);
+  for (let i = 0; i < n; i++) jest[i] = alfa[i] > 0.5 ? 1 : 0;
+  const dw = _odleglosci(jest, nx, ny);
+  for (let i = 0; i < n; i++) jest[i] = 1 - jest[i];
+  const dz = _odleglosci(jest, nx, ny);
+  // Sąsiedztwo trawy i błota: tam bez kołnierza
+  const t = mapa.teren;
+  const r = t.rozmiarPola;
+  const obce = maskaKratek(t.wiersze, ps.bezKolnierzaObokGruntu.znaki, ax, ay, nx, ny, S, r, Math.ceil(mapa.swiat.szerokosc / r), Math.ceil(mapa.swiat.wysokosc / r));
+  _rozmyj(obce, nx, ny, ps.bezKolnierzaObokGruntu.rozmycie / S);
+  const asfalt = m.zimowa === "asfalt";
+  const kol = ps.kolnierz;
+  const ciemno = new Float32Array(n), snieg = new Float32Array(n), wewn = new Float32Array(n), sd = new Float32Array(n);
+  const sz = PODLOZA.asfalt.szron, kp = PODLOZA.kamien;
+  const szron = asfalt ? new Float32Array(n) : null;
+  const lodFugi = asfalt ? null : new Float32Array(n);
+  // Kołnierz liczymy jako płynne pole (przejście na 3 próbki), a ostry brzeg dopiero w pikselach
+  // (_kolnierzWPikselach): tak brzeg jest gładki i wyraźny, bez schodków rzadkiej siatki.
+  const Wp = 3 * naPx; // szerokość przejścia pola w px paczki
+  const pole = new Float32Array(n), zgoda = new Float32Array(n);
+  for (let j = 0; j < ny; j++) {
+    const y = ay + (j + 0.5) * S;
+    for (let i = 0; i < nx; i++) {
+      const o = j * nx + i;
+      const x = ax + (i + 0.5) * S;
+      const d = dw[o] * naPx;
+      const sdo = d - dz[o] * naPx;
+      sd[o] = sdo;
+      ciemno[o] = Math.max(0, 1 - d / ps.brzeg.glebokosc) * ps.brzeg.sila * alfa[o];
+      wewn[o] = Math.min(1, Math.max(0, (sdo + 1) / 3));
+      zgoda[o] = 1 - Math.min(1, obce[o] * 2); // obok trawy i błota bez kołnierza
+      if (szron && sdo > -2) szron[o] = Math.min(1, Math.max(0, (_szumPodloza(x, y, sz.skala, ziarno + 71) - sz.prog) / sz.szerokosc)) * sz.sila * alfa[o];
+      if (lodFugi) lodFugi[o] = Math.min(1, Math.max(0, (_szumPodloza(x, y, kp.skalaLodu, ziarno + 81) - kp.progLodu) / kp.szerLodu));
+      if (sdo < -kol.zasieg - Wp || sdo > kol.srodek + 40) continue; // daleko od brzegu: bez kołnierza
+      // Grudki: szum drobniejszy niż 2 próbki pomijamy (na rzadkiej siatce dawałby postrzępione plamki)
+      let grudki = _szumPodloza(x, y, skala(24), ziarno + 21) + 0.7 * _szumPodloza(x, y, skala(10), ziarno + 22);
+      if (skala(4) >= 2 * S) grudki += 0.3 * _szumPodloza(x, y, skala(4), ziarno + 23);
+      const fsd = kol.srodek - sdo + kol.stromosc * kol.grudki * grudki; // f w px paczki
+      pole[o] = Math.min(1, Math.max(0, fsd / Wp + 0.5), Math.max(0, (sdo + kol.zasieg) / Wp + 0.5));
+      snieg[o] = Math.min(1, Math.max(0, (pole[o] - 0.5) * (Wp / naPx) + 0.5)) * zgoda[o];
+    }
+  }
+  // Cień pod kołnierzem: kołnierz przesunięty w prawo i w dół, rozmyty, minus sam kołnierz
+  const c2 = ps.cien;
+  const cien = _przesun(snieg, nx, ny, Math.round((c2.dx * P) / S), Math.round((c2.dy * P) / S));
+  _rozmyj(cien, nx, ny, (c2.rozmycie * P) / S);
+  // Dolna krawędź zaspy: śnieg nad miejscem bez śniegu
+  const pod = _przesun(snieg, nx, ny, 0, -Math.max(1, Math.round((ps.dolKrawedzi.przesuniecie * P) / S)));
+  const dol = new Float32Array(n);
+  for (let o = 0; o < n; o++) {
+    cien[o] = Math.min(1, Math.max(0, cien[o] - snieg[o])) * c2.sila * (sd[o] > -2 ? 1 : 0);
+    dol[o] = Math.min(1, Math.max(0, (snieg[o] - pod[o]) * 1.1)) * wewn[o];
+  }
+  const naSiatke = (plotno, cel) => cel.drawImage(plotno, ax, ay, nx * S, ny * S);
+  // Śnieg dookoła (na kołnierz): kopia tego, co już jest na płótnie c pod ścieżką (śnieg z kawałka)
+  const kolnierz = _warstwaSwiata(lx0, ly0, lW, lH, R);
+  const tc = c.getTransform();
+  kolnierz.c.drawImage(c.canvas, lx0 * tc.a + tc.e, ly0 * tc.d + tc.f, lW * tc.a, lH * tc.d, lx0, ly0, lW, lH);
+  // 1. Powierzchnia
+  const pow = _warstwaSwiata(lx0, ly0, lW, lH, R);
+  if (asfalt) rysujSplat(pow.c, PODLOZA.kafle.asfalt, PODLOZA.asfalt, lx0, ly0, lW, lH, ziarno + 90);
+  else rysujKamienie(pow.c, lx0, ly0, lW, lH, ziarno, { plotno: _plotnoZAlfy(lodFugi, nx, ny, kp.fugaLod), x: ax, y: ay, w: nx * S, h: ny * S });
+  if (asfalt) {
+    // Szron: dwa kafle szronu (biały z przezroczystością) tylko w strefach szumu
+    const sw = _warstwaSwiata(lx0, ly0, lW, lH, R);
+    sw.c.globalAlpha = sz.przezroczystosc;
+    PODLOZA.kafle.szron.forEach((kafel, i) => {
+      const [dx, dy] = sz.przesuniecia[i] || [0, 0];
+      sw.c.fillStyle = wzorKafla(sw.c, kafel, dx, dy);
+      sw.c.fillRect(lx0, ly0, lW, lH);
+    });
+    sw.c.globalAlpha = 1;
+    sw.c.globalCompositeOperation = "destination-in";
+    naSiatke(_plotnoZAlfy(szron, nx, ny, [255, 255, 255]), sw.c);
+    sw.c.globalCompositeOperation = "source-in";
+    sw.c.fillStyle = `rgb(${sz.kolor.join(",")})`;
+    sw.c.fillRect(lx0, ly0, lW, lH);
+    pow.c.drawImage(sw.plotno, lx0, ly0, lW, lH);
+  }
+  naSiatke(_plotnoZAlfy(ciemno, nx, ny, ps.brzeg.kolor), pow.c);
+  pow.c.globalCompositeOperation = "destination-in";
+  pow.c.drawImage(_plotnoZAlfy(alfaDokladna, s.nx, s.ny, [255, 255, 255]), ax, ay, s.nx * s.S, s.ny * s.S);
+  c.drawImage(pow.plotno, lx0, ly0, lW, lH);
+  // 2–4. Cień, kołnierz (śnieg dookoła z niebieskawą dolną krawędzią), obwódka; tylko w warstwie
+  c.save();
+  c.beginPath();
+  c.rect(lx0, ly0, lW, lH);
+  c.clip();
+  c.imageSmoothingEnabled = true;
+  naSiatke(_plotnoZAlfy(cien, nx, ny, asfalt ? PODLOZA.asfalt.cien : kp.cien), c);
+  naSiatke(_plotnoZAlfy(dol, nx, ny, ps.dolKrawedzi.kolor), kolnierz.c);
+  const piksele = _kolnierzWPikselach(pole, zgoda, wewn, { ax, ay, nx, ny, S }, lx0, ly0, lW, lH, kolnierz.plotno.width, kolnierz.plotno.height, Wp, ps.obwodka);
+  kolnierz.c.globalCompositeOperation = "destination-in";
+  kolnierz.c.drawImage(piksele.snieg, lx0, ly0, lW, lH);
+  c.drawImage(kolnierz.plotno, lx0, ly0, lW, lH);
+  c.drawImage(piksele.obwodka, lx0, ly0, lW, lH);
+  c.restore();
+}
+
+// Kołnierz i obwódka w pełnej rozdzielczości warstwy (szer x wys pikseli nad prostokątem świata x0, y0, W, H):
+// pole kołnierza z rzadkiej siatki g (gładko, dwuliniowo), potem ostry brzeg (ok. 2 px paczki).
+// Obwódka: kołnierz poszerzony o 2 px paczki minus kołnierz, tylko od strony ścieżki (wewn).
+function _kolnierzWPikselach(pole, zgoda, wewn, g, x0, y0, W, H, szer, wys, Wp, obwodka) {
+  const sn = new ImageData(szer, wys), ob = new ImageData(szer, wys);
+  const ps = sn.data, po = ob.data;
+  const k = Wp / 2, rr = 2 / Wp;
+  const { ax, ay, nx, ny, S } = g;
+  const [cr, cg, cb] = obwodka.kolor;
+  const i0 = new Int32Array(szer), i1 = new Int32Array(szer), tx = new Float32Array(szer);
+  for (let px = 0; px < szer; px++) {
+    const f = (x0 + ((px + 0.5) * W) / szer - ax) / S - 0.5;
+    const c = Math.floor(f);
+    tx[px] = f - c;
+    i0[px] = Math.min(nx - 1, Math.max(0, c));
+    i1[px] = Math.min(nx - 1, Math.max(0, c + 1));
+  }
+  const dwu = (a, r0, r1, px, ty) => {
+    const g0 = a[r0 + i0[px]] + (a[r0 + i1[px]] - a[r0 + i0[px]]) * tx[px];
+    const g1 = a[r1 + i0[px]] + (a[r1 + i1[px]] - a[r1 + i0[px]]) * tx[px];
+    return g0 + (g1 - g0) * ty;
+  };
+  for (let py = 0; py < wys; py++) {
+    const f = (y0 + ((py + 0.5) * H) / wys - ay) / S - 0.5;
+    const c = Math.floor(f);
+    const ty = f - c;
+    const r0 = Math.min(ny - 1, Math.max(0, c)) * nx, r1 = Math.min(ny - 1, Math.max(0, c + 1)) * nx;
+    for (let px = 0; px < szer; px++) {
+      const v = dwu(pole, r0, r1, px, ty);
+      if (v <= 0.5 - rr - 1 / k) continue; // daleko od kołnierza
+      const z = dwu(zgoda, r0, r1, px, ty);
+      const a = Math.min(1, Math.max(0, (v - 0.5) * k + 0.5)) * z;
+      const dl = Math.min(1, Math.max(0, (v - 0.5 + rr) * k + 0.5)) * z;
+      const o = (py * szer + px) * 4;
+      ps[o] = ps[o + 1] = ps[o + 2] = 255;
+      ps[o + 3] = Math.round(a * 255);
+      const w = Math.max(0, dl - a) * dwu(wewn, r0, r1, px, ty) * obwodka.sila;
+      if (w > 0) {
+        po[o] = cr;
+        po[o + 1] = cg;
+        po[o + 2] = cb;
+        po[o + 3] = Math.round(w * 255);
+      }
+    }
+  }
+  const naPlotno = (dane) => {
+    const p = document.createElement("canvas");
+    p.width = szer;
+    p.height = wys;
+    p.getContext("2d").putImageData(dane, 0, 0);
+    return p;
+  };
+  return { snieg: naPlotno(sn), obwodka: naPlotno(ob) };
 }

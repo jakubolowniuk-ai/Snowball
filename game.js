@@ -15,7 +15,7 @@ function srednia(lista) {
 // Rysowane w rogu ekranu, nad grą
 function rysujPomiar() {
   const ms = srednia(pomiar.klatki);
-  const tekst = `FPS ${ms ? Math.round(1000 / ms) : 0} | klatka ${ms.toFixed(1)} ms | logika ${srednia(pomiar.logika).toFixed(1)} ms | rysowanie ${srednia(pomiar.rysowanie).toFixed(1)} ms | gęstość ${gestoscEkranu}`;
+  const tekst = `FPS ${ms ? Math.round(1000 / ms) : 0} | klatka ${ms.toFixed(1)} ms | logika ${srednia(pomiar.logika).toFixed(1)} ms | rysowanie ${srednia(pomiar.rysowanie).toFixed(1)} ms | gęstość ${gestoscEkranu} | kawałek terenu max ${Math.round(pomiarKawalkow.max)} ms`;
   ctx.save();
   ctx.font = `${j(0.018)}px sans-serif`;
   ctx.textAlign = "left";

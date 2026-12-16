@@ -22,7 +22,7 @@ const MARGINES = { gora: 60, lewo: 64, prawo: 76, dol: 40 };
 
 // --- Wczytanie grafik (kafle śniegu, wszystkie dekoracje, tekstury terenu) ---
 function wczytajGrafikiEdytora(gotowe) {
-  const sciezki = [...plikiSniegu(), ...Object.values(DEKORACJE).map((d) => d.plik), ...Object.values(MATERIALY).map((m) => m.plik).filter(Boolean), ...plikiLasu()];
+  const sciezki = [...plikiPodlozy(), ...Object.values(DEKORACJE).map((d) => d.plik), ...Object.values(MATERIALY).map((m) => m.plik).filter(Boolean), ...plikiLasu()];
   let zostalo = sciezki.length;
   for (const sciezka of sciezki) {
     const img = new Image();

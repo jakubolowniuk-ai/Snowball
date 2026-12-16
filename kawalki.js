@@ -34,9 +34,16 @@ function zacznijKawalek(p, k, w) {
 }
 
 // Robi kroki kawałka w toku (ile = najwyżej tyle); po ostatnim kawałek jest gotowy
+// Najdłuższy krok budowy kawałka (ms), do licznika płynności ?fps=1 (game.js)
+const pomiarKawalkow = { max: 0 };
+
 function budujWToku(p, ile = Infinity) {
   const t = p.wToku;
-  while (ile-- > 0 && t.kroki.length) t.kroki.shift()();
+  while (ile-- > 0 && t.kroki.length) {
+    const t0 = performance.now();
+    t.kroki.shift()();
+    pomiarKawalkow.max = Math.max(pomiarKawalkow.max, performance.now() - t0);
+  }
   if (t.kroki.length) return;
   p.kawalki.set(t.klucz, t.kawalek);
   p.wToku = null;
