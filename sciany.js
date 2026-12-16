@@ -305,6 +305,11 @@ function zapiszGlebie(g, bryla, ax, ay, nx, ny, S, x0, y0, W, H) {
 // Głębia poszerzona o kilka jednostek (kontur i ozdoby wystają trochę poza bryłę), w prostokącie
 // (x0, y0)–(x1, y1); wartości spoza prostokąta tylko się czyta
 function _poszerzGlebie(g, r, x0 = 0, y0 = 0, x1 = g.w, y1 = g.h) {
+  for (const _ of _poszerzGlebieCzesci(g, r, x0, y0, x1, y1)); // wszystkie części od razu
+}
+
+// To samo w częściach (generator): pasy wierszy w kolejnych klatkach, wynik wpisany na końcu
+function* _poszerzGlebieCzesci(g, r, x0 = 0, y0 = 0, x1 = g.w, y1 = g.h) {
   const ax = Math.max(0, Math.floor(x0)), bx = Math.min(g.w, Math.ceil(x1));
   const ay = Math.max(0, Math.floor(y0)), by = Math.min(g.h, Math.ceil(y1));
   const sz = bx - ax;
@@ -318,6 +323,7 @@ function _poszerzGlebie(g, r, x0 = 0, y0 = 0, x1 = g.w, y1 = g.h) {
       for (let d = Math.max(0, x - r); d <= Math.min(g.w - 1, x + r); d++) m = Math.max(m, g.dane[y * g.w + d]);
       tmp2[(y - ay2) * sz + x - ax] = m;
     }
+    if ((y - ay2) % 64 === 63) yield;
   }
   for (let y = ay; y < by; y++) {
     for (let x = ax; x < bx; x++) {
@@ -325,6 +331,7 @@ function _poszerzGlebie(g, r, x0 = 0, y0 = 0, x1 = g.w, y1 = g.h) {
       for (let d = Math.max(ay2, y - r); d <= Math.min(by2 - 1, y + r); d++) m = Math.max(m, tmp2[(d - ay2) * sz + x - ax]);
       tmp[(y - ay) * sz + x - ax] = m;
     }
+    if ((y - ay) % 64 === 63) yield;
   }
   for (let y = ay; y < by; y++) for (let x = ax; x < bx; x++) g.dane[y * g.w + x] = tmp[(y - ay) * sz + x - ax];
 }
@@ -373,6 +380,9 @@ function _znakiWObszarze(mapa, znaki, x0, y0, x1, y1) {
   return false;
 }
 
+// Na ile części w każdą stronę dzielimy las w kawałku ścian (więcej = krótsze kroki budowy)
+const CZESCI_LASU = 2;
+
 // Kawałek warstwy ścian (prostokąt świata): płótno i kroki rysowania (kawalki.js) albo null (pusto)
 function zbudujKawalekScian(mapa, x0, y0, W, H, glebia) {
   const sw = mapa.swiat;
@@ -380,7 +390,7 @@ function zbudujKawalekScian(mapa, x0, y0, W, H, glebia) {
   H = Math.min(H, sw.wysokosc - y0);
   if (W <= 0 || H <= 0) return null;
   const z = zasiegScian();
-  const ma = (znaki) => _znakiWObszarze(mapa, znaki, x0 - z, y0 - z, x0 + W + z, y0 + H + z);
+  const ma = (znaki, x = x0, y = y0, w = W, h = H) => _znakiWObszarze(mapa, znaki, x - z, y - z, x + w + z, y + h + z);
   const kroki = [];
   const R = CONFIG.rozdzielczoscTerenu;
   const plotno = document.createElement("canvas");
@@ -393,16 +403,20 @@ function zbudujKawalekScian(mapa, x0, y0, W, H, glebia) {
   if (ma(ZNAK_SCIANY_MAPY)) kroki.push(() => rysujRodzajScian(c, mapa, ZNAK_SCIANY_MAPY, G.wysokosc, x0, y0, W, H, true, glebia));
   if (ma(ZNAK_LODU_MAPY)) kroki.push(() => rysujRodzajScian(c, mapa, ZNAK_LODU_MAPY, G.wysokosc, x0, y0, W, H, true, glebia));
   if (ma(ZNAKI_LASU)) {
-    // Las w ćwiartkach (każda w osobnej klatce); losowanie od pozycji, więc ćwiartki się zszywają
-    for (const [fx, fy] of [[0, 0], [0.5, 0], [0, 0.5], [0.5, 0.5]]) {
-      kroki.push(() => rysujLas(c, mapa, x0 + W * fx, y0 + H * fy, W / 2, H / 2, glebia));
+    // Las w częściach (każda w osobnej klatce, CZESCI_LASU x CZESCI_LASU); losowanie od pozycji, więc części się zszywają
+    for (let fy = 0; fy < CZESCI_LASU; fy++) {
+      for (let fx = 0; fx < CZESCI_LASU; fx++) {
+        const cw = W / CZESCI_LASU, ch = H / CZESCI_LASU;
+        if (!ma(ZNAKI_LASU, x0 + fx * cw, y0 + fy * ch, cw, ch)) continue; // część bez lasu: bez kroku
+        kroki.push(() => rysujLasCzesci(c, mapa, x0 + fx * cw, y0 + fy * ch, cw, ch, glebia)); // generator: części w kolejnych klatkach
+      }
     }
   }
   if (!kroki.length) {
     plotno.width = 0;
     return null;
   }
-  kroki.push(() => _poszerzGlebie(glebia, 5, x0, y0, x0 + W, y0 + H));
+  kroki.push(() => _poszerzGlebieCzesci(glebia, 5, x0, y0, x0 + W, y0 + H));
   return { plotno, kroki };
 }
 
@@ -427,8 +441,8 @@ function rysujWarstweScian(ctx, stan) {
   ctx.beginPath();
   ctx.rect(s.x0, s.y0, s.x1 - s.x0, s.y1 - pas - s.y0);
   ctx.clip();
-  // Kawałki na ekranie (brakujące budujemy od razu: trzeba je narysować teraz)
-  for (const k of kawalkiWObszarze(w.pamiec, obszarKamery())) ctx.drawImage(k.plotno, k.x, k.y, k.w, k.h);
+  // Gotowe kawałki na ekranie (brakujące buduje warstwaTla.js; dopóki ich nie ma, gra czeka z napisem "Ładowanie...")
+  for (const k of kawalkiWObszarze(w.pamiec, obszarKamery(), false)) ctx.drawImage(k.plotno, k.x, k.y, k.w, k.h);
   ctx.restore();
   if (zwezony) {
     const p = pasDolnejGranicy(w, s, pas);

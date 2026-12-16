@@ -70,7 +70,7 @@ function przygotujMape(mapa) {
 let wybranaMapa = null;
 
 // Mapa planszy spoza kampanii: wybrana w "Mapach testowych", z adresu ?mapa=nazwa
-// (np. index.html?mapa=arena_2) albo domyślna (CONFIG.mapaDomyslna, tło pod menu)
+// (np. index.html?mapa=p1_park) albo domyślna (CONFIG.mapaDomyslna, tło pod menu)
 function mapaTestowa() {
   if (wybranaMapa) return przygotujMape(wybranaMapa);
   const zAdresu = MAPY[new URLSearchParams(location.search).get("mapa")];

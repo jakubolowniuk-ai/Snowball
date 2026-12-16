@@ -1,5 +1,5 @@
 // Mapa "Przetrwanie: osiedle" (format: docs/PLAN_WDROZENIA.md, sekcja "Format mapy").
-// Przetrwanie (krok C3, Jakub 14.12): większa od wielka_1, cztery dzielnice (osiedle, garaże, skwer
+// Przetrwanie (krok C3, Jakub 14.12): duża mapa, cztery dzielnice (osiedle, garaże, skwer
 // z lodowiskiem, domy), ulice z ubitego śniegu, las przy brzegach i w kępach, bez ścian śniegu.
 // Lewy górny róg wolny: tam wchodzą nowi przeciwnicy. Szkic wygenerowany kodem (Claude, 14.12): do poprawiania w edytorze.
 MAPY.przetrwanie_1 = {

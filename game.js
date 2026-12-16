@@ -46,6 +46,10 @@ function krokiLogiki(dt) {
   }
 }
 
+// Mapa się ładuje: kawałki terenu lub ścian na ekranie nie są jeszcze zbudowane (warstwaTla.js).
+// Wtedy gra stoi, a napis "Ładowanie..." zostaje, aż ekran będzie gotowy.
+let ladowanieMapy = false;
+
 function klatka(teraz) {
   // Czas od poprzedniej klatki w sekundach (max 0,1 s, gdy karta była w tle)
   const dt = Math.min((teraz - poprzedniCzas) / 1000, 0.1);
@@ -53,9 +57,19 @@ function klatka(teraz) {
   poprzedniCzas = teraz;
 
   sprawdzRozmiarEkranu(); // ekran.js: po obrocie albo zmianie paska systemu
-  aktualizujWarstweTla(); // tło na osobnej warstwie: rysowane od nowa tylko po zmianie
+  // Tło na osobnej warstwie (rysowane od nowa tylko po zmianie) i budowa kawałków z limitem czasu
+  const b = CONFIG.budowaKawalkow;
+  aktualizujWarstweTla(performance.now() + (ladowanieMapy ? b.przyLadowaniu : b.wGrze));
   wyczyscPlansze();
-  if (!stan.wMenu) {
+  // Ładowanie zaczyna się, gdy brakuje czegoś na ekranie, a kończy, gdy gotowa jest cała warstwa tła
+  ladowanieMapy = !stan.wMenu && !widokGotowy(ladowanieMapy);
+  if (ladowanieMapy) {
+    ctx.save();
+    ctx.fillStyle = "rgba(10, 20, 45, 0.35)";
+    ctx.fillRect(widoczny.x0, widoczny.y0, widoczny.x1 - widoczny.x0, widoczny.y1 - widoczny.y0);
+    rysujNapis(ctx, "Ładowanie...");
+    ctx.restore();
+  } else if (!stan.wMenu) {
     const t0 = performance.now();
     if (!graWstrzymana()) krokiLogiki(dt); // pauza albo ekran wyniku: plansza stoi (pauza.js)
     sprawdzDialogi(stan); // dialog.js: rozmowa w trakcie gry (telefon od mamy, kartka)

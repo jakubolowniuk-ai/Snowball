@@ -316,7 +316,8 @@ function rysujKamienie(c, x0, y0, W, H, ziarno, lodFugi) {
 // Kolejno: (błoto: kołnierz błota na trawie), powierzchnia (przyciemniona przy brzegu, asfalt ze szronem)
 // przez miękki kształt, cień pod kołnierzem, kołnierz w kolorze śniegu dookoła (z niebieskawą dolną
 // krawędzią), obwódka od strony podłoża. Ustawienia rodzaju: PODLOZA[m.zimowa] (dane/podloza.js).
-function rysujSciezkeZimowa(c, mapa, m, alfaDokladna, s, lx0, ly0, lW, lH, R, ziarno) {
+// Generator: zatrzymuje się (yield) między cięższymi częściami pracy (kawalki.js robi je w kolejnych klatkach).
+function* rysujSciezkeZimowa(c, mapa, m, alfaDokladna, s, lx0, ly0, lW, lH, R, ziarno) {
   const P = PODLOZA.sciezka.pxPaczki;
   const ps = PODLOZA.sciezka;
   const rodzaj = PODLOZA[m.zimowa];
@@ -351,6 +352,7 @@ function rysujSciezkeZimowa(c, mapa, m, alfaDokladna, s, lx0, ly0, lW, lH, R, zi
   const dw = _odleglosci(jest, nx, ny);
   for (let i = 0; i < n; i++) jest[i] = 1 - jest[i];
   const dz = _odleglosci(jest, nx, ny);
+  yield;
   // Sąsiedztwo gruntów z rodzaj.bezKolnierza: tam bez kołnierza
   const t = mapa.teren;
   const r = t.rozmiarPola;
@@ -398,6 +400,7 @@ function rysujSciezkeZimowa(c, mapa, m, alfaDokladna, s, lx0, ly0, lW, lH, R, zi
       snieg[o] = Math.min(1, Math.max(0, (pole[o] - 0.5) * (Wp / naPx) + 0.5)) * zgoda[o];
     }
   }
+  yield;
   // Czy gdziekolwiek jest kołnierz (błoto w środku trawy go nie ma: wtedy bez cienia i kołnierza, szybciej)
   let jestKolnierz = false;
   for (let o = 0; o < n && !jestKolnierz; o++) if (snieg[o] > 0) jestKolnierz = true;
@@ -440,13 +443,15 @@ function rysujSciezkeZimowa(c, mapa, m, alfaDokladna, s, lx0, ly0, lW, lH, R, zi
     sw.c.fillRect(lx0, ly0, lW, lH);
     pow.c.drawImage(sw.plotno, lx0, ly0, lW, lH);
   }
+  yield;
   // Błoto wylewa się na trawę (przed powierzchnią błota, która przykrywa jego wnętrze)
-  if (rodzaj.kolnierzBlota) _kolnierzBlota(c, mapa, rodzaj.kolnierzBlota, pow.plotno, alfaDokladna, s, lx0, ly0, lW, lH, R, ziarno);
+  if (rodzaj.kolnierzBlota) yield* _kolnierzBlota(c, mapa, rodzaj.kolnierzBlota, pow.plotno, alfaDokladna, s, lx0, ly0, lW, lH, R, ziarno);
   if (brzeg) naSiatke(_plotnoZAlfy(ciemno, nx, ny, brzeg.kolor), pow.c);
   pow.c.globalCompositeOperation = "destination-in";
   pow.c.drawImage(_plotnoZAlfy(alfaDokladna, s.nx, s.ny, [255, 255, 255]), ax, ay, s.nx * s.S, s.ny * s.S);
   c.drawImage(pow.plotno, lx0, ly0, lW, lH);
   if (!kolnierz) return;
+  yield;
   // 2–4. Cień, kołnierz (śnieg dookoła z niebieskawą dolną krawędzią), obwódka; tylko w warstwie
   c.save();
   c.beginPath();
@@ -466,7 +471,7 @@ function rysujSciezkeZimowa(c, mapa, m, alfaDokladna, s, lx0, ly0, lW, lH, R, zi
 // Kołnierz błota (krok D5): błoto wylewa się na trawę poszarpanym paskiem z ciemnym brzegiem; im dalej
 // od błota, tym jaśniejsze i bardziej dziurawe. Liczony na dokładnej siatce kształtu s (co 1 jednostkę),
 // ostry brzeg dopiero w pikselach (_kolnierzWPikselach). powierzchnia: płótno z błotem (warstwa lx0, ly0, lW, lH).
-function _kolnierzBlota(c, mapa, kb, powierzchnia, alfa, s, lx0, ly0, lW, lH, R, ziarno) {
+function* _kolnierzBlota(c, mapa, kb, powierzchnia, alfa, s, lx0, ly0, lW, lH, R, ziarno) {
   const P = PODLOZA.sciezka.pxPaczki;
   const { ax, ay, nx, ny, S } = s;
   const n = nx * ny;
@@ -506,6 +511,7 @@ function _kolnierzBlota(c, mapa, kb, powierzchnia, alfa, s, lx0, ly0, lW, lH, R,
       ziarnistosc[o] = miedzy(1 - (Math.max(0, d - kb.pelnyDo) / kb.zanik) * (1 - ziarno2 * 0.5));
     }
   }
+  yield;
   const naSiatke = (plotno, cel) => cel.drawImage(plotno, ax, ay, nx * S, ny * S);
   // Treść: błoto lekko przyciemnione, dalej od błota przybarwione na jaśniejszy brąz
   const kol = _warstwaSwiata(lx0, ly0, lW, lH, R);
@@ -640,7 +646,8 @@ function pokrywaSniezna(x, y, pokrycie, ziarno) {
 
 // Zaśnieżenie (cyfry z mapa.teren.snieg) w prostokącie świata (x0, y0, W, H) na płótnie c: śnieg z paczki
 // w plamach szumu nad trawą i błotem, z cieniem, niebieskawą dolną krawędzią i obwódką (jak kołnierz ścieżek)
-function rysujZasniezenie(c, mapa, x0, y0, W, H, R) {
+// Generator: zatrzymuje się (yield) między cięższymi częściami pracy (kawalki.js robi je w kolejnych klatkach).
+function* rysujZasniezenie(c, mapa, x0, y0, W, H, R) {
   const t = mapa.teren;
   if (!t.snieg || !t.snieg.length || !sniegGotowy()) return;
   const z = PODLOZA.zasniezenie, ps = PODLOZA.sciezka;
@@ -679,6 +686,7 @@ function rysujZasniezenie(c, mapa, x0, y0, W, H, R) {
       snieg[o] = Math.min(1, Math.max(0, (pole[o] - 0.5) * (Wp / naPx) + 0.5));
     }
   }
+  yield;
   // Cień (przesunięty w prawo i w dół, rozmyty, minus sam śnieg) i dolna krawędź jak przy kołnierzu
   const c2 = ps.cien;
   const cien = _przesun(snieg, nx, ny, Math.round((c2.dx * P) / S), Math.round((c2.dy * P) / S));
@@ -692,6 +700,7 @@ function rysujZasniezenie(c, mapa, x0, y0, W, H, R) {
   const naSiatke = (plotno, cel) => cel.drawImage(plotno, ax, ay, nx * S, ny * S);
   const warstwa = _warstwaSwiata(x0, y0, W, H, R);
   rysujSnieg(warstwa.c, x0, y0, W, H);
+  yield;
   naSiatke(_plotnoZAlfy(dol, nx, ny, ps.dolKrawedzi.kolor), warstwa.c);
   const piksele = _kolnierzWPikselach(pole, jeden, jeden, { ax, ay, nx, ny, S }, x0, y0, W, H, warstwa.plotno.width, warstwa.plotno.height, Wp, ps.obwodka);
   warstwa.c.globalCompositeOperation = "destination-in";

@@ -477,7 +477,7 @@ function uruchomEdytor() {
   przygotujPaskiStartu(); // zakładka Start: stanowiska, starty, rozmiar świata (edytorStart.js)
   przygotujPaskiCelow(); // zakładka Cele: meta, przedmiot, rzeczy, strefy, wejścia (edytorCele.js)
   przygotujPlik(); // zapis roboczy, eksport, import, zagraj (edytorPlik.js)
-  // Mapa z adresu (editor.html?mapa=arena_2) albo pierwsza z listy
+  // Mapa z adresu (editor.html?mapa=p1_park) albo pierwsza z listy
   const zAdresu = new URLSearchParams(location.search).get("mapa");
   const id = MAPY[zAdresu] ? zAdresu : Object.keys(MAPY)[0];
   wczytajMape(id);

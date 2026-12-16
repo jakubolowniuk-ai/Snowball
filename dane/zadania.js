@@ -386,50 +386,7 @@ const ZADANIA = {
   },
 
   // --- Rozdział Testy ---
-  test_lod: {
-    nazwa: "Test: ściany lodowe",
-    mapa: "test_lod",
-    fabula: "Test ścian lodowych: pas na końcu planszy, ukosy X i zakręt V. Śnieżki rozbijają się o lód, zawodnicy nie przechodzą.",
-    cel: { typ: "eliminacja" },
-    sklad: [
-      { typ: "zielony", ile: 3, zycia: 1 },
-      { typ: "limonkowy", ile: 2, zycia: 1 },
-    ],
-    modyfikatory: [],
-    nagrody: [],
-  },
-  test_podloza: {
-    nazwa: "Test: podłoża zimowe",
-    mapa: "test_podloza",
-    fabula: "Test podłoży (krok D): od lewej kamień, asfalt, trawa ze ścieżką błota, trawa w śniegu, błoto z trawą w śniegu. Na razie zwykłe tekstury, wygląd z paczki przyjdzie w kolejnych krokach.",
-    cel: { typ: "eliminacja" },
-    sklad: [{ typ: "zielony", ile: 2, zycia: 1 }],
-    modyfikatory: [],
-    nagrody: [],
-  },
-  test_las: {
-    nazwa: "Test: las",
-    mapa: "test_las",
-    fabula: "Test lasu: 7 rodzajów (4 wysokie po lewej, 3 niskie po prawej), gęsty świerkowy pas dookoła. Las zatrzymuje zawodników i śnieżki, a stojącego za drzewami zasłania.",
-    cel: { typ: "eliminacja" },
-    sklad: [
-      { typ: "zielony", ile: 3, zycia: 1 },
-      { typ: "limonkowy", ile: 2, zycia: 1 },
-    ],
-    modyfikatory: [],
-    nagrody: [],
-  },  test_oslony: {
-    nazwa: "Test: osłony",
-    mapa: "test_oslony",
-    fabula: "Test osłon. Stań przy forcie, płocie, zaspie albo krzakach i rzucaj: śnieżka leci nad osłoną. Gdy stoisz i nie rzucasz, osłona cię chroni. Choinka, bałwan i murek zatrzymują każdą śnieżkę.",
-    cel: { typ: "eliminacja" },
-    sklad: [
-      { typ: "zielony", ile: 3, zycia: 1 },
-      { typ: "limonkowy", ile: 2, zycia: 1 },
-    ],
-    modyfikatory: [],
-    nagrody: [],
-  },  test_boss: {
+  test_boss: {
     nazwa: "Test: boss Bartek",
     mapa: "arena_1",
     fabula: "Test bossa: pasek życia u góry, wachlarz trzech śnieżek, czasem odbija twoją śnieżkę. Wygrywasz, gdy Bartek padnie (zielony może zostać).",
@@ -447,7 +404,7 @@ const ZADANIA = {
 
 // Rozdział Testy (decyzja Jakuba 7.12): zadania na mapach testowych agenta, do sprawdzania nowych
 // rzeczy przed mapami Jakuba. W trybie testowym w okienku "Mapy testowe"; bez nagród i postępu.
-const ZADANIA_TESTOWE = ["test_podloza", "test_lod", "test_las", "test_oslony", "test_boss", "test_powrot", "test_przetrwaj", "test_worek", "test_mikolaj", "test_kartki", "test_pokonaj", "test_jacek"];
+const ZADANIA_TESTOWE = ["test_boss", "test_powrot", "test_przetrwaj", "test_worek", "test_mikolaj", "test_kartki", "test_pokonaj", "test_jacek"];
 
 // Testy kroku 9b: kopie zadań poziomu 2 (dojdź i wróć, przetrwaj), do sprawdzenia bez przechodzenia poziomu 1
 ZADANIA.test_powrot = { ...ZADANIA.po_rzeczy_marysi, nazwa: "Test: dojdź i wróć", nagrody: [] };

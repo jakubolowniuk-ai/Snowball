@@ -181,6 +181,12 @@ function znakiMaterialu(m) {
 }
 
 function rysujTerenMiekki(c, mapa, x0, y0, W, H, R, tylko = null) {
+  for (const _ of rysujTerenMiekkiCzesci(c, mapa, x0, y0, W, H, R, tylko)); // wszystkie części od razu (edytor)
+}
+
+// To samo w częściach: generator (funkcja z yield), który zatrzymuje się po każdej cięższej części
+// pracy. Kawałki gry (kawalki.js) robią każdą część w osobnej klatce, więc gra się nie zacina.
+function* rysujTerenMiekkiCzesci(c, mapa, x0, y0, W, H, R, tylko = null) {
   const teren = mapa.teren;
   const r = teren.rozmiarPola;
   const S = KSZTALT_TERENU.krok;
@@ -189,7 +195,7 @@ function rysujTerenMiekki(c, mapa, x0, y0, W, H, R, tylko = null) {
   const ziarno = teren.ziarno || 0;
   const doPiksela = (x, x0p) => x0p + Math.floor((x - x0p) * R) / R; // na całe piksele płótna c
   // Jeden materiał (krok budowy kawałka albo część całości w edytorze)
-  const rysujMaterial = (id, m) => {
+  const rysujMaterial = function* (id, m) {
     const k = m.ksztalt;
     const znaki = znakiMaterialu(m);
     // Margines na rozmycie (ścieżka zimowa: także na kołnierz i cień, podloza.js)
@@ -258,7 +264,8 @@ function rysujTerenMiekki(c, mapa, x0, y0, W, H, R, tylko = null) {
     }
     const siatka = { ax, ay, nx, ny, S };
     if (m.zimowa) {
-      rysujSciezkeZimowa(c, mapa, m, alfa, siatka, lx0, ly0, lW, lH, R, ziarno); // podloza.js: asfalt, kamień
+      yield; // kształt policzony, dalej podłoże zimowe w częściach
+      yield* rysujSciezkeZimowa(c, mapa, m, alfa, siatka, lx0, ly0, lW, lH, R, ziarno); // podloza.js
       return;
     }
     if (m.detale && m.detale.cienPod) {
@@ -297,10 +304,10 @@ function rysujTerenMiekki(c, mapa, x0, y0, W, H, R, tylko = null) {
   };
   for (const [id, m] of Object.entries(MATERIALY)) {
     if (tylko && id !== tylko) continue;
-    rysujMaterial(id, m);
+    yield* rysujMaterial(id, m);
     // Zaśnieżenie trawy i błota (podloza.js, krok D6): zaraz po ostatnim z tych gruntów
     // (kawałki gry robią je osobnym krokiem, zbudujKawalekTerenu)
-    if (!tylko && id === OSTATNI_ZASNIEZALNY) rysujZasniezenie(c, mapa, x0, y0, W, H, R);
+    if (!tylko && id === OSTATNI_ZASNIEZALNY) yield* rysujZasniezenie(c, mapa, x0, y0, W, H, R);
   }
 }
 
@@ -437,7 +444,7 @@ function zbudujKawalekTerenu(mapa, x0, y0, W, H) {
   // Najpierw śnieg (pod polami bez materiału, podloza.js), żeby w grze nie rysować go drugi raz
   const kroki = [() => rysujSnieg(c, x0, y0, W, H)];
   for (const id of Object.keys(MATERIALY)) {
-    kroki.push(() => rysujTerenMiekki(c, mapa, x0, y0, W, H, R, id));
+    kroki.push(() => rysujTerenMiekkiCzesci(c, mapa, x0, y0, W, H, R, id)); // generator: części w kolejnych klatkach
     if (id === OSTATNI_ZASNIEZALNY) kroki.push(() => rysujZasniezenie(c, mapa, x0, y0, W, H, R)); // osobny krok: krótsze klatki
   }
   // Dekoracje podłoża (podlozaDekoracje.js): płaskie wypalone w kawałku, stojące do rysowania z zawodnikami
@@ -477,8 +484,8 @@ function stojaceDekoracjePodloza() {
   return wynik;
 }
 
-// Rysuje teren razem z tłem pod nim (we współrzędnych świata) w prostokącie o: kopiuje kawałki
-// bufora, brakujące buduje od razu. Przycięte do świata (poza nim nic nie rysujemy).
+// Rysuje teren razem z tłem pod nim (we współrzędnych świata) w prostokącie o: kopiuje gotowe kawałki
+// bufora. Przycięte do świata (poza nim nic nie rysujemy).
 function rysujTeren(ctx, o) {
   const bufor = buforTerenu();
   if (!bufor) return;
@@ -487,6 +494,21 @@ function rysujTeren(ctx, o) {
   ctx.beginPath();
   ctx.rect(0, 0, sw.szerokosc, sw.wysokosc);
   ctx.clip();
-  for (const k of kawalkiWObszarze(bufor, o)) ctx.drawImage(k.plotno, k.x, k.y, k.w, k.h);
+  // Tylko gotowe kawałki; w miejscu brakujących szybki śnieg (kawałek dorysuje się, gdy będzie gotowy,
+  // warstwaTla.js). Budowa nie dzieje się tutaj, żeby rysowanie tła nie zatrzymywało gry.
+  const { kw, kh } = rozmiarKawalka(bufor);
+  const { k0, k1, w0, w1 } = zakresKawalkow(bufor, o);
+  for (let w = w0; w <= w1; w++) {
+    for (let k = k0; k <= k1; k++) {
+      const klucz = k + "," + w;
+      if (bufor.kawalki.has(klucz)) {
+        const c = bufor.kawalki.get(klucz);
+        if (c) ctx.drawImage(c.plotno, c.x, c.y, c.w, c.h);
+      } else {
+        ctx.fillStyle = wzorSniegu(ctx) || CONFIG.kolorSniegu;
+        ctx.fillRect(k * kw, w * kh, kw, kh);
+      }
+    }
+  }
   ctx.restore();
 }

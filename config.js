@@ -624,6 +624,10 @@ const CONFIG = {
   // Kawałek terenu (ułamek pola gry w każdą stronę, kawalki.js). Mniejszy kawałek = krótsza
   // przerwa przy budowaniu w trakcie gry i mniej pamięci, ale więcej kawałków do skopiowania.
   kawalekMapy: 0.25,
+  // Ile ms w jednej klatce wolno budować kawałki terenu i ścian (kawalki.js): w trakcie gry mało,
+  // żeby się nie zacinała, przy ładowaniu mapy (napis "Ładowanie...") dużo, żeby było krótko.
+  // Jeden krok budowy jest niepodzielny, więc klatka może trwać trochę dłużej.
+  budowaKawalkow: { wGrze: 6, przyLadowaniu: 45 },
 
   // Siatka terenu map: stały rozmiar kratki (jednostki pola; 12,5 = 1/4 dawnej kratki 50).
   // Starsze mapy z inną kratką gra i edytor przeliczają przy wczytaniu (mapy.js, przygotujMape).
