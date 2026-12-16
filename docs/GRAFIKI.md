@@ -247,3 +247,10 @@ Grafiki od Jakuba, przycięte i zapisane jako WebP (jakość 90). Rysunek i ramk
 - `assets/sklep/`: ikony kategorii i skrzynie (mała, duża, wielka; te same na mapie).
 - `assets/bonusy/kolega_cien.png`: ikona Kolegi-cienia.
 - Mapy poziomów mają małą rozdzielczość (wygenerowane), na dużym ekranie mogą być lekko rozmyte. Nowa mapa poziomu: obraz w `assets/menu/` i pole `mapa` poziomu w `dane/zadania.js` (`grafika` i `pola`: położenie pól zadań w procentach obrazka).
+
+## Podłoża zimowe (krok D, 16.12)
+Paczka Jakuba „snowball-podloza”, przerobiona w D0 do `assets/teren/podloza/` (WebP; spis i rozmiary w jednostkach w `dane/podloza.js`, specyfikacja `docs/ground-renderer.md`):
+- `snieg/`, `asfalt/`, `trawa/`, `bloto/`: bezszwowe kafle (3 śniegu, po 4 pozostałych), 2 px na jednostkę przy skali z prototypu, zmniejszone z zawinięciem brzegów; `szron/`: 2 maski szronu (biały z przezroczystością).
+- `kamienie/k00..k16_<stan>.webp`: 17 kamieni w 6 stanach (`clean, cap, half, snow, ice, crack`), ten sam kształt i środek w obrębie kamienia, zmniejszone do wysokości kamienia w wypieku.
+- `sprite/<kategoria>/`: 321 sprite'ów dekoracji w 15 kategoriach i 8 płatków (`platek`, pełny rozmiar, bo rysowane na ekranie).
+
