@@ -219,6 +219,7 @@ Jakub 16.12: gra długo się ładuje, start mapy długo trwa, zacina się przy s
   - nowe dekoracje w wolnych miejscach (z kontrolą przejść: start, meta, rzeczy, wejścia i stanowiska dalej osiągalne): średnie krzaki, pagórki, szopa `szopa_c`, zaspy do rozbicia (bitwa w parku, garaże, plac, arena, dziedziniec Jacka);
   - Przetrwanie: o 40% mniej przeszkód (28 z 72, z każdej kategorii najbardziej stłoczone), ozdoby bez kolizji zostają, rozmiar mapy i rzeczy bez zmian;
   - zaśnieżenie: cień, dolna krawędź i obwódka pokrywy tylko nad trawą i błotem (przy brzegu gruntu rysowały linię wyglądającą jak obrys trawnika).
+- **E3a: bez trawy i błota** ✅ (Jakub 16.12, po scaleniu E3): z map usunięte trawa, błoto i zaśnieżenie; ścieżki, które były z błota albo trawy (bitwa w parku, Dolina Stawów, boisko, polana), wróciły do ubitego śniegu. Kamień i asfalt zostają. Grunty trawa i błoto zostają w edytorze.
 - **Wypiekanie map** (plan zgodzony 16.12, po sprawdzeniu map przez Jakuba): teren i las liczone raz i zapisane jako obrazki, gra je tylko wczytuje.
   - **W1: gra czyta obrazki.** Każdy kawałek mapy (teren 250 × 125, ściany i las 1000 × 500 jednostek) ma plik WebP w `assets/mapy/<mapa>/`; spis `dane/wypieczone.js` z podpisem mapy (kod liczony z jej zawartości). Inny podpis (mapa zmieniona po wypieczeniu) = budowa jak dziś. Dekoracje podłoża stojące między postaciami liczone dalej z danych mapy.
   - **W2: narzędzie** `narzedzia/wypiecz.js` (przeglądarka bez okna, uruchamia agent) i próba na jednej mapie: wygląd, czas startu, rozmiar plików.
