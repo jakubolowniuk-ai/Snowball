@@ -338,6 +338,7 @@ function przytnijDoSniegu() {
   const wytnij = (wiersze) => wiersze.slice(w0, w1).map((linia) => linia.slice(k0, k1));
   if (m.teren.wiersze && m.teren.wiersze.length) m.teren.wiersze = wytnij(m.teren.wiersze);
   m.sciany.wiersze = wytnij(m.sciany.wiersze);
+  if (m.teren.snieg && m.teren.snieg.length) m.teren.snieg = wytnij(m.teren.snieg);
   // Wszystko inne przesuwamy o lewy górny róg obszaru (ułamki szerokości pola)
   const dx = o.x0 / SZEROKOSC_POLA, dy = o.y0 / SZEROKOSC_POLA;
   const przesun = (p) => {

@@ -17,8 +17,6 @@ const SPRITY = {
   "assets/efekty/obloczek_sniegu_2.png": { szer: 57.0, wys: 42.5, kotwicaX: 0.5, kotwicaY: 0.5 },
   "assets/efekty/sniezka.png": { szer: 13.5, wys: 14.0, kotwicaX: 0.5, kotwicaY: 0.5 },
   "assets/efekty/kupka_sniezek.png": { szer: 32.0, wys: 27.0, kotwicaX: 0.5, kotwicaY: 0.9 },
-  // Tło: pole gry zaczyna się w nim w punkcie (poleX, poleY) jednostek od lewego górnego rogu
-  "assets/tlo/tlo_plansza.png": { szer: 1200.0, wys: 750.0, poleX: 100.0, poleY: 125.0 },
 };
 
 // Zawodnik: klatki animacji w atlasie (jeden obrazek WebP na kolor, ten sam układ dla
@@ -124,7 +122,8 @@ function wczytajObrazy(gotowe) {
   const sciezki = [
     ...Object.keys(SPRITY).filter((s) => !s.startsWith("assets/dekoracje/")),
     ...dekoracjeUzyteWMapach().map((id) => DEKORACJE[id].plik),
-    ...Object.values(MATERIALY).map((m) => m.plik), // tekstury terenu
+    ...Object.values(MATERIALY).map((m) => m.plik).filter(Boolean), // tekstury terenu
+    ...plikiSniegu(), // kafle śniegu (podloza.js)
     // Set (zbiór) usuwa powtórzone kolory, żeby nie wczytywać atlasu dwa razy
     ...[...new Set([CONFIG.kolorGracza, CONFIG.kolorPrzeciwnika, ZAPIS.skorki.wybrane.kurtka, ...Object.values(CONFIG.typy).map((t) => t.kolor)])].map(
       ZAWODNIK.atlas

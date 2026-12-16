@@ -4,6 +4,17 @@
 // przy skali 1 (oryginał z paczki, 108 px = kratka 50 jednostek); gra rysuje je ze skalą z parametrów
 // (np. kępa 0,38..0,52). Pliki są zmniejszone do 2 px na jednostkę przy największej używanej skali.
 const PODLOZA = {
+  // Śnieg (krok D1): pierwszy kafel to baza, dwa kolejne nakładane w plamach szumu (próg, szerokość
+  // przejścia), żeby nie było widać powtórzeń; na wierzchu jasnoniebieskie plamy. Wszystko liczone
+  // ze współrzędnych świata. skalaPlam, skalaNiebieskich: wielkość plam szumu w jednostkach pola
+  // (szum z paczki n(140) i n(70) przeliczony na jednostki). przesuniecia: przesunięcie kafli
+  // względem siebie (jednostki), krokMaski: co ile jednostek liczymy maski (mniej = dokładniej, wolniej).
+  snieg: {
+    skalaPlam: 168, prog: 0.35, szerokosc: 0.4,
+    skalaNiebieskich: 84, kolorNiebieskich: [206, 220, 244], silaNiebieskich: 0.35, udzialNiebieskich: 0.5, progNiebieskich: 0.4,
+    przesuniecia: [[5, 11], [50, 30], [95, 59]],
+    krokMaski: 6,
+  },
   // Bezszwowe kafle: śnieg (3, mieszane szumem), asfalt, trawa, błoto (po 4), szron (2, biały z przezroczystością)
   kafle: {
     snieg: [

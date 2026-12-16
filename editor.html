@@ -14,7 +14,7 @@
   <meta name="apple-mobile-web-app-title" content="Snowcraft">
   <link rel="apple-touch-icon" href="assets/ikony/apple-touch-icon.png">
   <link rel="icon" type="image/png" sizes="192x192" href="assets/ikony/ikona-192.png">
-  <link rel="stylesheet" href="edytor.css?v=32">
+  <link rel="stylesheet" href="edytor.css?v=33">
 </head>
 <body>
   <!-- Widok mapy na cały ekran; pasek u góry z przyciskami -->
@@ -83,6 +83,10 @@
     <div id="naglowekKategorii"><span id="tytulKategorii"></span><button id="zamknijKategorie" title="Zamknij">✕</button></div>
     <div id="siatkaKategorii"></div>
   </div>
+  <!-- Zaśnieżenie 0–9 na dole ekranu (widać tylko z wybranym „Zaśnieżeniem” w palecie, edytorTeren.js) -->
+  <div id="poleZasniezenia" title="Ile śniegu na trawie i błocie (0 = brak)" hidden>Zaśnieżenie
+    <input id="suwakZasniezenia" type="range" min="0" max="9" step="1"><b id="wartoscZasniezenia"></b>
+  </div>
   <!-- Panel zaznaczonej dekoracji (na dole, zamiast opisu mapy) -->
   <div id="panelDekoracji">
     <span id="nazwaDekoracji"></span>
@@ -97,47 +101,50 @@
   <div id="obroc">Obróć telefon poziomo</div>
 
   <!-- Kolejność ma znaczenie. ?v=... to numer wersji: zmień go przy każdej zmianie plików. -->
-  <script src="config.js?v=105"></script>
-  <script src="podstawy.js?v=105"></script>
-  <script src="zapis.js?v=105"></script>
-  <script src="dane/dekoracje.js?v=105"></script>
-  <script src="dane/teren.js?v=105"></script>
-  <script src="dane/sciany.js?v=105"></script>
-  <script src="dane/las.js?v=105"></script>
-  <script src="obrazy.js?v=105"></script>
-  <script src="mapy.js?v=105"></script>
-  <script src="mapy/arena_1.js?v=105"></script>
-  <script src="mapy/wielka_1.js?v=105"></script>
-  <script src="mapy/przetrwanie_1.js?v=105"></script>
-  <script src="mapy/arena_2.js?v=105"></script>
-  <script src="mapy/test_lod.js?v=105"></script>
-  <script src="mapy/test_las.js?v=105"></script>
-  <script src="mapy/test_oslony.js?v=105"></script>
-  <script src="mapy/p1_podworko.js?v=105"></script>
-  <script src="mapy/p1_osiedle.js?v=105"></script>
-  <script src="mapy/p1_czapka.js?v=105"></script>
-  <script src="mapy/p1_park.js?v=105"></script>
-  <script src="mapy/p1_boisko.js?v=105"></script>
-  <script src="mapy/p2_koniec.js?v=105"></script>
-  <script src="mapy/p2_bitwa.js?v=105"></script>
-  <script src="mapy/p2_polana.js?v=105"></script>
-  <script src="mapy/p2_garaze.js?v=105"></script>
-  <script src="mapy/p2_rynek.js?v=105"></script>
-  <script src="mapy/p3_stawy.js?v=105"></script>
-  <script src="mapy/p3_garaze.js?v=105"></script>
-  <script src="mapy/p3_plac.js?v=105"></script>
-  <script src="mapy/p3_arena.js?v=105"></script>
-  <script src="mapy/p3_jacek.js?v=105"></script>
-  <script src="teren.js?v=105"></script>
-  <script src="sciany.js?v=105"></script>
-  <script src="scianyLod.js?v=105"></script>
-  <script src="las.js?v=105"></script>
-  <script src="edytor.js?v=32"></script>
-  <script src="edytorTeren.js?v=32"></script>
-  <script src="edytorDekoracje.js?v=32"></script>
-  <script src="edytorStart.js?v=32"></script>
-  <script src="edytorPlik.js?v=32"></script>
-  <script src="edytorCele.js?v=32"></script>
-  <script src="pwa.js?v=105"></script>
+  <script src="config.js?v=106"></script>
+  <script src="podstawy.js?v=106"></script>
+  <script src="zapis.js?v=106"></script>
+  <script src="dane/dekoracje.js?v=106"></script>
+  <script src="dane/teren.js?v=106"></script>
+  <script src="dane/sciany.js?v=106"></script>
+  <script src="dane/las.js?v=106"></script>
+  <script src="dane/podloza.js?v=106"></script>
+  <script src="obrazy.js?v=106"></script>
+  <script src="mapy.js?v=106"></script>
+  <script src="mapy/arena_1.js?v=106"></script>
+  <script src="mapy/wielka_1.js?v=106"></script>
+  <script src="mapy/przetrwanie_1.js?v=106"></script>
+  <script src="mapy/arena_2.js?v=106"></script>
+  <script src="mapy/test_lod.js?v=106"></script>
+  <script src="mapy/test_las.js?v=106"></script>
+  <script src="mapy/test_podloza.js?v=106"></script>
+  <script src="mapy/test_oslony.js?v=106"></script>
+  <script src="mapy/p1_podworko.js?v=106"></script>
+  <script src="mapy/p1_osiedle.js?v=106"></script>
+  <script src="mapy/p1_czapka.js?v=106"></script>
+  <script src="mapy/p1_park.js?v=106"></script>
+  <script src="mapy/p1_boisko.js?v=106"></script>
+  <script src="mapy/p2_koniec.js?v=106"></script>
+  <script src="mapy/p2_bitwa.js?v=106"></script>
+  <script src="mapy/p2_polana.js?v=106"></script>
+  <script src="mapy/p2_garaze.js?v=106"></script>
+  <script src="mapy/p2_rynek.js?v=106"></script>
+  <script src="mapy/p3_stawy.js?v=106"></script>
+  <script src="mapy/p3_garaze.js?v=106"></script>
+  <script src="mapy/p3_plac.js?v=106"></script>
+  <script src="mapy/p3_arena.js?v=106"></script>
+  <script src="mapy/p3_jacek.js?v=106"></script>
+  <script src="teren.js?v=106"></script>
+  <script src="podloza.js?v=106"></script>
+  <script src="sciany.js?v=106"></script>
+  <script src="scianyLod.js?v=106"></script>
+  <script src="las.js?v=106"></script>
+  <script src="edytor.js?v=33"></script>
+  <script src="edytorTeren.js?v=33"></script>
+  <script src="edytorDekoracje.js?v=33"></script>
+  <script src="edytorStart.js?v=33"></script>
+  <script src="edytorPlik.js?v=33"></script>
+  <script src="edytorCele.js?v=33"></script>
+  <script src="pwa.js?v=106"></script>
 </body>
 </html>

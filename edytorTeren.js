@@ -5,6 +5,9 @@
 // Wybrany w palecie "Ściana" przełącza narzędzia na warstwę ścian. Gumka nie zależy od palety:
 // zaczęta na ścianie usuwa ściany, zaczęta gdzie indziej przywraca śnieg (usuwa lód i ubity).
 // Jeden ruch palca (od dotknięcia do puszczenia) to jeden krok w historii cofania.
+// Zaśnieżenie (krok D2) to trzecia warstwa w tej samej siatce (mapa.teren.snieg): cyfra 0–9 na kratkę,
+// ile śniegu leży na trawie i błocie (0 = brak). Maluje się ją, gdy w palecie wybrane „Zaśnieżenie”,
+// wartość z suwaka u góry. Gra jeszcze jej nie rysuje (krok D6), w edytorze widać ją jako fiolet.
 
 const HISTORIA_MAX = 50;
 // Narzędzia trybu Teren (rączka jest w obu trybach)
@@ -19,6 +22,8 @@ const NARZEDZIA = [
 ];
 
 edytor.material = "lod"; // wybrany materiał (id z MATERIALY albo "tlo" = śnieg)
+const ID_ZASNIEZENIA = "zasniezenie"; // pozycja palety: malowanie warstwy zaśnieżenia
+edytor.zasniezenie = 5; // wartość z suwaka (0–9)
 // Rozmiary pędzla: średnica w kratkach (1 kratka = CONFIG.rozmiarKratkiTerenu jednostek).
 // Najmniejszy to 2: mniejsza plama znika po wygładzeniu brzegów (sprawdzone 30.11).
 const ROZMIARY_PEDZLA = [2, 4, 7, 12];
@@ -56,6 +61,7 @@ function czyMaterialSciany(id) {
 }
 
 function znakMaterialu(id) {
+  if (id === ID_ZASNIEZENIA) return String(edytor.zasniezenie);
   if (id === "sciana") return edytor.pedzel === ROZMIARY_PEDZLA[0] ? ZNAK_ZASPY : ZNAK_SCIANY;
   if (id === "scianaLod") return ZNAK_LODU;
   const las = MATERIALY_LASU.find((m) => m.id === id);
@@ -66,7 +72,24 @@ function znakMaterialu(id) {
 // Warstwa, na której działają narzędzia: ściany albo teren
 function warstwaEdycji() {
   if (edytor.akcja && edytor.akcja.warstwa) return edytor.akcja.warstwa; // gumka: warstwa z miejsca dotknięcia
+  if (edytor.material === ID_ZASNIEZENIA) return warstwaSniegu();
   return czyMaterialSciany(edytor.material) ? edytor.mapa.sciany : edytor.mapa.teren;
+}
+
+// Warstwa zaśnieżenia do malowania: pełna siatka cyfr (pusta mapa dostaje same zera).
+// pusty = znak gumki (na terenie i ścianach gumka wpisuje ".").
+function warstwaSniegu() {
+  const t = edytor.mapa.teren;
+  const { kolumn, wierszy } = wymiarySiatki();
+  if (!Array.isArray(t.snieg) || t.snieg.length !== wierszy) t.snieg = Array.from({ length: wierszy }, () => "0".repeat(kolumn));
+  return { wiersze: t.snieg, pusty: "0", snieg: true };
+}
+
+// Cyfra zaśnieżenia kratki (0, gdy brak warstwy)
+function zasniezeniePola(k, w) {
+  const linia = (edytor.mapa.teren.snieg || [])[w];
+  const z = linia ? linia[k] : undefined;
+  return z >= "0" && z <= "9" ? Number(z) : 0;
 }
 
 function czySciana(k, w) {
@@ -101,6 +124,19 @@ function uzupelnijSiatke() {
     sciany.push(linia);
   }
   edytor.mapa.sciany.wiersze = sciany;
+  // Zaśnieżenie: te same kratki (brak = 0); same zera = pusta lista (mniejszy plik mapy)
+  const snieg = [];
+  let jestSnieg = false;
+  for (let w = 0; w < wierszy; w++) {
+    let linia = "";
+    for (let k = 0; k < kolumn; k++) {
+      const d = zasniezeniePola(k, w);
+      if (d) jestSnieg = true;
+      linia += d;
+    }
+    snieg.push(linia);
+  }
+  edytor.mapa.teren.snieg = jestSnieg ? snieg : [];
 }
 
 // Pole pod punktem świata albo null (poza mapą)
@@ -136,7 +172,7 @@ function takieSame(a, b) {
 function zmienioneKratki(a, b) {
   const ra = rozmiarSwiata(a), rb = rozmiarSwiata(b);
   if (ra.w !== rb.w || ra.h !== rb.h) return "wszystko";
-  const bezWierszy = (o) => JSON.stringify({ ...(o || {}), wiersze: null });
+  const bezWierszy = (o) => JSON.stringify({ ...(o || {}), wiersze: null, snieg: null });
   if (bezWierszy(a.teren) !== bezWierszy(b.teren) || bezWierszy(a.sciany) !== bezWierszy(b.sciany)) return "wszystko";
   let o = null;
   const porownaj = (wa, wb) => {
@@ -153,6 +189,7 @@ function zmienioneKratki(a, b) {
   };
   porownaj(a.teren.wiersze, b.teren.wiersze);
   porownaj((a.sciany && a.sciany.wiersze) || [], (b.sciany && b.sciany.wiersze) || []);
+  porownaj(a.teren.snieg || [], b.teren.snieg || []);
   return o;
 }
 
@@ -202,7 +239,9 @@ function zacznijTeren(p) {
   const przed = migawka();
   const n = edytor.narzedzie;
   if (n === "pipeta") {
-    if (pole && czySciana(pole.k, pole.w)) {
+    if (pole && edytor.material === ID_ZASNIEZENIA) {
+      ustawZasniezenie(zasniezeniePola(pole.k, pole.w)); // pipeta na zaśnieżeniu: bierze cyfrę kratki
+    } else if (pole && czySciana(pole.k, pole.w)) {
       // Zaspa: najmniejszy pędzel; wysoka ściana: większy (jeśli był najmniejszy)
       const znak = edytor.mapa.sciany.wiersze[pole.w][pole.k];
       if (znak === ZNAK_ZASPY) edytor.pedzel = ROZMIARY_PEDZLA[0];
@@ -222,7 +261,11 @@ function zacznijTeren(p) {
     return;
   }
   edytor.akcja = { narzedzie: n, przed, ostatni: p, start: pole, koniec: pole, punktStart: p, punktKoniec: p };
-  if (n === "gumka") edytor.akcja.warstwa = pole && czySciana(pole.k, pole.w) ? edytor.mapa.sciany : edytor.mapa.teren;
+  if (n === "gumka") {
+    // Gumka z wybranym zaśnieżeniem zeruje zaśnieżenie; inaczej usuwa ścianę albo przywraca śnieg
+    if (edytor.material === ID_ZASNIEZENIA) edytor.akcja.warstwa = warstwaSniegu();
+    else edytor.akcja.warstwa = pole && czySciana(pole.k, pole.w) ? edytor.mapa.sciany : edytor.mapa.teren;
+  }
   if (n === "pedzel" || n === "gumka") malujPole(pole);
   edytor.doNarysowania = true;
 }
@@ -286,7 +329,8 @@ function przerwijTeren() {
 // Pędzel okrągły: wszystkie kratki w kole o średnicy edytor.pedzel wokół kratki pod palcem
 function malujPole(pole) {
   if (!pole) return;
-  const znak = edytor.akcja.narzedzie === "gumka" ? "." : znakMaterialu(edytor.material);
+  const warstwa = warstwaEdycji();
+  const znak = edytor.akcja.narzedzie === "gumka" ? warstwa.pusty || "." : znakMaterialu(edytor.material);
   const { kolumn, wierszy } = wymiarySiatki();
   const r = edytor.pedzel / 2;
   const zasieg = Math.ceil(r);
@@ -298,7 +342,8 @@ function malujPole(pole) {
       if (k < 0 || w < 0 || k >= kolumn || w >= wierszy) continue;
       if (ustawPole(k, w, znak)) {
         // Teren: kratka od razu uproszczona w buforze; ściana: widać kratkę podstawy (rysujScianyEdytora)
-        if (warstwaEdycji() === edytor.mapa.sciany) edytor.doNarysowania = true;
+        // Zaśnieżenie: widać fiolet nad terenem (rysujZasniezenieEdytora), bufora nie zmieniamy
+        if (warstwa === edytor.mapa.sciany || warstwa.snieg) edytor.doNarysowania = true;
         else odswiezPoleBufora(k, w);
         const o = edytor.akcja.obszar; // zmienione kratki: do przerysowania po puszczeniu palca
         edytor.akcja.obszar = o ? { k0: Math.min(o.k0, k), w0: Math.min(o.w0, w), k1: Math.max(o.k1, k), w1: Math.max(o.w1, w) } : { k0: k, w0: w, k1: k, w1: w };
@@ -348,6 +393,30 @@ function rysujScianyEdytora(c) {
   });
 }
 
+// Zaśnieżenie w edytorze (gdy wybrane w palecie): fioletowe kratki, im więcej śniegu, tym mocniej
+function rysujZasniezenieEdytora(c) {
+  if (edytor.material !== ID_ZASNIEZENIA) return;
+  const r = edytor.mapa.teren.rozmiarPola;
+  (edytor.mapa.teren.snieg || []).forEach((linia, w) => {
+    for (let k = 0; k < linia.length; k++) {
+      if (linia[k] === "0") continue;
+      const znak = linia[k];
+      let koniec = k;
+      while (koniec < linia.length && linia[koniec] === znak) koniec++;
+      c.fillStyle = `rgba(110, 40, 200, ${0.07 * Number(znak)})`;
+      c.fillRect(k * r, w * r, (koniec - k) * r, r);
+      k = koniec - 1;
+    }
+  });
+}
+
+// Suwak zaśnieżenia (0–9)
+function ustawZasniezenie(v) {
+  edytor.zasniezenie = Math.max(0, Math.min(9, Math.round(v)));
+  document.getElementById("suwakZasniezenia").value = edytor.zasniezenie;
+  document.getElementById("wartoscZasniezenia").textContent = edytor.zasniezenie;
+}
+
 // Ramka prostokąta albo linia w trakcie przeciągania
 function rysujPodgladTerenu(c, piksel) {
   const a = edytor.akcja;
@@ -391,6 +460,9 @@ function wybierzMaterial(id) {
     odswiezPaleteTerenu();
   }
   for (const b of document.querySelectorAll("#paletaTeren button")) b.classList.toggle("wlaczony", b.dataset.id === id);
+  // Suwak zaśnieżenia tylko przy zaśnieżeniu; fiolet kratek pojawia się albo znika
+  document.getElementById("poleZasniezenia").hidden = id !== ID_ZASNIEZENIA;
+  edytor.doNarysowania = true;
   // Wybór materiału z gumką albo rączką w ręku: przełączamy na pędzel
   if (edytor.narzedzie === "gumka" || edytor.narzedzie === "raczka" || edytor.narzedzie === "pipeta") wybierzNarzedzie("pedzel");
 }
@@ -410,7 +482,7 @@ const MATERIALY_PALETY = {}; // id → { id, nazwa, plik | kolor | obrazek } (wy
 function DRZEWO_TERENU() {
   const las = (wysokosc) => MATERIALY_LASU.filter((m) => LAS.types[m.id.slice(4)].height === wysokosc).map((m) => m.id);
   return [
-    { nazwa: "Podłoże", dzieci: ["tlo", ...Object.keys(MATERIALY)] },
+    { nazwa: "Podłoże", dzieci: ["tlo", ...Object.keys(MATERIALY), ID_ZASNIEZENIA] },
     { nazwa: "Ściany", dzieci: ["sciana", "scianaLod"] },
     { nazwa: "Las", dzieci: [{ nazwa: "Wysoki", dzieci: las("wysoki") }, { nazwa: "Niski", dzieci: las("niski") }] },
   ];
@@ -440,7 +512,7 @@ function przyciskMaterialu(m, podpisTekst, poKliknieciu) {
   probka.className = "probka";
   if (m.obrazek) probka.style.background = `url("${m.obrazek}") center / contain no-repeat, ${m.kolor}`;
   else if (m.kolor) probka.style.background = m.kolor;
-  else probka.style.backgroundImage = m.plik ? `url("${m.plik}")` : `url("${TLO_EDYTORA}")`;
+  else probka.style.backgroundImage = `url("${m.plik || PODLOZA.kafle.snieg[0].plik}")`;
   const podpis = document.createElement("span");
   podpis.textContent = podpisTekst;
   b.append(probka, podpis);
@@ -498,7 +570,8 @@ function przygotujPaski() {
     b.addEventListener("click", () => wybierzNarzedzie(n.id));
     narzedzia.appendChild(b);
   }
-  for (const m of [{ id: "tlo", nazwa: "Śnieg", plik: null }, ...Object.entries(MATERIALY).map(([id, m]) => ({ id, nazwa: m.nazwa, plik: m.plik })), { id: "sciana", nazwa: "Ściana", kolor: KOLOR_SCIANY }, { id: "scianaLod", nazwa: "Ściana lodu", kolor: KOLOR_LODU }, ...MATERIALY_LASU]) {
+  const zasniezenie = { id: ID_ZASNIEZENIA, nazwa: "Zaśnieżenie", kolor: "linear-gradient(135deg, #6f8a4c 45%, #eef4fc 55%)" };
+  for (const m of [{ id: "tlo", nazwa: "Śnieg", plik: null }, ...Object.entries(MATERIALY).map(([id, m]) => ({ id, nazwa: m.nazwa, plik: m.plik, kolor: m.kolor })), zasniezenie, { id: "sciana", nazwa: "Ściana", kolor: KOLOR_SCIANY }, { id: "scianaLod", nazwa: "Ściana lodu", kolor: KOLOR_LODU }, ...MATERIALY_LASU]) {
     MATERIALY_PALETY[m.id] = m;
   }
   // Na start otwarta gałąź z wybranym materiałem
@@ -520,6 +593,9 @@ function przygotujPaski() {
     b.addEventListener("click", () => wybierzPedzel(rozmiar));
     pole.appendChild(b);
   });
+  const suwak = document.getElementById("suwakZasniezenia");
+  suwak.addEventListener("input", () => ustawZasniezenie(Number(suwak.value)));
+  ustawZasniezenie(edytor.zasniezenie);
   wybierzNarzedzie("raczka");
   wybierzMaterial("lod");
   wybierzNarzedzie("raczka"); // na starcie rączka (wybór materiału przełączył na pędzel)

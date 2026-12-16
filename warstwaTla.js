@@ -73,7 +73,7 @@ function aktualizujWarstweTla() {
     canvas.width,
     canvas.height,
     o.x0, o.y0, o.x1, o.y1,
-    !!OBRAZY[TLO],
+    sniegGotowy(),
     !!buforTerenu(),
   ].join("|");
   if (klucz !== _kluczTla) {

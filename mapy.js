@@ -41,6 +41,8 @@ function przygotujMape(mapa) {
   // Ziarno: liczba, od której zależą fale brzegu, połyski i plamy wariantów tekstur (krok T6).
   // Starsze mapy go nie mają (a zepsute ma złe): 0 daje ten sam wygląd co przed T6.
   if (!Number.isInteger(t.ziarno)) t.ziarno = 0;
+  // Zaśnieżenie (krok D2): lista wierszy cyfr 0–9 w siatce terenu; zepsute albo brak = bez zaśnieżenia
+  if (t.snieg !== undefined && !(Array.isArray(t.snieg) && t.snieg.every((l) => typeof l === "string"))) delete t.snieg;
   const r = CONFIG.rozmiarKratkiTerenu;
   const znakDomyslny = MATERIALY[t.domyslny] ? MATERIALY[t.domyslny].znak : ".";
   const gotowa = t.rozmiarPola === r && t.domyslny === "tlo" && !t.wiersze.some((l) => l.includes("s"));

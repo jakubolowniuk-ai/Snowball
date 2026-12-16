@@ -2,9 +2,10 @@
 // Brzegi materiałów są miękkie i nieregularne (rysujTerenMiekki). Tekstura to "wzór" (pattern):
 // obrazek powtarzany w nieskończoność, przyklejony do współrzędnych świata.
 
-// Wzór (pattern) materiału albo null, gdy tekstura jeszcze się nie wczytała
+// Wzór (pattern) materiału (albo kolor) lub null, gdy tekstura jeszcze się nie wczytała
 function wzorMaterialu(ctx, id) {
   const m = MATERIALY[id];
+  if (m && !m.plik && m.kolor) return m.kolor; // materiał bez tekstury (na razie kamień): jednolity kolor
   const obraz = m && OBRAZY[m.plik];
   if (!obraz) return null;
   const wzor = ctx.createPattern(obraz, "repeat");
@@ -49,19 +50,6 @@ function mapaMaTeren(mapa) {
   if (!t) return false;
   if (MATERIALY[t.domyslny] && t.wiersze.length * t.rozmiarPola < mapa.swiat.wysokosc) return true;
   return t.wiersze.some((linia) => [...linia].some((z) => _materialPoZnaku[z]));
-}
-
-// Zwykłe tło w kawałku bufora: w Arenie obrazek tła, w Wielkiej arenie powtórzony śnieg
-function rysujPodkladTla(c, x0, y0) {
-  const obraz = OBRAZY[TLO];
-  if (!obraz) return;
-  if (bezPrzekatnej(stan)) {
-    c.fillStyle = wzorSniegu(c, true);
-    c.fillRect(x0, y0, SZEROKOSC_POLA, WYSOKOSC_POLA); // kawałek jest mniejszy, nadmiar się przycina
-  } else {
-    const s = SPRITY[TLO];
-    c.drawImage(obraz, -s.poleX, -s.poleY, s.szer, s.wys);
-  }
 }
 
 // --- Miękkie brzegi (krok T2) ---
@@ -130,7 +118,7 @@ function _rozmyj(dane, nx, ny, sigma) {
   }
 }
 
-// Maska kratek ze znakiem "znak" na siatce próbek (nx x ny, co S jednostek od ax, ay): płynne
+// Maska kratek ze znakiem "znak" (albo jednym ze znaków, gdy znak ma ich kilka) na siatce próbek (nx x ny, co S jednostek od ax, ay): płynne
 // przejście między środkami kratek (bez schodków), 1 = kratka ze znakiem. Kratki poza światem jak
 // najbliższa kratka na brzegu (lód przy brzegu mapy nie blednie). Wspólne dla terenu i ścian.
 function maskaKratek(wiersze, znak, ax, ay, nx, ny, S, r, kolumn, wierszy) {
@@ -145,15 +133,17 @@ function maskaKratek(wiersze, znak, ax, ay, nx, ny, S, r, kolumn, wierszy) {
     kp[i] = Math.min(kolumn - 1, Math.max(0, c + 1));
   }
   const maska = new Float32Array(nx * ny);
-  const jest = (linia, k) => (linia && linia[k] === znak ? 1 : 0);
+  const jeden = znak.length === 1;
+  const jest = jeden ? (linia, k) => (linia && linia[k] === znak ? 1 : 0) : (linia, k) => (linia && znak.includes(linia[k]) ? 1 : 0);
+  const ma = jeden ? (linia) => linia && linia.includes(znak) : (linia) => linia && [...znak].some((z) => linia.includes(z));
   for (let j = 0; j < ny; j++) {
     const f = (ay + (j + 0.5) * S) / r - 0.5;
     const c = Math.floor(f);
     const ty = f - c;
     const lg = wiersze[Math.min(wierszy - 1, Math.max(0, c))];
     const ld = wiersze[Math.min(wierszy - 1, Math.max(0, c + 1))];
-    const mg = lg && lg.includes(znak);
-    const md = ld && ld.includes(znak);
+    const mg = ma(lg);
+    const md = ma(ld);
     if (!mg && !md) continue;
     for (let i = 0; i < nx; i++) {
       const g = mg ? jest(lg, kl[i]) + (jest(lg, kp[i]) - jest(lg, kl[i])) * tx[i] : 0;
@@ -173,6 +163,12 @@ function zasiegMiekkichBrzegow() {
 // (c rysuje we współrzędnych świata, R = pikseli na jednostkę). Kawałki liczone osobno łączą się
 // bez szwów, bo maska i szum biorą też kratki spoza prostokąta.
 // tylko: id jednego materiału (budowa kawałka po kawałku w kolejnych klatkach) albo brak = wszystkie
+// Znaki kratek, w których materiał leży: jego własny i materiałów, pod które sięga (podSpodem,
+// np. trawa pod błotem, żeby między nimi nie prześwitywał śnieg)
+function znakiMaterialu(m) {
+  return m.znak + (m.podSpodem || []).map((id) => MATERIALY[id].znak).join("");
+}
+
 function rysujTerenMiekki(c, mapa, x0, y0, W, H, R, tylko = null) {
   const teren = mapa.teren;
   const r = teren.rozmiarPola;
@@ -184,6 +180,7 @@ function rysujTerenMiekki(c, mapa, x0, y0, W, H, R, tylko = null) {
   for (const [id, m] of Object.entries(MATERIALY)) {
     if (tylko && id !== tylko) continue;
     const k = m.ksztalt;
+    const znaki = znakiMaterialu(m);
     const M = Math.ceil((3 * k.rozmycie + 2) / S) * S; // margines na rozmycie
     // Kratki z tym materiałem w pobliżu prostokąta: liczymy tylko wokół nich (krok T5)
     const k0 = Math.max(0, Math.floor((x0 - M) / r));
@@ -194,13 +191,15 @@ function rysujTerenMiekki(c, mapa, x0, y0, W, H, R, tylko = null) {
     for (let w = w0; w <= w1; w++) {
       const linia = teren.wiersze[w];
       if (!linia) continue;
-      let i = linia.indexOf(m.znak, k0);
-      if (i < 0 || i > k1) continue;
-      bw0 = Math.min(bw0, w);
-      bw1 = w;
-      bk0 = Math.min(bk0, i);
-      i = linia.lastIndexOf(m.znak, k1);
-      bk1 = Math.max(bk1, i);
+      for (const z of znaki) {
+        let i = linia.indexOf(z, k0);
+        if (i < 0 || i > k1) continue;
+        bw0 = Math.min(bw0, w);
+        bw1 = w;
+        bk0 = Math.min(bk0, i);
+        i = linia.lastIndexOf(z, k1);
+        bk1 = Math.max(bk1, i);
+      }
     }
     if (bw1 < 0) continue;
     // Obszar w świecie (kratki przy brzegu świata ciągną się dalej, bo poza światem = kratka brzegowa)
@@ -220,7 +219,7 @@ function rysujTerenMiekki(c, mapa, x0, y0, W, H, R, tylko = null) {
     const ay = ly0 - M;
     const nx = Math.ceil((lW + 2 * M) / S);
     const ny = Math.ceil((lH + 2 * M) / S);
-    const maska = maskaKratek(teren.wiersze, m.znak, ax, ay, nx, ny, S, r, kolumn, wierszy);
+    const maska = maskaKratek(teren.wiersze, znaki, ax, ay, nx, ny, S, r, kolumn, wierszy);
     _rozmyj(maska, nx, ny, k.rozmycie / S);
     // Falowanie przy brzegu i próg -> alfa (obrazek: biały z przezroczystością)
     const obraz = new ImageData(nx, ny);
@@ -412,8 +411,8 @@ function zbudujKawalekTerenu(mapa, x0, y0, W, H) {
   const c = plotno.getContext("2d");
   c.scale(R, R);
   c.translate(-x0, -y0);
-  // Najpierw zwykłe tło (pod polami bez materiału), żeby w grze nie rysować go drugi raz
-  const kroki = [() => rysujPodkladTla(c, x0, y0)];
+  // Najpierw śnieg (pod polami bez materiału, podloza.js), żeby w grze nie rysować go drugi raz
+  const kroki = [() => rysujSnieg(c, x0, y0, W, H)];
   for (const id of Object.keys(MATERIALY)) kroki.push(() => rysujTerenMiekki(c, mapa, x0, y0, W, H, R, id));
   return { plotno, kroki };
 }
@@ -424,8 +423,8 @@ function buforTerenu() {
   if (!mapa || !mapa.teren) return null;
   if (_buforMapa !== mapa) {
     if (!mapaMaTeren(mapa)) return null;
-    // Bufor budujemy dopiero, gdy tekstury i tło są wczytane (inaczej zostałby pusty)
-    if (!OBRAZY[TLO] || Object.values(MATERIALY).some((m) => !OBRAZY[m.plik])) return null;
+    // Bufor budujemy dopiero, gdy tekstury i śnieg są wczytane (inaczej zostałby pusty)
+    if (!sniegGotowy() || Object.values(MATERIALY).some((m) => m.plik && !OBRAZY[m.plik])) return null;
     zwolnijKawalki(_bufor); // kawalki.js: płótna poprzedniej mapy
     _bufor = nowaPamiecKawalkow(mapa, (x0, y0, W, H) => zbudujKawalekTerenu(mapa, x0, y0, W, H), CONFIG.kawalekMapy);
     _buforMapa = mapa;
