@@ -137,7 +137,7 @@ Po kroku B (13.12, osobne scalenia): zbieranie łupów i bonusów wejściem (tyl
 
 Ustalenia Jakuba (12–13.12) do następnego kroku z przedmiotami (jeszcze nie zrobione): 36 przedmiotów (6 miejsc × 6 stopni, grafiki są już w `assets/ekwipunek/`), bez kolorów rzadkości; jeden główny efekt na miejsce, stopnie 4–6 dodają drugi efekt; przedmioty nie zmieniają wyglądu postaci; wypadają ze skrzyń sklepu i z bossów, im trudniejszy poziom, tym lepsze. **Pytanie otwarte:** zasada wypadania. Jakub: „poziom 1 2-3 przedmiotów, poziom 2 kolejne 2-3 ewentualnie jakiś z poprzedniego, poziom 3 1-2 lepsze i z najsłabszych 1-2, żeby rozgrywka nie kończyła się na 3 poziomie”. Do potwierdzenia, czy „2-3” to stopnie czy sztuki (propozycja: poziom 1 stopnie 1–2, poziom 2 stopnie 3–4 i czasem 2, poziom 3 stopień 5 i czasem 1–2, stopień 6 na dalsze poziomy).
 
-### Krok C: ustalenia Jakuba z 14.12 (do zrobienia, zaczynamy w nowym czacie) 🔨
+### Krok C: ustalenia Jakuba z 14.12 ✅ (14–15.12)
 Kolejność: C1 → C2 → C3 → C4, każdy krok osobno (commit, PR, link do scalenia). Jakub prosił, żeby niczego nie scalać bez jego zgody. Pytania do C3 są otwarte (niżej).
 
 **C1: liczby i drobne zmiany** (zgoda Jakuba 14.12) ✅ (14.12): osobne `predkoscGracza`, udziały bonusów `udzial` (plansza, przeciwnik, skrzynia), bonusy w nagrodach zadań bez `id` (losowane jak ze skrzyni), skórki z polem `poziom` w `dane/skorki.js`
@@ -183,6 +183,20 @@ Po zamieci co 30 s: szansa na lepszy kolor (o jeden wyżej w kolejności zielony
 
 **C4: przedmioty (36 sztuk).** ✅ (15.12): `dane/przedmioty.js` (36 przedmiotów, `PRZEDMIOTY_POZIOMOW` na 12 poziomów; poziom 3 ma 3 przedmioty stopnia 2, bo wszystkie stopnia 1 są już w poziomach 1–2), ceny według stopnia (`sklep.cenyPrzedmiotow`), przedmiot z bossa w skrzyni po bossie. **Do zrobienia przez Jakuba:** Jakub poprawia robocze nazwy i parametry przedmiotów (`dane/przedmioty.js`) i ceny. Nazwy i parametry robocze; do dokumentacji punkt „Jakub poprawia robocze nazwy i parametry przedmiotów”. Grafiki są w `assets/ekwipunek/{miejsce}_{1..6}.webp`. Jeden główny efekt na miejsce, rośnie ze stopniem; od stopnia 4 drugi efekt. Wypadanie (Jakub 14.12: „2-3” to sztuki nowych, jeszcze nieznalezionych przedmiotów na poziom): każdy poziom kampanii ma listę 2–3 nowych przedmiotów (poziom 1: 3 stopnia 1, poziom 2: 3 kolejne stopnia 1, poziom 3: 2 stopnia 2 i 1 z pozostałych słabych, dalej podobnie; 36 wystarczy na ok. 12 poziomów). Boss poziomu daje zawsze 1 nieposiadany z listy; skrzynie losują z list odblokowanych poziomów. Kategoria „Przedmioty” w sklepie zostaje (Jakub 14.12).
 
-**Czeka na Jakuba:** poprawione dialogi (dokument „Snowcraft: fabuła i dialogi” w Claude Docs: https://claude.ai/artifact/SVUbSmqwng2UBHqiTgFp6z), grafiki bossów, kartki i worka (prompty w `docs/PROMPTY_GRAFIK.md`, sekcja „14.12”). Poziom 4 i dalej odłożone.
+**Czeka na Jakuba:** poprawione dialogi (dokument „Snowcraft: fabuła i dialogi” w Claude Docs: https://claude.ai/artifact/SVUbSmqwng2UBHqiTgFp6z), grafiki bossów (prompty w `docs/PROMPTY_GRAFIK.md`, sekcja „14.12”). Kartka i worek są w grze od 16.12. Poziom 4 i dalej odłożone.
 
 Trudność (10.12): poziom 1 kolory zielony i limonkowy; poziom 2 dochodzi żółty (część z 2 życiami); poziom 3 dochodzą pomarańczowy i błękitny (2–3 życia).
+
+### Krok D: podłoża zimowe (paczka Jakuba 16.12) 🔨
+Specyfikacja i ustalenia: `docs/ground-renderer.md` (ramka na górze). Każdy krok osobno: commit, PR, link do scalenia, `?v=` w `index.html` i `editor.html`.
+
+- **D0: zasoby i dokumenty** ✅ (16.12): paczka przerobiona do `assets/teren/podloza/` (WebP, 2 px na jednostkę, ok. 3 MB), spis w `dane/podloza.js`, specyfikacja w `docs/ground-renderer.md`, obrazy wzorcowe w `docs/terrain-reference/podloza/`. W grze bez zmian.
+- **D1: nowy śnieg**: splat 3 kafli śniegu z paczki i jasnoniebieskie plamy, ze współrzędnych świata; zastępuje `tlo_plansza.png` w grze (kawałki terenu, warstwa tła, Wielka arena) i w edytorze. Sprawdzić, czy ściany, las, zaspy, lód i ubity śnieg nie odstają (zrzuty dla Jakuba przed poprawkami).
+- **D2: edytor i mapa testowa**: grunty Trawa `t`, Błoto `b`, Asfalt `a`, Kamień `k` w palecie; narzędzie „Zaśnieżenie” z suwakiem 0–9 (warstwa `teren.snieg`); rysowane jeszcze obecnym sposobem (tekstura z miękkim brzegiem). Mapa `test_podloza` z 5 scenami jak obrazy wzorcowe.
+- **D3: wspólny rdzeń i asfalt**: odległość od brzegu (EDT, margines 64 px) w każdym kawałku, kołnierz śnieżny w kolorze śniegu, cień, obwódka od strony ścieżki; asfalt (splat 4 kafli, szron). Pomiar czasu budowy kawałka na telefonie.
+- **D4: kamień**: wypiek kafla w 6 stanach i mapy numerów przy starcie, stan każdego kamienia ze świata (hash), fuga z lodem.
+- **D5: trawa i błoto**: splaty, postrzępiony kołnierz błotny, błoto obok śniegu z kołnierzem śnieżnym.
+- **D6: zaśnieżenie**: pokrywa śnieżna na trawie i błocie z progu (cyfra z warstwy `snieg`), cień i obwódka.
+- **D7: dekoracje**: rozmieszczenie z hasha; płaskie w kawałkach terenu, sterczące sortowane z zawodnikami i śnieżkami; ilość zależna od jakości grafiki.
+- **D8: płatki śniegu**: płatki na ekranie (parallax 0,3, pula obiektów), przełącznik w Ustawieniach.
+- **D9: odbiór**: zrzuty 5 scen obok obrazów wzorcowych i opis różnic, test szwów, powtarzalności i płynności na telefonie, uzupełnienie dokumentów.
