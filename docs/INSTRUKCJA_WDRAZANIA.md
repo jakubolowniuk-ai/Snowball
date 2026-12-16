@@ -61,9 +61,10 @@ Stan na 4.12.2026. Ten dokument mówi **jak pracujemy**: od pomysłu na czacie d
 - `bonusy.wymusTyp`: id bonusu, każdy nowy bonus jest tego typu (po testach `null`).
 - Mapa z edytora: w edytorze ☰ → „Zagraj tę mapę” otwiera `index.html?mapa=robocza` (mapa przekazana przez pamięć strony). Adres z `?mapa=nazwa` startuje grę od razu w trybie tej mapy, bez menu.
 - **Nowa mapa od Jakuba:** Jakub eksportuje plik (☰ → „Eksportuj plik”) i wysyła go w czacie. Plik trafia do `mapy/<id>.js` i do `index.html` oraz `editor.html` jako `<script>`; nazwę mapy przypisuje się trybowi albo poziomowi zgodnie z planem.
-- Edytor map: `editor.html` (np. `editor.html?mapa=arena_2`). W edytorze ☰ → „Zagraj tę mapę” albo „Wróć do gry”; w grze menu → „Edytor map”. Mapy robocze z edytora są też na liście „Map testowych” (✱).
-- Adres z `?fps=1`: licznik płynności w rogu ekranu (klatki na sekundę, czas klatki, logiki i rysowania w ms, gęstość płótna, najdłuższy krok budowy kawałka terenu na tej mapie). Czas rysowania to tylko wydanie poleceń, prawdziwy koszt malowania widać w czasie klatki. Można łączyć: `?mapa=arena_2&fps=1`.
-- Adres z `?mapa=nazwa` (np. `index.html?mapa=arena_2`): gra startuje od razu na tej mapie, w jej trybie.
+- Edytor map: `editor.html` (np. `editor.html?mapa=p1_park`). W edytorze ☰ → „Zagraj tę mapę” albo „Wróć do gry”; w grze menu → „Edytor map”. Mapy robocze z edytora są też na liście „Map testowych” (✱).
+- Adres z `?fps=1`: licznik płynności w rogu ekranu (klatki na sekundę, czas klatki, logiki i rysowania w ms, gęstość płótna, najdłuższy krok budowy kawałka terenu na tej mapie). Czas rysowania to tylko wydanie poleceń, prawdziwy koszt malowania widać w czasie klatki. Można łączyć: `?mapa=p1_park&fps=1`.
+- Start mapy pokazuje „Ładowanie…”, dopóki nie są gotowe kawałki terenu i ścian wokół kamery (`widokGotowy` w `warstwaTla.js`). Kawałki buduje się z limitem czasu na klatkę (`CONFIG.budowaKawalkow`: w grze i przy ładowaniu), ciężkie kroki są generatorami (funkcja `function*`, która oddaje sterowanie przez `yield` i wraca w następnej klatce). Nowy ciężki krok rysowania terenu pisz tak samo, z `yield` co kawałek pracy.
+- Adres z `?mapa=nazwa` (np. `index.html?mapa=p1_park`): gra startuje od razu na tej mapie, w jej trybie.
 - Dane zapisane w telefonie (monety, zapas, strona joysticka, mapy robocze): tylko przez `zapis.js`, klucze w `ZASADY_GRY.md`, „Dane zapisane w telefonie”. Po zmianie formatu zapisu podbij `WERSJA_ZAPISU` i dopisz przeliczenie starego zapisu w `wczytajZapis`. W teście można je czyścić `localStorage.clear()`.
 - `tryby.wielkaArena.czasDoZwezania`: duża liczba wyłącza zamieć na czas testu długich poziomów.
 

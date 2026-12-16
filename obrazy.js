@@ -115,33 +115,50 @@ function grafikiSterowania() {
   return [g.podstawa, g.galka, g.ikona, g.celPierscien && g.celPierscien.plik, g.celSila && g.celSila.plik].filter(Boolean);
 }
 
-// Wczytuje wszystkie obrazki z listy SPRITY, potem wywołuje gotowe().
+// Czy wczytały się już wszystkie obrazki (także te wczytywane w tle po pokazaniu menu)
+let obrazyGotowe = false;
+
+// Wczytuje obrazki. Najpierw tylko potrzebne od razu (śnieg, zawodnicy, sterowanie) i wtedy woła
+// gotowe(): menu pokazuje się szybko. Resztę (teren, podłoża, dekoracje, las, bonusy) wczytuje w tle;
+// mapa czeka na nie z napisem "Ładowanie..." (widokGotowy w warstwaTla.js), gdy gracz zacznie szybciej.
 // Gdy któryś się nie wczyta, piszemy błąd w konsoli, a gra i tak startuje.
 function wczytajObrazy(gotowe) {
-  // Grafiki z sprites.json (bez dekoracji), dekoracje użyte w mapach, atlasy kolorów zawodników w grze, grafiki bonusów i stanowisk
-  const sciezki = [
+  // Set (zbiór) usuwa powtórzone kolory, żeby nie wczytywać atlasu dwa razy
+  const atlasy = [...new Set([CONFIG.kolorGracza, CONFIG.kolorPrzeciwnika, ZAPIS.skorki.wybrane.kurtka, ...Object.values(CONFIG.typy).map((t) => t.kolor)])].map(ZAWODNIK.atlas);
+  const odRazu = [...plikiSniegu(), ...atlasy, ...grafikiSterowania()];
+  // Grafiki z sprites.json (bez dekoracji), dekoracje użyte w mapach, grafiki terenu, bonusów i stanowisk
+  const wTle = [
     ...Object.keys(SPRITY).filter((s) => !s.startsWith("assets/dekoracje/")),
     ...dekoracjeUzyteWMapach().map((id) => DEKORACJE[id].plik),
     ...Object.values(MATERIALY).map((m) => m.plik).filter(Boolean), // tekstury terenu
-    ...plikiPodlozy(), // kafle śniegu, asfaltu, szronu, trawy i błota, kamienie (podloza.js)
+    ...plikiPodlozy(), // kafle asfaltu, szronu, trawy i błota, kamienie (podloza.js)
     ...plikiDekoracjiPodloza(), // kępy, kałuże, zaspy... (podlozaDekoracje.js)
     ...plikiPlatkow(), // płatki śniegu na ekranie (platki.js)
-    // Set (zbiór) usuwa powtórzone kolory, żeby nie wczytywać atlasu dwa razy
-    ...[...new Set([CONFIG.kolorGracza, CONFIG.kolorPrzeciwnika, ZAPIS.skorki.wybrane.kurtka, ...Object.values(CONFIG.typy).map((t) => t.kolor)])].map(
-      ZAWODNIK.atlas
-    ),
     ...CONFIG.bonusy.typy.filter((t) => t.grafika).map((t) => t.grafika),
     ...[CONFIG.stanowiska.stos, CONFIG.stanowiska.armatka].filter((t) => t.grafika).map((t) => t.grafika),
     ...plikiLasu(), // sprite'y lasu (las.js), małe pliki WebP
     ...grafikiLupowICelow(),
-    ...grafikiSterowania(),
-  ];
+  ].filter((p) => !odRazu.includes(p));
+  wczytajListe(odRazu, () => {
+    gotowe();
+    wczytajListe(wTle, () => (obrazyGotowe = true));
+  });
+}
+
+// Wczytuje obrazki z listy do OBRAZY, potem woła gotowe()
+function wczytajListe(sciezki, gotowe) {
+  sciezki = [...new Set(sciezki)];
   let zostalo = sciezki.length;
+  if (!zostalo) return gotowe();
   const jedenGotowy = () => {
     zostalo -= 1;
     if (zostalo === 0) gotowe();
   };
   for (const sciezka of sciezki) {
+    if (OBRAZY[sciezka]) {
+      jedenGotowy();
+      continue;
+    }
     const img = new Image();
     img.onload = () => {
       OBRAZY[sciezka] = img;

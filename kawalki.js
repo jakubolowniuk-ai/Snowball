@@ -2,12 +2,13 @@
 // ale tylko tam, gdzie jest kamera, i trochę dalej na zapas. Kawałki daleko od kamery wyrzucamy
 // z pamięci, więc długa mapa (do 8 pól) zajmuje na teren tyle samo pamięci co mała.
 // Bez tego 8 pól to ok. 64 MB samego terenu, za dużo dla telefonu.
-// Kawałek na zapas budujemy w kilku klatkach (krok = jeden materiał), żeby gra się nie zacinała.
+// Kawałek na zapas budujemy w kilku klatkach (krok = jeden materiał albo jego część), z limitem czasu
+// na klatkę (CONFIG.budowaKawalkow), żeby gra się nie zacinała.
 
 // Pamięć kawałków jednej mapy. buduj(x0, y0, w, h) zwraca { plotno, kroki: [funkcje], stojace } albo null
 // (pusto; stojace: dekoracje podłoża rysowane z zawodnikami, lista wypełniana przez kroki). ulamek: wielkość kawałka (ułamek pola gry w każdą stronę).
 function nowaPamiecKawalkow(mapa, buduj, ulamek) {
-  return { mapa, buduj, ulamek, kawalki: new Map(), wToku: null, wersja: 0 };
+  return { mapa, buduj, ulamek, kawalki: new Map(), wToku: null, wersja: 0, nowe: [] };
 }
 
 function rozmiarKawalka(p) {
@@ -30,24 +31,34 @@ function zakresKawalkow(p, o) {
 function zacznijKawalek(p, k, w) {
   const { kw, kh } = rozmiarKawalka(p);
   const b = p.buduj(k * kw, w * kh, kw, kh);
-  p.wToku = { klucz: k + "," + w, kawalek: b && { x: k * kw, y: w * kh, w: kw, h: kh, plotno: b.plotno, stojace: b.stojace }, kroki: b ? b.kroki : [] };
+  p.wToku = { klucz: k + "," + w, kawalek: b && { x: k * kw, y: w * kh, w: kw, h: kh, plotno: b.plotno, stojace: b.stojace }, kroki: b ? b.kroki : [], czesci: null };
 }
 
-// Robi kroki kawałka w toku (ile = najwyżej tyle); po ostatnim kawałek jest gotowy
-// Najdłuższy krok budowy kawałka (ms), do licznika płynności ?fps=1 (game.js)
+// Najdłuższy pojedynczy krok budowy kawałka (ms), do licznika płynności ?fps=1 (game.js)
 const pomiarKawalkow = { max: 0 };
 
-function budujWToku(p, ile = Infinity) {
+// Robi kroki kawałka w toku do chwili doKiedy (performance.now(), ms), ale zawsze co najmniej jeden.
+// Krok może zwrócić generator (funkcja z yield, np. ścieżka zimowa w podloza.js): wtedy jego części
+// robimy po kolei, każda to osobny krótki kawałek pracy, więc ciężki krok rozkłada się na kilka klatek.
+// Po ostatnim kroku kawałek jest gotowy (trafia też do listy p.nowe: warstwa tła go dorysuje).
+function budujWToku(p, doKiedy = Infinity) {
   const t = p.wToku;
-  while (ile-- > 0 && t.kroki.length) {
+  do {
     const t0 = performance.now();
-    t.kroki.shift()();
+    if (t.czesci) {
+      if (t.czesci.next().done) t.czesci = null;
+    } else if (t.kroki.length) {
+      const wynik = t.kroki.shift()();
+      if (wynik && typeof wynik.next === "function") t.czesci = wynik;
+    }
     pomiarKawalkow.max = Math.max(pomiarKawalkow.max, performance.now() - t0);
-  }
-  if (t.kroki.length) return;
+  } while ((t.kroki.length || t.czesci) && performance.now() < doKiedy);
+  if (t.kroki.length || t.czesci) return false;
   p.kawalki.set(t.klucz, t.kawalek);
+  if (t.kawalek) p.nowe.push(t.kawalek);
   p.wToku = null;
   p.wersja++;
+  return true;
 }
 
 // Gotowy kawałek od razu (trzeba go zaraz narysować)
@@ -74,9 +85,32 @@ function kawalkiWObszarze(p, o, budujBrakujace = true) {
   return lista;
 }
 
-// Co klatkę: jeden krok budowy brakującego kawałka w prostokącie o (na zapas, zanim kamera
-// tam dojedzie) i wyrzucenie kawałków, które nie nachodzą na prostokąt trzymaj.
-function przygotujKawalki(p, o, trzymaj) {
+// Czy w prostokącie o brakuje jakiegoś kawałka (jeszcze niezbudowanego)
+function brakujeKawalkow(p, o) {
+  const { k0, k1, w0, w1 } = zakresKawalkow(p, o);
+  for (let w = w0; w <= w1; w++) for (let k = k0; k <= k1; k++) if (!p.kawalki.has(k + "," + w)) return true;
+  return false;
+}
+
+// Brakujące kawałki w prostokącie o, od najbliższego środka punktu (x, y)
+function brakujaceOdNajblizszego(p, o, x, y) {
+  const { kw, kh } = rozmiarKawalka(p);
+  const { k0, k1, w0, w1 } = zakresKawalkow(p, o);
+  const lista = [];
+  for (let w = w0; w <= w1; w++) {
+    for (let k = k0; k <= k1; k++) {
+      if (p.kawalki.has(k + "," + w)) continue;
+      const dx = (k + 0.5) * kw - x, dy = (w + 0.5) * kh - y;
+      lista.push({ k, w, d: dx * dx + dy * dy });
+    }
+  }
+  return lista.sort((a, b) => a.d - b.d);
+}
+
+// Co klatkę: budowa brakujących kawałków w prostokącie o (na zapas, zanim kamera tam dojedzie),
+// najpierw najbliższych punktu (x, y), do chwili doKiedy (ms), i wyrzucenie kawałków, które nie
+// nachodzą na prostokąt trzymaj. Zwraca true, gdy w o niczego już nie brakuje.
+function przygotujKawalki(p, o, trzymaj, x, y, doKiedy) {
   const t = zakresKawalkow(p, trzymaj);
   const wZakresie = (klucz) => {
     const [k, w] = klucz.split(",").map(Number);
@@ -91,15 +125,15 @@ function przygotujKawalki(p, o, trzymaj) {
     if (p.wToku.kawalek) p.wToku.kawalek.plotno.width = 0;
     p.wToku = null;
   }
-  if (p.wToku) return budujWToku(p, 1);
-  const { k0, k1, w0, w1 } = zakresKawalkow(p, o);
-  for (let w = w0; w <= w1; w++) {
-    for (let k = k0; k <= k1; k++) {
-      if (p.kawalki.has(k + "," + w)) continue;
-      zacznijKawalek(p, k, w);
-      return budujWToku(p, 1);
+  while (performance.now() < doKiedy) {
+    if (!p.wToku) {
+      const nast = brakujaceOdNajblizszego(p, o, x, y)[0];
+      if (!nast) return true;
+      zacznijKawalek(p, nast.k, nast.w);
     }
+    budujWToku(p, doKiedy);
   }
+  return !p.wToku && !brakujeKawalkow(p, o);
 }
 
 // Inna mapa: stare kawałki do wyrzucenia
@@ -109,6 +143,7 @@ function zwolnijKawalki(p) {
   if (p.wToku && p.wToku.kawalek) p.wToku.kawalek.plotno.width = 0;
   p.kawalki.clear();
   p.wToku = null;
+  p.nowe = [];
 }
 
 // Prostokąt powiększony o dx, dy z każdej strony

@@ -187,7 +187,7 @@ Po zamieci co 30 s: szansa na lepszy kolor (o jeden wyżej w kolejności zielony
 
 Trudność (10.12): poziom 1 kolory zielony i limonkowy; poziom 2 dochodzi żółty (część z 2 życiami); poziom 3 dochodzą pomarańczowy i błękitny (2–3 życia).
 
-### Krok D: podłoża zimowe (paczka Jakuba 16.12) 🔨
+### Krok D: podłoża zimowe (paczka Jakuba 16.12) ✅
 Specyfikacja i ustalenia: `docs/ground-renderer.md` (ramka na górze). Każdy krok osobno: commit, PR, link do scalenia, `?v=` w `index.html` i `editor.html`.
 
 - **D0: zasoby i dokumenty** ✅ (16.12): paczka przerobiona do `assets/teren/podloza/` (WebP, 2 px na jednostkę, ok. 3 MB), spis w `dane/podloza.js`, specyfikacja w `docs/ground-renderer.md`, obrazy wzorcowe w `docs/terrain-reference/podloza/`. W grze bez zmian.
@@ -200,3 +200,19 @@ Specyfikacja i ustalenia: `docs/ground-renderer.md` (ramka na górze). Każdy kr
 - **D7: dekoracje** ✅: `podlozaDekoracje.js`, miejsca z hasha na siatce co 22 jednostki; płaskie (kałuże, koleiny, plamy, łaty śniegu, lód na asfalcie, gałązki) wypalone w kawałkach terenu, stojące (kępy, kamyki, zaspy, grudki) sortowane z zawodnikami. Ilość zależy od jakości grafiki. Wczytujemy po 10 sprite'ów z kategorii. W edytorze ich nie widać.
 - **D8: płatki śniegu** ✅: `platki.js`, płatki na płótnie gry nad światem (paralaksa 0,3), przełącznik „Płatki śniegu” w Ustawieniach (`ZAPIS.ustawienia.platki`).
 - **D9: odbiór** ✅: zrzuty 5 scen porównane z obrazami wzorcowymi, bez błędów w konsoli na mapach kampanii, edytor (malowanie, cofanie, zaśnieżenie) działa. Czas budowy kawałka na komputerze: krok trawy ok. 20–35 ms, błota 20–50 ms, zaśnieżenia 12–27 ms; na telefonie sprawdzić `?fps=1`.
+
+### Krok E: płynność i nowe mapy (prośba Jakuba 16.12) 🔨
+Jakub 16.12: gra długo się ładuje, start mapy długo trwa, zacina się przy starcie i przy odkrywaniu mapy. Ustalenia: usunąć mapy, których nie używają zadania (zostają mapy zadań, `przetrwanie_1` i `arena_1` dla „Test: boss Bartek”; zadania testowe na usuniętych mapach też usunięte); w Przetrwaniu o 40% mniej zabudowań, osłon i dekoracji (liczba), rozmiar mapy i rzeczy bez zmian; mapy zadań zaktualizować nowymi grafikami (układ zostaje), z fabułą i celami. Kolejność: najpierw płynność, potem Przetrwanie, potem mapy po rozdziale. Telefon Jakuba: Sony Xperia 10 IV.
+- **E1: płynność, część 1** ✅ (16.12):
+  - menu po wczytaniu samych potrzebnych grafik (reszta w tle);
+  - start mapy z napisem „Ładowanie…” zamiast zamrożenia;
+  - budowa kawałków z limitem czasu na klatkę (`CONFIG.budowaKawalkow`), najbliższe kamery najpierw;
+  - ciężkie kroki (podłoża zimowe, zaśnieżenie, las, głębia ścian) w częściach (generatory);
+  - kawałki dorysowywane na warstwie tła bez rysowania jej od nowa;
+  - w menu nic się nie buduje;
+  - usunięte mapy `arena_2`, `wielka_1`, `test_lod`, `test_las`, `test_oslony`, `test_podloza`.
+
+  Pomiar (komputer z procesorem spowolnionym 4×, jak telefon): zamrożenia 3–5 s zniknęły, łączny czas ładowania bez zmian (ok. 5–6 s). Przy ciągłym biegu w jedną stronę budowa czasem nie nadąża i gra na chwilę pokazuje „Ładowanie…”.
+- **E2: płynność, część 2** (do zgody Jakuba): budowa terenu i lasu w tle, na innych rdzeniach procesora (Web Worker), żeby ładowanie było krótsze, a gra nie czekała.
+- **E3: mapa Przetrwania** (o 40% mniej zabudowań, osłon i dekoracji, nowe podłoża).
+- **E4–E6: mapy zadań rozdziałów 1–3** z nowymi podłożami i dekoracjami (układ i cele bez zmian).

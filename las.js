@@ -75,6 +75,12 @@ function _ksztaltSprite(pula, szer, wys) {
 // Rysuje las w prostokącie świata (x0, y0, W, H) na płótnie c (współrzędne świata).
 // glebia (w grze): mapa "y przodu" do zasłaniania postaci, jak przy ścianach.
 function rysujLas(c, mapa, x0, y0, W, H, glebia) {
+  for (const _ of rysujLasCzesci(c, mapa, x0, y0, W, H, glebia)); // wszystkie części od razu
+}
+
+// To samo w częściach: generator (funkcja z yield) zatrzymuje się po każdym rodzaju lasu, po cieniu
+// i co kilkadziesiąt sprite'ów; kawałki gry (kawalki.js) robią części w kolejnych klatkach.
+function* rysujLasCzesci(c, mapa, x0, y0, W, H, glebia) {
   if (!mapaMaLas(mapa)) return;
   const k = WYGLAD_SCIAN.ksztalt; // sylwetka jak brzeg ściany (rozmycie 12 px, falowanie, próg)
   const wiersze = mapa.sciany.wiersze;
@@ -114,8 +120,8 @@ function rysujLas(c, mapa, x0, y0, W, H, glebia) {
     }
     return false;
   };
-  Object.values(_rodzajeLasu).forEach((rodzaj, nr) => {
-    if (!wObszarze(rodzaj.znak)) return;
+  for (const [nr, rodzaj] of Object.values(_rodzajeLasu).entries()) {
+    if (!wObszarze(rodzaj.znak)) continue;
     // 1. Maska rodzaju: kratki → rozmycie → falowanie przy brzegu → próg (jak ściany)
     const a = maskaKratek(wiersze, rodzaj.znak, ax, ay, nx, ny, S, r, kolumn, wierszy);
     _rozmyj(a, nx, ny, k.rozmycie / S);
@@ -135,7 +141,8 @@ function rysujLas(c, mapa, x0, y0, W, H, glebia) {
         if (a[j * nx + i] > 0.5) jest = true;
       }
     }
-    if (!jest) return;
+    if (!jest) continue;
+    yield;
     // 2. Odległość od brzegu maski (własna dla rodzaju)
     const odl = _odlegloscOdBrzegu(a, nx, ny);
     rodzaje.push({ rodzaj, maska: a });
@@ -163,7 +170,8 @@ function rysujLas(c, mapa, x0, y0, W, H, glebia) {
         sprity.push({ x, y, rodzaj: rodzaj.id, pula, plik: s.file, szer: (wys * s.w) / s.h, wys, odbicie: u(6) < sc.flip_chance, jasnosc });
       }
     }
-  });
+    yield;
+  }
   if (!rodzaje.length) return;
   sprity.sort((p, q) => p.y - q.y || p.x - q.x);
   c.save();
@@ -178,6 +186,7 @@ function rysujLas(c, mapa, x0, y0, W, H, glebia) {
   _rozmyj(cien, nx, ny, _jLasu(G.blur_px) / S);
   for (let o = 0; o < n; o++) cien[o] *= G.alpha;
   c.drawImage(_plotnoZAlfy(cien, nx, ny, G.rgb), ax + _jLasu(G.shift_px[1]), ay + _jLasu(G.shift_px[0]), nx * S, ny * S);
+  yield;
   const cialo = new Float32Array(n); // podkład i sprite'y razem: do zasłaniania postaci
   for (const { rodzaj } of rodzaje) {
     const pokrycie = new Float32Array(n);
@@ -189,12 +198,15 @@ function rysujLas(c, mapa, x0, y0, W, H, glebia) {
     _rozmyj(podklad, nx, ny, _jLasu(LAS.underlay.blur_px) / S);
     c.drawImage(_plotnoZAlfy(podklad, nx, ny, rodzaj.underlay_rgb), ax, ay, nx * S, ny * S);
     for (let o = 0; o < n; o++) cialo[o] = Math.max(cialo[o], podklad[o]);
+    yield;
   }
   // 5. Sprite'y od najdalszego (najwyżej na ekranie) do najbliższego; kotwica: dół środek, 4% w górę
+  let narysowane = 0;
   for (const p of sprity) {
     if (p.x + p.szer / 2 < x0 || p.x - p.szer / 2 > x0 + W || p.y - p.wys > y0 + H || p.y + p.wys * 0.04 < y0 - p.wys) continue;
     rysujSpriteLasu(c, p);
     _wpiszElipse(cialo, p, ax, ay, nx, ny, S);
+    if (++narysowane % 60 === 0) yield;
   }
   c.restore();
   if (glebia) zapiszGlebie(glebia, cialo, ax, ay, nx, ny, S, x0, y0, W, H);
