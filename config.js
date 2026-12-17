@@ -627,7 +627,8 @@ const CONFIG = {
   // Ile ms w jednej klatce wolno budować kawałki terenu i ścian (kawalki.js): w trakcie gry mało,
   // żeby się nie zacinała, przy ładowaniu mapy (napis "Ładowanie...") dużo, żeby było krótko.
   // Jeden krok budowy jest niepodzielny, więc klatka może trwać trochę dłużej.
-  budowaKawalkow: { wGrze: 6, przyLadowaniu: 45 },
+  // zapowiedz: na mapie wypieczonej (wypiekanie.js) tyle obrazków najbliższych kawałków wczytujemy naraz.
+  budowaKawalkow: { wGrze: 6, przyLadowaniu: 45, zapowiedz: 12 },
 
   // Siatka terenu map: stały rozmiar kratki (jednostki pola; 12,5 = 1/4 dawnej kratki 50).
   // Starsze mapy z inną kratką gra i edytor przeliczają przy wczytaniu (mapy.js, przygotujMape).

@@ -221,8 +221,9 @@ Jakub 16.12: gra długo się ładuje, start mapy długo trwa, zacina się przy s
   - zaśnieżenie: cień, dolna krawędź i obwódka pokrywy tylko nad trawą i błotem (przy brzegu gruntu rysowały linię wyglądającą jak obrys trawnika).
 - **E3a: bez trawy i błota** ✅ (Jakub 16.12, po scaleniu E3): z map usunięte trawa, błoto i zaśnieżenie; ścieżki, które były z błota albo trawy (bitwa w parku, Dolina Stawów, boisko, polana), wróciły do ubitego śniegu. Kamień i asfalt zostają. Grunty trawa i błoto zostają w edytorze.
 - **Wypiekanie map** (plan zgodzony 16.12, po sprawdzeniu map przez Jakuba): teren i las liczone raz i zapisane jako obrazki, gra je tylko wczytuje.
-  - **W1: gra czyta obrazki.** Każdy kawałek mapy (teren 250 × 125, ściany i las 1000 × 500 jednostek) ma plik WebP w `assets/mapy/<mapa>/`; spis `dane/wypieczone.js` z podpisem mapy (kod liczony z jej zawartości). Inny podpis (mapa zmieniona po wypieczeniu) = budowa jak dziś. Dekoracje podłoża stojące między postaciami liczone dalej z danych mapy.
-  - **W2: narzędzie** `narzedzia/wypiecz.js` (przeglądarka bez okna, uruchamia agent) i próba na jednej mapie: wygląd, czas startu, rozmiar plików.
+  - **Przetrwanie, poprawki** ✅ (17.12): bez dekoracji roślin (kępy trawy i gałązki wyglądały jak ślady trawy i błota), gładkie brzegi ulic, budynki i bałwany odsunięte od lasu.
+  - **W1: gra czyta obrazki.** ✅ (17.12) Każdy kawałek mapy (teren 250 × 125, ściany i las 1000 × 500 jednostek) ma plik WebP w `assets/mapy/<mapa>/`; spis `dane/wypieczone.js` z podpisem mapy (kod liczony z jej zawartości). Inny podpis (mapa zmieniona po wypieczeniu) = budowa jak dziś. Dekoracje podłoża stojące między postaciami liczone dalej z danych mapy.
+  - **W2: narzędzie** ✅ (17.12, próba na `przetrwanie_1`) `narzedzia/wypiecz.js` (przeglądarka bez okna, uruchamia agent) i próba na jednej mapie: wygląd, czas startu, rozmiar plików.
   - **W3: wszystkie mapy wypieczone**, service worker zapisuje obrazki w telefonie, pomiar przed i po.
   - **W4: ostrzeżenie w edytorze**, gdy wypieczenie mapy jest nieaktualne.
   - Ustalenie Jakuba 16.12: wypiekamy w pełnej jakości; ustawienie jakości dekoracji zostaje tylko dla dekoracji niewypieczonych. Wersje robocze z edytora (✱) grają się bez wypieczenia.

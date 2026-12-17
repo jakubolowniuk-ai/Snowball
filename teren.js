@@ -468,7 +468,18 @@ function buforTerenu() {
     if (!plikiDekoracjiPodloza().every((p) => OBRAZY[p])) return null;
     zwolnijKawalki(_bufor); // kawalki.js: płótna poprzedniej mapy
     pomiarKawalkow.max = 0; // licznik ?fps=1 liczy od nowa dla tej mapy
-    _bufor = nowaPamiecKawalkow(mapa, (x0, y0, W, H) => zbudujKawalekTerenu(mapa, x0, y0, W, H), CONFIG.kawalekMapy);
+    // Mapa wypieczona (wypiekanie.js): kawałki z obrazków zamiast rysowania
+    const wypiek = typeof wypiekMapy === "function" ? wypiekMapy(mapa) : null;
+    if (typeof zwolnijObrazyWypieku === "function") zwolnijObrazyWypieku();
+    _bufor = nowaPamiecKawalkow(
+      mapa,
+      (x0, y0, W, H) => {
+        const b = zbudujKawalekTerenu(mapa, x0, y0, W, H);
+        return wypiek ? kawalekTerenuZWypieku(wypiek, mapa, x0, y0, W, H, b) : b;
+      },
+      CONFIG.kawalekMapy
+    );
+    if (wypiek) _bufor.zapowiedz = (lista) => zapowiedzKawalkiTerenu(wypiek, lista);
     _buforMapa = mapa;
     _buforIlosc = iloscDekoracjiPodloza();
   }
