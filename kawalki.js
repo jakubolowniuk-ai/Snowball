@@ -41,18 +41,23 @@ const pomiarKawalkow = { max: 0 };
 // Krok może zwrócić generator (funkcja z yield, np. ścieżka zimowa w podloza.js): wtedy jego części
 // robimy po kolei, każda to osobny krótki kawałek pracy, więc ciężki krok rozkłada się na kilka klatek.
 // Po ostatnim kroku kawałek jest gotowy (trafia też do listy p.nowe: warstwa tła go dorysuje).
+// Część może też oznajmić, że czeka na obrazek z wypieku (CZEKAJ_NA_OBRAZ, wypiekanie.js): wtedy w tej
+// klatce kończymy z tym kawałkiem (p.czeka = true), zamiast pytać go w kółko.
 function budujWToku(p, doKiedy = Infinity) {
   const t = p.wToku;
+  p.czeka = false;
   do {
     const t0 = performance.now();
     if (t.czesci) {
-      if (t.czesci.next().done) t.czesci = null;
+      const r = t.czesci.next();
+      if (r.done) t.czesci = null;
+      else if (typeof CZEKAJ_NA_OBRAZ !== "undefined" && r.value === CZEKAJ_NA_OBRAZ) p.czeka = true;
     } else if (t.kroki.length) {
       const wynik = t.kroki.shift()();
       if (wynik && typeof wynik.next === "function") t.czesci = wynik;
     }
     pomiarKawalkow.max = Math.max(pomiarKawalkow.max, performance.now() - t0);
-  } while ((t.kroki.length || t.czesci) && performance.now() < doKiedy);
+  } while ((t.kroki.length || t.czesci) && !p.czeka && performance.now() < doKiedy);
   if (t.kroki.length || t.czesci) return false;
   p.kawalki.set(t.klucz, t.kawalek);
   if (t.kawalek) p.nowe.push(t.kawalek);
@@ -125,6 +130,8 @@ function przygotujKawalki(p, o, trzymaj, x, y, doKiedy) {
     if (p.wToku.kawalek) p.wToku.kawalek.plotno.width = 0;
     p.wToku = null;
   }
+  // Mapa wypieczona: obrazki kilku najbliższych brakujących kawałków wczytujemy naraz (wypiekanie.js)
+  if (p.zapowiedz) p.zapowiedz(brakujaceOdNajblizszego(p, o, x, y).slice(0, CONFIG.budowaKawalkow.zapowiedz));
   while (performance.now() < doKiedy) {
     if (!p.wToku) {
       const nast = brakujaceOdNajblizszego(p, o, x, y)[0];
@@ -132,6 +139,7 @@ function przygotujKawalki(p, o, trzymaj, x, y, doKiedy) {
       zacznijKawalek(p, nast.k, nast.w);
     }
     budujWToku(p, doKiedy);
+    if (p.czeka) break; // obrazek jeszcze się wczytuje: wrócimy w następnej klatce
   }
   return !p.wToku && !brakujeKawalkow(p, o);
 }

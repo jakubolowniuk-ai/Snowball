@@ -362,7 +362,17 @@ function kawalkiScian(w) {
 function zbudujWarstweScian(mapa) {
   const glebia = { w: Math.ceil(mapa.swiat.szerokosc), h: Math.ceil(mapa.swiat.wysokosc), dane: null };
   glebia.dane = new Float32Array(glebia.w * glebia.h).fill(-1);
-  const pamiec = nowaPamiecKawalkow(mapa, (x0, y0, W, H) => zbudujKawalekScian(mapa, x0, y0, W, H, glebia), 1);
+  // Mapa wypieczona (wypiekanie.js): kawałki i głębia z obrazków zamiast rysowania
+  const wypiek = typeof wypiekMapy === "function" ? wypiekMapy(mapa) : null;
+  const pamiec = nowaPamiecKawalkow(
+    mapa,
+    (x0, y0, W, H) => {
+      const b = zbudujKawalekScian(mapa, x0, y0, W, H, glebia);
+      return b && wypiek ? kawalekScianZWypieku(wypiek, x0, y0, Math.min(W, mapa.swiat.szerokosc - x0), Math.min(H, mapa.swiat.wysokosc - y0), b, glebia) : b;
+    },
+    1
+  );
+  if (wypiek) pamiec.zapowiedz = (lista) => zapowiedzKawalkiScian(wypiek, lista);
   return { pamiec, glebia };
 }
 
