@@ -427,7 +427,7 @@ function zbudujKawalekScian(mapa, x0, y0, W, H, glebia) {
     return null;
   }
   kroki.push(() => _poszerzGlebieCzesci(glebia, 5, x0, y0, x0 + W, y0 + H));
-  return { plotno, kroki };
+  return { plotno, kroki, w: W, h: H }; // przy brzegu świata płótno jest mniejsze niż kawałek
 }
 
 // Przycięcie do granicy świata (w Wielkiej arenie zamieć zmniejsza świat: ściany poza nim znikają)

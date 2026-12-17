@@ -177,11 +177,22 @@ function ostrzezeniaMapy() {
   const poza = m.dekoracje.filter((d) => j(d.x) > w || j(d.y) > h);
   if (poza.length) wynik.push({ tekst: `${poza.length} dekoracji poza światem`, x: Math.min(w, j(poza[0].x)), y: Math.min(h, j(poza[0].y)) });
   for (const o of cienkiLas()) wynik.push(o);
+  const w4 = uwagaWypieku();
+  if (w4) wynik.push(w4);
   const l = liniaPrzeciwnikow();
   if (odlegloscOdOdcinka2(j(g.x), j(g.y), l.p1, l.p2) < j(MIN_ODLEGLOSC_STARTU)) {
     wynik.push({ tekst: "start gracza za blisko przeciwników", x: j(g.x), y: j(g.y) });
   }
   return wynik;
+}
+
+// Mapa wypieczona (wypiekanie.js), a teren, las albo rozmiar świata zmienione: stare obrazki do niej nie
+// pasują, gra zbuduje ją sama (wolniej, jak przed wypiekaniem). Dekoracje i cele nie wymagają wypieczenia.
+// Bez pozycji na mapie: ostrzeżenie tylko w pasku informacji (i przed grą lub eksportem).
+function uwagaWypieku() {
+  const w = typeof WYPIECZONE !== "undefined" && WYPIECZONE.mapy[edytor.idMapy];
+  if (!w || liczPodpisMapy(edytor.mapa) === w.podpis) return null;
+  return { tekst: "teren zmieniony po wypieczeniu: po eksporcie poproś o nowe wypieczenie" };
 }
 
 // Wysoki las w pasie cieńszym niż MIN_KRATEK_LASU kratek: wysokie drzewa się w nim nie pojawią (same
@@ -231,6 +242,7 @@ function rysujUchwytyStartu(c, piksel) {
     }
   }
   for (const o of ostrzezeniaMapy()) {
+    if (o.x === undefined) continue; // ostrzeżenie bez miejsca na mapie
     c.font = `${20 * piksel}px sans-serif`;
     c.textAlign = "center";
     c.textBaseline = "middle";

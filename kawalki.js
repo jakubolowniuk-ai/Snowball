@@ -31,7 +31,8 @@ function zakresKawalkow(p, o) {
 function zacznijKawalek(p, k, w) {
   const { kw, kh } = rozmiarKawalka(p);
   const b = p.buduj(k * kw, w * kh, kw, kh);
-  p.wToku = { klucz: k + "," + w, kawalek: b && { x: k * kw, y: w * kh, w: kw, h: kh, plotno: b.plotno, stojace: b.stojace }, kroki: b ? b.kroki : [], czesci: null };
+  // b.w, b.h: kawałek przycięty do brzegu świata (ściany), inaczej pełny rozmiar
+  p.wToku = { klucz: k + "," + w, kawalek: b && { x: k * kw, y: w * kh, w: b.w || kw, h: b.h || kh, plotno: b.plotno, stojace: b.stojace }, kroki: b ? b.kroki : [], czesci: null };
 }
 
 // Najdłuższy pojedynczy krok budowy kawałka (ms), do licznika płynności ?fps=1 (game.js)

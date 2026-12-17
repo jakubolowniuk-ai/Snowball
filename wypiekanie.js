@@ -26,8 +26,15 @@ function _kodTekstu(s) {
 // Podpis mapy: to, od czego zależy wygląd terenu i ścian, plus wersja wypieku i wielkość kawałków
 function podpisMapy(mapa) {
   if (_podpisy.has(mapa)) return _podpisy.get(mapa);
+  const podpis = liczPodpisMapy(mapa);
+  _podpisy.set(mapa, podpis);
+  return podpis;
+}
+
+// To samo bez zapamiętania (edytor: mapa zmienia się w trakcie)
+function liczPodpisMapy(mapa) {
   const t = mapa.teren || {};
-  const podpis = _kodTekstu(
+  return _kodTekstu(
     JSON.stringify([
       WYPIECZONE.wersja,
       CONFIG.kawalekMapy,
@@ -40,8 +47,6 @@ function podpisMapy(mapa) {
       (mapa.sciany && mapa.sciany.wiersze) || [],
     ])
   );
-  _podpisy.set(mapa, podpis);
-  return podpis;
 }
 
 // Nazwa mapy w MAPY (np. "przetrwanie_1"); wersja robocza z edytora nie ma nazwy
