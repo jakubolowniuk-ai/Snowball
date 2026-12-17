@@ -2,6 +2,8 @@
 // Zadanie 2.3 „Trening z Kazikiem”: polana w parku otoczona lasem; przeciwnicy wchodzą z czterech stron (wejścia W1–W4).
 // Szkic wygenerowany kodem (Claude, 10.12): do poprawiania w edytorze.
 // Podłoża zimowe (Claude, 16.12, krok E3): polana z ubitego śniegu (jak wcześniej); trawa i błoto usunięte (Jakub 16.12).
+// 17.12 (Jakub): na drogach i ścieżkach bez głazów, kłód, krzaków i choinek (na placach w ich miejscu zaspy),
+// budynki i osłony z wąskich dróg przesunięte obok, sąsiednie forty, płotki i murki jednego rodzaju, nic w drzewach.
 MAPY.p2_polana = {
   "wersja": 2,
   "nazwa": "2.3 Polana w parku",
@@ -262,7 +264,7 @@ MAPY.p2_polana = {
       "y": 0.702
     },
     {
-      "id": "fort_1",
+      "id": "fort_2",
       "x": 1.044,
       "y": 0.3
     },
@@ -272,12 +274,12 @@ MAPY.p2_polana = {
       "y": 0.287
     },
     {
-      "id": "plot_2",
+      "id": "plot_4",
       "x": 0.556,
       "y": 0.562
     },
     {
-      "id": "plot_3",
+      "id": "plot_4",
       "x": 0.606,
       "y": 0.6
     },

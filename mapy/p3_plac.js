@@ -2,6 +2,8 @@
 // Zadanie 3.3 „Sam na wszystkich”: duży plac z osłonami w każdą stronę; przeciwnicy wchodzą zza krawędzi ekranu.
 // Szkic wygenerowany kodem (Claude, 10.12): do poprawiania w edytorze.
 // Podłoża zimowe (Claude, 16.12, krok E3): plac z kamienia, zaspy do rozbicia; trawa i błoto usunięte (Jakub 16.12).
+// 17.12 (Jakub): na drogach i ścieżkach bez głazów, kłód, krzaków i choinek (na placach w ich miejscu zaspy),
+// budynki i osłony z wąskich dróg przesunięte obok, sąsiednie forty, płotki i murki jednego rodzaju, nic w drzewach.
 MAPY.p3_plac = {
   "wersja": 2,
   "nazwa": "3.3 Plac",
@@ -263,11 +265,6 @@ MAPY.p3_plac = {
       "y": 0.157
     },
     {
-      "id": "trawa_c",
-      "x": 1.177,
-      "y": 0.722
-    },
-    {
       "id": "galezie_a",
       "x": 0.705,
       "y": 0.905
@@ -328,17 +325,12 @@ MAPY.p3_plac = {
       "y": 0.409
     },
     {
-      "id": "zaspa_mala_a",
-      "x": 0.889,
-      "y": 0.398
-    },
-    {
-      "id": "fort_1",
+      "id": "fort_3",
       "x": 1.244,
       "y": 0.388
     },
     {
-      "id": "fort_2",
+      "id": "fort_3",
       "x": 1.306,
       "y": 0.35
     },
@@ -363,24 +355,24 @@ MAPY.p3_plac = {
       "y": 0.6
     },
     {
-      "id": "fort_4",
+      "id": "fort_1",
       "x": 0.694,
       "y": 0.65
     },
     {
       "id": "fort_1",
-      "x": 0.781,
-      "y": 0.625
+      "x": 0.778,
+      "y": 0.718
     },
     {
       "id": "zaspa_krucha_b",
-      "x": 0.561,
-      "y": 0.496
+      "x": 0.465,
+      "y": 0.493
     },
     {
       "id": "zaspa_krucha_c",
-      "x": 1.438,
-      "y": 0.485
+      "x": 1.523,
+      "y": 0.537
     }
   ],
   "stanowiska": {

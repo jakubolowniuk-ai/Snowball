@@ -3,6 +3,8 @@
 // rzeczy Zosi w trzech kątach (czwarty kąt: banda), zamarznięta kałuża, las i żywopłoty na brzegach.
 // Szkic wygenerowany kodem (Claude, 10.12): do poprawiania w edytorze.
 // Podłoża zimowe (Claude, 16.12, krok E3): ulice z asfaltu; trawa i błoto usunięte (Jakub 16.12).
+// 17.12 (Jakub): na drogach i ścieżkach bez głazów, kłód, krzaków i choinek (na placach w ich miejscu zaspy),
+// budynki i osłony z wąskich dróg przesunięte obok, sąsiednie forty, płotki i murki jednego rodzaju, nic w drzewach.
 MAPY.p1_osiedle = {
   "wersja": 2,
   "nazwa": "1.2 Osiedle",
@@ -184,16 +186,6 @@ MAPY.p1_osiedle = {
   },
   "dekoracje": [
     {
-      "id": "trzepak_a",
-      "x": 1.082,
-      "y": 0.774
-    },
-    {
-      "id": "lawka_latarnia_a",
-      "x": 1.6,
-      "y": 0.56
-    },
-    {
       "id": "blok_niski_a",
       "x": 0.675,
       "y": 0.215
@@ -227,11 +219,6 @@ MAPY.p1_osiedle = {
       "id": "dom_d",
       "x": 1.34,
       "y": 0.83
-    },
-    {
-      "id": "smietnik_a",
-      "x": 1.79,
-      "y": 0.8
     },
     {
       "id": "szopa_a",
@@ -289,11 +276,6 @@ MAPY.p1_osiedle = {
       "y": 0.9
     },
     {
-      "id": "ostrokrzew_c",
-      "x": 0.21,
-      "y": 0.86
-    },
-    {
       "id": "fort_1",
       "x": 1.23,
       "y": 0.68
@@ -334,11 +316,6 @@ MAPY.p1_osiedle = {
       "y": 0.26
     },
     {
-      "id": "choinka_4",
-      "x": 1.24,
-      "y": 0.92
-    },
-    {
       "id": "trawa_c",
       "x": 0.62,
       "y": 0.45
@@ -347,11 +324,6 @@ MAPY.p1_osiedle = {
       "id": "galezie_b",
       "x": 1.4,
       "y": 0.6
-    },
-    {
-      "id": "zaspa_mala_c",
-      "x": 1.66,
-      "y": 0.47
     },
     {
       "id": "zaspa_mala_a",
@@ -369,12 +341,12 @@ MAPY.p1_osiedle = {
       "y": 0.935
     },
     {
-      "id": "fort_1",
+      "id": "fort_3",
       "x": 0.594,
       "y": 0.4
     },
     {
-      "id": "fort_2",
+      "id": "fort_3",
       "x": 0.681,
       "y": 0.388
     },
@@ -389,9 +361,29 @@ MAPY.p1_osiedle = {
       "y": 0.234
     },
     {
+      "id": "trzepak_a",
+      "x": 1.157,
+      "y": 0.79
+    },
+    {
+      "id": "lawka_latarnia_a",
+      "x": 1.368,
+      "y": 0.691
+    },
+    {
+      "id": "smietnik_a",
+      "x": 1.686,
+      "y": 0.873
+    },
+    {
+      "id": "choinka_4",
+      "x": 1.192,
+      "y": 0.912
+    },
+    {
       "id": "szopa_c",
-      "x": 1.35,
-      "y": 0.525
+      "x": 1.599,
+      "y": 0.328
     }
   ],
   "stanowiska": {

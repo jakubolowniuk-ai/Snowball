@@ -2,6 +2,8 @@
 // Zadanie 3.4 „Koledzy Jacka”: ubity plac za garażami, wały ze śniegu, forty; sześciu przeciwników.
 // Szkic wygenerowany kodem (Claude, 10.12): do poprawiania w edytorze.
 // Podłoża zimowe (Claude, 16.12, krok E3): plac z asfaltu, zaspy do rozbicia; trawa i błoto usunięte (Jakub 16.12).
+// 17.12 (Jakub): na drogach i ścieżkach bez głazów, kłód, krzaków i choinek (na placach w ich miejscu zaspy),
+// budynki i osłony z wąskich dróg przesunięte obok, sąsiednie forty, płotki i murki jednego rodzaju, nic w drzewach.
 MAPY.p3_arena = {
   "wersja": 2,
   "nazwa": "3.4 Arena Jacka",
@@ -182,22 +184,12 @@ MAPY.p3_arena = {
       "y": 0.56
     },
     {
-      "id": "fort_4",
-      "x": 1.2,
-      "y": 0.34
-    },
-    {
       "id": "plot_2",
       "x": 0.56,
       "y": 0.69
     },
     {
-      "id": "kamienie_trzy_c",
-      "x": 1.45,
-      "y": 0.62
-    },
-    {
-      "id": "zaspa_dluga_b",
+      "id": "zaspa_dluga_c",
       "x": 0.75,
       "y": 0.24
     },
@@ -232,29 +224,9 @@ MAPY.p3_arena = {
       "y": 0.13
     },
     {
-      "id": "krzak_maly_a",
-      "x": 1.296,
-      "y": 0.318
-    },
-    {
-      "id": "zaspa_mala_c",
-      "x": 0.554,
-      "y": 0.544
-    },
-    {
-      "id": "krzak_maly_a",
-      "x": 1.117,
-      "y": 0.599
-    },
-    {
       "id": "galezie_c",
       "x": 0.448,
       "y": 0.747
-    },
-    {
-      "id": "krzak_maly_c",
-      "x": 0.617,
-      "y": 0.217
     },
     {
       "id": "krzak_maly_d",
@@ -272,27 +244,17 @@ MAPY.p3_arena = {
       "y": 0.34
     },
     {
-      "id": "kamien_maly_b",
-      "x": 1.076,
-      "y": 0.766
-    },
-    {
-      "id": "galezie_c",
-      "x": 1.109,
-      "y": 0.331
-    },
-    {
       "id": "balwan_1",
       "x": 0.906,
       "y": 0.287
     },
     {
-      "id": "plot_2",
+      "id": "plot_4",
       "x": 0.494,
       "y": 0.425
     },
     {
-      "id": "plot_3",
+      "id": "plot_4",
       "x": 0.544,
       "y": 0.388
     },
@@ -302,27 +264,27 @@ MAPY.p3_arena = {
       "y": 0.375
     },
     {
-      "id": "kloda_c",
+      "id": "zaspa_dluga_a",
       "x": 1.144,
       "y": 0.525
     },
     {
-      "id": "kloda_a",
+      "id": "zaspa_dluga_b",
       "x": 1.181,
       "y": 0.562
     },
     {
-      "id": "kloda_b",
+      "id": "zaspa_dluga_c",
       "x": 1.244,
       "y": 0.562
     },
     {
-      "id": "fort_4",
+      "id": "fort_2",
       "x": 0.844,
       "y": 0.637
     },
     {
-      "id": "fort_1",
+      "id": "fort_2",
       "x": 0.906,
       "y": 0.675
     },
@@ -345,6 +307,11 @@ MAPY.p3_arena = {
       "id": "zaspa_krucha_c",
       "x": 1.312,
       "y": 0.658
+    },
+    {
+      "id": "fort_4",
+      "x": 1.196,
+      "y": 0.268
     }
   ],
   "stanowiska": {

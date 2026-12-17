@@ -2,6 +2,8 @@
 // Zadanie 1.5 „Wielki Bartek”: boisko szkolne (ubity śnieg), płoty, forty jak bramki, drzewa wokół.
 // Szkic wygenerowany kodem (Claude, 10.12): do poprawiania w edytorze.
 // Podłoża zimowe (Claude, 16.12, krok E3): boisko z ubitego śniegu (jak wcześniej); trawa i błoto usunięte (Jakub 16.12).
+// 17.12 (Jakub): na drogach i ścieżkach bez głazów, kłód, krzaków i choinek (na placach w ich miejscu zaspy),
+// budynki i osłony z wąskich dróg przesunięte obok, sąsiednie forty, płotki i murki jednego rodzaju, nic w drzewach.
 MAPY.p1_boisko = {
   "wersja": 2,
   "nazwa": "1.5 Boisko szkolne",
@@ -302,7 +304,7 @@ MAPY.p1_boisko = {
       "y": 0.28
     },
     {
-      "id": "fort_1",
+      "id": "fort_2",
       "x": 0.556,
       "y": 0.3
     },
@@ -312,12 +314,12 @@ MAPY.p1_boisko = {
       "y": 0.275
     },
     {
-      "id": "plot_2",
+      "id": "plot_4",
       "x": 1.044,
       "y": 0.65
     },
     {
-      "id": "plot_3",
+      "id": "plot_4",
       "x": 1.094,
       "y": 0.688
     },

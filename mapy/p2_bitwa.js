@@ -2,6 +2,8 @@
 // Zadanie 2.2 „Bitwa w parku”: park pełen fortów po wielkiej bitwie; z prawego dołu do flagi po lewej.
 // Szkic wygenerowany kodem (Claude, 10.12): do poprawiania w edytorze.
 // Podłoża zimowe (Claude, 16.12, krok E3): ścieżki z ubitego śniegu (jak wcześniej), zaspy do rozbicia; trawa i błoto usunięte (Jakub 16.12).
+// 17.12 (Jakub): na drogach i ścieżkach bez głazów, kłód, krzaków i choinek (na placach w ich miejscu zaspy),
+// budynki i osłony z wąskich dróg przesunięte obok, sąsiednie forty, płotki i murki jednego rodzaju, nic w drzewach.
 MAPY.p2_bitwa = {
   "wersja": 2,
   "nazwa": "2.2 Bitwa w parku",
@@ -410,7 +412,7 @@ MAPY.p2_bitwa = {
       "y": 0.556
     },
     {
-      "id": "fort_1",
+      "id": "fort_2",
       "x": 0.994,
       "y": 0.562
     },
@@ -440,7 +442,7 @@ MAPY.p2_bitwa = {
       "y": 0.863
     },
     {
-      "id": "fort_4",
+      "id": "fort_1",
       "x": 1.694,
       "y": 1.0
     },

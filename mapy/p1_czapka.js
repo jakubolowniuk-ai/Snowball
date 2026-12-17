@@ -3,6 +3,8 @@
 // Kępy lasu, krzaki i zaspy ze ścian w środku mapy, zamarznięty staw, domy na obu końcach.
 // Szkic wygenerowany kodem (Claude, 10.12): do poprawiania w edytorze.
 // Podłoża zimowe (Claude, 16.12, krok E3): droga z asfaltu; trawa i błoto usunięte (Jakub 16.12).
+// 17.12 (Jakub): na drogach i ścieżkach bez głazów, kłód, krzaków i choinek (na placach w ich miejscu zaspy),
+// budynki i osłony z wąskich dróg przesunięte obok, sąsiednie forty, płotki i murki jednego rodzaju, nic w drzewach.
 MAPY.p1_czapka = {
   "wersja": 2,
   "nazwa": "1.3 Drugi koniec osiedla",
@@ -249,11 +251,6 @@ MAPY.p1_czapka = {
       "y": 0.56
     },
     {
-      "id": "fort_4",
-      "x": 2.8,
-      "y": 0.38
-    },
-    {
       "id": "zaspa_dluga_c",
       "x": 3,
       "y": 0.4
@@ -329,7 +326,7 @@ MAPY.p1_czapka = {
       "y": 0.325
     },
     {
-      "id": "plot_2",
+      "id": "plot_3",
       "x": 2.594,
       "y": 0.325
     },
@@ -337,11 +334,6 @@ MAPY.p1_czapka = {
       "id": "plot_3",
       "x": 2.644,
       "y": 0.362
-    },
-    {
-      "id": "plot_4",
-      "x": 2.719,
-      "y": 0.375
     },
     {
       "id": "kloda_c",
@@ -364,12 +356,12 @@ MAPY.p1_czapka = {
       "y": 0.55
     },
     {
-      "id": "fort_4",
+      "id": "fort_2",
       "x": 2.081,
       "y": 0.575
     },
     {
-      "id": "fort_1",
+      "id": "fort_2",
       "x": 2.169,
       "y": 0.562
     },
@@ -382,16 +374,6 @@ MAPY.p1_czapka = {
       "id": "balwan_1",
       "x": 0.931,
       "y": 0.688
-    },
-    {
-      "id": "kamienie_trzy_c",
-      "x": 1.231,
-      "y": 0.637
-    },
-    {
-      "id": "kamienie_trzy_a",
-      "x": 1.294,
-      "y": 0.662
     },
     {
       "id": "glaz_b",
@@ -417,6 +399,16 @@ MAPY.p1_czapka = {
       "id": "krzak_sredni_d",
       "x": 1.802,
       "y": 0.533
+    },
+    {
+      "id": "fort_4",
+      "x": 2.842,
+      "y": 0.456
+    },
+    {
+      "id": "plot_4",
+      "x": 2.714,
+      "y": 0.517
     }
   ],
   "stanowiska": {

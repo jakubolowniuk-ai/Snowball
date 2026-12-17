@@ -29,7 +29,7 @@ function serwer() {
 
 function wczytajSpis() {
   const tekst = fs.readFileSync(path.join(KATALOG, "dane/wypieczone.js"), "utf8");
-  return JSON.parse(tekst.slice(tekst.indexOf("{", tekst.indexOf("WYPIECZONE")), tekst.lastIndexOf("}") + 1).replace(/(\w+):/g, '"$1":'));
+  return new Function(`${tekst}; return WYPIECZONE;`)(); // plik to zwykły JS (przecinki na końcu list)
 }
 
 function zapiszSpis(spis) {
