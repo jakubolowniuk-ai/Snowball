@@ -2,6 +2,8 @@
 // Zadanie 3.5 „Jacek z kolegami”: dziedziniec między domami, dużo osłon przed mocnymi śnieżkami Jacka.
 // Szkic wygenerowany kodem (Claude, 10.12): do poprawiania w edytorze.
 // Podłoża zimowe (Claude, 16.12, krok E3): dziedziniec z kamienia, zaspa do rozbicia; trawa i błoto usunięte (Jakub 16.12).
+// 17.12 (Jakub): na drogach i ścieżkach bez głazów, kłód, krzaków i choinek (na placach w ich miejscu zaspy),
+// budynki i osłony z wąskich dróg przesunięte obok, sąsiednie forty, płotki i murki jednego rodzaju, nic w drzewach.
 MAPY.p3_jacek = {
   "wersja": 2,
   "nazwa": "3.5 Dziedziniec Jacka",
@@ -272,17 +274,12 @@ MAPY.p3_jacek = {
       "y": 0.665
     },
     {
-      "id": "murek_a",
-      "x": 1.056,
-      "y": 0.312
-    },
-    {
-      "id": "plot_2",
+      "id": "plot_4",
       "x": 0.694,
       "y": 0.4
     },
     {
-      "id": "plot_3",
+      "id": "plot_4",
       "x": 0.769,
       "y": 0.375
     },
@@ -292,29 +289,34 @@ MAPY.p3_jacek = {
       "y": 0.375
     },
     {
-      "id": "kloda_c",
+      "id": "zaspa_dluga_b",
       "x": 1.056,
       "y": 0.613
     },
     {
-      "id": "kloda_a",
+      "id": "zaspa_dluga_c",
       "x": 1.106,
       "y": 0.637
     },
     {
-      "id": "kloda_b",
+      "id": "zaspa_dluga_a",
       "x": 1.169,
       "y": 0.613
-    },
-    {
-      "id": "balwan_4",
-      "x": 0.681,
-      "y": 0.675
     },
     {
       "id": "zaspa_krucha_b",
       "x": 0.821,
       "y": 0.638
+    },
+    {
+      "id": "murek_a",
+      "x": 1.174,
+      "y": 0.286
+    },
+    {
+      "id": "balwan_4",
+      "x": 0.679,
+      "y": 0.727
     }
   ],
   "stanowiska": {

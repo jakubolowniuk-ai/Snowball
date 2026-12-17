@@ -2,6 +2,8 @@
 // Zadanie 3.1 „Dolina Stawów”: zamarznięte stawy między kępami lasu; ścieżka po groblach, skróty po lodzie.
 // Szkic wygenerowany kodem (Claude, 10.12): do poprawiania w edytorze.
 // Podłoża zimowe (Claude, 16.12, krok E3): groble z ubitego śniegu (jak wcześniej); trawa i błoto usunięte (Jakub 16.12).
+// 17.12 (Jakub): na drogach i ścieżkach bez głazów, kłód, krzaków i choinek (na placach w ich miejscu zaspy),
+// budynki i osłony z wąskich dróg przesunięte obok, sąsiednie forty, płotki i murki jednego rodzaju, nic w drzewach.
 MAPY.p3_stawy = {
   "wersja": 2,
   "nazwa": "3.1 Dolina Stawów",
@@ -420,7 +422,7 @@ MAPY.p3_stawy = {
       "y": 0.818
     },
     {
-      "id": "fort_1",
+      "id": "fort_2",
       "x": 2.244,
       "y": 0.325
     },
@@ -430,12 +432,12 @@ MAPY.p3_stawy = {
       "y": 0.3
     },
     {
-      "id": "plot_2",
+      "id": "plot_4",
       "x": 1.244,
       "y": 0.787
     },
     {
-      "id": "plot_3",
+      "id": "plot_4",
       "x": 1.319,
       "y": 0.762
     },

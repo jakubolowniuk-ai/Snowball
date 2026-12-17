@@ -2,6 +2,8 @@
 // Zadanie 2.5 „Pomyłka Mikołaja”: skwer z choinkami i bałwanami, alejki, lodowisko; walka z Mikołajem.
 // Szkic wygenerowany kodem (Claude, 10.12): do poprawiania w edytorze.
 // Podłoża zimowe (Claude, 16.12, krok E3): alejki z kamienia; trawa i błoto usunięte (Jakub 16.12).
+// 17.12 (Jakub): na drogach i ścieżkach bez głazów, kłód, krzaków i choinek (na placach w ich miejscu zaspy),
+// budynki i osłony z wąskich dróg przesunięte obok, sąsiednie forty, płotki i murki jednego rodzaju, nic w drzewach.
 MAPY.p2_rynek = {
   "wersja": 2,
   "nazwa": "2.5 Świąteczny skwer",
@@ -197,11 +199,6 @@ MAPY.p2_rynek = {
       "y": 0.4
     },
     {
-      "id": "choinka_1",
-      "x": 0.87,
-      "y": 0.38
-    },
-    {
       "id": "choinka_2",
       "x": 0.6,
       "y": 0.6
@@ -240,11 +237,6 @@ MAPY.p2_rynek = {
       "id": "fort_1",
       "x": 0.5,
       "y": 0.52
-    },
-    {
-      "id": "fort_3",
-      "x": 1.22,
-      "y": 0.42
     },
     {
       "id": "plot_2",
@@ -312,27 +304,22 @@ MAPY.p2_rynek = {
       "y": 0.314
     },
     {
-      "id": "kamien_maly_b",
-      "x": 0.238,
-      "y": 0.483
-    },
-    {
-      "id": "fort_1",
+      "id": "fort_3",
       "x": 1.156,
       "y": 0.3
     },
     {
-      "id": "fort_2",
+      "id": "fort_3",
       "x": 1.219,
       "y": 0.338
     },
     {
-      "id": "plot_2",
+      "id": "plot_4",
       "x": 0.419,
       "y": 0.65
     },
     {
-      "id": "plot_3",
+      "id": "plot_4",
       "x": 0.494,
       "y": 0.625
     },
@@ -345,6 +332,11 @@ MAPY.p2_rynek = {
       "id": "krzak_sredni_a",
       "x": 1.035,
       "y": 0.554
+    },
+    {
+      "id": "fort_3",
+      "x": 1.344,
+      "y": 0.358
     }
   ],
   "stanowiska": {

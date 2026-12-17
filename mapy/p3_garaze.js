@@ -2,6 +2,8 @@
 // Zadanie 3.2 „Na tropie”: obce osiedle, rzędy garaży (szopy), domy, podwórka; z lewej do flagi po prawej.
 // Szkic wygenerowany kodem (Claude, 10.12): do poprawiania w edytorze.
 // Podłoża zimowe (Claude, 16.12, krok E3): ulice z asfaltu, zaspa do rozbicia; trawa i błoto usunięte (Jakub 16.12).
+// 17.12 (Jakub): na drogach i ścieżkach bez głazów, kłód, krzaków i choinek (na placach w ich miejscu zaspy),
+// budynki i osłony z wąskich dróg przesunięte obok, sąsiednie forty, płotki i murki jednego rodzaju, nic w drzewach.
 MAPY.p3_garaze = {
   "wersja": 2,
   "nazwa": "3.2 Garaże",
@@ -313,11 +315,6 @@ MAPY.p3_garaze = {
       "y": 0.326
     },
     {
-      "id": "zaspa_mala_b",
-      "x": 1.663,
-      "y": 0.525
-    },
-    {
       "id": "galezie_d",
       "x": 2.721,
       "y": 0.683
@@ -348,11 +345,6 @@ MAPY.p3_garaze = {
       "y": 0.934
     },
     {
-      "id": "krzak_maly_a",
-      "x": 2.159,
-      "y": 0.509
-    },
-    {
       "id": "krzak_maly_c",
       "x": 2.067,
       "y": 0.892
@@ -361,11 +353,6 @@ MAPY.p3_garaze = {
       "id": "kamien_maly_a",
       "x": 2.774,
       "y": 0.898
-    },
-    {
-      "id": "krzak_maly_d",
-      "x": 0.728,
-      "y": 0.772
     },
     {
       "id": "kamien_maly_b",
@@ -383,19 +370,9 @@ MAPY.p3_garaze = {
       "y": 0.092
     },
     {
-      "id": "krzak_maly_d",
-      "x": 1.061,
-      "y": 0.555
-    },
-    {
       "id": "zaspa_mala_b",
       "x": 1.813,
       "y": 0.528
-    },
-    {
-      "id": "galezie_a",
-      "x": 2.396,
-      "y": 0.757
     },
     {
       "id": "krzak_maly_b",
@@ -418,31 +395,6 @@ MAPY.p3_garaze = {
       "y": 0.525
     },
     {
-      "id": "plot_3",
-      "x": 1.994,
-      "y": 0.562
-    },
-    {
-      "id": "plot_4",
-      "x": 2.069,
-      "y": 0.562
-    },
-    {
-      "id": "kloda_c",
-      "x": 0.994,
-      "y": 0.637
-    },
-    {
-      "id": "kloda_a",
-      "x": 1.044,
-      "y": 0.613
-    },
-    {
-      "id": "kloda_b",
-      "x": 1.106,
-      "y": 0.613
-    },
-    {
       "id": "balwan_4",
       "x": 1.731,
       "y": 0.7
@@ -456,6 +408,16 @@ MAPY.p3_garaze = {
       "id": "zaspa_krucha_c",
       "x": 2.2,
       "y": 0.6
+    },
+    {
+      "id": "plot_3",
+      "x": 1.987,
+      "y": 0.435
+    },
+    {
+      "id": "plot_4",
+      "x": 2.078,
+      "y": 0.624
     }
   ],
   "stanowiska": {

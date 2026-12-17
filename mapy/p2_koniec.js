@@ -2,6 +2,8 @@
 // Zadanie 2.1 „Po rzeczy Marysi”: przez osiedle na jego koniec (flaga) i z powrotem do domu; ulice, domy, garaże, skwery.
 // Szkic wygenerowany kodem (Claude, 10.12): do poprawiania w edytorze.
 // Podłoża zimowe (Claude, 16.12, krok E3): ulice z asfaltu; trawa i błoto usunięte (Jakub 16.12).
+// 17.12 (Jakub): na drogach i ścieżkach bez głazów, kłód, krzaków i choinek (na placach w ich miejscu zaspy),
+// budynki i osłony z wąskich dróg przesunięte obok, sąsiednie forty, płotki i murki jednego rodzaju, nic w drzewach.
 MAPY.p2_koniec = {
   "wersja": 2,
   "nazwa": "2.1 Koniec osiedla",
@@ -274,11 +276,6 @@ MAPY.p2_koniec = {
       "y": 0.68
     },
     {
-      "id": "fort_4",
-      "x": 1.6,
-      "y": 0.52
-    },
-    {
       "id": "murek_d",
       "x": 2,
       "y": 0.63
@@ -369,11 +366,6 @@ MAPY.p2_koniec = {
       "y": 0.098
     },
     {
-      "id": "krzak_maly_d",
-      "x": 0.994,
-      "y": 0.636
-    },
-    {
       "id": "zaspa_mala_b",
       "x": 1.686,
       "y": 0.169
@@ -414,11 +406,6 @@ MAPY.p2_koniec = {
       "y": 0.291
     },
     {
-      "id": "galezie_c",
-      "x": 2.113,
-      "y": 0.516
-    },
-    {
       "id": "kamien_maly_a",
       "x": 1.43,
       "y": 0.226
@@ -434,12 +421,12 @@ MAPY.p2_koniec = {
       "y": 0.312
     },
     {
-      "id": "plot_2",
+      "id": "plot_4",
       "x": 0.694,
       "y": 0.5
     },
     {
-      "id": "plot_3",
+      "id": "plot_4",
       "x": 0.769,
       "y": 0.475
     },
@@ -469,9 +456,9 @@ MAPY.p2_koniec = {
       "y": 0.416
     },
     {
-      "id": "pagorek_a",
-      "x": 1.962,
-      "y": 0.191
+      "id": "fort_4",
+      "x": 1.544,
+      "y": 0.472
     }
   ],
   "stanowiska": {

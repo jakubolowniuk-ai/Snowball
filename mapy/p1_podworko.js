@@ -3,6 +3,8 @@
 // małe lodowisko w lewym dole, las i żywopłoty na brzegach, osłony na środku.
 // Szkic wygenerowany kodem (Claude, 10.12): do poprawiania w edytorze.
 // Podłoża zimowe (Claude, 16.12, krok E3): chodnik z kamienia; trawa i błoto usunięte (Jakub 16.12).
+// 17.12 (Jakub): na drogach i ścieżkach bez głazów, kłód, krzaków i choinek (na placach w ich miejscu zaspy),
+// budynki i osłony z wąskich dróg przesunięte obok, sąsiednie forty, płotki i murki jednego rodzaju, nic w drzewach.
 MAPY.p1_podworko = {
   "wersja": 2,
   "nazwa": "1.1 Podwórko",
@@ -164,11 +166,6 @@ MAPY.p1_podworko = {
       "y": 0.11
     },
     {
-      "id": "fort_1",
-      "x": 0.52,
-      "y": 0.36
-    },
-    {
       "id": "fort_3",
       "x": 0.96,
       "y": 0.48
@@ -202,11 +199,6 @@ MAPY.p1_podworko = {
       "id": "kamienie_trzy_a",
       "x": 1.1,
       "y": 0.64
-    },
-    {
-      "id": "murek_b",
-      "x": 1.01,
-      "y": 0.31
     },
     {
       "id": "ostrokrzew_b",
@@ -259,9 +251,14 @@ MAPY.p1_podworko = {
       "y": 0.241
     },
     {
-      "id": "krzak_sredni_c",
-      "x": 1.15,
-      "y": 0.5
+      "id": "fort_1",
+      "x": 0.453,
+      "y": 0.212
+    },
+    {
+      "id": "murek_b",
+      "x": 1.314,
+      "y": 0.373
     }
   ],
   "stanowiska": {

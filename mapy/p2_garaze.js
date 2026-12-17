@@ -2,6 +2,8 @@
 // Zadanie 2.4 „Worek z rzeczami Marysi”: plac za parkiem przy garażach (szopy), skraj lasu, zaspy i forty.
 // Szkic wygenerowany kodem (Claude, 10.12): do poprawiania w edytorze.
 // Podłoża zimowe (Claude, 16.12, krok E3): plac z asfaltu, zaspy do rozbicia; trawa i błoto usunięte (Jakub 16.12).
+// 17.12 (Jakub): na drogach i ścieżkach bez głazów, kłód, krzaków i choinek (na placach w ich miejscu zaspy),
+// budynki i osłony z wąskich dróg przesunięte obok, sąsiednie forty, płotki i murki jednego rodzaju, nic w drzewach.
 MAPY.p2_garaze = {
   "wersja": 2,
   "nazwa": "2.4 Za parkiem",
@@ -207,17 +209,12 @@ MAPY.p2_garaze = {
       "y": 0.4
     },
     {
-      "id": "fort_4",
-      "x": 1.38,
-      "y": 0.64
-    },
-    {
-      "id": "zaspa_dluga_a",
+      "id": "zaspa_dluga_b",
       "x": 0.76,
       "y": 0.33
     },
     {
-      "id": "kamienie_trzy_b",
+      "id": "zaspa_dluga_c",
       "x": 1.05,
       "y": 0.5
     },
@@ -225,11 +222,6 @@ MAPY.p2_garaze = {
       "id": "krzak_duzy_c",
       "x": 0.3,
       "y": 0.52
-    },
-    {
-      "id": "zaspa_wysoka_a",
-      "x": 1.6,
-      "y": 0.76
     },
     {
       "id": "balwan_3",
@@ -267,16 +259,6 @@ MAPY.p2_garaze = {
       "y": 0.173
     },
     {
-      "id": "trawa_c",
-      "x": 1.272,
-      "y": 0.387
-    },
-    {
-      "id": "trawa_b",
-      "x": 1.033,
-      "y": 0.343
-    },
-    {
       "id": "galezie_c",
       "x": 0.042,
       "y": 0.548
@@ -297,11 +279,6 @@ MAPY.p2_garaze = {
       "y": 0.21
     },
     {
-      "id": "fort_1",
-      "x": 1.144,
-      "y": 0.3
-    },
-    {
       "id": "fort_2",
       "x": 1.231,
       "y": 0.287
@@ -312,17 +289,7 @@ MAPY.p2_garaze = {
       "y": 0.45
     },
     {
-      "id": "kloda_c",
-      "x": 0.819,
-      "y": 0.65
-    },
-    {
-      "id": "kloda_a",
-      "x": 0.869,
-      "y": 0.675
-    },
-    {
-      "id": "kloda_b",
+      "id": "zaspa_dluga_a",
       "x": 0.931,
       "y": 0.662
     },
@@ -337,9 +304,19 @@ MAPY.p2_garaze = {
       "y": 0.322
     },
     {
+      "id": "fort_4",
+      "x": 1.322,
+      "y": 0.707
+    },
+    {
+      "id": "fort_1",
+      "x": 1.062,
+      "y": 0.229
+    },
+    {
       "id": "zaspa_krucha_a",
-      "x": 1.3,
-      "y": 0.55
+      "x": 1.408,
+      "y": 0.535
     }
   ],
   "stanowiska": {

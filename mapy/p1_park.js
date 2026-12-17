@@ -2,6 +2,8 @@
 // Zadanie 1.4 „Przez park”: park z kępami lasu, stawem i alejkami; meta przy boisku szkolnym (prawa góra).
 // Szkic wygenerowany kodem (Claude, 10.12): do poprawiania w edytorze.
 // Podłoża zimowe (Claude, 16.12, krok E3): alejki z kamienia; trawa i błoto usunięte (Jakub 16.12).
+// 17.12 (Jakub): na drogach i ścieżkach bez głazów, kłód, krzaków i choinek (na placach w ich miejscu zaspy),
+// budynki i osłony z wąskich dróg przesunięte obok, sąsiednie forty, płotki i murki jednego rodzaju, nic w drzewach.
 MAPY.p1_park = {
   "wersja": 2,
   "nazwa": "1.4 Park",
@@ -230,29 +232,9 @@ MAPY.p1_park = {
       "y": 0.765
     },
     {
-      "id": "wypozyczalnia_a",
-      "x": 2.229,
-      "y": 0.571
-    },
-    {
       "id": "lawka_latarnia_a",
       "x": 1.3,
       "y": 0.85
-    },
-    {
-      "id": "plot_1",
-      "x": 3,
-      "y": 0.14
-    },
-    {
-      "id": "plot_2",
-      "x": 3.25,
-      "y": 0.38
-    },
-    {
-      "id": "plot_3",
-      "x": 2.92,
-      "y": 0.38
     },
     {
       "id": "skrzydlo_szkoly_a",
@@ -263,11 +245,6 @@ MAPY.p1_park = {
       "id": "fort_1",
       "x": 0.45,
       "y": 1.04
-    },
-    {
-      "id": "krzak_duzy_a",
-      "x": 0.86,
-      "y": 0.96
     },
     {
       "id": "kamienie_trzy_a",
@@ -290,19 +267,9 @@ MAPY.p1_park = {
       "y": 0.68
     },
     {
-      "id": "fort_3",
-      "x": 2.38,
-      "y": 0.58
-    },
-    {
       "id": "glaz_a",
       "x": 2.7,
       "y": 0.62
-    },
-    {
-      "id": "zaspa_dluga_a",
-      "x": 2.85,
-      "y": 0.33
     },
     {
       "id": "pniak_b",
@@ -318,11 +285,6 @@ MAPY.p1_park = {
       "id": "kamien_sredni_b",
       "x": 2.1,
       "y": 0.5
-    },
-    {
-      "id": "balwan_4",
-      "x": 1.9,
-      "y": 0.6
     },
     {
       "id": "choinka_1",
@@ -348,16 +310,6 @@ MAPY.p1_park = {
       "id": "kamien_maly_a",
       "x": 0.639,
       "y": 0.063
-    },
-    {
-      "id": "kamien_maly_b",
-      "x": 2.694,
-      "y": 0.451
-    },
-    {
-      "id": "kamien_maly_a",
-      "x": 1.063,
-      "y": 0.557
     },
     {
       "id": "krzak_maly_a",
@@ -415,16 +367,6 @@ MAPY.p1_park = {
       "y": 0.445
     },
     {
-      "id": "kamien_maly_b",
-      "x": 1.274,
-      "y": 0.393
-    },
-    {
-      "id": "trawa_b",
-      "x": 2.8,
-      "y": 0.437
-    },
-    {
       "id": "krzak_maly_d",
       "x": 0.254,
       "y": 0.247
@@ -453,31 +395,6 @@ MAPY.p1_park = {
       "id": "zaspa_mala_b",
       "x": 1.61,
       "y": 1.036
-    },
-    {
-      "id": "fort_1",
-      "x": 2.544,
-      "y": 0.525
-    },
-    {
-      "id": "fort_2",
-      "x": 2.631,
-      "y": 0.5
-    },
-    {
-      "id": "plot_2",
-      "x": 1.694,
-      "y": 0.7
-    },
-    {
-      "id": "plot_3",
-      "x": 1.744,
-      "y": 0.662
-    },
-    {
-      "id": "plot_4",
-      "x": 1.819,
-      "y": 0.65
     },
     {
       "id": "kloda_c",
@@ -518,6 +435,61 @@ MAPY.p1_park = {
       "id": "pagorek_c",
       "x": 0.395,
       "y": 0.619
+    },
+    {
+      "id": "wypozyczalnia_a",
+      "x": 1.969,
+      "y": 0.485
+    },
+    {
+      "id": "plot_1",
+      "x": 3.022,
+      "y": 0.072
+    },
+    {
+      "id": "plot_2",
+      "x": 3.275,
+      "y": 0.426
+    },
+    {
+      "id": "plot_3",
+      "x": 2.717,
+      "y": 0.312
+    },
+    {
+      "id": "fort_3",
+      "x": 2.446,
+      "y": 0.456
+    },
+    {
+      "id": "balwan_4",
+      "x": 1.844,
+      "y": 0.552
+    },
+    {
+      "id": "fort_1",
+      "x": 2.62,
+      "y": 0.38
+    },
+    {
+      "id": "fort_2",
+      "x": 2.755,
+      "y": 0.547
+    },
+    {
+      "id": "plot_3",
+      "x": 1.637,
+      "y": 0.661
+    },
+    {
+      "id": "plot_3",
+      "x": 1.541,
+      "y": 0.594
+    },
+    {
+      "id": "plot_4",
+      "x": 1.744,
+      "y": 0.598
     }
   ],
   "stanowiska": {

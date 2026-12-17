@@ -4,6 +4,8 @@
 // Lewy górny róg wolny: tam wchodzą nowi przeciwnicy. Szkic wygenerowany kodem (Claude, 14.12): do poprawiania w edytorze.
 // Podłoża zimowe (Claude, 16.12, krok E3): ulice z asfaltu; o 40% mniej przeszkód (28 z 72); trawa i błoto usunięte (Jakub 16.12).
 // 17.12: bez dekoracji roślin (kępy trawy, gałązki), wygładzone brzegi ulic, budynki odsunięte od lasu.
+// 17.12 (Jakub): na drogach i ścieżkach bez głazów, kłód, krzaków i choinek (na placach w ich miejscu zaspy),
+// budynki i osłony z wąskich dróg przesunięte obok, sąsiednie forty, płotki i murki jednego rodzaju, nic w drzewach.
 MAPY.przetrwanie_1 = {
   "wersja": 2,
   "nazwa": "Przetrwanie: osiedle",
@@ -334,24 +336,14 @@ MAPY.przetrwanie_1 = {
       "y": 0.11
     },
     {
-      "id": "krzak_duzy_a",
+      "id": "zaspa_dluga_a",
       "x": 0.626,
       "y": 0.325
     },
     {
-      "id": "kamienie_trzy_a",
+      "id": "zaspa_dluga_b",
       "x": 1.461,
       "y": 0.346
-    },
-    {
-      "id": "choinka_2",
-      "x": 1.736,
-      "y": 0.365
-    },
-    {
-      "id": "kamienie_trzy_c",
-      "x": 1.968,
-      "y": 0.356
     },
     {
       "id": "balwan_2",
@@ -374,11 +366,6 @@ MAPY.przetrwanie_1 = {
       "y": 0.621
     },
     {
-      "id": "balwan_2",
-      "x": 0.146,
-      "y": 0.772
-    },
-    {
       "id": "fort_4",
       "x": 1.514,
       "y": 0.796
@@ -394,16 +381,6 @@ MAPY.przetrwanie_1 = {
       "y": 0.855
     },
     {
-      "id": "kloda_a",
-      "x": 0.308,
-      "y": 1.056
-    },
-    {
-      "id": "kloda_a",
-      "x": 0.528,
-      "y": 1.049
-    },
-    {
       "id": "balwan_1",
       "x": 1.105,
       "y": 1.067
@@ -417,11 +394,6 @@ MAPY.przetrwanie_1 = {
       "id": "choinka_3",
       "x": 1.94,
       "y": 1.082
-    },
-    {
-      "id": "glaz_b",
-      "x": 1.47,
-      "y": 1.242
     },
     {
       "id": "kamien_maly_b",
@@ -442,16 +414,6 @@ MAPY.przetrwanie_1 = {
       "id": "krzak_maly_c",
       "x": 1.294,
       "y": 0.262
-    },
-    {
-      "id": "krzak_maly_a",
-      "x": 0.332,
-      "y": 0.643
-    },
-    {
-      "id": "kamien_maly_b",
-      "x": 2.554,
-      "y": 0.36
     },
     {
       "id": "kamien_maly_b",
@@ -531,6 +493,11 @@ MAPY.przetrwanie_1 = {
     {
       "id": "budka_c",
       "x": 0.55,
+      "y": 0.84
+    },
+    {
+      "id": "balwan_2",
+      "x": 0.143,
       "y": 0.84
     }
   ],
