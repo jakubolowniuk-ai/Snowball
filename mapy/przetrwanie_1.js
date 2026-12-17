@@ -3,6 +3,7 @@
 // z lodowiskiem, domy), ulice z ubitego śniegu, las przy brzegach i w kępach, bez ścian śniegu.
 // Lewy górny róg wolny: tam wchodzą nowi przeciwnicy. Szkic wygenerowany kodem (Claude, 14.12): do poprawiania w edytorze.
 // Podłoża zimowe (Claude, 16.12, krok E3): ulice z asfaltu; o 40% mniej przeszkód (28 z 72); trawa i błoto usunięte (Jakub 16.12).
+// 17.12: bez dekoracji roślin (kępy trawy, gałązki), wygładzone brzegi ulic, budynki odsunięte od lasu.
 MAPY.przetrwanie_1 = {
   "wersja": 2,
   "nazwa": "Przetrwanie: osiedle",
@@ -22,8 +23,8 @@ MAPY.przetrwanie_1 = {
       "...................................................aaaaaaa....................................................aaaaaaaaa.........................................................................................................",
       "...................................................aaaaaaa....................................................aaaaaaaaa.........................................................................................................",
       "...................................................aaaaaaa....................................................aaaaaaaaa.........................................................................................................",
-      "...................................................aaaaaaaa...................................................aaaaaaaaa.........................................................................................................",
-      "...................................................aaaaaaaa...................................................aaaaaaaaa.........................................................................................................",
+      "...................................................aaaaaaa....................................................aaaaaaaaa.........................................................................................................",
+      "...................................................aaaaaaa....................................................aaaaaaaaa.........................................................................................................",
       "...................................................aaaaaaa....................................................aaaaaaaaa.........................................................................................................",
       "...................................................aaaaaaa....................................................aaaaaaaaa.........................................................................................................",
       "...................................................aaaaaaa....................................................aaaaaaaaa.........................................................................................................",
@@ -39,7 +40,7 @@ MAPY.przetrwanie_1 = {
       ".................................................aaaaaaa....................................................aaaaaaaaa...........................................................................................................",
       "................................................aaaaaaaa....................................................aaaaaaaaa..................................................aaaaaaaaaaaaaaaaaaaaaaa...........aaaaaaaaaaaaaaaaaaaaa..",
       "................................................aaaaaaaa...................................................aaaaaaaaaa.............................................aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-      "................................................aaaaaaaa...................................................aaaaaaaaaa.........................................aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "................................................aaaaaaaa...................................................aaaaaaaaaaa........................................aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
       "................................................aaaaaaaa...................................................aaaaaaaaaaaaaaaaaaaaaaaaaaaaa.................aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
       "................................................aaaaaaaa...................................................aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
       "................................................aaaaaaa....................................................aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
@@ -47,7 +48,7 @@ MAPY.przetrwanie_1 = {
       "...............................................aaaaaaaa....................................................aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa...............aaaaaaaaaaaaaaaaaaaaaa.............aaaa",
       "...............................................aaaaaaaa....................................................aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa............................................................",
       "...............................................aaaaaaaa....................................................aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa................................................................",
-      "...............................................aaaaaaaa....................................................aaaaaaaaa................aaaaaaaaaaaaaaaaaaaaaaa.....................................................................",
+      "...............................................aaaaaaaa....................................................aaaaaaaaaa...............aaaaaaaaaaaaaaaaaaaaaaa.....................................................................",
       "...............................................aaaaaaaa....................................................aaaaaaaaa...........................aaaa.............................................................................",
       "...............................................aaaaaaaa....................................................aaaaaaaaa............................................................................................................",
       "...............................................aaaaaaaa....................................................aaaaaaaaa............................................................................................................",
@@ -66,19 +67,19 @@ MAPY.przetrwanie_1 = {
       "...............................................aaaaaaaa....................................................aaaaaaaaa..................................................................................llll......................",
       "...............................................aaaaaaaa...................................................aaaaaaaaaa............................................................................................................",
       "...............................................aaaaaaaa...........aaaaaaaaaaaaaaaaaaaa....................aaaaaaaaaa.......................................................aaaaaaaaaaaa...........................aaaaaaa.......",
-      "......................................a........aaaaaaaa...aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa...............aaaaaaaaa..................................................aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-      "...........................aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa..........aaaaaaaaa..............................................aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-      "......................aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa....aaaaaaaaaaaaaaaaaaaaaaaa..........................aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "..............................................aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa...............aaaaaaaaaa.................................................aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "...........................aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa..........aaaaaaaaaaa............................................aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "......................aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa...aaaaaaaaaaaaaaaaaaaaaaaaa..........................aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
       ".................aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa..........aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
       "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
       "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
       "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
       "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
       "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa...............aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa...........................aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.................aaaaaaaaaaa.....................aa",
-      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa................................................................aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa....aaaaaaa...................................................",
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa...........................aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa................aaaaaaaaaaa.....................aa",
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa................................................................aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa...aaaaaaaa...................................................",
       "aaaaaaaaaaaaaaaaaaaaaaaa...........................................................................aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa........aaaaaaa...................................................",
-      "aaaaaaaaaaaaaaaaaaa......................................................................................aaaaaaaaa......................aaaaaaaaaaaaaaaaa.............aaaaaaa...................................................",
+      "aaaaaaaaaaaaaaaaaaa.....................................................................................aaaaaaaaaaa.....................aaaaaaaaaaaaaaaaa.............aaaaaaa...................................................",
       "....aaaaaaaa........................................................ll...................................aaaaaaaaa....................................................aaaaaaa...................................................",
       ".................................................................llllllll................................aaaaaaaaa....................................................aaaaaaaa..................................................",
       "...............................................................llllllllllllllllll........................aaaaaaaaa....................................................aaaaaaaa..................................................",
@@ -99,7 +100,7 @@ MAPY.przetrwanie_1 = {
       ".....................................................................aaaaaaaaaaaaaaa........................aaaaaaaaaa...................................................aaaaaaaa...............................................",
       "..............................................................aaaaaaaaaaaaaaaaaaaaaaaaaaa...................aaaaaaaaaa...................................................aaaaaaaa...............................................",
       "..............................aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa..............aaaaaaaaaa...................................................aaaaaaaa...............................................",
-      "........................aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa..........aaaaaaaaa...................................................aaaaaaaa...............................................",
+      "........................aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa........aaaaaaaaaaa...................................................aaaaaaaa...............................................",
       "...................aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa...................................................aaaaaaaa...............................................",
       "aaaa........aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa...................................................aaaaaaaa...............................................",
       "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa...................................................aaaaaaaa...............................................",
@@ -108,7 +109,7 @@ MAPY.przetrwanie_1 = {
       "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.............aaaaaaaaaa....................................aaaaaaaaaaaaaaaaaaaaaaaaaa...................................................aaaaaaaa...............................................",
       "aaaaaaaaaaaaaaaaaaaaaaaaaa.......................................................................aaaaaaaaaaaaaaaaaaaaa...................................................aaaaaaaa...............................................",
       "aaaaaaaaaaaaaaaaaaaaa....................................................................................aaaaaaaaaaaaa...................................................aaaaaaaa...............................................",
-      ".aaaaaaaaaaaaaaa............................................................................................aaaaaaaaaa...................................................aaaaaaaa...............................................",
+      ".aaaaaaaaaaaaaaa...........................................................................................aaaaaaaaaaa...................................................aaaaaaaa...............................................",
       "............................................................................................................aaaaaaaaaa...................................................aaaaaaaa...............................................",
       "............................................................................................................aaaaaaaaaa...................................................aaaaaaaa...............................................",
       "............................................................................................................aaaaaaaaaa...................................................aaaaaaaa...............................................",
@@ -278,24 +279,9 @@ MAPY.przetrwanie_1 = {
       "y": 0.22
     },
     {
-      "id": "garaz_c",
-      "x": 1.9,
-      "y": 0.26
-    },
-    {
       "id": "trafo_a",
       "x": 2.05,
       "y": 0.47
-    },
-    {
-      "id": "garaz_a",
-      "x": 2.62,
-      "y": 0.18
-    },
-    {
-      "id": "kontener_a",
-      "x": 1.833,
-      "y": 0.576
     },
     {
       "id": "budka_b",
@@ -308,19 +294,9 @@ MAPY.przetrwanie_1 = {
       "y": 0.994
     },
     {
-      "id": "scena_a",
-      "x": 0.6,
-      "y": 1.26
-    },
-    {
       "id": "altana_a",
       "x": 1.25,
       "y": 1.25
-    },
-    {
-      "id": "budka_c",
-      "x": 0.32,
-      "y": 0.791
     },
     {
       "id": "dom_a",
@@ -331,11 +307,6 @@ MAPY.przetrwanie_1 = {
       "id": "szopa_a",
       "x": 1.65,
       "y": 1.2
-    },
-    {
-      "id": "szopa_b",
-      "x": 1.95,
-      "y": 1.28
     },
     {
       "id": "fort_4",
@@ -388,16 +359,6 @@ MAPY.przetrwanie_1 = {
       "y": 0.315
     },
     {
-      "id": "kamienie_trzy_c",
-      "x": 2.674,
-      "y": 0.391
-    },
-    {
-      "id": "balwan_4",
-      "x": 0.074,
-      "y": 0.562
-    },
-    {
       "id": "choinka_1",
       "x": 1.561,
       "y": 0.542
@@ -433,11 +394,6 @@ MAPY.przetrwanie_1 = {
       "y": 0.855
     },
     {
-      "id": "balwan_3",
-      "x": 0.081,
-      "y": 1.054
-    },
-    {
       "id": "kloda_a",
       "x": 0.308,
       "y": 1.056
@@ -468,11 +424,6 @@ MAPY.przetrwanie_1 = {
       "y": 1.242
     },
     {
-      "id": "murek_b",
-      "x": 2.24,
-      "y": 1.283
-    },
-    {
       "id": "kamien_maly_b",
       "x": 2.073,
       "y": 0.623
@@ -498,34 +449,9 @@ MAPY.przetrwanie_1 = {
       "y": 0.643
     },
     {
-      "id": "trawa_c",
-      "x": 0.149,
-      "y": 1.224
-    },
-    {
-      "id": "galezie_b",
-      "x": 2.208,
-      "y": 0.898
-    },
-    {
-      "id": "galezie_a",
-      "x": 1.089,
-      "y": 0.35
-    },
-    {
-      "id": "trawa_b",
-      "x": 0.839,
-      "y": 1.235
-    },
-    {
       "id": "kamien_maly_b",
       "x": 2.554,
       "y": 0.36
-    },
-    {
-      "id": "galezie_b",
-      "x": 1.747,
-      "y": 1.081
     },
     {
       "id": "kamien_maly_b",
@@ -533,29 +459,9 @@ MAPY.przetrwanie_1 = {
       "y": 0.118
     },
     {
-      "id": "galezie_b",
-      "x": 1.487,
-      "y": 1.147
-    },
-    {
-      "id": "galezie_a",
-      "x": 1.217,
-      "y": 0.223
-    },
-    {
-      "id": "galezie_a",
-      "x": 0.4,
-      "y": 0.765
-    },
-    {
       "id": "kamien_maly_b",
       "x": 0.588,
       "y": 0.089
-    },
-    {
-      "id": "galezie_a",
-      "x": 1.312,
-      "y": 1.018
     },
     {
       "id": "krzak_maly_a",
@@ -563,29 +469,9 @@ MAPY.przetrwanie_1 = {
       "y": 0.497
     },
     {
-      "id": "trawa_b",
-      "x": 1.151,
-      "y": 0.794
-    },
-    {
-      "id": "trawa_b",
-      "x": 1.021,
-      "y": 0.585
-    },
-    {
-      "id": "galezie_a",
-      "x": 1.606,
-      "y": 0.438
-    },
-    {
       "id": "krzak_maly_c",
       "x": 0.582,
       "y": 0.466
-    },
-    {
-      "id": "galezie_b",
-      "x": 2.054,
-      "y": 0.81
     },
     {
       "id": "kamien_maly_a",
@@ -596,6 +482,56 @@ MAPY.przetrwanie_1 = {
       "id": "kamien_maly_a",
       "x": 1.832,
       "y": 0.903
+    },
+    {
+      "id": "garaz_a",
+      "x": 2.588,
+      "y": 0.208
+    },
+    {
+      "id": "kontener_a",
+      "x": 1.846,
+      "y": 0.481
+    },
+    {
+      "id": "scena_a",
+      "x": 0.62,
+      "y": 1.234
+    },
+    {
+      "id": "szopa_b",
+      "x": 1.942,
+      "y": 1.246
+    },
+    {
+      "id": "kamienie_trzy_c",
+      "x": 2.644,
+      "y": 0.388
+    },
+    {
+      "id": "balwan_4",
+      "x": 0.102,
+      "y": 0.551
+    },
+    {
+      "id": "balwan_3",
+      "x": 0.109,
+      "y": 1.043
+    },
+    {
+      "id": "murek_b",
+      "x": 2.221,
+      "y": 1.262
+    },
+    {
+      "id": "garaz_c",
+      "x": 2.036,
+      "y": 0.26
+    },
+    {
+      "id": "budka_c",
+      "x": 0.55,
+      "y": 0.84
     }
   ],
   "stanowiska": {
